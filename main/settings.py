@@ -3,18 +3,12 @@ from pathlib import Path
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
-
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-g9y=$oe%4(2_@^3_p%8y&$(uu^kcx=ga1oo#&4jkt9jv+xxbjd'
+SECRET_KEY = 'R-YefRuTG7foasBQOPrC93WAdFXTk5ZayrD5U2_-seo64NgxJIbvY2QKh-C4EJr3uzfla_9bs0FEByz259Dp9ME1xbzfhQ'
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
-
+ALLOWED_HOSTS = ['*']
 
 # Application definition
 
@@ -30,6 +24,8 @@ INSTALLED_APPS = [
     'rest_framework',
     'django_filters',
     'corsheaders',
+    'drf_yasg',
+    'drf_spectacular',
     
     # Local apps
     'contacts',
