@@ -25,3 +25,6 @@ env/
 # Système d'exploitation
 .DS_Store
 Thumbs.db
+
+# Test reports
+test.http
