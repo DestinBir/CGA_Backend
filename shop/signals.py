@@ -1,7 +1,7 @@
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 from django.contrib.auth.models import User
-from ..contact.models import Contact
+from contact.models import Contact
 from shop.models import Message, Notification
 
 @receiver(post_save, sender=Contact)
