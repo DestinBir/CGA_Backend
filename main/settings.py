@@ -61,7 +61,7 @@ SPECTACULAR_SETTINGS = {
 }
 
 CORS_ALLOWED_ORIGINS = [
-    "http://localhost:3000",  # Frontend
+    "http://localhost:3000",  
 ]
 
 ROOT_URLCONF = 'main.urls'
