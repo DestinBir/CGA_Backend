@@ -28,3 +28,4 @@ Thumbs.db
 
 # Test reports
 test.http
+test_*.http
