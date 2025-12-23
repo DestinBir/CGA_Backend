@@ -27,7 +27,7 @@ INSTALLED_APPS = [
     'drf_spectacular',
     
     # Local apps
-    'contacts',
+    'contact',
     'portfolio',
     'orders',
     'blog',
