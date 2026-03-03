@@ -1,0 +1,171 @@
+{% extends 'dashboard_base.html' %}
+{% load i18n static %}
+
+{% block title %}{% trans "Messages" %} - {{ block.super }}{% endblock %}
+
+{% block content %}
+<div class="p-8">
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-8">
+        <div>
+            <h1 class="text-3xl font-black text-cga-dark mb-2">{% trans "Messages" %}</h1>
+            <p class="text-gray-600">{% trans "Gérez les messages de contact" %}</p>
+        </div>
+        
+        <div class="flex space-x-4">
+            <div class="bg-white px-4 py-2 rounded-lg shadow-sm">
+                <span class="text-sm text-gray-500">{% trans "Total" %}:</span>
+                <span class="font-bold text-cga-dark ml-2">{{ total_contacts }}</span>
+            </div>
+            <div class="bg-blue-50 px-4 py-2 rounded-lg">
+                <span class="text-sm text-blue-600">{% trans "Nouveaux" %}:</span>
+                <span class="font-bold text-blue-600 ml-2">{{ new_contacts }}</span>
+            </div>
+            <div class="bg-green-50 px-4 py-2 rounded-lg">
+                <span class="text-sm text-green-600">{% trans "En cours" %}:</span>
+                <span class="font-bold text-green-600 ml-2">{{ in_progress_contacts }}</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Filters -->
+    <div class="bg-white rounded-xl shadow-md p-6 mb-6">
+        <form method="get" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-2">{% trans "Rechercher" %}</label>
+                <input type="text" name="search" value="{{ request.GET.search }}" 
+                       placeholder="{% trans 'Nom, email, sujet...' %}"
+                       class="w-full px-4 py-2 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-2">{% trans "Statut" %}</label>
+                <select name="status" class="w-full px-4 py-2 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none">
+                    <option value="">{% trans "Tous" %}</option>
+                    <option value="new" {% if request.GET.status == 'new' %}selected{% endif %}>{% trans "Nouveau" %}</option>
+                    <option value="in_progress" {% if request.GET.status == 'in_progress' %}selected{% endif %}>{% trans "En cours" %}</option>
+                    <option value="resolved" {% if request.GET.status == 'resolved' %}selected{% endif %}>{% trans "Résolu" %}</option>
+                    <option value="closed" {% if request.GET.status == 'closed' %}selected{% endif %}>{% trans "Fermé" %}</option>
+                </select>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-2">{% trans "Priorité" %}</label>
+                <select name="priority" class="w-full px-4 py-2 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none">
+                    <option value="">{% trans "Toutes" %}</option>
+                    <option value="low" {% if request.GET.priority == 'low' %}selected{% endif %}>{% trans "Basse" %}</option>
+                    <option value="medium" {% if request.GET.priority == 'medium' %}selected{% endif %}>{% trans "Moyenne" %}</option>
+                    <option value="high" {% if request.GET.priority == 'high' %}selected{% endif %}>{% trans "Haute" %}</option>
+                </select>
+            </div>
+            
+            <div class="flex items-end">
+                <button type="submit" class="w-full bg-cga-gold hover:bg-cga-gold-dark text-white font-bold py-2 px-6 rounded-lg transition-colors">
+                    <i class="fas fa-search mr-2"></i>
+                    {% trans "Filtrer" %}
+                </button>
+            </div>
+        </form>
+    </div>
+    
+    <!-- Contacts List -->
+    <div class="bg-white rounded-xl shadow-md overflow-hidden">
+        <table class="w-full">
+            <thead class="bg-gray-50 border-b-2 border-gray-200">
+                <tr>
+                    <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase tracking-wider">{% trans "Contact" %}</th>
+                    <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase tracking-wider">{% trans "Sujet" %}</th>
+                    <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase tracking-wider">{% trans "Statut" %}</th>
+                    <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase tracking-wider">{% trans "Priorité" %}</th>
+                    <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase tracking-wider">{% trans "Date" %}</th>
+                    <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase tracking-wider">{% trans "Actions" %}</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200">
+                {% for contact in contacts %}
+                <tr class="hover:bg-gray-50 transition-colors">
+                    <td class="px-6 py-4">
+                        <div>
+                            <div class="font-semibold text-cga-dark">{{ contact.name }}</div>
+                            <div class="text-sm text-gray-500">{{ contact.email }}</div>
+                            {% if contact.phone %}
+                            <div class="text-sm text-gray-500">{{ contact.phone }}</div>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="font-medium text-gray-900">{{ contact.subject|truncatewords:8 }}</div>
+                    </td>
+                    <td class="px-6 py-4">
+                        {% if contact.status == 'new' %}
+                        <span class="px-3 py-1 text-xs font-bold bg-blue-100 text-blue-800 rounded-full">{% trans "Nouveau" %}</span>
+                        {% elif contact.status == 'in_progress' %}
+                        <span class="px-3 py-1 text-xs font-bold bg-yellow-100 text-yellow-800 rounded-full">{% trans "En cours" %}</span>
+                        {% elif contact.status == 'resolved' %}
+                        <span class="px-3 py-1 text-xs font-bold bg-green-100 text-green-800 rounded-full">{% trans "Résolu" %}</span>
+                        {% elif contact.status == 'closed' %}
+                        <span class="px-3 py-1 text-xs font-bold bg-gray-100 text-gray-800 rounded-full">{% trans "Fermé" %}</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4">
+                        {% if contact.priority == 'low' %}
+                        <span class="px-3 py-1 text-xs font-bold bg-gray-100 text-gray-700 rounded-full">{% trans "Basse" %}</span>
+                        {% elif contact.priority == 'medium' %}
+                        <span class="px-3 py-1 text-xs font-bold bg-orange-100 text-orange-700 rounded-full">{% trans "Moyenne" %}</span>
+                        {% elif contact.priority == 'high' %}
+                        <span class="px-3 py-1 text-xs font-bold bg-red-100 text-red-700 rounded-full">{% trans "Haute" %}</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-500">
+                        {{ contact.created_at|date:"d/m/Y H:i" }}
+                    </td>
+                    <td class="px-6 py-4">
+                        <a href="{% url 'dashboard:contact_detail' contact.pk %}" 
+                           class="inline-flex items-center px-4 py-2 bg-cga-gold hover:bg-cga-gold-dark text-white font-semibold text-sm rounded-lg transition-colors">
+                            <i class="fas fa-eye mr-2"></i>
+                            {% trans "Voir" %}
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="px-6 py-12 text-center text-gray-500">
+                        <i class="fas fa-inbox text-4xl mb-4 text-gray-300 block"></i>
+                        {% trans "Aucun message trouvé" %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- Pagination -->
+    {% if is_paginated %}
+    <div class="mt-6 flex justify-center">
+        <nav class="flex space-x-2">
+            {% if page_obj.has_previous %}
+            <a href="?page=1" class="px-4 py-2 bg-white rounded-lg border-2 border-gray-200 hover:border-cga-gold transition-colors">
+                <i class="fas fa-angle-double-left"></i>
+            </a>
+            <a href="?page={{ page_obj.previous_page_number }}" class="px-4 py-2 bg-white rounded-lg border-2 border-gray-200 hover:border-cga-gold transition-colors">
+                <i class="fas fa-angle-left"></i>
+            </a>
+            {% endif %}
+            
+            <span class="px-4 py-2 bg-cga-gold text-white rounded-lg font-semibold">
+                {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+            </span>
+            
+            {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}" class="px-4 py-2 bg-white rounded-lg border-2 border-gray-200 hover:border-cga-gold transition-colors">
+                <i class="fas fa-angle-right"></i>
+            </a>
+            <a href="?page={{ page_obj.paginator.num_pages }}" class="px-4 py-2 bg-white rounded-lg border-2 border-gray-200 hover:border-cga-gold transition-colors">
+                <i class="fas fa-angle-double-right"></i>
+            </a>
+            {% endif %}
+        </nav>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

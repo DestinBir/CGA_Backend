@@ -14,6 +14,7 @@ from finance.models import Invoice, Payment, Expense, FinancialReport
 from services.models import Service
 from dashboard.models import Notification
 from ai_engine.models import RiskAlert
+from website.models import Contact, Quote
 from .forms import ClientForm, ProjectForm, InvoiceForm, PaymentForm, ExpenseForm, ServiceForm
 
 
@@ -34,6 +35,7 @@ class DashboardHomeView(DashboardAccessMixin, TemplateView):
         context['total_clients'] = Client.objects.filter(status='active').count()
         context['total_projects'] = Project.objects.count()
         context['active_projects'] = Project.objects.filter(status='in_progress').count()
+        context['pending_quotes'] = Quote.objects.filter(status='pending').count()
         
         # Finances
         current_month = timezone.now().month
@@ -48,11 +50,11 @@ class DashboardHomeView(DashboardAccessMixin, TemplateView):
             expense_date__year=current_year
         ).aggregate(total=Sum('amount'))['total'] or 0
         
-        # Projets en retard
-        context['overdue_projects'] = Project.objects.filter(
-            status__in=['planning', 'in_progress'],
-            deadline__lt=timezone.now().date()
-        )[:5]
+        # Projets récents
+        context['recent_projects'] = Project.objects.all().order_by('-created_at')[:5]
+        
+        # Nouveaux messages
+        context['new_contacts'] = Contact.objects.filter(status='new').order_by('-created_at')[:5]
         
         # Notifications non lues
         context['unread_notifications'] = Notification.objects.filter(
@@ -447,6 +449,171 @@ class RiskAlertListView(DashboardAccessMixin, ListView):
         context = super().get_context_data(**kwargs)
         context['page_title'] = _('Alertes de Risque')
         return context
+
+
+# ========== CONTACTS & QUOTES ==========
+
+class ContactListView(DashboardAccessMixin, ListView):
+    model = Contact
+    template_name = 'dashboard/contacts/list.html'
+    context_object_name = 'contacts'
+    paginate_by = 50
+    
+    def get_queryset(self):
+        queryset = Contact.objects.all().order_by('-created_at')
+        
+        # Filter by status
+        status = self.request.GET.get('status')
+        if status:
+            queryset = queryset.filter(status=status)
+        
+        # Filter by priority
+        priority = self.request.GET.get('priority')
+        if priority:
+            queryset = queryset.filter(priority=priority)
+            
+        # Search
+        search = self.request.GET.get('search')
+        if search:
+            queryset = queryset.filter(
+                Q(name__icontains=search) | 
+                Q(email__icontains=search) | 
+                Q(subject__icontains=search)
+            )
+        
+        return queryset
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = _('Messages')
+        context['total_contacts'] = Contact.objects.count()
+        context['new_contacts'] = Contact.objects.filter(status='new').count()
+        context['in_progress_contacts'] = Contact.objects.filter(status='in_progress').count()
+        return context
+
+
+class ContactDetailView(DashboardAccessMixin, DetailView):
+    model = Contact
+    template_name = 'dashboard/contacts/detail.html'
+    context_object_name = 'contact'
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = _('Message de') + f' {self.object.name}'
+        return context
+    
+    def post(self, request, pk):
+        """Handle status updates and notes"""
+        contact = self.get_object()
+        
+        if 'status' in request.POST:
+            contact.status = request.POST.get('status')
+            contact.save()
+            messages.success(request, _('Statut mis à jour.'))
+        
+        if 'priority' in request.POST:
+            contact.priority = request.POST.get('priority')
+            contact.save()
+            messages.success(request, _('Priorité mise à jour.'))
+        
+        if 'notes' in request.POST:
+            contact.notes = request.POST.get('notes')
+            contact.save()
+            messages.success(request, _('Notes enregistrées.'))
+        
+        if 'assigned_to' in request.POST:
+            from django.contrib.auth import get_user_model
+            User = get_user_model()
+            user_id = request.POST.get('assigned_to')
+            if user_id:
+                contact.assigned_to = User.objects.get(pk=user_id)
+            else:
+                contact.assigned_to = None
+            contact.save()
+            messages.success(request, _('Attribution mise à jour.'))
+        
+        return redirect('dashboard:contact_detail', pk=pk)
+
+
+class QuoteListView(DashboardAccessMixin, ListView):
+    model = Quote
+    template_name = 'dashboard/quotes/list.html'
+    context_object_name = 'quotes'
+    paginate_by = 50
+    
+    def get_queryset(self):
+        queryset = Quote.objects.all().order_by('-created_at')
+        
+        # Filter by status
+        status = self.request.GET.get('status')
+        if status:
+            queryset = queryset.filter(status=status)
+        
+        # Filter by service
+        service = self.request.GET.get('service')
+        if service:
+            queryset = queryset.filter(service_id=service)
+            
+        # Search
+        search = self.request.GET.get('search')
+        if search:
+            queryset = queryset.filter(
+                Q(company_name__icontains=search) | 
+                Q(contact_name__icontains=search) | 
+                Q(project_title__icontains=search)
+            )
+        
+        return queryset
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = _('Demandes de Devis')
+        context['total_quotes'] = Quote.objects.count()
+        context['pending_quotes'] = Quote.objects.filter(status='pending').count()
+        context['sent_quotes'] = Quote.objects.filter(status='sent').count()
+        context['services'] = Service.objects.all()
+        return context
+
+
+class QuoteDetailView(DashboardAccessMixin, DetailView):
+    model = Quote
+    template_name = 'dashboard/quotes/detail.html'
+    context_object_name = 'quote'
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = _('Devis:') + f' {self.object.project_title}'
+        return context
+    
+    def post(self, request, pk):
+        """Handle status updates and estimated price"""
+        quote = self.get_object()
+        
+        if 'status' in request.POST:
+            quote.status = request.POST.get('status')
+            quote.save()
+            messages.success(request, _('Statut mis à jour.'))
+        
+        if 'estimated_price' in request.POST:
+            try:
+                quote.estimated_price = float(request.POST.get('estimated_price'))
+                quote.save()
+                messages.success(request, _('Prix estimé enregistré.'))
+            except ValueError:
+                messages.error(request, _('Prix invalide.'))
+        
+        if 'assigned_to' in request.POST:
+            from django.contrib.auth import get_user_model
+            User = get_user_model()
+            user_id = request.POST.get('assigned_to')
+            if user_id:
+                quote.assigned_to = User.objects.get(pk=user_id)
+            else:
+                quote.assigned_to = None
+            quote.save()
+            messages.success(request, _('Attribution mise à jour.'))
+        
+        return redirect('dashboard:quote_detail', pk=pk)
 
 
 # ========== NOTIFICATIONS ==========
