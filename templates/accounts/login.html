@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load i18n %}
+
+{% block content %}
+<div class="min-vh-100 d-flex align-items-center justify-content-center" style="background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-5 col-md-7">
+                <div class="card shadow-lg border-0 rounded-lg">
+                    <div class="card-header bg-danger text-white text-center py-4">
+                        <h3 class="mb-0">
+                            <strong>CGA</strong> Dashboard
+                        </h3>
+                        <p class="mb-0 small">{% trans "Connexion au système interne" %}</p>
+                    </div>
+                    <div class="card-body p-5">
+                        {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {{ form.non_field_errors }}
+                        </div>
+                        {% endif %}
+                        
+                        <form method="post" action="{% url 'accounts:login' %}">
+                            {% csrf_token %}
+                            
+                            <div class="mb-4">
+                                <label class="form-label" for="{{ form.username.id_for_label }}">
+                                    <i class="fas fa-user me-2"></i>{% trans "Nom d'utilisateur" %}
+                                </label>
+                                {{ form.username }}
+                                {% if form.username.errors %}
+                                <div class="text-danger small mt-1">
+                                    {{ form.username.errors }}
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label class="form-label" for="{{ form.password.id_for_label }}">
+                                    <i class="fas fa-lock me-2"></i>{% trans "Mot de passe" %}
+                                </label>
+                                {{ form.password }}
+                                {% if form.password.errors %}
+                                <div class="text-danger small mt-1">
+                                    {{ form.password.errors }}
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-4 form-check">
+                                <input class="form-check-input" type="checkbox" name="remember_me" id="remember_me">
+                                <label class="form-check-label" for="remember_me">
+                                    {% trans "Se souvenir de moi" %}
+                                </label>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-danger w-100 py-2 fw-bold">
+                                <i class="fas fa-sign-in-alt me-2"></i>{% trans "Se connecter" %}
+                            </button>
+                            
+                            <input type="hidden" name="next" value="{{ next }}">
+                        </form>
+                    </div>
+                    <div class="card-footer text-center py-3">
+                        <a href="{% url 'website:home' %}" class="text-decoration-none">
+                            <i class="fas fa-arrow-left me-2"></i>{% trans "Retour au site" %}
+                        </a>
+                    </div>
+                </div>
+                <div class="text-center mt-4 text-white">
+                    <p class="small">CGA - Code, Growth Alive &copy; {{ current_year|default:"2026" }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
