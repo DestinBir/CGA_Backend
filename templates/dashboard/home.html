@@ -75,7 +75,7 @@
         <div class="bg-white rounded-xl shadow-lg p-6" data-aos="fade-up">
             <div class="flex items-center justify-between mb-6">
                 <h3 class="text-xl font-black text-cga-dark">{% trans "Projets Récents" %}</h3>
-                <a href="{% url 'dashboard:projects_list' %}" class="text-cga-gold hover:text-cga-gold-dark font-semibold text-sm">
+                <a href="{% url 'dashboard:project_list' %}" class="text-cga-gold hover:text-cga-gold-dark font-semibold text-sm">
                     {% trans "Voir tout" %} <i class="fas fa-arrow-right ml-1"></i>
                 </a>
             </div>
@@ -114,7 +114,7 @@
         <div class="bg-white rounded-xl shadow-lg p-6" data-aos="fade-up">
             <div class="flex items-center justify-between mb-6">
                 <h3 class="text-xl font-black text-cga-dark">{% trans "Nouveaux Messages" %}</h3>
-                <a href="{% url 'dashboard:contacts_list' %}" class="text-cga-gold hover:text-cga-gold-dark font-semibold text-sm">
+                <a href="{% url 'dashboard:contact_list' %}" class="text-cga-gold hover:text-cga-gold-dark font-semibold text-sm">
                     {% trans "Voir tout" %} <i class="fas fa-arrow-right ml-1"></i>
                 </a>
             </div>
@@ -152,21 +152,21 @@
         <div class="bg-white rounded-xl shadow-lg p-6" data-aos="fade-up">
             <h3 class="text-xl font-black text-cga-dark mb-6">{% trans "Actions Rapides" %}</h3>
             <div class="space-y-3">
-                <a href="{% url 'dashboard:clients_create' %}" class="flex items-center space-x-3 p-3 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors">
+                <a href="{% url 'dashboard:client_create' %}" class="flex items-center space-x-3 p-3 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors">
                     <div class="w-10 h-10 bg-blue-500 rounded-lg flex items-center justify-center text-white">
                         <i class="fas fa-user-plus"></i>
                     </div>
                     <span class="font-semibold text-cga-dark">{% trans "Nouveau Client" %}</span>
                 </a>
                 
-                <a href="{% url 'dashboard:projects_create' %}" class="flex items-center space-x-3 p-3 bg-purple-50 rounded-lg hover:bg-purple-100 transition-colors">
+                <a href="{% url 'dashboard:project_create' %}" class="flex items-center space-x-3 p-3 bg-purple-50 rounded-lg hover:bg-purple-100 transition-colors">
                     <div class="w-10 h-10 bg-purple-500 rounded-lg flex items-center justify-center text-white">
                         <i class="fas fa-folder-plus"></i>
                     </div>
                     <span class="font-semibold text-cga-dark">{% trans "Nouveau Projet" %}</span>
                 </a>
                 
-                <a href="{% url 'dashboard:finance' %}" class="flex items-center space-x-3 p-3 bg-green-50 rounded-lg hover:bg-green-100 transition-colors">
+                <a href="{% url 'dashboard:invoice_create' %}" class="flex items-center space-x-3 p-3 bg-green-50 rounded-lg hover:bg-green-100 transition-colors">
                     <div class="w-10 h-10 bg-green-500 rounded-lg flex items-center justify-center text-white">
                         <i class="fas fa-file-invoice-dollar"></i>
                     </div>
@@ -179,7 +179,7 @@
         <div class="bg-white rounded-xl shadow-lg p-6" data-aos="fade-up" data-aos-delay="100">
             <div class="flex items-center justify-between mb-6">
                 <h3 class="text-xl font-black text-cga-dark">{% trans "Alertes" %}</h3>
-                <a href="{% url 'dashboard:ai' %}" class="text-cga-gold hover:text-cga-gold-dark font-semibold text-sm">
+                <a href="{% url 'dashboard:risk_alerts' %}" class="text-cga-gold hover:text-cga-gold-dark font-semibold text-sm">
                     {% trans "Tout voir" %}
                 </a>
             </div>

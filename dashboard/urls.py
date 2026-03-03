@@ -43,6 +43,12 @@ urlpatterns = [
     path('ai/', views.AIAnalyticsView.as_view(), name='ai_analytics'),
     path('ai/risk-alerts/', views.RiskAlertListView.as_view(), name='risk_alerts'),
     
+    # Contacts & Quotes
+    path('contacts/', views.ContactListView.as_view(), name='contact_list'),
+    path('contacts/<int:pk>/', views.ContactDetailView.as_view(), name='contact_detail'),
+    path('quotes/', views.QuoteListView.as_view(), name='quote_list'),
+    path('quotes/<int:pk>/', views.QuoteDetailView.as_view(), name='quote_detail'),
+    
     # Notifications
     path('notifications/', views.NotificationListView.as_view(), name='notifications'),
     path('notifications/<int:pk>/mark-read/', views.MarkNotificationReadView.as_view(), name='mark_notification_read'),
