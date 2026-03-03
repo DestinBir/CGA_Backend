@@ -1,3 +1,474 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.views.generic import TemplateView, ListView, DetailView, CreateView, UpdateView, DeleteView, View
+from django.urls import reverse_lazy
+from django.contrib import messages
+from django.utils.translation import gettext_lazy as _
+from django.db.models import Sum, Count, Q
+from django.utils import timezone
+from datetime import timedelta
 
-# Create your views here.
+from clients.models import Client
+from projects.models import Project
+from finance.models import Invoice, Payment, Expense, FinancialReport
+from services.models import Service
+from dashboard.models import Notification
+from ai_engine.models import RiskAlert
+from .forms import ClientForm, ProjectForm, InvoiceForm, PaymentForm, ExpenseForm, ServiceForm
+
+
+class DashboardAccessMixin(LoginRequiredMixin, UserPassesTestMixin):
+    """Mixin pour vérifier l'accès au dashboard"""
+    def test_func(self):
+        return self.request.user.is_authenticated
+
+
+class DashboardHomeView(DashboardAccessMixin, TemplateView):
+    template_name = 'dashboard/home.html'
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = _('Tableau de Bord')
+        
+        # Statistiques générales
+        context['total_clients'] = Client.objects.filter(status='active').count()
+        context['total_projects'] = Project.objects.count()
+        context['active_projects'] = Project.objects.filter(status='in_progress').count()
+        
+        # Finances
+        current_month = timezone.now().month
+        current_year = timezone.now().year
+        context['monthly_revenue'] = Payment.objects.filter(
+            payment_date__month=current_month,
+            payment_date__year=current_year
+        ).aggregate(total=Sum('amount'))['total'] or 0
+        
+        context['monthly_expenses'] = Expense.objects.filter(
+            expense_date__month=current_month,
+            expense_date__year=current_year
+        ).aggregate(total=Sum('amount'))['total'] or 0
+        
+        # Projets en retard
+        context['overdue_projects'] = Project.objects.filter(
+            status__in=['planning', 'in_progress'],
+            deadline__lt=timezone.now().date()
+        )[:5]
+        
+        # Notifications non lues
+        context['unread_notifications'] = Notification.objects.filter(
+            user=self.request.user,
+            is_read=False
+        )[:5]
+        
+        # Alertes de risque
+        context['risk_alerts'] = RiskAlert.objects.filter(
+            is_resolved=False
+        ).order_by('-risk_score')[:5]
+        
+        return context
+
+
+# ========== CLIENTS ==========
+
+class ClientListView(DashboardAccessMixin, ListView):
+    model = Client
+    template_name = 'dashboard/clients/list.html'
+    context_object_name = 'clients'
+    paginate_by = 20
+    
+    def get_queryset(self):
+        queryset = Client.objects.all()
+        search = self.request.GET.get('search')
+        if search:
+            queryset = queryset.filter(
+                Q(name__icontains=search) | Q(email__icontains=search)
+            )
+        return queryset
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = _('Clients')
+        return context
+
+
+class ClientDetailView(DashboardAccessMixin, DetailView):
+    model = Client
+    template_name = 'dashboard/clients/detail.html'
+    context_object_name = 'client'
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = self.object.name
+        context['projects'] = self.object.projects.all()
+        context['invoices'] = self.object.invoices.all()
+        context['payments'] = self.object.payments.all()
+        return context
+
+
+class ClientCreateView(DashboardAccessMixin, CreateView):
+    model = Client
+    form_class = ClientForm
+    template_name = 'dashboard/clients/form.html'
+    success_url = reverse_lazy('dashboard:client_list')
+    
+    def form_valid(self, form):
+        form.instance.created_by = self.request.user
+        messages.success(self.request, _('Client créé avec succès.'))
+        return super().form_valid(form)
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = _('Nouveau Client')
+        context['action'] = 'create'
+        return context
+
+
+class ClientUpdateView(DashboardAccessMixin, UpdateView):
+    model = Client
+    form_class = ClientForm
+    template_name = 'dashboard/clients/form.html'
+    success_url = reverse_lazy('dashboard:client_list')
+    
+    def form_valid(self, form):
+        messages.success(self.request, _('Client modifié avec succès.'))
+        return super().form_valid(form)
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = _('Modifier Client')
+        context['action'] = 'update'
+        return context
+
+
+class ClientDeleteView(DashboardAccessMixin, DeleteView):
+    model = Client
+    success_url = reverse_lazy('dashboard:client_list')
+    
+    def post(self, request, *args, **kwargs):
+        messages.success(request, _('Client supprimé avec succès.'))
+        return super().post(request, *args, **kwargs)
+
+
+# ========== PROJECTS ==========
+
+class ProjectListView(DashboardAccessMixin, ListView):
+    model = Project
+    template_name = 'dashboard/projects/list.html'
+    context_object_name = 'projects'
+    paginate_by = 20
+    
+    def get_queryset(self):
+        queryset = Project.objects.select_related('client', 'service', 'project_manager')
+        status = self.request.GET.get('status')
+        if status:
+            queryset = queryset.filter(status=status)
+        return queryset
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = _('Projets')
+        return context
+
+
+class ProjectDetailView(DashboardAccessMixin, DetailView):
+    model = Project
+    template_name = 'dashboard/projects/detail.html'
+    context_object_name = 'project'
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = self.object.name
+        context['milestones'] = self.object.milestones.all()
+        context['documents'] = self.object.documents.all()
+        return context
+
+
+class ProjectCreateView(DashboardAccessMixin, CreateView):
+    model = Project
+    form_class = ProjectForm
+    template_name = 'dashboard/projects/form.html'
+    success_url = reverse_lazy('dashboard:project_list')
+    
+    def form_valid(self, form):
+        messages.success(self.request, _('Projet créé avec succès.'))
+        return super().form_valid(form)
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = _('Nouveau Projet')
+        context['action'] = 'create'
+        return context
+
+
+class ProjectUpdateView(DashboardAccessMixin, UpdateView):
+    model = Project
+    form_class = ProjectForm
+    template_name = 'dashboard/projects/form.html'
+    success_url = reverse_lazy('dashboard:project_list')
+    
+    def form_valid(self, form):
+        messages.success(self.request, _('Projet modifié avec succès.'))
+        return super().form_valid(form)
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = _('Modifier Projet')
+        context['action'] = 'update'
+        return context
+
+
+class ProjectDeleteView(DashboardAccessMixin, DeleteView):
+    model = Project
+    success_url = reverse_lazy('dashboard:project_list')
+    
+    def post(self, request, *args, **kwargs):
+        messages.success(request, _('Projet supprimé avec succès.'))
+        return super().post(request, *args, **kwargs)
+
+
+# ========== FINANCE ==========
+
+class FinanceOverviewView(DashboardAccessMixin, TemplateView):
+    template_name = 'dashboard/finance/overview.html'
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = _('Finance')
+        
+        # Résumé financier
+        context['total_revenue'] = Payment.objects.aggregate(Sum('amount'))['amount__sum'] or 0
+        context['total_expenses'] = Expense.objects.aggregate(Sum('amount'))['amount__sum'] or 0
+        context['net_profit'] = context['total_revenue'] - context['total_expenses']
+        
+        # Factures en attente
+        context['pending_invoices'] = Invoice.objects.filter(status__in=['sent', 'overdue'])
+        context['pending_amount'] = context['pending_invoices'].aggregate(Sum('amount'))['amount__sum'] or 0
+        
+        # Derniers paiements
+        context['recent_payments'] = Payment.objects.order_by('-payment_date')[:10]
+        
+        # Dernières dépenses
+        context['recent_expenses'] = Expense.objects.order_by('-expense_date')[:10]
+        
+        return context
+
+
+class InvoiceListView(DashboardAccessMixin, ListView):
+    model = Invoice
+    template_name = 'dashboard/finance/invoice_list.html'
+    context_object_name = 'invoices'
+    paginate_by = 20
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = _('Factures')
+        return context
+
+
+class InvoiceDetailView(DashboardAccessMixin, DetailView):
+    model = Invoice
+    template_name = 'dashboard/finance/invoice_detail.html'
+    context_object_name = 'invoice'
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = f"Facture {self.object.invoice_number}"
+        return context
+
+
+class InvoiceCreateView(DashboardAccessMixin, CreateView):
+    model = Invoice
+    form_class = InvoiceForm
+    template_name = 'dashboard/finance/invoice_form.html'
+    success_url = reverse_lazy('dashboard:invoice_list')
+    
+    def form_valid(self, form):
+        form.instance.created_by = self.request.user
+        messages.success(self.request, _('Facture créée avec succès.'))
+        return super().form_valid(form)
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = _('Nouvelle Facture')
+        return context
+
+
+class InvoicePDFView(DashboardAccessMixin, View):
+    """Génération PDF de facture - à implémenter avec reportlab ou weasyprint"""
+    def get(self, request, pk):
+        invoice = get_object_or_404(Invoice, pk=pk)
+        # TODO: Implémenter la génération PDF
+        messages.info(request, _('Génération PDF - À implémenter'))
+        return redirect('dashboard:invoice_detail', pk=pk)
+
+
+class PaymentListView(DashboardAccessMixin, ListView):
+    model = Payment
+    template_name = 'dashboard/finance/payment_list.html'
+    context_object_name = 'payments'
+    paginate_by = 20
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = _('Paiements')
+        return context
+
+
+class PaymentCreateView(DashboardAccessMixin, CreateView):
+    model = Payment
+    form_class = PaymentForm
+    template_name = 'dashboard/finance/payment_form.html'
+    success_url = reverse_lazy('dashboard:payment_list')
+    
+    def form_valid(self, form):
+        form.instance.recorded_by = self.request.user
+        messages.success(self.request, _('Paiement enregistré avec succès.'))
+        return super().form_valid(form)
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = _('Nouveau Paiement')
+        return context
+
+
+class ExpenseListView(DashboardAccessMixin, ListView):
+    model = Expense
+    template_name = 'dashboard/finance/expense_list.html'
+    context_object_name = 'expenses'
+    paginate_by = 20
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = _('Dépenses')
+        return context
+
+
+class ExpenseCreateView(DashboardAccessMixin, CreateView):
+    model = Expense
+    form_class = ExpenseForm
+    template_name = 'dashboard/finance/expense_form.html'
+    success_url = reverse_lazy('dashboard:expense_list')
+    
+    def form_valid(self, form):
+        form.instance.recorded_by = self.request.user
+        messages.success(self.request, _('Dépense enregistrée avec succès.'))
+        return super().form_valid(form)
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = _('Nouvelle Dépense')
+        return context
+
+
+class FinancialReportListView(DashboardAccessMixin, ListView):
+    model = FinancialReport
+    template_name = 'dashboard/finance/report_list.html'
+    context_object_name = 'reports'
+    paginate_by = 12
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = _('Rapports Financiers')
+        return context
+
+
+class GenerateReportView(DashboardAccessMixin, View):
+    """Génération de rapport financier mensuel"""
+    def post(self, request):
+        # TODO: Implémenter la génération automatique de rapport
+        messages.info(request, _('Génération de rapport - À implémenter'))
+        return redirect('dashboard:report_list')
+
+
+# ========== SERVICES ==========
+
+class ServiceListView(DashboardAccessMixin, ListView):
+    model = Service
+    template_name = 'dashboard/services/list.html'
+    context_object_name = 'services'
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = _('Services')
+        return context
+
+
+class ServiceCreateView(DashboardAccessMixin, CreateView):
+    model = Service
+    form_class = ServiceForm
+    template_name = 'dashboard/services/form.html'
+    success_url = reverse_lazy('dashboard:service_list')
+    
+    def form_valid(self, form):
+        messages.success(self.request, _('Service créé avec succès.'))
+        return super().form_valid(form)
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = _('Nouveau Service')
+        return context
+
+
+class ServiceUpdateView(DashboardAccessMixin, UpdateView):
+    model = Service
+    form_class = ServiceForm
+    template_name = 'dashboard/services/form.html'
+    success_url = reverse_lazy('dashboard:service_list')
+    
+    def form_valid(self, form):
+        messages.success(self.request, _('Service modifié avec succès.'))
+        return super().form_valid(form)
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = _('Modifier Service')
+        return context
+
+
+# ========== AI & ANALYTICS ==========
+
+class AIAnalyticsView(DashboardAccessMixin, TemplateView):
+    template_name = 'dashboard/ai/analytics.html'
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = _('Analytics IA')
+        context['risk_alerts'] = RiskAlert.objects.filter(is_resolved=False)
+        return context
+
+
+class RiskAlertListView(DashboardAccessMixin, ListView):
+    model = RiskAlert
+    template_name = 'dashboard/ai/risk_alerts.html'
+    context_object_name = 'alerts'
+    paginate_by = 20
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = _('Alertes de Risque')
+        return context
+
+
+# ========== NOTIFICATIONS ==========
+
+class NotificationListView(DashboardAccessMixin, ListView):
+    model = Notification
+    template_name = 'dashboard/notifications.html'
+    context_object_name = 'notifications'
+    paginate_by = 50
+    
+    def get_queryset(self):
+        return Notification.objects.filter(user=self.request.user)
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = _('Notifications')
+        return context
+
+
+class MarkNotificationReadView(DashboardAccessMixin, View):
+    def post(self, request, pk):
+        notification = get_object_or_404(Notification, pk=pk, user=request.user)
+        notification.is_read = True
+        notification.save()
+        return redirect('dashboard:notifications')
