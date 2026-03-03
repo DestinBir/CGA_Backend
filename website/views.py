@@ -6,8 +6,8 @@ from django.urls import reverse_lazy
 from django.core.mail import send_mail
 from django.conf import settings
 from services.models import Service
-from website.models import HomePage, Testimonial, TeamMember
-from .forms import ContactForm, NewsletterForm
+from website.models import HomePage, Testimonial, TeamMember, Contact, Quote
+from .forms import ContactForm, NewsletterForm, QuoteForm
 
 class HomeView(TemplateView):
     template_name =  'website/home.html'
@@ -67,16 +67,32 @@ class ContactView(FormView):
         return context
     
     def form_valid(self, form):
-        # Envoyer l'email
-        name = form.cleaned_data['name']
-        email = form.cleaned_data['email']
-        subject = form.cleaned_data['subject']
-        message = form.cleaned_data['message']
+        # Sauvegarder le contact dans le système interne
+        contact = form.save()
         
-        # Ici vous pouvez envoyer un email ou sauvegarder dans la base
-        # send_mail(...)
+        messages.success(self.request, _('Votre message a été enregistré avec succès. Notre équipe vous contactera bientôt.'))
+        return super().form_valid(form)
+
+
+class QuoteView(FormView):
+    template_name = 'website/quote.html'
+    form_class = QuoteForm
+    success_url = reverse_lazy('website:quote')
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = _('Demande de Devis')
+        context['services'] = Service.objects.filter(is_active=True)
+        return context
+    
+    def form_valid(self, form):
+        # Sauvegarder la demande de devis
+        quote = form.save()
         
-        messages.success(self.request, _('Votre message a été envoyé avec succès. Nous vous répondrons bientôt.'))
+        messages.success(
+            self.request, 
+            _('Votre demande de devis a été enregistrée avec succès. Nous vous contacterons dans les plus brefs délais.')
+        )
         return super().form_valid(form)
 
 class NewsletterSubscribeView(FormView):
