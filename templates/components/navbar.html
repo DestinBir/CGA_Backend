@@ -1,0 +1,51 @@
+{% load static %}
+{% load i18n %}
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+    <div class="container">
+        <a class="navbar-brand" href="{% url 'website:home' %}">
+            <img src="{% static 'images/logo.png' %}" alt="CGA Logo" height="40" class="d-inline-block align-text-top" onerror="this.style.display='none'">
+            <span class="brand-text">CGA</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'website:home' %}">{% trans "Accueil" %}</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'website:services' %}">{% trans "Services" %}</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'website:ai' %}">{% trans "Intelligence Artificielle" %}</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'website:about' %}">{% trans "À Propos" %}</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'website:contact' %}">{% trans "Contact" %}</a>
+                </li>
+                {% if user.is_authenticated %}
+                <li class="nav-item">
+                    <a class="nav-link btn btn-outline-danger ms-2" href="{% url 'dashboard:home' %}">{% trans "Dashboard" %}</a>
+                </li>
+                {% else %}
+                <li class="nav-item">
+                    <a class="nav-link btn btn-danger text-white ms-2" href="{% url 'accounts:login' %}">{% trans "Connexion" %}</a>
+                </li>
+                {% endif %}
+                <li class="nav-item dropdown ms-2">
+                    <a class="nav-link dropdown-toggle" href="#" id="languageDropdown" data-bs-toggle="dropdown">
+                        <i class="fas fa-globe"></i> {{ LANGUAGE_CODE|upper }}
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="{% url 'website:change_language' 'fr' %}">🇫🇷 Français</a></li>
+                        <li><a class="dropdown-item" href="{% url 'website:change_language' 'en' %}">🇬🇧 English</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>

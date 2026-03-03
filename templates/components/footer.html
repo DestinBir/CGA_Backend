@@ -1,0 +1,52 @@
+{% load static %}
+{% load i18n %}
+
+<footer class="footer bg-black text-white">
+    <div class="container py-5">
+        <div class="row">
+            <div class="col-lg-4 mb-4">
+                <h5 class="text-danger mb-3">Code, Growth Alive</h5>
+                <p class="text-white-50">{% trans "Solutions numériques robustes adaptées aux réalités africaines." %}</p>
+                <div class="social-links mt-3">
+                    <a href="#" class="text-white me-3"><i class="fab fa-linkedin fa-lg"></i></a>
+                    <a href="#" class="text-white me-3"><i class="fab fa-twitter fa-lg"></i></a>
+                    <a href="#" class="text-white me-3"><i class="fab fa-facebook fa-lg"></i></a>
+                    <a href="#" class="text-white"><i class="fab fa-instagram fa-lg"></i></a>
+                </div>
+            </div>
+            <div class="col-lg-2 col-md-6 mb-4">
+                <h6 class="text-danger mb-3">{% trans "Services" %}</h6>
+                <ul class="list-unstyled">
+                    <li><a href="{% url 'website:services' %}" class="text-white-50 text-decoration-none">{% trans "Développement Web" %}</a></li>
+                    <li><a href="{% url 'website:services' %}" class="text-white-50 text-decoration-none">ERP / CRM</a></li>
+                    <li><a href="{% url 'website:services' %}" class="text-white-50 text-decoration-none">{% trans "Infrastructure" %}</a></li>
+                    <li><a href="{% url 'website:ai' %}" class="text-white-50 text-decoration-none">{% trans "Intelligence Artificielle" %}</a></li>
+                </ul>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-4">
+                <h6 class="text-danger mb-3">{% trans "Entreprise" %}</h6>
+                <ul class="list-unstyled">
+                    <li><a href="{% url 'website:about' %}" class="text-white-50 text-decoration-none">{% trans "À Propos" %}</a></li>
+                    <li><a href="{% url 'website:contact' %}" class="text-white-50 text-decoration-none">{% trans "Contact" %}</a></li>
+                </ul>
+            </div>
+            <div class="col-lg-3 mb-4">
+                <h6 class="text-danger mb-3">{% trans "Contact" %}</h6>
+                <ul class="list-unstyled text-white-50">
+                    <li><i class="fas fa-map-marker-alt me-2"></i> Bukavu, RDC</li>
+                    <li><i class="fas fa-envelope me-2"></i> contact@cga.cd</li>
+                    <li><i class="fas fa-phone me-2"></i> +243 XXX XXX XXX</li>
+                </ul>
+            </div>
+        </div>
+        <hr class="bg-white-50 my-4">
+        <div class="row">
+            <div class="col-md-6 text-center text-md-start">
+                <p class="text-white-50 mb-0">&copy; {{ current_year|default:"2026" }} Code, Growth Alive. {% trans "Tous droits réservés." %}</p>
+            </div>
+            <div class="col-md-6 text-center text-md-end">
+                <p class="text-white-50 mb-0">{% trans "Développé avec" %} <span class="text-danger">❤</span> {% trans "à Bukavu, RDC" %}</p>
+            </div>
+        </div>
+    </div>
+</footer>

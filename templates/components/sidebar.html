@@ -1,0 +1,78 @@
+{% load static %}
+{% load i18n %}
+
+<aside class="sidebar bg-dark text-white">
+    <div class="sidebar-header p-3 border-bottom border-secondary">
+        <h4 class="mb-0"><span class="text-danger">CGA</span> Dashboard</h4>
+    </div>
+    
+    <nav class="sidebar-nav p-3">
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link text-white" href="{% url 'dashboard:home' %}">
+                    <i class="fas fa-home me-2"></i> {% trans "Tableau de Bord" %}
+                </a>
+            </li>
+            
+            <li class="nav-header text-white-50 mt-3 mb-2">{% trans "Gestion" %}</li>
+            
+            <li class="nav-item">
+                <a class="nav-link text-white" href="{% url 'dashboard:client_list' %}">
+                    <i class="fas fa-users me-2"></i> {% trans "Clients" %}
+                </a>
+            </li>
+            
+            <li class="nav-item">
+                <a class="nav-link text-white" href="{% url 'dashboard:project_list' %}">
+                    <i class="fas fa-project-diagram me-2"></i> {% trans "Projets" %}
+                </a>
+            </li>
+            
+            <li class="nav-item">
+                <a class="nav-link text-white" href="{% url 'dashboard:service_list' %}">
+                    <i class="fas fa-briefcase me-2"></i> {% trans "Services" %}
+                </a>
+            </li>
+            
+            <li class="nav-header text-white-50 mt-3 mb-2">{% trans "Finance" %}</li>
+            
+            <li class="nav-item">
+                <a class="nav-link text-white" href="{% url 'dashboard:finance_overview' %}">
+                    <i class="fas fa-dollar-sign me-2"></i> {% trans "Vue d'ensemble" %}
+                </a>
+            </li>
+            
+            <li class="nav-item">
+                <a class="nav-link text-white" href="{% url 'dashboard:invoice_list' %}">
+                    <i class="fas fa-file-invoice me-2"></i> {% trans "Factures" %}
+                </a>
+            </li>
+            
+            <li class="nav-item">
+                <a class="nav-link text-white" href="{% url 'dashboard:payment_list' %}">
+                    <i class="fas fa-credit-card me-2"></i> {% trans "Paiements" %}
+                </a>
+            </li>
+            
+            <li class="nav-item">
+                <a class="nav-link text-white" href="{% url 'dashboard:expense_list' %}">
+                    <i class="fas fa-receipt me-2"></i> {% trans "Dépenses" %}
+                </a>
+            </li>
+            
+            <li class="nav-header text-white-50 mt-3 mb-2">{% trans "Analytics" %}</li>
+            
+            <li class="nav-item">
+                <a class="nav-link text-white" href="{% url 'dashboard:ai_analytics' %}">
+                    <i class="fas fa-brain me-2"></i> {% trans "IA & Analytics" %}
+                </a>
+            </li>
+            
+            <li class="nav-item">
+                <a class="nav-link text-white" href="{% url 'dashboard:risk_alerts' %}">
+                    <i class="fas fa-exclamation-triangle me-2"></i> {% trans "Alertes de Risque" %}
+                </a>
+            </li>
+        </ul>
+    </nav>
+</aside>

@@ -1,0 +1,56 @@
+{% load static %}
+{% load i18n %}
+
+<header class="dashboard-topbar bg-white border-bottom px-4 py-3">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h5 class="mb-0">{{ page_title }}</h5>
+        </div>
+        <div class="d-flex align-items-center">
+            <!-- Notifications -->
+            <div class="dropdown me-3">
+                <button class="btn btn-link text-dark position-relative" data-bs-toggle="dropdown">
+                    <i class="fas fa-bell fa-lg"></i>
+                    {% if unread_count > 0 %}
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                        {{ unread_count }}
+                    </span>
+                    {% endif %}
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><h6 class="dropdown-header">{% trans "Notifications" %}</h6></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="{% url 'dashboard:notifications' %}">{% trans "Voir toutes" %}</a></li>
+                </ul>
+            </div>
+            
+            <!-- User Menu -->
+            <div class="dropdown">
+                <button class="btn btn-link text-dark d-flex align-items-center" data-bs-toggle="dropdown">
+                    {% if user.avatar %}
+                    <img src="{{ user.avatar.url }}" alt="{{ user.get_full_name }}" class="rounded-circle me-2" width="32" height="32">
+                    {% else %}
+                    <div class="rounded-circle bg-danger text-white d-flex align-items-center justify-content-center me-2" style="width:32px;height:32px;">
+                        {{ user.username.0|upper }}
+                    </div>
+                    {% endif %}
+                    <span>{{ user.get_full_name|default:user.username }}</span>
+                    <i class="fas fa-chevron-down ms-2"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" href="{% url 'accounts:profile' %}"><i class="fas fa-user me-2"></i> {% trans "Mon Profil" %}</a></li>
+                    <li><a class="dropdown-item" href="{% url 'accounts:profile_edit' %}"><i class="fas fa-cog me-2"></i> {% trans "Paramètres" %}</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="{% url 'website:home' %}"><i class="fas fa-globe me-2"></i> {% trans "Site Public" %}</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                        <form method="post" action="{% url 'accounts:logout' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="dropdown-item text-danger"><i class="fas fa-sign-out-alt me-2"></i> {% trans "Déconnexion" %}</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</header>

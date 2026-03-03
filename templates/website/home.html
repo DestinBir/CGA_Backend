@@ -1,0 +1,197 @@
+{% extends 'website_base.html' %}
+{% load static %}
+{% load i18n %}
+
+{% block website_content %}
+
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="hero-title" data-aos="fade-up">
+                    {% if LANGUAGE_CODE == 'fr' %}
+                        Le Code pour une <span class="text-danger">Croissance Vivante</span>
+                    {% else %}
+                        Code for <span class="text-danger">Living Growth</span>
+                    {% endif %}
+                </h1>
+                <p class="hero-subtitle" data-aos="fade-up" data-aos-delay="100">
+                    {% if LANGUAGE_CODE == 'fr' %}
+                        Développement logiciel, Intelligence Artificielle et innovation technologique au service des entreprises africaines.
+                    {% else %}
+                        Software engineering, Artificial Intelligence and technological innovation for African businesses.
+                    {% endif %}
+                </p>
+                <div class="hero-cta" data-aos="fade-up" data-aos-delay="200">
+                    <a href="{% url 'website:contact' %}" class="btn btn-danger btn-lg me-3">
+                        {% trans "Commençons" %}
+                    </a>
+                    <a href="{% url 'website:services' %}" class="btn btn-outline-light btn-lg">
+                        {% trans "Nos Services" %}
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6 text-center" data-aos="fade-left">
+                <img src="{% static 'images/hero-illustration.svg' %}" alt="CGA Illustration" class="img-fluid" onerror="this.style.display='none'">
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- About Section -->
+<section class="section-padding">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 mb-4 mb-lg-0">
+                <h2 class="mb-4">
+                    {% if LANGUAGE_CODE == 'fr' %}
+                        Qui sommes-nous?
+                    {% else %}
+                        Who are we?
+                    {% endif %}
+                </h2>
+                <p class="lead">
+                    {% if LANGUAGE_CODE == 'fr' %}
+                        Nous concevons des <strong>solutions numériques robustes</strong> adaptées aux réalités locales, en combinant ingénierie logicielle, infrastructure réseau et intelligence artificielle.
+                    {% else %}
+                        We build <strong>robust digital solutions</strong> tailored to local realities by combining software engineering, networking infrastructure and AI.
+                    {% endif %}
+                </p>
+                <p>
+                    {% if LANGUAGE_CODE == 'fr' %}
+                        Basée à Bukavu en RDC, CGA est spécialisée dans le développement logiciel, les solutions de gestion, l'infrastructure réseau, le design multimédia et l'intelligence artificielle.
+                    {% else %}
+                        Based in Bukavu, DRC, CGA specializes in software development, management solutions, network infrastructure, multimedia design and artificial intelligence.
+                    {% endif %}
+                </p>
+                <a href="{% url 'website:about' %}" class="btn btn-danger mt-3">{% trans "En savoir plus" %}</a>
+            </div>
+            <div class="col-lg-6">
+                <img src="{% static 'images/about-image.jpg' %}" alt="CGA Team" class="img-fluid rounded shadow" onerror="this.style.display='none'">
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Services Section -->
+<section class="services-section">
+    <div class="container">
+        <h2 class="section-title">
+            {% trans "Nos" %} <span>{% trans "Services" %}</span>
+        </h2>
+        <div class="row g-4">
+            {% for service in services %}
+            <div class="col-lg-4 col-md-6">
+                <div class="service-card card-hover">
+                    <div class="service-icon">
+                        <i class="{{ service.icon|default:'fas fa-laptop-code' }}"></i>
+                    </div>
+                    <h3 class="service-title">
+                        {% if LANGUAGE_CODE == 'fr' %}
+                            {{ service.name_fr }}
+                        {% else %}
+                            {{ service.name_en }}
+                        {% endif %}
+                    </h3>
+                    <p class="service-description">
+                        {% if LANGUAGE_CODE == 'fr' %}
+                            {{ service.description_fr|truncatewords:20 }}
+                        {% else %}
+                            {{ service.description_en|truncatewords:20 }}
+                        {% endif %}
+                    </p>
+                    <a href="{% url 'website:service_detail' service.slug %}" class="text-danger fw-bold">
+                        {% trans "En savoir plus" %} →
+                    </a>
+                </div>
+            </div>
+            {% empty %}
+            <!-- Fallback si pas de services -->
+            <div class="col-lg-4 col-md-6">
+                <div class="service-card">
+                    <div class="service-icon"><i class="fas fa-laptop-code"></i></div>
+                    <h3 class="service-title">{% trans "Développement Web & Mobile" %}</h3>
+                    <p class="service-description">{% trans "Applications web et mobile modernes et performantes" %}</p>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="service-card">
+                    <div class="service-icon"><i class="fas fa-chart-line"></i></div>
+                    <h3 class="service-title">ERP / CRM</h3>
+                    <p class="service-description">{% trans "Solutions de gestion complètes et sur mesure" %}</p>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="service-card">
+                    <div class="service-icon"><i class="fas fa-brain"></i></div>
+                    <h3 class="service-title">{% trans "Intelligence Artificielle" %}</h3>
+                    <p class="service-description">{% trans "Machine learning, vision par ordinateur et automatisation" %}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-5">
+            <a href="{% url 'website:services' %}" class="btn btn-danger btn-lg">{% trans "Voir tous les services" %}</a>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials Section -->
+{% if testimonials %}
+<section class="section-padding bg-light">
+    <div class="container">
+        <h2 class="section-title">{% trans "Ce que disent" %} <span>{% trans "nos clients" %}</span></h2>
+        <div class="row g-4">
+            {% for testimonial in testimonials %}
+            <div class="col-lg-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            {% if testimonial.photo %}
+                            <img src="{{ testimonial.photo.url }}" alt="{{ testimonial.client_name }}" class="rounded-circle me-3" width="60" height="60">
+                            {% else %}
+                            <div class="rounded-circle bg-danger text-white d-flex align-items-center justify-content-center me-3" style="width:60px;height:60px;font-size:1.5rem;">
+                                {{ testimonial.client_name.0 }}
+                            </div>
+                            {% endif %}
+                            <div>
+                                <h5 class="mb-0">{{ testimonial.client_name }}</h5>
+                                <small class="text-muted">{{ testimonial.client_company }}</small>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            {% for i in "12345"|make_list %}
+                                {% if forloop.counter <= testimonial.rating %}
+                                <i class="fas fa-star text-warning"></i>
+                                {% else %}
+                                <i class="far fa-star text-warning"></i>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        <p class="text-muted">
+                            {% if LANGUAGE_CODE == 'fr' %}
+                                "{{ testimonial.testimonial_fr }}"
+                            {% else %}
+                                "{{ testimonial.testimonial_en }}"
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- CTA Section -->
+<section class="section-padding bg-dark text-white">
+    <div class="container text-center">
+        <h2 class="mb-4">{% trans "Prêt à transformer votre entreprise?" %}</h2>
+        <p class="lead mb-4">{% trans "Contactez-nous dès aujourd'hui pour discuter de votre projet" %}</p>
+        <a href="{% url 'website:contact' %}" class="btn btn-danger btn-lg">{% trans "Contactez-nous" %}</a>
+    </div>
+</section>
+
+{% endblock %}
