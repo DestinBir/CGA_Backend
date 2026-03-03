@@ -500,6 +500,10 @@ class ContactDetailView(DashboardAccessMixin, DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['page_title'] = _('Message de') + f' {self.object.name}'
+        # Get all staff users for assignment dropdown
+        from django.contrib.auth import get_user_model
+        User = get_user_model()
+        context['staff_users'] = User.objects.filter(is_staff=True)
         return context
     
     def post(self, request, pk):
@@ -583,6 +587,10 @@ class QuoteDetailView(DashboardAccessMixin, DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['page_title'] = _('Devis:') + f' {self.object.project_title}'
+        # Get all staff users for assignment dropdown
+        from django.contrib.auth import get_user_model
+        User = get_user_model()
+        context['staff_users'] = User.objects.filter(is_staff=True)
         return context
     
     def post(self, request, pk):
