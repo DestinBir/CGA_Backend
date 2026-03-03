@@ -4,132 +4,266 @@
 
 {% block website_content %}
 
-<!-- Page Header -->
-<section class="hero-section" style="padding: 60px 0;">
-    <div class="container text-center">
-        <h1 class="hero-title mb-3">{% trans "Contactez" %} <span class="text-danger">CGA</span></h1>
-        <p class="hero-subtitle">{% trans "Nous sommes là pour vous aider" %}</p>
+<!-- Hero Section -->
+<section class="gradient-bg pt-32 pb-20 relative overflow-hidden">
+    <div class="absolute inset-0">
+        <div class="absolute top-20 right-20 w-96 h-96 bg-cga-gold opacity-10 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-20 left-20 w-96 h-96 bg-white opacity-5 rounded-full blur-3xl"></div>
+    </div>
+    
+    <div class="container mx-auto px-4 relative z-10">
+        <div class="max-w-4xl mx-auto text-center text-white">
+            <h1 class="text-5xl lg:text-6xl font-black mb-6" data-aos="fade-up">
+                {% trans "Contactez" %} <span class="gradient-text">CGA</span>
+            </h1>
+            <p class="text-xl lg:text-2xl text-gray-300" data-aos="fade-up" data-aos-delay="100">
+                {% trans "Nous sommes là pour vous aider à concrétiser vos projets" %}
+            </p>
+        </div>
     </div>
 </section>
 
 <!-- Contact Section -->
-<section class="section-padding">
-    <div class="container">
-        <div class="row g-5">
+<section class="py-20 bg-white">
+    <div class="container mx-auto px-4">
+        <div class="grid lg:grid-cols-2 gap-12 max-w-6xl mx-auto">
             <!-- Contact Form -->
-            <div class="col-lg-7">
-                <div class="card border-0 shadow-lg">
-                    <div class="card-body p-5">
-                        <h3 class="mb-4">{% trans "Envoyez-nous un message" %}</h3>
+            <div class="bg-white rounded-2xl shadow-xl p-8 lg:p-10" data-aos="fade-right">
+                <h2 class="text-3xl font-black mb-8 text-cga-dark">{% trans "Envoyez-nous un message" %}</h2>
+                
+                <form method="post" action="{% url 'website:contact' %}" class="space-y-6">
+                    {% csrf_token %}
+                    
+                    {% if messages %}
+                    <div class="space-y-3">
+                        {% for message in messages %}
+                        <div class="{% if message.tags == 'success' %}bg-green-100 border border-green-400 text-green-700{% else %}bg-red-100 border border-red-400 text-red-700{% endif %} px-4 py-3 rounded-lg">
+                            {{ message }}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="{{ form.name.id_for_label }}" class="block text-sm font-bold text-gray-700 mb-2">
+                                {{ form.name.label }}
+                            </label>
+                            <input type="text" name="name" id="{{ form.name.id_for_label }}" 
+                                   class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none transition-colors duration-300"
+                                   required>
+                            {% if form.name.errors %}
+                            <p class="text-red-500 text-sm mt-1">{{ form.name.errors }}</p>
+                            {% endif %}
+                        </div>
                         
-                        <form method="post" action="{% url 'website:contact' %}">
-                            {% csrf_token %}
-                            
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <label for="{{ form.name.id_for_label }}" class="form-label">{{ form.name.label }}</label>
-                                    {{ form.name }}
-                                    {% if form.name.errors %}
-                                    <div class="text-danger small">{{ form.name.errors }}</div>
-                                    {% endif %}
-                                </div>
-                                
-                                <div class="col-md-6">
-                                    <label for="{{ form.email.id_for_label }}" class="form-label">{{ form.email.label }}</label>
-                                    {{ form.email }}
-                                    {% if form.email.errors %}
-                                    <div class="text-danger small">{{ form.email.errors }}</div>
-                                    {% endif %}
-                                </div>
-                                
-                                <div class="col-md-6">
-                                    <label for="{{ form.phone.id_for_label }}" class="form-label">{{ form.phone.label }}</label>
-                                    {{ form.phone }}
-                                    {% if form.phone.errors %}
-                                    <div class="text-danger small">{{ form.phone.errors }}</div>
-                                    {% endif %}
-                                </div>
-                                
-                                <div class="col-md-6">
-                                    <label for="{{ form.subject.id_for_label }}" class="form-label">{{ form.subject.label }}</label>
-                                    {{ form.subject }}
-                                    {% if form.subject.errors %}
-                                    <div class="text-danger small">{{ form.subject.errors }}</div>
-                                    {% endif %}
-                                </div>
-                                
-                                <div class="col-12">
-                                    <label for="{{ form.message.id_for_label }}" class="form-label">{{ form.message.label }}</label>
-                                    {{ form.message }}
-                                    {% if form.message.errors %}
-                                    <div class="text-danger small">{{ form.message.errors }}</div>
-                                    {% endif %}
-                                </div>
-                                
-                                <div class="col-12">
-                                    <button type="submit" class="btn btn-danger btn-lg px-5">
-                                        <i class="fas fa-paper-plane me-2"></i>{% trans "Envoyer" %}
-                                    </button>
-                                </div>
-                            </div>
-                        </form>
+                        <div>
+                            <label for="{{ form.email.id_for_label }}" class="block text-sm font-bold text-gray-700 mb-2">
+                                {{ form.email.label }}
+                            </label>
+                            <input type="email" name="email" id="{{ form.email.id_for_label }}" 
+                                   class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none transition-colors duration-300"
+                                   required>
+                            {% if form.email.errors %}
+                            <p class="text-red-500 text-sm mt-1">{{ form.email.errors }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="{{ form.phone.id_for_label }}" class="block text-sm font-bold text-gray-700 mb-2">
+                                {{ form.phone.label }}
+                            </label>
+                            <input type="tel" name="phone" id="{{ form.phone.id_for_label }}" 
+                                   class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none transition-colors duration-300">
+                            {% if form.phone.errors %}
+                            <p class="text-red-500 text-sm mt-1">{{ form.phone.errors }}</p>
+                            {% endif %}
+                        </div>
+                        
+                        <div>
+                            <label for="{{ form.subject.id_for_label }}" class="block text-sm font-bold text-gray-700 mb-2">
+                                {{ form.subject.label }}
+                            </label>
+                            <input type="text" name="subject" id="{{ form.subject.id_for_label }}" 
+                                   class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none transition-colors duration-300"
+                                   required>
+                            {% if form.subject.errors %}
+                            <p class="text-red-500 text-sm mt-1">{{ form.subject.errors }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label for="{{ form.message.id_for_label }}" class="block text-sm font-bold text-gray-700 mb-2">
+                            {{ form.message.label }}
+                        </label>
+                        <textarea name="message" id="{{ form.message.id_for_label }}" rows="6" 
+                                  class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none transition-colors duration-300"
+                                  required></textarea>
+                        {% if form.message.errors %}
+                        <p class="text-red-500 text-sm mt-1">{{ form.message.errors }}</p>
+                        {% endif %}
+                    </div>
+                    
+                    <button type="submit" class="w-full bg-cga-gold text-white px-8 py-4 rounded-lg hover:bg-cga-gold-dark transition-all duration-300 font-bold text-lg shadow-xl transform hover:-translate-y-1">
+                        {% trans "Envoyer le message" %} <i class="fas fa-paper-plane ml-2"></i>
+                    </button>
+                </form>
+            </div>
+            
+            <!-- Contact Information -->
+            <div class="space-y-8" data-aos="fade-left">
+                <!-- Office Location -->
+                <div class="bg-gradient-gold rounded-2xl shadow-xl p-8 text-white">
+                    <div class="flex items-start space-x-4">
+                        <div class="w-16 h-16 bg-white bg-opacity-20 rounded-xl flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-map-marker-alt text-3xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold mb-2">{% trans "Notre Bureau" %}</h3>
+                            <p class="text-white text-opacity-90">
+                                Bukavu, République Démocratique du Congo<br>
+                                Avenue Industrielle, Q. Kadutu
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Email -->
+                <div class="bg-white rounded-2xl shadow-xl p-8 border-2 border-cga-gold">
+                    <div class="flex items-start space-x-4">
+                        <div class="w-16 h-16 bg-cga-gold bg-opacity-10 rounded-xl flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-envelope text-cga-gold text-3xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold mb-2 text-cga-dark">{% trans "Email" %}</h3>
+                            <p class="text-gray-600">
+                                <a href="mailto:contact@cga.com" class="hover:text-cga-gold transition-colors duration-300">contact@cga.com</a><br>
+                                <a href="mailto:info@cga.com" class="hover:text-cga-gold transition-colors duration-300">info@cga.com</a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Phone -->
+                <div class="bg-white rounded-2xl shadow-xl p-8 border-2 border-cga-gold">
+                    <div class="flex items-start space-x-4">
+                        <div class="w-16 h-16 bg-cga-gold bg-opacity-10 rounded-xl flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-phone text-cga-gold text-3xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold mb-2 text-cga-dark">{% trans "Téléphone" %}</h3>
+                            <p class="text-gray-600">
+                                <a href="tel:+243999999999" class="hover:text-cga-gold transition-colors duration-300">+243 (0) 999 999 999</a><br>
+                                <a href="tel:+243888888888" class="hover:text-cga-gold transition-colors duration-300">+243 (0) 888 888 888</a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Working Hours -->
+                <div class="bg-white rounded-2xl shadow-xl p-8 border-2 border-cga-gold">
+                    <div class="flex items-start space-x-4">
+                        <div class="w-16 h-16 bg-cga-gold bg-opacity-10 rounded-xl flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-clock text-cga-gold text-3xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold mb-2 text-cga-dark">{% trans "Heures d'Ouverture" %}</h3>
+                            <p class="text-gray-600">
+                                {% trans "Lundi - Vendredi" %}: 8:00 - 17:00<br>
+                                {% trans "Samedi" %}: 9:00 - 13:00<br>
+                                {% trans "Dimanche" %}: {% trans "Fermé" %}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Social Media -->
+                <div class="bg-cga-dark rounded-2xl shadow-xl p-8 text-white">
+                    <h3 class="text-xl font-bold mb-4">{% trans "Suivez-nous" %}</h3>
+                    <div class="flex space-x-4">
+                        <a href="#" class="w-12 h-12 bg-white bg-opacity-10 rounded-lg flex items-center justify-center hover:bg-cga-gold transition-all duration-300 transform hover:scale-110">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="w-12 h-12 bg-white bg-opacity-10 rounded-lg flex items-center justify-center hover:bg-cga-gold transition-all duration-300 transform hover:scale-110">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="w-12 h-12 bg-white bg-opacity-10 rounded-lg flex items-center justify-center hover:bg-cga-gold transition-all duration-300 transform hover:scale-110">
+                            <i class="fab fa-linkedin-in"></i>
+                        </a>
+                        <a href="#" class="w-12 h-12 bg-white bg-opacity-10 rounded-lg flex items-center justify-center hover:bg-cga-gold transition-all duration-300 transform hover:scale-110">
+                            <i class="fab fa-instagram"></i>
+                        </a>
                     </div>
                 </div>
             </div>
-            
-            <!-- Contact Info -->
-            <div class="col-lg-5">
-                <div class="card border-0 shadow-lg h-100">
-                    <div class="card-body p-5">
-                        <h3 class="mb-4">{% trans "Informations de Contact" %}</h3>
-                        
-                        <div class="mb-4 d-flex">
-                            <div class="flex-shrink-0">
-                                <div class="p-3 bg-danger text-white rounded">
-                                    <i class="fas fa-map-marker-alt fa-lg"></i>
-                                </div>
-                            </div>
-                            <div class="flex-grow-1 ms-3">
-                                <h5>{% trans "Adresse" %}</h5>
-                                <p class="text-muted mb-0">Bukavu<br>République Démocratique du Congo</p>
-                            </div>
-                        </div>
-                        
-                        <div class="mb-4 d-flex">
-                            <div class="flex-shrink-0">
-                                <div class="p-3 bg-danger text-white rounded">
-                                    <i class="fas fa-envelope fa-lg"></i>
-                                </div>
-                            </div>
-                            <div class="flex-grow-1 ms-3">
-                                <h5>Email</h5>
-                                <p class="text-muted mb-0">contact@cga.cd<br>info@cga.cd</p>
-                            </div>
-                        </div>
-                        
-                        <div class="mb-4 d-flex">
-                            <div class="flex-shrink-0">
-                                <div class="p-3 bg-danger text-white rounded">
-                                    <i class="fas fa-phone fa-lg"></i>
-                                </div>
-                            </div>
-                            <div class="flex-grow-1 ms-3">
-                                <h5>{% trans "Téléphone" %}</h5>
-                                <p class="text-muted mb-0">+243 XXX XXX XXX<br>+243 XXX XXX XXX</p>
-                            </div>
-                        </div>
-                        
-                        <div class="d-flex">
-                            <div class="flex-shrink-0">
-                                <div class="p-3 bg-danger text-white rounded">
-                                    <i class="fas fa-clock fa-lg"></i>
-                                </div>
-                            </div>
-                            <div class="flex-grow-1 ms-3">
-                                <h5>{% trans "Horaires" %}</h5>
-                                <p class="text-muted mb-0">{% trans "Lun - Ven: 8h00 - 17h00" %}<br>{% trans "Sam: 9h00 - 13h00" %}</p>
-                            </div>
-                        </div>
+        </div>
+    </div>
+</section>
+
+<!-- Map Section (Optional) -->
+<section class="py-20 bg-gray-50">
+    <div class="container mx-auto px-4">
+        <div class="max-w-6xl mx-auto">
+            <div class="bg-white rounded-2xl shadow-xl overflow-hidden" data-aos="fade-up">
+                <div class="aspect-w-16 aspect-h-9">
+                    <!-- Replace with actual Google Maps embed -->
+                    <iframe 
+                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d255041.99706493457!2d28.82827!3d-2.50894!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x19c2971cf47fca43%3A0x2e9787b0e0b4e251!2sBukavu%2C%20Democratic%20Republic%20of%20the%20Congo!5e0!3m2!1sen!2s!4v1234567890!5m2!1sen!2s" 
+                        width="100%" 
+                        height="450" 
+                        style="border:0;" 
+                        allowfullscreen="" 
+                        loading="lazy" 
+                        referrerpolicy="no-referrer-when-downgrade"
+                        class="w-full">
+                    </iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FAQ Section -->
+<section class="py-20 bg-white">
+    <div class="container mx-auto px-4">
+        <div class="max-w-4xl mx-auto">
+            <div class="text-center mb-16" data-aos="fade-up">
+                <h2 class="text-4xl lg:text-5xl font-black mb-6">
+                    {% trans "Questions" %} <span class="gradient-text">{% trans "Fréquentes" %}</span>
+                </h2>
+            </div>
+
+            <div class="space-y-4">
+                <div class="bg-white border-2 border-gray-200 rounded-xl overflow-hidden" data-aos="fade-up">
+                    <button class="w-full px-8 py-6 text-left flex items-center justify-between hover:bg-gray-50 transition-colors duration-300">
+                        <span class="font-bold text-lg">{% trans "Quels sont vos délais de livraison?" %}</span>
+                        <i class="fas fa-chevron-down text-cga-gold"></i>
+                    </button>
+                    <div class="px-8 py-6 bg-gray-50 border-t-2 border-gray-200">
+                        <p class="text-gray-600">{% trans "Les délais varient selon la complexité du projet. En général, un projet web prend 4-8 semaines, une application mobile 8-12 semaines." %}</p>
+                    </div>
+                </div>
+
+                <div class="bg-white border-2 border-gray-200 rounded-xl overflow-hidden" data-aos="fade-up" data-aos-delay="100">
+                    <button class="w-full px-8 py-6 text-left flex items-center justify-between hover:bg-gray-50 transition-colors duration-300">
+                        <span class="font-bold text-lg">{% trans "Offrez-vous un support après livraison?" %}</span>
+                        <i class="fas fa-chevron-down text-cga-gold"></i>
+                    </button>
+                    <div class="px-8 py-6 bg-gray-50 border-t-2 border-gray-200">
+                        <p class="text-gray-600">{% trans "Oui, nous offrons un support continu avec différents plans de maintenance adaptés à vos besoins." %}</p>
+                    </div>
+                </div>
+
+                <div class="bg-white border-2 border-gray-200 rounded-xl overflow-hidden" data-aos="fade-up" data-aos-delay="200">
+                    <button class="w-full px-8 py-6 text-left flex items-center justify-between hover:bg-gray-50 transition-colors duration-300">
+                        <span class="font-bold text-lg">{% trans "Quels sont vos tarifs?" %}</span>
+                        <i class="fas fa-chevron-down text-cga-gold"></i>
+                    </button>
+                    <div class="px-8 py-6 bg-gray-50 border-t-2 border-gray-200">
+                        <p class="text-gray-600">{% trans "Nos tarifs sont personnalisés selon vos besoins spécifiques. Contactez-nous pour un devis gratuit." %}</p>
                     </div>
                 </div>
             </div>

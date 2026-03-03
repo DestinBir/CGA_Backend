@@ -4,214 +4,281 @@
 
 {% block website_content %}
 
-<!-- Page Header -->
-<section class="hero-section" style="padding: 60px 0;">
-    <div class="container text-center">
-        <h1 class="hero-title mb-3">
-            {% if LANGUAGE_CODE == 'fr' %}
-                Intelligence Artificielle & <span class="text-danger">Data Science</span>
-            {% else %}
-                Artificial Intelligence & <span class="text-danger">Data Science</span>
-            {% endif %}
-        </h1>
-        <p class="hero-subtitle">
-            {% if LANGUAGE_CODE == 'fr' %}
-                Exploitez la puissance de l'IA pour transformer votre entreprise
-            {% else %}
-                Harness the power of AI to transform your business
-            {% endif %}
-        </p>
+<!-- Hero Section -->
+<section class="gradient-bg pt-32 pb-20 relative overflow-hidden">
+    <div class="absolute inset-0">
+        <div class="absolute top-20 right-20 w-96 h-96 bg-cga-gold opacity-10 rounded-full blur-3xl animate-pulse"></div>
+        <div class="absolute bottom-20 left-20 w-96 h-96 bg-white opacity-5 rounded-full blur-3xl animate-pulse" style="animation-delay: 1s;"></div>
+    </div>
+    
+    <div class="container mx-auto px-4 relative z-10">
+        <div class="max-w-4xl mx-auto text-center text-white">
+            <div class="inline-block p-4 bg-cga-gold bg-opacity-10 rounded-2xl mb-6" data-aos="zoom-in">
+                <i class="fas fa-brain text-6xl text-cga-gold"></i>
+            </div>
+            <h1 class="text-5xl lg:text-6xl font-black mb-6" data-aos="fade-up">
+                {% if LANGUAGE_CODE == 'fr' %}
+                    Intelligence <span class="gradient-text">Artificielle</span>
+                {% else %}
+                    Artificial <span class="gradient-text">Intelligence</span>
+                {% endif %}
+            </h1>
+            <p class="text-xl lg:text-2xl text-gray-300 max-w-3xl mx-auto" data-aos="fade-up" data-aos-delay="100">
+                {% if LANGUAGE_CODE == 'fr' %}
+                    Exploitez la puissance de l'IA pour transformer votre entreprise et automatiser vos processus
+                {% else %}
+                    Harness the power of AI to transform your business and automate your processes
+                {% endif %}
+            </p>
+        </div>
     </div>
 </section>
 
 <!-- AI Services Section -->
-<section class="section-padding">
-    <div class="container">
-        <div class="row g-5">
-            <div class="col-lg-6">
-                <div class="card border-0 shadow-lg h-100">
-                    <div class="card-body p-5">
-                        <div class="mb-4">
-                            <i class="fas fa-eye fa-4x text-danger"></i>
-                        </div>
-                        <h3 class="mb-3">
-                            {% if LANGUAGE_CODE == 'fr' %}
-                                Vision par Ordinateur
-                            {% else %}
-                                Computer Vision
-                            {% endif %}
-                        </h3>
-                        <ul class="list-unstyled">
-                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>
-                                {% if LANGUAGE_CODE == 'fr' %}
-                                    Analyse d'images et de vidéos
-                                {% else %}
-                                    Image and video analysis
-                                {% endif %}
-                            </li>
-                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>
-                                {% if LANGUAGE_CODE == 'fr' %}
-                                    Détection automatisée d'objets
-                                {% else %}
-                                    Automated object detection
-                                {% endif %}
-                            </li>
-                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>
-                                {% if LANGUAGE_CODE == 'fr' %}
-                                    Reconnaissance faciale
-                                {% else %}
-                                    Facial recognition
-                                {% endif %}
-                            </li>
-                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>
-                                {% if LANGUAGE_CODE == 'fr' %}
-                                    Contrôle qualité industriel
-                                {% else %}
-                                    Industrial quality control
-                                {% endif %}
-                            </li>
-                        </ul>
+<section class="py-20 bg-white">
+    <div class="container mx-auto px-4">
+        <div class="text-center mb-16" data-aos="fade-up">
+            <h2 class="text-4xl lg:text-5xl font-black mb-6">
+                {% trans "Nos Solutions" %} <span class="gradient-text">IA</span>
+            </h2>
+            <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                {% trans "Des solutions d'intelligence artificielle adaptées à vos besoins spécifiques" %}
+            </p>
+        </div>
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <!-- Computer Vision -->
+            <div class="bg-white rounded-2xl shadow-xl p-8 hover-lift border-2 border-gray-100" data-aos="fade-up">
+                <div class="w-20 h-20 bg-gradient-gold rounded-2xl flex items-center justify-center mb-6 text-white shadow-xl">
+                    <i class="fas fa-eye text-3xl"></i>
+                </div>
+                <h3 class="text-2xl font-black mb-4 text-cga-dark">
+                    {% if LANGUAGE_CODE == 'fr' %}Vision par Ordinateur{% else %}Computer Vision{% endif %}
+                </h3>
+                <ul class="space-y-3 text-gray-600">
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-cga-gold mt-1 mr-3"></i>
+                        <span>{% if LANGUAGE_CODE == 'fr' %}Analyse d'images et de vidéos{% else %}Image and video analysis{% endif %}</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-cga-gold mt-1 mr-3"></i>
+                        <span>{% if LANGUAGE_CODE == 'fr' %}Détection automatisée d'objets{% else %}Automated object detection{% endif %}</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-cga-gold mt-1 mr-3"></i>
+                        <span>{% if LANGUAGE_CODE == 'fr' %}Reconnaissance faciale{% else %}Facial recognition{% endif %}</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-cga-gold mt-1 mr-3"></i>
+                        <span>{% if LANGUAGE_CODE == 'fr' %}Contrôle qualité industriel{% else %}Industrial quality control{% endif %}</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Natural Language Processing -->
+            <div class="bg-white rounded-2xl shadow-xl p-8 hover-lift border-2 border-gray-100" data-aos="fade-up" data-aos-delay="100">
+                <div class="w-20 h-20 bg-gradient-gold rounded-2xl flex items-center justify-center mb-6 text-white shadow-xl">
+                    <i class="fas fa-comments text-3xl"></i>
+                </div>
+                <h3 class="text-2xl font-black mb-4 text-cga-dark">
+                    {% if LANGUAGE_CODE == 'fr' %}Traitement du Langage{% else %}Natural Language Processing{% endif %}
+                </h3>
+                <ul class="space-y-3 text-gray-600">
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-cga-gold mt-1 mr-3"></i>
+                        <span>{% if LANGUAGE_CODE == 'fr' %}Chatbots intelligents{% else %}Intelligent chatbots{% endif %}</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-cga-gold mt-1 mr-3"></i>
+                        <span>{% if LANGUAGE_CODE == 'fr' %}Analyse de sentiment{% else %}Sentiment analysis{% endif %}</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-cga-gold mt-1 mr-3"></i>
+                        <span>{% if LANGUAGE_CODE == 'fr' %}Traduction automatique{% else %}Automatic translation{% endif %}</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-cga-gold mt-1 mr-3"></i>
+                        <span>{% if LANGUAGE_CODE == 'fr' %}Résumé automatique de textes{% else %}Automatic text summarization{% endif %}</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Machine Learning -->
+            <div class="bg-white rounded-2xl shadow-xl p-8 hover-lift border-2 border-gray-100" data-aos="fade-up" data-aos-delay="200">
+                <div class="w-20 h-20 bg-gradient-gold rounded-2xl flex items-center justify-center mb-6 text-white shadow-xl">
+                    <i class="fas fa-chart-line text-3xl"></i>
+                </div>
+                <h3 class="text-2xl font-black mb-4 text-cga-dark">
+                    {% if LANGUAGE_CODE == 'fr' %}Machine Learning{% else %}Machine Learning{% endif %}
+                </h3>
+                <ul class="space-y-3 text-gray-600">
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-cga-gold mt-1 mr-3"></i>
+                        <span>{% if LANGUAGE_CODE == 'fr' %}Modèles prédictifs{% else %}Predictive models{% endif %}</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-cga-gold mt-1 mr-3"></i>
+                        <span>{% if LANGUAGE_CODE == 'fr' %}Systèmes de recommandation{% else %}Recommendation systems{% endif %}</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-cga-gold mt-1 mr-3"></i>
+                        <span>{% if LANGUAGE_CODE == 'fr' %}Détection d'anomalies{% else %}Anomaly detection{% endif %}</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-cga-gold mt-1 mr-3"></i>
+                        <span>{% if LANGUAGE_CODE == 'fr' %}Classification automatique{% else %}Automatic classification{% endif %}</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Data Analytics -->
+            <div class="bg-white rounded-2xl shadow-xl p-8 hover-lift border-2 border-gray-100" data-aos="fade-up" data-aos-delay="300">
+                <div class="w-20 h-20 bg-gradient-gold rounded-2xl flex items-center justify-center mb-6 text-white shadow-xl">
+                    <i class="fas fa-database text-3xl"></i>
+                </div>
+                <h3 class="text-2xl font-black mb-4 text-cga-dark">
+                    {% if LANGUAGE_CODE == 'fr' %}Analyse de Données{% else %}Data Analytics{% endif %}
+                </h3>
+                <ul class="space-y-3 text-gray-600">
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-cga-gold mt-1 mr-3"></i>
+                        <span>{% if LANGUAGE_CODE == 'fr' %}Visualisation de données{% else %}Data visualization{% endif %}</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-cga-gold mt-1 mr-3"></i>
+                        <span>{% if LANGUAGE_CODE == 'fr' %}Tableaux de bord interactifs{% else %}Interactive dashboards{% endif %}</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-cga-gold mt-1 mr-3"></i>
+                        <span>{% if LANGUAGE_CODE == 'fr' %}Business Intelligence{% else %}Business Intelligence{% endif %}</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-cga-gold mt-1 mr-3"></i>
+                        <span>{% if LANGUAGE_CODE == 'fr' %}Rapports automatisés{% else %}Automated reports{% endif %}</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- RPA -->
+            <div class="bg-white rounded-2xl shadow-xl p-8 hover-lift border-2 border-gray-100" data-aos="fade-up" data-aos-delay="400">
+                <div class="w-20 h-20 bg-gradient-gold rounded-2xl flex items-center justify-center mb-6 text-white shadow-xl">
+                    <i class="fas fa-robot text-3xl"></i>
+                </div>
+                <h3 class="text-2xl font-black mb-4 text-cga-dark">
+                    {% if LANGUAGE_CODE == 'fr' %}Automatisation RPA{% else %}RPA Automation{% endif %}
+                </h3>
+                <ul class="space-y-3 text-gray-600">
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-cga-gold mt-1 mr-3"></i>
+                        <span>{% if LANGUAGE_CODE == 'fr' %}Automatisation de processus{% else %}Process automation{% endif %}</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-cga-gold mt-1 mr-3"></i>
+                        <span>{% if LANGUAGE_CODE == 'fr' %}Flux de travail intelligents{% else %}Intelligent workflows{% endif %}</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-cga-gold mt-1 mr-3"></i>
+                        <span>{% if LANGUAGE_CODE == 'fr' %}Intégration système{% else %}System integration{% endif %}</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-cga-gold mt-1 mr-3"></i>
+                        <span>{% if LANGUAGE_CODE == 'fr' %}Réduction des coûts{% else %}Cost reduction{% endif %}</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Custom AI Solutions -->
+            <div class="bg-white rounded-2xl shadow-xl p-8 hover-lift border-2 border-gray-100" data-aos="fade-up" data-aos-delay="500">
+                <div class="w-20 h-20 bg-gradient-gold rounded-2xl flex items-center justify-center mb-6 text-white shadow-xl">
+                    <i class="fas fa-cogs text-3xl"></i>
+                </div>
+                <h3 class="text-2xl font-black mb-4 text-cga-dark">
+                    {% if LANGUAGE_CODE == 'fr' %}Solutions Sur Mesure{% else %}Custom Solutions{% endif %}
+                </h3>
+                <ul class="space-y-3 text-gray-600">
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-cga-gold mt-1 mr-3"></i>
+                        <span>{% if LANGUAGE_CODE == 'fr' %}IA adaptée à vos besoins{% else %}AI tailored to your needs{% endif %}</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-cga-gold mt-1 mr-3"></i>
+                        <span>{% if LANGUAGE_CODE == 'fr' %}Formation interne{% else %}Internal training{% endif %}</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-cga-gold mt-1 mr-3"></i>
+                        <span>{% if LANGUAGE_CODE == 'fr' %}Support continu{% else %}Continuous support{% endif %}</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-cga-gold mt-1 mr-3"></i>
+                        <span>{% if LANGUAGE_CODE == 'fr' %}Évolution progressive{% else %}Progressive evolution{% endif %}</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Use Cases Section -->
+<section class="py-20 bg-gray-50">
+    <div class="container mx-auto px-4">
+        <div class="text-center mb-16" data-aos="fade-up">
+            <h2 class="text-4xl lg:text-5xl font-black mb-6">
+                {% trans "Cas d'" %}<span class="gradient-text">{% trans "Usage" %}</span>
+            </h2>
+            <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                {% trans "L'IA au service de différents secteurs d'activité" %}
+            </p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+            <!-- Retail -->
+            <div class="bg-white rounded-2xl shadow-lg p-8" data-aos="fade-up">
+                <div class="flex items-start space-x-4">
+                    <div class="w-16 h-16 bg-cga-gold bg-opacity-10 rounded-xl flex items-center justify-center flex-shrink-0">
+                        <i class="fas fa-shopping-cart text-cga-gold text-2xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-black mb-3 text-cga-dark">{% trans "Commerce de Détail" %}</h3>
+                        <p class="text-gray-600">{% trans "Prédiction de la demande, recommandations personnalisées, optimisation des stocks et détection de fraude." %}</p>
                     </div>
                 </div>
             </div>
-            
-            <div class="col-lg-6">
-                <div class="card border-0 shadow-lg h-100">
-                    <div class="card-body p-5">
-                        <div class="mb-4">
-                            <i class="fas fa-chart-line fa-4x text-danger"></i>
-                        </div>
-                        <h3 class="mb-3">
-                            {% if LANGUAGE_CODE == 'fr' %}
-                                Machine Learning Prédictif
-                            {% else %}
-                                Predictive Machine Learning
-                            {% endif %}
-                        </h3>
-                        <ul class="list-unstyled">
-                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>
-                                {% if LANGUAGE_CODE == 'fr' %}
-                                    Prévision de ventes
-                                {% else %}
-                                    Sales forecasting
-                                {% endif %}
-                            </li>
-                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>
-                                {% if LANGUAGE_CODE == 'fr' %}
-                                    Analyse prédictive de risques
-                                {% else %}
-                                    Predictive risk analysis
-                                {% endif %}
-                            </li>
-                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>
-                                {% if LANGUAGE_CODE == 'fr' %}
-                                    Optimisation des processus
-                                {% else %}
-                                    Process optimization
-                                {% endif %}
-                            </li>
-                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>
-                                {% if LANGUAGE_CODE == 'fr' %}
-                                    Recommandations intelligentes
-                                {% else %}
-                                    Intelligent recommendations
-                                {% endif %}
-                            </li>
-                        </ul>
+
+            <!-- Healthcare -->
+            <div class="bg-white rounded-2xl shadow-lg p-8" data-aos="fade-up" data-aos-delay="100">
+                <div class="flex items-start space-x-4">
+                    <div class="w-16 h-16 bg-cga-gold bg-opacity-10 rounded-xl flex items-center justify-center flex-shrink-0">
+                        <i class="fas fa-heartbeat text-cga-gold text-2xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-black mb-3 text-cga-dark">{% trans "Santé" %}</h3>
+                        <p class="text-gray-600">{% trans "Diagnostic assisté par IA, analyse d'imagerie médicale, prédiction de maladies et gestion de dossiers." %}</p>
                     </div>
                 </div>
             </div>
-            
-            <div class="col-lg-6">
-                <div class="card border-0 shadow-lg h-100">
-                    <div class="card-body p-5">
-                        <div class="mb-4">
-                            <i class="fas fa-robot fa-4x text-danger"></i>
-                        </div>
-                        <h3 class="mb-3">
-                            {% if LANGUAGE_CODE == 'fr' %}
-                                Automatisation Intelligente
-                            {% else %}
-                                Intelligent Automation
-                            {% endif %}
-                        </h3>
-                        <ul class="list-unstyled">
-                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>
-                                {% if LANGUAGE_CODE == 'fr' %}
-                                    Chatbots & assistants virtuels
-                                {% else %}
-                                    Chatbots & virtual assistants
-                                {% endif %}
-                            </li>
-                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>
-                                {% if LANGUAGE_CODE == 'fr' %}
-                                    Traitement automatique de documents
-                                {% else %}
-                                    Automatic document processing
-                                {% endif %}
-                            </li>
-                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>
-                                {% if LANGUAGE_CODE == 'fr' %}
-                                    Automatisation de workflows
-                                {% else %}
-                                    Workflow automation
-                                {% endif %}
-                            </li>
-                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>
-                                {% if LANGUAGE_CODE == 'fr' %}
-                                    Analyse de sentiment
-                                {% else %}
-                                    Sentiment analysis
-                                {% endif %}
-                            </li>
-                        </ul>
+
+            <!-- Finance -->
+            <div class="bg-white rounded-2xl shadow-lg p-8" data-aos="fade-up" data-aos-delay="200">
+                <div class="flex items-start space-x-4">
+                    <div class="w-16 h-16 bg-cga-gold bg-opacity-10 rounded-xl flex items-center justify-center flex-shrink-0">
+                        <i class="fas fa-dollar-sign text-cga-gold text-2xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-black mb-3 text-cga-dark">{% trans "Finance" %}</h3>
+                        <p class="text-gray-600">{% trans "Détection de fraude, scoring de crédit, trading algorithmique et analyse de risques." %}</p>
                     </div>
                 </div>
             </div>
-            
-            <div class="col-lg-6">
-                <div class="card border-0 shadow-lg h-100">
-                    <div class="card-body p-5">
-                        <div class="mb-4">
-                            <i class="fas fa-flask fa-4x text-danger"></i>
-                        </div>
-                        <h3 class="mb-3">
-                            {% if LANGUAGE_CODE == 'fr' %}
-                                Recherche & Innovation
-                            {% else %}
-                                Research & Innovation
-                            {% endif %}
-                        </h3>
-                        <ul class="list-unstyled">
-                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>
-                                {% if LANGUAGE_CODE == 'fr' %}
-                                    IA pour la santé
-                                {% else %}
-                                    AI for healthcare
-                                {% endif %}
-                            </li>
-                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>
-                                {% if LANGUAGE_CODE == 'fr' %}
-                                    Systèmes de gestion intelligents
-                                {% else %}
-                                    Intelligent management systems
-                                {% endif %}
-                            </li>
-                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>
-                                {% if LANGUAGE_CODE == 'fr' %}
-                                    Solutions sur mesure
-                                {% else %}
-                                    Custom solutions
-                                {% endif %}
-                            </li>
-                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>
-                                {% if LANGUAGE_CODE == 'fr' %}
-                                    Consulting en IA
-                                {% else %}
-                                    AI consulting
-                                {% endif %}
-                            </li>
-                        </ul>
+
+            <!-- Manufacturing -->
+            <div class="bg-white rounded-2xl shadow-lg p-8" data-aos="fade-up" data-aos-delay="300">
+                <div class="flex items-start space-x-4">
+                    <div class="w-16 h-16 bg-cga-gold bg-opacity-10 rounded-xl flex items-center justify-center flex-shrink-0">
+                        <i class="fas fa-industry text-cga-gold text-2xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-black mb-3 text-cga-dark">{% trans "Industrie" %}</h3>
+                        <p class="text-gray-600">{% trans "Maintenance prédictive, contrôle qualité automatisé, optimisation de production et robotique." %}</p>
                     </div>
                 </div>
             </div>
@@ -219,24 +286,61 @@
     </div>
 </section>
 
+<!-- Technologies Section -->
+<section class="py-20 bg-white">
+    <div class="container mx-auto px-4">
+        <div class="text-center mb-16" data-aos="fade-up">
+            <h2 class="text-4xl lg:text-5xl font-black mb-6">
+                {% trans "Technologies & " %}<span class="gradient-text">{% trans "Frameworks" %}</span>
+            </h2>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-8 max-w-6xl mx-auto">
+            <div class="flex items-center justify-center p-6 bg-white rounded-xl shadow-lg hover-lift" data-aos="zoom-in">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/0/05/Scikit_learn_logo_small.svg" alt="Scikit-learn" class="h-12 object-contain">
+            </div>
+            <div class="flex items-center justify-center p-6 bg-white rounded-xl shadow-lg hover-lift" data-aos="zoom-in" data-aos-delay="50">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/2/2d/Tensorflow_logo.svg" alt="TensorFlow" class="h-12 object-contain">
+            </div>
+            <div class="flex items-center justify-center p-6 bg-white rounded-xl shadow-lg hover-lift" data-aos="zoom-in" data-aos-delay="100">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/1/10/PyTorch_logo_icon.svg" alt="PyTorch" class="h-12 object-contain">
+            </div>
+            <div class="flex items-center justify-center p-6 bg-white rounded-xl shadow-lg hover-lift" data-aos="zoom-in" data-aos-delay="150">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/3/32/OpenCV_Logo_with_text_svg_version.svg" alt="OpenCV" class="h-12 object-contain">
+            </div>
+            <div class="flex items-center justify-center p-6 bg-white rounded-xl shadow-lg hover-lift" data-aos="zoom-in" data-aos-delay="200">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/e/ed/Pandas_logo.svg" alt="Pandas" class="h-12 object-contain">
+            </div>
+            <div class="flex items-center justify-center p-6 bg-white rounded-xl shadow-lg hover-lift" data-aos="zoom-in" data-aos-delay="250">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/3/31/NumPy_logo_2020.svg" alt="NumPy" class="h-12 object-contain">
+            </div>
+        </div>
+    </div>
+</section>
+
 <!-- CTA Section -->
-<section class="section-padding bg-dark text-white">
-    <div class="container text-center">
-        <h2 class="mb-4">
-            {% if LANGUAGE_CODE == 'fr' %}
-                Prêt à intégrer l'IA dans votre entreprise?
-            {% else %}
-                Ready to integrate AI into your business?
-            {% endif %}
-        </h2>
-        <p class="lead mb-4">
-            {% if LANGUAGE_CODE == 'fr' %}
-                Contactez nos experts pour discuter de vos besoins en IA
-            {% else %}
-                Contact our experts to discuss your AI needs
-            {% endif %}
-        </p>
-        <a href="{% url 'website:contact' %}" class="btn btn-danger btn-lg">{% trans "Contactez-nous" %}</a>
+<section class="py-20 gradient-bg relative overflow-hidden">
+    <div class="absolute inset-0">
+        <div class="absolute top-0 right-0 w-96 h-96 bg-cga-gold opacity-10 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-0 left-0 w-96 h-96 bg-white opacity-5 rounded-full blur-3xl"></div>
+    </div>
+    <div class="container mx-auto px-4 relative z-10">
+        <div class="max-w-4xl mx-auto text-center text-white" data-aos="zoom-in">
+            <h2 class="text-4xl lg:text-5xl font-black mb-6">
+                {% trans "Prêt à adopter l'IA?" %}
+            </h2>
+            <p class="text-xl text-gray-300 mb-8">
+                {% trans "Discutons de comment l'intelligence artificielle peut transformer votre entreprise" %}
+            </p>
+            <div class="flex flex-wrap gap-4 justify-center">
+                <a href="{% url 'website:contact' %}" class="bg-cga-gold text-white px-10 py-5 rounded-lg hover:bg-cga-gold-dark transition-all duration-300 font-bold text-lg shadow-2xl transform hover:-translate-y-1">
+                    {% trans "Demander une consultation" %} <i class="fas fa-calendar-alt ml-2"></i>
+                </a>
+                <a href="{% url 'website:services' %}" class="bg-white text-cga-dark px-10 py-5 rounded-lg hover:bg-gray-100 transition-all duration-300 font-bold text-lg shadow-2xl transform hover:-translate-y-1">
+                    {% trans "Voir tous nos services" %}
+                </a>
+            </div>
+        </div>
     </div>
 </section>
 
