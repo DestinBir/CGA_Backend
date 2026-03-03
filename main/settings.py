@@ -20,20 +20,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     
-    # Third party
-    'rest_framework',
-    'django_filters',
-    'corsheaders',
-    'drf_spectacular',
-    
-    # Old apps (API)
-    'contact',
-    'portfolio',
-    'orders',
-    'blog',
-    'shop',
-    
-    # New apps (Full-stack)
+    # CGA apps (Full-stack)
     'accounts',
     'website',
     'services',
@@ -45,7 +32,6 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
-    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.locale.LocaleMiddleware',  # i18n support
@@ -54,24 +40,6 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-]
-
-REST_FRAMEWORK = {
-    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
-    'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
-    'PAGE_SIZE': 10,
-    'DEFAULT_FILTER_BACKENDS': ['django_filters.rest_framework.DjangoFilterBackend'],
-}
-
-SPECTACULAR_SETTINGS = {
-    'TITLE': 'CGA API',
-    'DESCRIPTION': 'API pour le site de CGA',
-    'VERSION': '1.0.0',
-    'SERVE_INCLUDE_SCHEMA': False,
-}
-
-CORS_ALLOWED_ORIGINS = [
-    "http://localhost:3000",  
 ]
 
 ROOT_URLCONF = 'main.urls'
@@ -166,6 +134,9 @@ MEDIA_ROOT = BASE_DIR / 'media'
 
 # Default primary key field type
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# Custom User Model
+AUTH_USER_MODEL = 'accounts.User'
 
 # Login URLs
 LOGIN_URL = '/accounts/login/'
