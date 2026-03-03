@@ -1,0 +1,234 @@
+{% extends 'dashboard_base.html' %}
+{% load static %}
+{% load i18n %}
+
+{% block dashboard_content %}
+<div class="mb-4">
+    <h2><i class="fas fa-brain"></i> {% trans "Intelligence Artificielle & Analytics" %}</h2>
+    <p class="text-muted">{% trans "Tableau de bord des alertes IA et des analyses prédictives" %}</p>
+</div>
+
+<!-- Cartes de statistiques IA -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-3 col-md-6">
+        <div class="card bg-danger text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-white-50 mb-1">{% trans "Alertes Critiques" %}</h6>
+                        <h3 class="mb-0">{{ critical_alerts|default:0 }}</h3>
+                    </div>
+                    <div class="display-4 opacity-50">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-white-50 mb-1">{% trans "Alertes Moyennes" %}</h6>
+                        <h3 class="mb-0">{{ medium_alerts|default:0 }}</h3>
+                    </div>
+                    <div class="display-4 opacity-50">
+                        <i class="fas fa-exclamation-circle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-white-50 mb-1">{% trans "Analyses en Cours" %}</h6>
+                        <h3 class="mb-0">{{ ongoing_analyses|default:0 }}</h3>
+                    </div>
+                    <div class="display-4 opacity-50">
+                        <i class="fas fa-sync-alt"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-white-50 mb-1">{% trans "Précision Modèle" %}</h6>
+                        <h3 class="mb-0">{{ model_accuracy|default:85 }}%</h3>
+                    </div>
+                    <div class="display-4 opacity-50">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Alertes de Risque -->
+<div class="card mb-4">
+    <div class="card-header bg-dark text-white">
+        <h5 class="mb-0"><i class="fas fa-shield-alt"></i> {% trans "Alertes de Risque" %}</h5>
+    </div>
+    <div class="card-body">
+        {% if risk_alerts %}
+        <div class="list-group">
+            {% for alert in risk_alerts %}
+            <div class="list-group-item">
+                <div class="d-flex w-100 justify-content-between align-items-start">
+                    <div class="flex-grow-1">
+                        <div class="d-flex align-items-center mb-2">
+                            {% if alert.risk_level == 'high' %}
+                                <i class="fas fa-exclamation-circle text-danger fa-2x me-3"></i>
+                            {% elif alert.risk_level == 'medium' %}
+                                <i class="fas fa-exclamation-triangle text-warning fa-2x me-3"></i>
+                            {% else %}
+                                <i class="fas fa-info-circle text-info fa-2x me-3"></i>
+                            {% endif %}
+                            <div>
+                                <h5 class="mb-1">{{ alert.title }}</h5>
+                                <small class="text-muted">{% trans "Détecté le" %} {{ alert.created_at|date:"d/m/Y H:i" }}</small>
+                            </div>
+                        </div>
+                        <p class="mb-2">{{ alert.description }}</p>
+                        <div class="d-flex align-items-center">
+                            <span class="badge bg-secondary me-2">{% trans "Score de risque" %}: {{ alert.risk_score }}</span>
+                            {% if alert.project %}
+                                <span class="badge bg-primary me-2">
+                                    <i class="fas fa-project-diagram"></i> {{ alert.project.name }}
+                                </span>
+                            {% endif %}
+                            {% if alert.client %}
+                                <span class="badge bg-info me-2">
+                                    <i class="fas fa-user"></i> {{ alert.client.name }}
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="ms-3">
+                        {% if alert.is_resolved %}
+                            <span class="badge bg-success"><i class="fas fa-check"></i> {% trans "Résolu" %}</span>
+                        {% else %}
+                            <button class="btn btn-sm btn-outline-success" onclick="resolveAlert({{ alert.pk }})">
+                                <i class="fas fa-check"></i> {% trans "Résoudre" %}
+                            </button>
+                        {% endif %}
+                    </div>
+                </div>
+                {% if alert.recommended_action %}
+                <div class="mt-3 p-3 bg-light rounded">
+                    <strong>{% trans "Action recommandée:" %}</strong>
+                    <p class="mb-0">{{ alert.recommended_action }}</p>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+            <h5 class="text-muted">{% trans "Aucune alerte active" %}</h5>
+            <p class="text-muted">{% trans "Tous les systèmes fonctionnent normalement" %}</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Analyses Prédictives -->
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-chart-line"></i> {% trans "Prévisions de Revenus" %}</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="revenuesPredictionChart" height="200"></canvas>
+                <div class="text-center mt-3">
+                    <p class="text-muted mb-0">{% trans "Prévisions basées sur l'historique des 12 derniers mois" %}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0"><i class="fas fa-project-diagram"></i> {% trans "Analyse des Projets" %}</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="projectsAnalysisChart" height="200"></canvas>
+                <div class="text-center mt-3">
+                    <p class="text-muted mb-0">{% trans "Probabilité de succès par projet" %}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recommandations IA -->
+<div class="card mt-4">
+    <div class="card-header bg-dark text-white">
+        <h5 class="mb-0"><i class="fas fa-lightbulb"></i> {% trans "Recommandations IA" %}</h5>
+    </div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="alert alert-info mb-0">
+                    <h6><i class="fas fa-users"></i> {% trans "Clients à Risque" %}</h6>
+                    <p class="mb-0 small">{% trans "3 clients n'ont pas effectué de paiement depuis plus de 30 jours. Considérez un suivi proactif." %}</p>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="alert alert-warning mb-0">
+                    <h6><i class="fas fa-clock"></i> {% trans "Projets en Retard" %}</h6>
+                    <p class="mb-0 small">{% trans "2 projets présentent un risque de dépassement de délai. Une réallocation des ressources est recommandée." %}</p>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="alert alert-success mb-0">
+                    <h6><i class="fas fa-dollar-sign"></i> {% trans "Opportunités de Croissance" %}</h6>
+                    <p class="mb-0 small">{% trans "Le secteur ERP/CRM montre une forte demande. Envisagez d'augmenter les efforts marketing." %}</p>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="alert alert-primary mb-0">
+                    <h6><i class="fas fa-chart-pie"></i> {% trans "Optimisation Financière" %}</h6>
+                    <p class="mb-0 small">{% trans "Les dépenses opérationnelles peuvent être réduites de 15% en optimisant les ressources cloud." %}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function resolveAlert(alertId) {
+    if (confirm("{% trans 'Marquer cette alerte comme résolue?' %}")) {
+        // Envoyer requête AJAX pour résoudre l'alerte
+        fetch(`/dashboard/ai/alerts/${alertId}/resolve/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            }
+        });
+    }
+}
+</script>
+
+{% endblock %}

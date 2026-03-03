@@ -1,0 +1,300 @@
+{% extends 'dashboard_base.html' %}
+{% load static %}
+{% load i18n %}
+
+{% block dashboard_content %}
+<div class="mb-4">
+    <h2><i class="fas fa-chart-line"></i> {% trans "Gestion Financière" %}</h2>
+</div>
+
+<!-- Cartes de statistiques -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-3 col-md-6">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-white-50 mb-1">{% trans "Revenus Mensuels" %}</h6>
+                        <h3 class="mb-0">{{ monthly_revenue|default:0 }} USD</h3>
+                    </div>
+                    <div class="display-4 opacity-50">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6">
+        <div class="card bg-danger text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-white-50 mb-1">{% trans "Dépenses Mensuelles" %}</h6>
+                        <h3 class="mb-0">{{ monthly_expenses|default:0 }} USD</h3>
+                    </div>
+                    <div class="display-4 opacity-50">
+                        <i class="fas fa-receipt"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-white-50 mb-1">{% trans "Bénéfice Net" %}</h6>
+                        <h3 class="mb-0">{{ net_profit|default:0 }} USD</h3>
+                    </div>
+                    <div class="display-4 opacity-50">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-white-50 mb-1">{% trans "Factures En attente" %}</h6>
+                        <h3 class="mb-0">{{ pending_invoices|default:0 }}</h3>
+                    </div>
+                    <div class="display-4 opacity-50">
+                        <i class="fas fa-file-invoice"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Onglets Finance -->
+<ul class="nav nav-tabs mb-4" id="financeTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="invoices-tab" data-bs-toggle="tab" data-bs-target="#invoices" type="button">
+            <i class="fas fa-file-invoice"></i> {% trans "Factures" %}
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="payments-tab" data-bs-toggle="tab" data-bs-target="#payments" type="button">
+            <i class="fas fa-money-bill-wave"></i> {% trans "Paiements" %}
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="expenses-tab" data-bs-toggle="tab" data-bs-target="#expenses" type="button">
+            <i class="fas fa-receipt"></i> {% trans "Dépenses" %}
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="reports-tab" data-bs-toggle="tab" data-bs-target="#reports" type="button">
+            <i class="fas fa-chart-pie"></i> {% trans "Rapports" %}
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content" id="financeTabsContent">
+    <!-- Factures -->
+    <div class="tab-pane fade show active" id="invoices" role="tabpanel">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">{% trans "Liste des Factures" %}</h5>
+                <a href="{% url 'dashboard:invoice_create' %}" class="btn btn-sm btn-danger">
+                    <i class="fas fa-plus"></i> {% trans "Nouvelle Facture" %}
+                </a>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>{% trans "N° Facture" %}</th>
+                                <th>{% trans "Client" %}</th>
+                                <th>{% trans "Date" %}</th>
+                                <th>{% trans "Échéance" %}</th>
+                                <th>{% trans "Montant" %}</th>
+                                <th>{% trans "Statut" %}</th>
+                                <th>{% trans "Actions" %}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for invoice in invoices|slice:":10" %}
+                            <tr>
+                                <td><strong>{{ invoice.invoice_number }}</strong></td>
+                                <td>{{ invoice.client.name }}</td>
+                                <td>{{ invoice.issue_date|date:"d/m/Y" }}</td>
+                                <td>{{ invoice.due_date|date:"d/m/Y" }}</td>
+                                <td><strong>{{ invoice.total_amount }} USD</strong></td>
+                                <td>
+                                    {% if invoice.status == 'paid' %}
+                                        <span class="badge bg-success">{% trans "Payée" %}</span>
+                                    {% elif invoice.status == 'pending' %}
+                                        <span class="badge bg-warning">{% trans "En attente" %}</span>
+                                    {% elif invoice.status == 'overdue' %}
+                                        <span class="badge bg-danger">{% trans "En retard" %}</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">{% trans "Brouillon" %}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{% url 'dashboard:invoice_detail' invoice.pk %}" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-4">
+                                    {% trans "Aucune facture trouvée" %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Paiements -->
+    <div class="tab-pane fade" id="payments" role="tabpanel">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">{% trans "Liste des Paiements" %}</h5>
+                <a href="{% url 'dashboard:payment_create' %}" class="btn btn-sm btn-success">
+                    <i class="fas fa-plus"></i> {% trans "Enregistrer un Paiement" %}
+                </a>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>{% trans "Date" %}</th>
+                                <th>{% trans "Client" %}</th>
+                                <th>{% trans "Facture" %}</th>
+                                <th>{% trans "Méthode" %}</th>
+                                <th>{% trans "Montant" %}</th>
+                                <th>{% trans "Actions" %}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for payment in payments|slice:":10" %}
+                            <tr>
+                                <td>{{ payment.payment_date|date:"d/m/Y" }}</td>
+                                <td>{{ payment.client.name }}</td>
+                                <td>{{ payment.invoice.invoice_number|default:"-" }}</td>
+                                <td>{{ payment.get_payment_method_display }}</td>
+                                <td><strong class="text-success">{{ payment.amount }} USD</strong></td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#paymentModal{{ payment.pk }}">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">
+                                    {% trans "Aucun paiement enregistré" %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dépenses -->
+    <div class="tab-pane fade" id="expenses" role="tabpanel">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">{% trans "Liste des Dépenses" %}</h5>
+                <a href="{% url 'dashboard:expense_create' %}" class="btn btn-sm btn-danger">
+                    <i class="fas fa-plus"></i> {% trans "Nouvelle Dépense" %}
+                </a>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>{% trans "Date" %}</th>
+                                <th>{% trans "Catégorie" %}</th>
+                                <th>{% trans "Description" %}</th>
+                                <th>{% trans "Montant" %}</th>
+                                <th>{% trans "Actions" %}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for expense in expenses|slice:":10" %}
+                            <tr>
+                                <td>{{ expense.expense_date|date:"d/m/Y" }}</td>
+                                <td>{{ expense.get_category_display }}</td>
+                                <td>{{ expense.description|truncatewords:10 }}</td>
+                                <td><strong class="text-danger">{{ expense.amount }} USD</strong></td>
+                                <td>
+                                    <a href="{% url 'dashboard:expense_update' expense.pk %}" class="btn btn-sm btn-outline-secondary">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">
+                                    {% trans "Aucune dépense enregistrée" %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rapports -->
+    <div class="tab-pane fade" id="reports" role="tabpanel">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">{% trans "Rapports Financiers" %}</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="card border-primary">
+                            <div class="card-header bg-primary text-white">
+                                <h6 class="mb-0">{% trans "Rapport Mensuel" %}</h6>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="monthlyChart" height="200"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card border-danger">
+                            <div class="card-header bg-danger text-white">
+                                <h6 class="mb-0">{% trans "Répartition des Dépenses" %}</h6>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="expensesChart" height="200"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center mt-4">
+                    <p class="text-muted">{% trans "Les graphiques nécessitent des données pour être affichés" %}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
