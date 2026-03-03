@@ -301,14 +301,14 @@ for proj_data in projects_data:
                 title='Phase 1: Design & Maquette',
                 description='Conception UI/UX et validation client',
                 due_date=project.start_date + timedelta(days=10),
-                status='completed'
+                completed=True
             )
             ProjectMilestone.objects.create(
                 project=project,
                 title='Phase 2: Développement Backend',
                 description='API et base de données',
                 due_date=project.start_date + timedelta(days=30),
-                status='in_progress'
+                completed=False
             )
         
         print(f"  ✓ Projet créé: {project.name}")
@@ -322,7 +322,7 @@ for i, project in enumerate(Project.objects.all()):
             'client': project.client,
             'project': project,
             'amount': project.budget * Decimal('0.5'),  # 50% acompte
-            'tax': project.budget * Decimal('0.5') * Decimal('0.16'),  # 16% TVA
+            'tax_rate': Decimal('16.00'),  # 16% TVA
             'status': 'paid' if project.status == 'completed' else 'sent',
             'issue_date': project.start_date,
             'due_date': project.start_date + timedelta(days=30),
