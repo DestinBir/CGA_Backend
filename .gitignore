@@ -8,7 +8,7 @@ media/
 staticfiles/
 
 # Environnements virtuels
-env/
+venv/
 .env
 
 # Django REST Framework
