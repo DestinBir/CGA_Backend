@@ -1,51 +1,91 @@
 {% load static %}
 {% load i18n %}
 
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
-    <div class="container">
-        <a class="navbar-brand" href="{% url 'website:home' %}">
-            <img src="{% static 'images/logo.png' %}" alt="CGA Logo" height="40" class="d-inline-block align-text-top" onerror="this.style.display='none'">
-            <span class="brand-text">CGA</span>
-        </a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav ms-auto">
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'website:home' %}">{% trans "Accueil" %}</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'website:services' %}">{% trans "Services" %}</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'website:ai' %}">{% trans "Intelligence Artificielle" %}</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'website:about' %}">{% trans "À Propos" %}</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'website:contact' %}">{% trans "Contact" %}</a>
-                </li>
+<nav class="bg-cga-dark text-white fixed w-full top-0 z-50 shadow-lg">
+    <div class="container mx-auto px-4">
+        <div class="flex justify-between items-center h-20">
+            <!-- Logo -->
+            <a href="{% url 'website:home' %}" class="flex items-center space-x-3 group">
+                <img src="{% static 'images/logo.png' %}" alt="CGA Logo" class="h-12 w-auto transition-transform group-hover:scale-110">
+                <span class="text-2xl font-bold">
+                    <span class="text-white">CGA</span>
+                    <span class="text-cga-red">.</span>
+                </span>
+            </a>
+            
+            <!-- Desktop Menu -->
+            <div class="hidden lg:flex items-center space-x-8">
+                <a href="{% url 'website:home' %}" class="text-gray-300 hover:text-cga-red transition-colors duration-300 font-medium">
+                    {% trans "Accueil" %}
+                </a>
+                <a href="{% url 'website:services' %}" class="text-gray-300 hover:text-cga-red transition-colors duration-300 font-medium">
+                    {% trans "Services" %}
+                </a>
+                <a href="{% url 'website:ai' %}" class="text-gray-300 hover:text-cga-red transition-colors duration-300 font-medium">
+                    {% trans "IA & Data" %}
+                </a>
+                <a href="{% url 'website:about' %}" class="text-gray-300 hover:text-cga-red transition-colors duration-300 font-medium">
+                    {% trans "À Propos" %}
+                </a>
+                <a href="{% url 'website:contact' %}" class="text-gray-300 hover:text-cga-red transition-colors duration-300 font-medium">
+                    {% trans "Contact" %}
+                </a>
+                
                 {% if user.is_authenticated %}
-                <li class="nav-item">
-                    <a class="nav-link btn btn-outline-danger ms-2" href="{% url 'dashboard:home' %}">{% trans "Dashboard" %}</a>
-                </li>
-                {% else %}
-                <li class="nav-item">
-                    <a class="nav-link btn btn-danger text-white ms-2" href="{% url 'accounts:login' %}">{% trans "Connexion" %}</a>
-                </li>
-                {% endif %}
-                <li class="nav-item dropdown ms-2">
-                    <a class="nav-link dropdown-toggle" href="#" id="languageDropdown" data-bs-toggle="dropdown">
-                        <i class="fas fa-globe"></i> {{ LANGUAGE_CODE|upper }}
+                    <a href="{% url 'dashboard:home' %}" class="bg-cga-red text-white px-6 py-2 rounded-lg hover:bg-red-700 transition-all duration-300">
+                        {% trans "Dashboard" %}
                     </a>
-                    <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="{% url 'website:change_language' 'fr' %}">🇫🇷 Français</a></li>
-                        <li><a class="dropdown-item" href="{% url 'website:change_language' 'en' %}">🇬🇧 English</a></li>
-                    </ul>
-                </li>
-            </ul>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}" class="bg-cga-red text-white px-6 py-2 rounded-lg hover:bg-red-700 transition-all duration-300 shadow-lg hover:shadow-xl">
+                        {% trans "Connexion" %}
+                    </a>
+                {% endif %}
+                
+                <!-- Language Switcher -->
+                <div class="relative group">
+                    <button class="flex items-center space-x-2 text-gray-300 hover:text-white transition-colors">
+                        <i class="fas fa-globe"></i>
+                        <span>{{ LANGUAGE_CODE|upper }}</span>
+                        <i class="fas fa-chevron-down text-xs"></i>
+                    </button>
+                    <div class="absolute right-0 mt-2 w-32 bg-white rounded-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300">
+                        <a href="{% url 'website:change_language' 'fr' %}" class="block px-4 py-2 text-gray-700 hover:bg-cga-red hover:text-white rounded-t-lg transition-colors">
+                            🇫🇷 Français
+                        </a>
+                        <a href="{% url 'website:change_language' 'en' %}" class="block px-4 py-2 text-gray-700 hover:bg-cga-red hover:text-white rounded-b-lg transition-colors">
+                            🇬🇧 English
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Mobile Menu Button -->
+            <button id="mobileMenuBtn" class="lg:hidden text-white text-2xl focus:outline-none">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div id="mobileMenu" class="lg:hidden hidden pb-4">
+            <div class="flex flex-col space-y-4">
+                <a href="{% url 'website:home' %}" class="text-gray-300 hover:text-cga-red transition-colors">{% trans "Accueil" %}</a>
+                <a href="{% url 'website:services' %}" class="text-gray-300 hover:text-cga-red transition-colors">{% trans "Services" %}</a>
+                <a href="{% url 'website:ai' %}" class="text-gray-300 hover:text-cga-red transition-colors">{% trans "IA & Data" %}</a>
+                <a href="{% url 'website:about' %}" class="text-gray-300 hover:text-cga-red transition-colors">{% trans "À Propos" %}</a>
+                <a href="{% url 'website:contact' %}" class="text-gray-300 hover:text-cga-red transition-colors">{% trans "Contact" %}</a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'dashboard:home' %}" class="bg-cga-red text-white px-4 py-2 rounded-lg text-center">{% trans "Dashboard" %}</a>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}" class="bg-cga-red text-white px-4 py-2 rounded-lg text-center">{% trans "Connexion" %}</a>
+                {% endif %}
+            </div>
         </div>
     </div>
+</nav>
+
+<script>
+    document.getElementById('mobileMenuBtn').addEventListener('click', function() {
+        document.getElementById('mobileMenu').classList.toggle('hidden');
+    });
+</script>
 </nav>

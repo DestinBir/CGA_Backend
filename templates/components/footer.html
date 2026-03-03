@@ -1,51 +1,133 @@
 {% load static %}
 {% load i18n %}
 
-<footer class="footer bg-black text-white">
-    <div class="container py-5">
-        <div class="row">
-            <div class="col-lg-4 mb-4">
-                <h5 class="text-danger mb-3">Code, Growth Alive</h5>
-                <p class="text-white-50">{% trans "Solutions numériques robustes adaptées aux réalités africaines." %}</p>
-                <div class="social-links mt-3">
-                    <a href="#" class="text-white me-3"><i class="fab fa-linkedin fa-lg"></i></a>
-                    <a href="#" class="text-white me-3"><i class="fab fa-twitter fa-lg"></i></a>
-                    <a href="#" class="text-white me-3"><i class="fab fa-facebook fa-lg"></i></a>
-                    <a href="#" class="text-white"><i class="fab fa-instagram fa-lg"></i></a>
+<footer class="bg-cga-dark text-white">
+    <div class="container mx-auto px-4 py-16">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            <!-- Company Info -->
+            <div class="space-y-4">
+                <div class="flex items-center space-x-3">
+                    <img src="{% static 'images/logo.png' %}" alt="CGA Logo" class="h-12 w-auto">
+                    <span class="text-2xl font-bold">
+                        <span class="text-white">CGA</span>
+                        <span class="text-cga-red">.</span>
+                    </span>
+                </div>
+                <p class="text-gray-400 leading-relaxed">
+                    {% trans "Solutions numériques robustes et innovantes adaptées aux réalités africaines. Votre partenaire technologique de confiance." %}
+                </p>
+                <div class="flex space-x-4 pt-4">
+                    <a href="#" class="w-10 h-10 bg-cga-gray rounded-full flex items-center justify-center hover:bg-cga-red transition-colors duration-300">
+                        <i class="fab fa-linkedin"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 bg-cga-gray rounded-full flex items-center justify-center hover:bg-cga-red transition-colors duration-300">
+                        <i class="fab fa-twitter"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 bg-cga-gray rounded-full flex items-center justify-center hover:bg-cga-red transition-colors duration-300">
+                        <i class="fab fa-facebook"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 bg-cga-gray rounded-full flex items-center justify-center hover:bg-cga-red transition-colors duration-300">
+                        <i class="fab fa-instagram"></i>
+                    </a>
                 </div>
             </div>
-            <div class="col-lg-2 col-md-6 mb-4">
-                <h6 class="text-danger mb-3">{% trans "Services" %}</h6>
-                <ul class="list-unstyled">
-                    <li><a href="{% url 'website:services' %}" class="text-white-50 text-decoration-none">{% trans "Développement Web" %}</a></li>
-                    <li><a href="{% url 'website:services' %}" class="text-white-50 text-decoration-none">ERP / CRM</a></li>
-                    <li><a href="{% url 'website:services' %}" class="text-white-50 text-decoration-none">{% trans "Infrastructure" %}</a></li>
-                    <li><a href="{% url 'website:ai' %}" class="text-white-50 text-decoration-none">{% trans "Intelligence Artificielle" %}</a></li>
+            
+            <!-- Services -->
+            <div>
+                <h3 class="text-lg font-bold mb-4 text-cga-red">{% trans "Nos Services" %}</h3>
+                <ul class="space-y-3">
+                    <li>
+                        <a href="{% url 'website:services' %}" class="text-gray-400 hover:text-cga-red transition-colors duration-300">
+                            {% trans "Développement Web & Mobile" %}
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'website:services' %}" class="text-gray-400 hover:text-cga-red transition-colors duration-300">
+                            ERP / CRM
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'website:services' %}" class="text-gray-400 hover:text-cga-red transition-colors duration-300">
+                            {% trans "Infrastructure & Réseaux" %}
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'website:ai' %}" class="text-gray-400 hover:text-cga-red transition-colors duration-300">
+                            {% trans "Intelligence Artificielle" %}
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'website:services' %}" class="text-gray-400 hover:text-cga-red transition-colors duration-300">
+                            {% trans "Design & Multimédia" %}
+                        </a>
+                    </li>
                 </ul>
             </div>
-            <div class="col-lg-3 col-md-6 mb-4">
-                <h6 class="text-danger mb-3">{% trans "Entreprise" %}</h6>
-                <ul class="list-unstyled">
-                    <li><a href="{% url 'website:about' %}" class="text-white-50 text-decoration-none">{% trans "À Propos" %}</a></li>
-                    <li><a href="{% url 'website:contact' %}" class="text-white-50 text-decoration-none">{% trans "Contact" %}</a></li>
+            
+            <!-- Company Links -->
+            <div>
+                <h3 class="text-lg font-bold mb-4 text-cga-red">{% trans "Entreprise" %}</h3>
+                <ul class="space-y-3">
+                    <li>
+                        <a href="{% url 'website:about' %}" class="text-gray-400 hover:text-cga-red transition-colors duration-300">
+                            {% trans "À Propos de CGA" %}
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'website:contact' %}" class="text-gray-400 hover:text-cga-red transition-colors duration-300">
+                            {% trans "Contactez-nous" %}
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="text-gray-400 hover:text-cga-red transition-colors duration-300">
+                            {% trans "Carrières" %}
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="text-gray-400 hover:text-cga-red transition-colors duration-300">
+                            {% trans "Blog" %}
+                        </a>
+                    </li>
                 </ul>
             </div>
-            <div class="col-lg-3 mb-4">
-                <h6 class="text-danger mb-3">{% trans "Contact" %}</h6>
-                <ul class="list-unstyled text-white-50">
-                    <li><i class="fas fa-map-marker-alt me-2"></i> Bukavu, RDC</li>
-                    <li><i class="fas fa-envelope me-2"></i> contact@cga.cd</li>
-                    <li><i class="fas fa-phone me-2"></i> +243 XXX XXX XXX</li>
+            
+            <!-- Contact Info -->
+            <div>
+                <h3 class="text-lg font-bold mb-4 text-cga-red">{% trans "Contact" %}</h3>
+                <ul class="space-y-4">
+                    <li class="flex items-start space-x-3">
+                        <i class="fas fa-map-marker-alt text-cga-red mt-1"></i>
+                        <span class="text-gray-400">Bukavu, RD Congo<br>Avenue XXX</span>
+                    </li>
+                    <li class="flex items-center space-x-3">
+                        <i class="fas fa-envelope text-cga-red"></i>
+                        <a href="mailto:contact@cga.cd" class="text-gray-400 hover:text-cga-red transition-colors">
+                            contact@cga.cd
+                        </a>
+                    </li>
+                    <li class="flex items-center space-x-3">
+                        <i class="fas fa-phone text-cga-red"></i>
+                        <a href="tel:+243905250715" class="text-gray-400 hover:text-cga-red transition-colors">
+                            +243 905 250 715
+                        </a>
+                    </li>
+                    <li class="flex items-center space-x-3">
+                        <i class="fas fa-clock text-cga-red"></i>
+                        <span class="text-gray-400">{% trans "Lun - Sam: 8h - 18h" %}</span>
+                    </li>
                 </ul>
             </div>
         </div>
-        <hr class="bg-white-50 my-4">
-        <div class="row">
-            <div class="col-md-6 text-center text-md-start">
-                <p class="text-white-50 mb-0">&copy; {{ current_year|default:"2026" }} Code, Growth Alive. {% trans "Tous droits réservés." %}</p>
-            </div>
-            <div class="col-md-6 text-center text-md-end">
-                <p class="text-white-50 mb-0">{% trans "Développé avec" %} <span class="text-danger">❤</span> {% trans "à Bukavu, RDC" %}</p>
+        
+        <!-- Bottom Bar -->
+        <div class="border-t border-gray-800 mt-12 pt-8">
+            <div class="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
+                <p class="text-gray-400 text-sm">
+                    &copy; {{ current_year|default:"2026" }} Code, Growth Alive. {% trans "Tous droits réservés." %}
+                </p>
+                <p class="text-gray-400 text-sm">
+                    {% trans "Développé avec" %} <span class="text-cga-red">❤</span> {% trans "à Bukavu, RDC" %}
+                </p>
             </div>
         </div>
     </div>

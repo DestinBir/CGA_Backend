@@ -1,0 +1,256 @@
+{% extends 'website_base.html' %}
+{% load static %}
+{% load i18n %}
+
+{% block website_content %}
+
+<!-- Hero Section -->
+<section class="gradient-bg min-h-screen flex items-center relative overflow-hidden pt-20">
+    <!-- Animated Background Elements -->
+    <div class="absolute inset-0 overflow-hidden">
+        <div class="absolute -top-40 -right-40 w-96 h-96 bg-cga-red opacity-10 rounded-full blur-3xl"></div>
+        <div class="absolute -bottom-40 -left-40 w-96 h-96 bg-cga-red opacity-10 rounded-full blur-3xl"></div>
+    </div>
+    
+    <div class="container mx-auto px-4 relative z-10">
+        <div class="grid lg:grid-cols-2 gap-12 items-center">
+            <!-- Content -->
+            <div class="text-white" data-aos="fade-right">
+                <h1 class="text-5xl lg:text-7xl font-black leading-tight mb-6">
+                    {% if LANGUAGE_CODE == 'fr' %}
+                        Software <span class="gradient-text">Innovation</span>
+                    {% else %}
+                        Software <span class="gradient-text">Innovation</span>
+                    {% endif %}
+                </h1>
+                <p class="text-xl lg:text-2xl text-gray-300 mb-8 leading-relaxed">
+                    {% if LANGUAGE_CODE == 'fr' %}
+                        Notre priorité est de concevoir des solutions performantes, intuitives et innovantes qui maximisent l'impact de chaque entreprise.
+                    {% else %}
+                        Our priority is to design powerful, intuitive and innovative solutions that maximize the impact of each business.
+                    {% endif %}
+                </p>
+                <div class="flex flex-wrap gap-4">
+                    <a href="{% url 'website:contact' %}" class="bg-cga-red text-white px-8 py-4 rounded-lg hover:bg-red-700 transition-all duration-300 font-bold text-lg shadow-xl hover:shadow-2xl transform hover:-translate-y-1">
+                        {% trans "Commençons" %} <i class="fas fa-arrow-right ml-2"></i>
+                    </a>
+                    <a href="{% url 'website:services' %}" class="bg-white text-cga-dark px-8 py-4 rounded-lg hover:bg-gray-100 transition-all duration-300 font-bold text-lg shadow-xl hover:shadow-2xl transform hover:-translate-y-1">
+                        {% trans "Nos Services" %}
+                    </a>
+                </div>
+                
+                <!-- Quick Stats -->
+                <div class="grid grid-cols-3 gap-6 mt-12" data-aos="fade-up" data-aos-delay="200">
+                    <div>
+                        <div class="text-4xl font-black text-cga-red">500+</div>
+                        <div class="text-gray-400 text-sm mt-1">{% trans "Clients Satisfaits" %}</div>
+                    </div>
+                    <div>
+                        <div class="text-4xl font-black text-cga-red">50+</div>
+                        <div class="text-gray-400 text-sm mt-1">{% trans "Projets" %}</div>
+                    </div>
+                    <div>
+                        <div class="text-4xl font-black text-cga-red">5+</div>
+                        <div class="text-gray-400 text-sm mt-1">{% trans "Années" %}</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Image/Logo -->
+            <div class="relative" data-aos="fade-left">
+                <div class="relative z-10">
+                    <img src="{% static 'images/logo.png' %}" alt="CGA Logo" class="w-full max-w-lg mx-auto drop-shadow-2xl animate-pulse">
+                </div>
+                <!-- Decorative Elements -->
+                <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full h-full">
+                    <div class="absolute top-0 right-0 w-72 h-72 bg-cga-red opacity-20 rounded-full blur-3xl"></div>
+                    <div class="absolute bottom-0 left-0 w-72 h-72 bg-white opacity-10 rounded-full blur-3xl"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Scroll Indicator -->
+    <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 animate-bounce">
+        <i class="fas fa-chevron-down text-white text-2xl"></i>
+    </div>
+</section>
+
+<!-- About Section -->
+<section class="py-20 bg-white" id="about">
+    <div class="container mx-auto px-4">
+        <div class="max-w-4xl mx-auto text-center mb-16" data-aos="fade-up">
+            <h2 class="text-4xl lg:text-5xl font-black mb-6">
+                {% trans "Bienvenue chez" %} <span class="gradient-text">CGA</span>
+            </h2>
+            <p class="text-xl text-gray-600 leading-relaxed">
+                {% if LANGUAGE_CODE == 'fr' %}
+                    Code, Growth Alive est une entreprise technologique innovante basée à Bukavu, spécialisée dans la fourniture de produits et services numériques de pointe. Nous réunissons des experts qualifiés pour accompagner nos clients dans leur transformation numérique.
+                {% else %}
+                    Code, Growth Alive is an innovative technology company based in Bukavu, specialized in providing cutting-edge digital products and services. We bring together qualified experts to support our clients in their digital transformation.
+                {% endif %}
+            </p>
+        </div>
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <!-- Mission -->
+            <div class="bg-white p-8 rounded-2xl shadow-xl hover-lift border border-gray-100" data-aos="fade-up" data-aos-delay="100">
+                <div class="w-16 h-16 bg-cga-red bg-opacity-10 rounded-xl flex items-center justify-center mb-6">
+                    <i class="fas fa-bullseye text-cga-red text-3xl"></i>
+                </div>
+                <h3 class="text-2xl font-bold mb-4">{% trans "Notre Mission" %}</h3>
+                <p class="text-gray-600 leading-relaxed">
+                    {% trans "Développer des solutions technologiques innovantes adaptées aux besoins spécifiques des entreprises africaines." %}
+                </p>
+            </div>
+
+            <!-- Vision -->
+            <div class="bg-white p-8 rounded-2xl shadow-xl hover-lift border border-gray-100" data-aos="fade-up" data-aos-delay="200">
+                <div class="w-16 h-16 bg-cga-red bg-opacity-10 rounded-xl flex items-center justify-center mb-6">
+                    <i class="fas fa-eye text-cga-red text-3xl"></i>
+                </div>
+                <h3 class="text-2xl font-bold mb-4">{% trans "Notre Vision" %}</h3>
+                <p class="text-gray-600 leading-relaxed">
+                    {% trans "Être le partenaire technologique de référence pour la transformation numérique en Afrique centrale." %}
+                </p>
+            </div>
+
+            <!-- Values -->
+            <div class="bg-white p-8 rounded-2xl shadow-xl hover-lift border border-gray-100" data-aos="fade-up" data-aos-delay="300">
+                <div class="w-16 h-16 bg-cga-red bg-opacity-10 rounded-xl flex items-center justify-center mb-6">
+                    <i class="fas fa-award text-cga-red text-3xl"></i>
+                </div>
+                <h3 class="text-2xl font-bold mb-4">{% trans "Nos Valeurs" %}</h3>
+                <p class="text-gray-600 leading-relaxed">
+                    {% trans "Excellence, Innovation, Collaboration et Impact durable dans tout ce que nous entreprenons." %}
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Services Section -->
+<section class="py-20 bg-gray-50">
+    <div class="container mx-auto px-4">
+        <div class="text-center mb-16" data-aos="fade-up">
+            <h2 class="text-4xl lg:text-5xl font-black mb-6">
+                {% trans "Ce que nous" %} <span class="gradient-text">{% trans "Offrons" %}</span>
+            </h2>
+            <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                {% trans "Des solutions technologiques complètes pour propulser votre entreprise vers le succès" %}
+            </p>
+        </div>
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {% for service in services %}
+            <div class="bg-white p-8 rounded-2xl shadow-lg hover-lift group" data-aos="fade-up" data-aos-delay="{{ forloop.counter|add:'00' }}">
+                <div class="w-16 h-16 bg-cga-red bg-opacity-10 rounded-xl flex items-center justify-center mb-6 group-hover:bg-cga-red transition-all duration-300">
+                    <i class="{{ service.icon|default:'fas fa-laptop-code' }} text-cga-red text-3xl group-hover:text-white transition-colors duration-300"></i>
+                </div>
+                <h3 class="text-2xl font-bold mb-4">
+                    {% if LANGUAGE_CODE == 'fr' %}{{ service.name_fr }}{% else %}{{ service.name_en }}{% endif %}
+                </h3>
+                <p class="text-gray-600 mb-6 leading-relaxed">
+                    {% if LANGUAGE_CODE == 'fr' %}{{ service.description_fr|truncatewords:20 }}{% else %}{{ service.description_en|truncatewords:20 }}{% endif %}
+                </p>
+                <a href="{% url 'website:service_detail' service.slug %}" class="text-cga-red font-bold hover:underline">
+                    {% trans "En savoir plus" %} <i class="fas fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+            {% empty %}
+            <!-- Default Services Fallback -->
+            {% for service_info in default_services %}
+            <div class="bg-white p-8 rounded-2xl shadow-lg hover-lift group" data-aos="fade-up">
+                <div class="w-16 h-16 bg-cga-red bg-opacity-10 rounded-xl flex items-center justify-center mb-6 group-hover:bg-cga-red transition-all duration-300">
+                    <i class="{{ service_info.icon }} text-cga-red text-3xl group-hover:text-white transition-colors duration-300"></i>
+                </div>
+                <h3 class="text-2xl font-bold mb-4">{{ service_info.title }}</h3>
+                <p class="text-gray-600 mb-6 leading-relaxed">{{ service_info.description }}</p>
+                <a href="{% url 'website:services' %}" class="text-cga-red font-bold hover:underline">
+                    {% trans "En savoir plus" %} <i class="fas fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+            {% endfor %}
+            {% endfor %}
+        </div>
+
+        <div class="text-center mt-12" data-aos="fade-up">
+            <a href="{% url 'website:services' %}" class="inline-block bg-cga-red text-white px-8 py-4 rounded-lg hover:bg-red-700 transition-all duration-300 font-bold text-lg shadow-xl">
+                {% trans "Voir tous les services" %} <i class="fas fa-arrow-right ml-2"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Why Choose Us Section -->
+<section class="py-20 bg-white">
+    <div class="container mx-auto px-4">
+        <div class="text-center mb-16" data-aos="fade-up">
+            <h2 class="text-4xl lg:text-5xl font-black mb-6">
+                {% trans "Pourquoi travailler" %} <span class="gradient-text">{% trans "avec nous?" %}</span>
+            </h2>
+        </div>
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div class="text-center" data-aos="zoom-in" data-aos-delay="100">
+                <div class="w-24 h-24 bg-cga-red bg-opacity-10 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i class="fas fa-rocket text-cga-red text-4xl"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-3">{% trans "Innovation Continue" %}</h3>
+                <p class="text-gray-600">{% trans "Nous adoptons les dernières technologies pour vous offrir des solutions d'avant-garde" %}</p>
+            </div>
+
+            <div class="text-center" data-aos="zoom-in" data-aos-delay="200">
+                <div class="w-24 h-24 bg-cga-red bg-opacity-10 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i class="fas fa-users text-cga-red text-4xl"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-3">{% trans "Équipe Experte" %}</h3>
+                <p class="text-gray-600">{% trans "Des professionnels qualifiés et passionnés à votre service" %}</p>
+            </div>
+
+            <div class="text-center" data-aos="zoom-in" data-aos-delay="300">
+                <div class="w-24 h-24 bg-cga-red bg-opacity-10 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i class="fas fa-check-circle text-cga-red text-4xl"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-3">{% trans "Qualité Garantie" %}</h3>
+                <p class="text-gray-600">{% trans "Nous livrons des projets de haute qualité dans les délais convenus" %}</p>
+            </div>
+
+            <div class="text-center" data-aos="zoom-in" data-aos-delay="400">
+                <div class="w-24 h-24 bg-cga-red bg-opacity-10 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i class="fas fa-headset text-cga-red text-4xl"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-3">{% trans "Support 24/7" %}</h3>
+                <p class="text-gray-600">{% trans "Une assistance continue pour tous vos besoins" %}</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-20 gradient-bg relative overflow-hidden">
+    <div class="absolute inset-0">
+        <div class="absolute top-0 right-0 w-96 h-96 bg-cga-red opacity-10 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-0 left-0 w-96 h-96 bg-white opacity-5 rounded-full blur-3xl"></div>
+    </div>
+    <div class="container mx-auto px-4 relative z-10">
+        <div class="max-w-4xl mx-auto text-center text-white" data-aos="zoom-in">
+            <h2 class="text-4xl lg:text-5xl font-black mb-6">
+                {% trans "Vous avez un projet en tête?" %}
+            </h2>
+            <p class="text-xl text-gray-300 mb-8">
+                {% trans "Faites-nous part de vos besoins, et nous vous accompagnerons avec des solutions sur mesure qui répondent à vos attentes." %}
+            </p>
+            <div class="flex flex-wrap gap-4 justify-center">
+                <a href="{% url 'website:contact' %}" class="bg-cga-red text-white px-10 py-5 rounded-lg hover:bg-red-700 transition-all duration-300 font-bold text-lg shadow-2xl transform hover:-translate-y-1">
+                    {% trans "Discutons" %} <i class="fas fa-comments ml-2"></i>
+                </a>
+                <a href="{% url 'website:services' %}" class="bg-white text-cga-dark px-10 py-5 rounded-lg hover:bg-gray-100 transition-all duration-300 font-bold text-lg shadow-2xl transform hover:-translate-y-1">
+                    {% trans "Explorer nos services" %}
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
