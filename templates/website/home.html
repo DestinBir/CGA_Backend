@@ -9,20 +9,37 @@
     <div class="container">
         <div class="row align-items-center">
             <div class="col-lg-6">
-                <h1 class="hero-title" data-aos="fade-up">
-                    {% if LANGUAGE_CODE == 'fr' %}
-                        Le Code pour une <span class="text-danger">Croissance Vivante</span>
-                    {% else %}
-                        Code for <span class="text-danger">Living Growth</span>
-                    {% endif %}
-                </h1>
-                <p class="hero-subtitle" data-aos="fade-up" data-aos-delay="100">
-                    {% if LANGUAGE_CODE == 'fr' %}
-                        Développement logiciel, Intelligence Artificielle et innovation technologique au service des entreprises africaines.
-                    {% else %}
-                        Software engineering, Artificial Intelligence and technological innovation for African businesses.
-                    {% endif %}
-                </p>
+                {% if homepage %}
+                    <h1 class="hero-title" data-aos="fade-up">
+                        {% if LANGUAGE_CODE == 'fr' %}
+                            {{ homepage.hero_title_fr|safe }}
+                        {% else %}
+                            {{ homepage.hero_title_en|safe }}
+                        {% endif %}
+                    </h1>
+                    <p class="hero-subtitle" data-aos="fade-up" data-aos-delay="100">
+                        {% if LANGUAGE_CODE == 'fr' %}
+                            {{ homepage.hero_subtitle_fr }}
+                        {% else %}
+                            {{ homepage.hero_subtitle_en }}
+                        {% endif %}
+                    </p>
+                {% else %}
+                    <h1 class="hero-title" data-aos="fade-up">
+                        {% if LANGUAGE_CODE == 'fr' %}
+                            Le Code pour une <span class="text-danger">Croissance Vivante</span>
+                        {% else %}
+                            Code for <span class="text-danger">Living Growth</span>
+                        {% endif %}
+                    </h1>
+                    <p class="hero-subtitle" data-aos="fade-up" data-aos-delay="100">
+                        {% if LANGUAGE_CODE == 'fr' %}
+                            Développement logiciel, Intelligence Artificielle et innovation technologique au service des entreprises africaines.
+                        {% else %}
+                            Software engineering, Artificial Intelligence and technological innovation for African businesses.
+                        {% endif %}
+                    </p>
+                {% endif %}
                 <div class="hero-cta" data-aos="fade-up" data-aos-delay="200">
                     <a href="{% url 'website:contact' %}" class="btn btn-danger btn-lg me-3">
                         {% trans "Commençons" %}
@@ -33,7 +50,13 @@
                 </div>
             </div>
             <div class="col-lg-6 text-center" data-aos="fade-left">
-                <img src="{% static 'images/hero-illustration.svg' %}" alt="CGA Illustration" class="img-fluid" onerror="this.style.display='none'">
+                {% if homepage.hero_image %}
+                    <img src="{{ homepage.hero_image.url }}" alt="CGA Illustration" class="img-fluid hero-image">
+                {% else %}
+                    <div class="hero-logo-container">
+                        <img src="{% static 'images/logo.png' %}" alt="CGA Logo" class="img-fluid hero-logo pulse-animation">
+                    </div>
+                {% endif %}
             </div>
         </div>
     </div>
