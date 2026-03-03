@@ -1,0 +1,71 @@
+{% extends 'website_base.html' %}
+{% load static %}
+{% load i18n %}
+
+{% block website_content %}
+
+<section class="section-padding">
+    <div class="container">
+        <h2 class="section-title">{% trans "À Propos de" %} <span>CGA</span></h2>
+        
+        <div class="row mb-5">
+            <div class="col-lg-8 mx-auto text-center">
+                <p class="lead">
+                    {% if LANGUAGE_CODE == 'fr' %}
+                        Code, Growth Alive (CGA) est une startup technologique innovante basée à Bukavu, en République Démocratique du Congo.
+                    {% else %}
+                        Code, Growth Alive (CGA) is an innovative technology startup based in Bukavu, Democratic Republic of Congo.
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+        
+        <div class="row g-5 mb-5">
+            <div class="col-md-6">
+                <h3 class="text-danger mb-3">{% trans "Notre Mission" %}</h3>
+                <p>
+                    {% if LANGUAGE_CODE == 'fr' %}
+                        Développer des solutions technologiques innovantes qui répondent aux besoins spécifiques des entreprises africaines, en combinant expertise technique et compréhension des réalités locales.
+                    {% else %}
+                        Develop innovative technological solutions that meet the specific needs of African businesses, combining technical expertise and understanding of local realities.
+                    {% endif %}
+                </p>
+            </div>
+            <div class="col-md-6">
+                <h3 class="text-danger mb-3">{% trans "Notre Vision" %}</h3>
+                <p>
+                    {% if LANGUAGE_CODE == 'fr' %}
+                        Être le partenaire technologique de référence pour la transformation numérique des entreprises en Afrique centrale, en utilisant l'intelligence artificielle et les technologies de pointe.
+                    {% else %}
+                        Be the leading technology partner for digital transformation of businesses in Central Africa, using artificial intelligence and cutting-edge technologies.
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+        
+        {% if team_members %}
+        <div class="row g-4 mt-5">
+            <div class="col-12">
+                <h3 class="text-center mb-5">{% trans "Notre Équipe" %}</h3>
+            </div>
+            {% for member in team_members %}
+            <div class="col-lg-3 col-md-6 text-center">
+                <div class="card border-0 shadow-sm">
+                    {% if member.photo %}
+                    <img src="{{ member.photo.url }}" alt="{{ member.name }}" class="card-img-top">
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="card-title">{{ member.name }}</h5>
+                        <p class="text-danger small">
+                            {% if LANGUAGE_CODE == 'fr' %}{{ member.position_fr }}{% else %}{{ member.position_en }}{% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+{% endblock %}

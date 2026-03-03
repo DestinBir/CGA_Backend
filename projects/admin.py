@@ -3,7 +3,7 @@ from .models import Project, ProjectMilestone, ProjectDocument
 
 @admin.register(Project)
 class ProjectAdmin(admin.ModelAdmin):
-    list_display = ['name', 'client', 'budget', 'expenses', 'status', 'priority', 'deadline', 'created_at']
+    list_display = ['name', 'client', 'budget', 'total_expenses', 'status', 'priority', 'deadline', 'created_at']
     list_filter = ['status', 'priority', 'service']
     search_fields = ['name', 'client__name', 'description']
     date_hierarchy = 'created_at'
@@ -15,7 +15,7 @@ class ProjectAdmin(admin.ModelAdmin):
             'fields': ('name', 'client', 'service', 'description')
         }),
         ('Finance', {
-            'fields': ('budget', 'expenses')
+            'fields': ('budget', 'total_expenses')
         }),
         ('Statut & Priorité', {
             'fields': ('status', 'priority')

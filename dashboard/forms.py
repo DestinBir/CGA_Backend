@@ -28,7 +28,7 @@ class ClientForm(forms.ModelForm):
 class ProjectForm(forms.ModelForm):
     class Meta:
         model = Project
-        fields = ['name', 'client', 'service', 'description', 'budget', 'expenses',
+        fields = ['name', 'client', 'service', 'description', 'budget', 'total_expenses',
                   'status', 'priority', 'start_date', 'deadline', 'project_manager', 
                   'team_members', 'notes']
         widgets = {
@@ -37,7 +37,7 @@ class ProjectForm(forms.ModelForm):
             'service': forms.Select(attrs={'class': 'form-control'}),
             'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 4}),
             'budget': forms.NumberInput(attrs={'class': 'form-control'}),
-            'expenses': forms.NumberInput(attrs={'class': 'form-control'}),
+            'total_expenses': forms.NumberInput(attrs={'class': 'form-control'}),
             'status': forms.Select(attrs={'class': 'form-control'}),
             'priority': forms.Select(attrs={'class': 'form-control'}),
             'start_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),

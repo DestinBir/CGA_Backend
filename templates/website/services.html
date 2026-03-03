@@ -1,0 +1,38 @@
+{% extends 'website_base.html' %}
+{% load static %}
+{% load i18n %}
+
+{% block website_content %}
+
+<section class="section-padding">
+    <div class="container">
+        <h2 class="section-title">{% trans "Nos" %} <span>{% trans "Services" %}</span></h2>
+        
+        <div class="row g-4">
+            {% for service in services %}
+            <div class="col-lg-4 col-md-6">
+                <div class="service-card card-hover">
+                    {% if service.image %}
+                    <img src="{{ service.image.url }}" alt="{{ service.name_fr }}" class="w-100 mb-3 rounded">
+                    {% endif %}
+                    <div class="service-icon">
+                        <i class="{{ service.icon|default:'fas fa-laptop-code' }}"></i>
+                    </div>
+                    <h3 class="service-title">
+                        {% if LANGUAGE_CODE == 'fr' %}{{ service.name_fr }}{% else %}{{ service.name_en }}{% endif %}
+                    </h3>
+                    <p class="service-description">
+                        {% if LANGUAGE_CODE == 'fr' %}{{ service.description_fr|truncatewords:25 }}{% else %}{{ service.description_en|truncatewords:25 }}{% endif %}
+                    </p>
+                    {% if service.base_price %}
+                    <p class="text-danger fw-bold">{% trans "À partir de" %} ${{ service.base_price }}</p>
+                    {% endif %}
+                    <a href="{% url 'website:service_detail' service.slug %}" class="btn btn-outline-danger">{% trans "En savoir plus" %}</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+{% endblock %}

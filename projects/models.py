@@ -27,7 +27,7 @@ class Project(models.Model):
     description = models.TextField(verbose_name='Description')
     
     budget = models.DecimalField(max_digits=12, decimal_places=2, verbose_name='Budget')
-    expenses = models.DecimalField(max_digits=12, decimal_places=2, default=0, verbose_name='Dépenses')
+    total_expenses = models.DecimalField(max_digits=12, decimal_places=2, default=0, verbose_name='Dépenses')
     
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='planning')
     priority = models.CharField(max_length=20, choices=PRIORITY_CHOICES, default='medium')
@@ -53,7 +53,7 @@ class Project(models.Model):
     
     @property
     def profit(self):
-        return self.budget - self.expenses
+        return self.budget - self.total_expenses
     
     @property
     def profit_margin(self):
@@ -68,7 +68,7 @@ class Project(models.Model):
     
     @property
     def is_over_budget(self):
-        return self.expenses > self.budget
+        return self.total_expenses > self.budget
 
 
 class ProjectMilestone(models.Model):
