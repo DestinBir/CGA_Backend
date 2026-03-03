@@ -1,0 +1,275 @@
+{% extends 'website_base.html' %}
+{% load static %}
+{% load i18n %}
+
+{% block website_content %}
+
+<!-- Hero Section -->
+<section class="gradient-bg pt-32 pb-20 relative overflow-hidden">
+    <div class="absolute inset-0">
+        <div class="absolute top-20 right-20 w-96 h-96 bg-cga-gold opacity-10 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-20 left-20 w-96 h-96 bg-white opacity-5 rounded-full blur-3xl"></div>
+    </div>
+    
+    <div class="container mx-auto px-4 relative z-10">
+        <div class="max-w-4xl mx-auto text-center text-white">
+            <div class="inline-block p-4 bg-cga-gold bg-opacity-10 rounded-2xl mb-6" data-aos="zoom-in">
+                <i class="fas fa-file-invoice text-6xl text-cga-gold"></i>
+            </div>
+            <h1 class="text-5xl lg:text-6xl font-black mb-6" data-aos="fade-up">
+                {% trans "Demande de" %} <span class="gradient-text">{% trans "Devis" %}</span>
+            </h1>
+            <p class="text-xl lg:text-2xl text-gray-300" data-aos="fade-up" data-aos-delay="100">
+                {% trans "Décrivez-nous votre projet et recevez une estimation détaillée" %}
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- Quote Form Section -->
+<section class="py-20 bg-white">
+    <div class="container mx-auto px-4">
+        <div class="max-w-4xl mx-auto">
+            <div class="bg-white rounded-2xl shadow-2xl p-8 lg:p-12" data-aos="fade-up">
+                <h2 class="text-3xl font-black mb-8 text-cga-dark">{% trans "Remplissez le formulaire" %}</h2>
+                
+                {% if messages %}
+                <div class="space-y-3 mb-8">
+                    {% for message in messages %}
+                    <div class="{% if message.tags == 'success' %}bg-green-100 border border-green-400 text-green-700{% else %}bg-red-100 border border-red-400 text-red-700{% endif %} px-6 py-4 rounded-lg flex items-center">
+                        <i class="fas {% if message.tags == 'success' %}fa-check-circle{% else %}fa-exclamation-circle{% endif %} mr-3 text-xl"></i>
+                        <span>{{ message }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                
+                <form method="post" enctype="multipart/form-data" class="space-y-8">
+                    {% csrf_token %}
+                    
+                    <!-- Informations Entreprise -->
+                    <div>
+                        <h3 class="text-xl font-bold mb-6 text-cga-gold flex items-center">
+                            <i class="fas fa-building mr-2"></i>
+                            {% trans "Informations Entreprise" %}
+                        </h3>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-bold text-gray-700 mb-2">
+                                    {{ form.company_name.label }}
+                                </label>
+                                {{ form.company_name }}
+                                {% if form.company_name.errors %}
+                                <p class="text-red-500 text-sm mt-1">{{ form.company_name.errors }}</p>
+                                {% endif %}
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-bold text-gray-700 mb-2">
+                                    {{ form.contact_name.label }}
+                                </label>
+                                {{ form.contact_name }}
+                                {% if form.contact_name.errors %}
+                                <p class="text-red-500 text-sm mt-1">{{ form.contact_name.errors }}</p>
+                                {% endif %}
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-bold text-gray-700 mb-2">
+                                    {{ form.email.label }}
+                                </label>
+                                {{ form.email }}
+                                {% if form.email.errors %}
+                                <p class="text-red-500 text-sm mt-1">{{ form.email.errors }}</p>
+                                {% endif %}
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-bold text-gray-700 mb-2">
+                                    {{ form.phone.label }}
+                                </label>
+                                {{ form.phone }}
+                                {% if form.phone.errors %}
+                                <p class="text-red-500 text-sm mt-1">{{ form.phone.errors }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Informations Projet -->
+                    <div class="pt-8 border-t-2 border-gray-100">
+                        <h3 class="text-xl font-bold mb-6 text-cga-gold flex items-center">
+                            <i class="fas fa-project-diagram mr-2"></i>
+                            {% trans "Informations Projet" %}
+                        </h3>
+                        <div class="space-y-6">
+                            <div>
+                                <label class="block text-sm font-bold text-gray-700 mb-2">
+                                    {{ form.service.label }}
+                                </label>
+                                {{ form.service }}
+                                {% if form.service.errors %}
+                                <p class="text-red-500 text-sm mt-1">{{ form.service.errors }}</p>
+                                {% endif %}
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-bold text-gray-700 mb-2">
+                                    {{ form.project_title.label }}
+                                </label>
+                                {{ form.project_title }}
+                                {% if form.project_title.errors %}
+                                <p class="text-red-500 text-sm mt-1">{{ form.project_title.errors }}</p>
+                                {% endif %}
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-bold text-gray-700 mb-2">
+                                    {{ form.project_description.label }}
+                                </label>
+                                {{ form.project_description }}
+                                {% if form.project_description.errors %}
+                                <p class="text-red-500 text-sm mt-1">{{ form.project_description.errors }}</p>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="grid md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2">
+                                        {{ form.budget_range.label }}
+                                    </label>
+                                    {{ form.budget_range }}
+                                    {% if form.budget_range.errors %}
+                                    <p class="text-red-500 text-sm mt-1">{{ form.budget_range.errors }}</p>
+                                    {% endif %}
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2">
+                                        {{ form.deadline.label }}
+                                    </label>
+                                    {{ form.deadline }}
+                                    {% if form.deadline.errors %}
+                                    <p class="text-red-500 text-sm mt-1">{{ form.deadline.errors }}</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-bold text-gray-700 mb-2">
+                                    {{ form.requirements.label }}
+                                </label>
+                                {{ form.requirements }}
+                                {% if form.requirements.errors %}
+                                <p class="text-red-500 text-sm mt-1">{{ form.requirements.errors }}</p>
+                                {% endif %}
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-bold text-gray-700 mb-2">
+                                    {{ form.attachments.label }}
+                                </label>
+                                {{ form.attachments }}
+                                <p class="text-sm text-gray-500 mt-2">{% trans "Formats acceptés: PDF, DOC, DOCX, ZIP (Max 10MB)" %}</p>
+                                {% if form.attachments.errors %}
+                                <p class="text-red-500 text-sm mt-1">{{ form.attachments.errors }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Submit Button -->
+                    <div class="pt-8">
+                        <button type="submit" class="w-full bg-cga-gold text-white px-10 py-5 rounded-lg hover:bg-cga-gold-dark transition-all duration-300 font-bold text-lg shadow-2xl transform hover:-translate-y-1">
+                            {% trans "Envoyer la demande de devis" %} <i class="fas fa-paper-plane ml-2"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Info Cards -->
+            <div class="grid md:grid-cols-3 gap-6 mt-12">
+                <div class="bg-white rounded-xl shadow-lg p-6 text-center" data-aos="fade-up" data-aos-delay="100">
+                    <div class="w-16 h-16 bg-cga-gold bg-opacity-10 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-check-circle text-cga-gold text-2xl"></i>
+                    </div>
+                    <h4 class="font-bold mb-2">{% trans "Réponse Rapide" %}</h4>
+                    <p class="text-sm text-gray-600">{% trans "Nous vous répondons sous 24-48h" %}</p>
+                </div>
+                
+                <div class="bg-white rounded-xl shadow-lg p-6 text-center" data-aos="fade-up" data-aos-delay="200">
+                    <div class="w-16 h-16 bg-cga-gold bg-opacity-10 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-shield-alt text-cga-gold text-2xl"></i>
+                    </div>
+                    <h4 class="font-bold mb-2">{% trans "Devis Gratuit" %}</h4>
+                    <p class="text-sm text-gray-600">{% trans "Sans engagement de votre part" %}</p>
+                </div>
+                
+                <div class="bg-white rounded-xl shadow-lg p-6 text-center" data-aos="fade-up" data-aos-delay="300">
+                    <div class="w-16 h-16 bg-cga-gold bg-opacity-10 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-users text-cga-gold text-2xl"></i>
+                    </div>
+                    <h4 class="font-bold mb-2">{% trans "Consultation" %}</h4>
+                    <p class="text-sm text-gray-600">{% trans "Discussion approfondie de vos besoins" %}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Process Section -->
+<section class="py-20 bg-gray-50">
+    <div class="container mx-auto px-4">
+        <div class="max-w-4xl mx-auto">
+            <div class="text-center mb-16" data-aos="fade-up">
+                <h2 class="text-4xl font-black mb-6">
+                    {% trans "Que se passe-t-il" %} <span class="gradient-text">{% trans "ensuite?" %}</span>
+                </h2>
+            </div>
+            
+            <div class="space-y-6">
+                <div class="flex items-start space-x-4 bg-white p-6 rounded-xl shadow-lg" data-aos="fade-right">
+                    <div class="w-12 h-12 bg-gradient-gold rounded-full flex items-center justify-center text-white font-black flex-shrink-0">
+                        1
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold mb-2">{% trans "Analyse de votre demande" %}</h3>
+                        <p class="text-gray-600">{% trans "Notre équipe étudie attentivement votre projet et vos besoins spécifiques." %}</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-start space-x-4 bg-white p-6 rounded-xl shadow-lg" data-aos="fade-right" data-aos-delay="100">
+                    <div class="w-12 h-12 bg-gradient-gold rounded-full flex items-center justify-center text-white font-black flex-shrink-0">
+                        2
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold mb-2">{% trans "Consultation gratuite" %}</h3>
+                        <p class="text-gray-600">{% trans "Nous vous contactons pour discuter en détail de votre projet et clarifier vos attentes." %}</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-start space-x-4 bg-white p-6 rounded-xl shadow-lg" data-aos="fade-right" data-aos-delay="200">
+                    <div class="w-12 h-12 bg-gradient-gold rounded-full flex items-center justify-center text-white font-black flex-shrink-0">
+                        3
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold mb-2">{% trans "Proposition détaillée" %}</h3>
+                        <p class="text-gray-600">{% trans "Vous recevez un devis complet avec le détail des livrables, délais et coûts." %}</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-start space-x-4 bg-white p-6 rounded-xl shadow-lg" data-aos="fade-right" data-aos-delay="300">
+                    <div class="w-12 h-12 bg-gradient-gold rounded-full flex items-center justify-center text-white font-black flex-shrink-0">
+                        4
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold mb-2">{% trans "Démarrage du projet" %}</h3>
+                        <p class="text-gray-600">{% trans "Une fois le devis accepté, nous lançons votre projet avec une équipe dédiée." %}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
