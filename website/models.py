@@ -1,5 +1,6 @@
 from django.db import models
 from django.utils.translation import gettext_lazy as _
+from django.conf import settings
 
 class HomePage(models.Model):
     """
@@ -108,7 +109,7 @@ class Contact(models.Model):
     message = models.TextField(verbose_name='Message')
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='new', verbose_name='Statut')
     priority = models.CharField(max_length=20, choices=PRIORITY_CHOICES, default='medium', verbose_name='Priorité')
-    assigned_to = models.ForeignKey('auth.User', on_delete=models.SET_NULL, null=True, blank=True, related_name='assigned_contacts', verbose_name='Assigné à')
+    assigned_to = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='assigned_contacts', verbose_name='Assigné à')
     notes = models.TextField(blank=True, verbose_name='Notes internes')
     created_at = models.DateTimeField(auto_now_add=True, verbose_name='Créé le')
     updated_at = models.DateTimeField(auto_now=True, verbose_name='Mis à jour le')
@@ -155,7 +156,7 @@ class Quote(models.Model):
     
     # Gestion
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending', verbose_name='Statut')
-    assigned_to = models.ForeignKey('auth.User', on_delete=models.SET_NULL, null=True, blank=True, related_name='assigned_quotes', verbose_name='Assigné à')
+    assigned_to = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='assigned_quotes', verbose_name='Assigné à')
     estimated_price = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True, verbose_name='Prix estimé')
     quote_document = models.FileField(upload_to='quotes/documents/', null=True, blank=True, verbose_name='Document de devis')
     notes = models.TextField(blank=True, verbose_name='Notes internes')
