@@ -4,216 +4,250 @@
 
 {% block website_content %}
 
-<!-- Hero About Section -->
-<section class="hero-section" style="padding: 60px 0;">
-    <div class="container text-center">
-        <img src="{% static 'images/logo.png' %}" alt="CGA Logo" class="img-fluid mb-4 pulse-animation" style="max-width: 200px;">
-        <h1 class="hero-title mb-4">
-            {% trans "À Propos de" %} <span class="text-danger">CGA</span>
-        </h1>
-        <p class="hero-subtitle">
-            {% if LANGUAGE_CODE == 'fr' %}
-                Code, Growth Alive - Votre partenaire technologie de confiance
-            {% else %}
-                Code, Growth Alive - Your trusted technology partner
-            {% endif %}
-        </p>
+<!-- Hero Section -->
+<section class="gradient-bg pt-32 pb-20 relative overflow-hidden">
+    <div class="absolute inset-0">
+        <div class="absolute top-20 right-20 w-96 h-96 bg-cga-red opacity-10 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-20 left-20 w-96 h-96 bg-white opacity-5 rounded-full blur-3xl"></div>
+    </div>
+    
+    <div class="container mx-auto px-4 relative z-10">
+        <div class="max-w-4xl mx-auto text-center text-white">
+            <div class="mb-8" data-aos="zoom-in">
+                <img src="{% static 'images/logo.png' %}" alt="CGA Logo" class="h-32 w-auto mx-auto mb-6 drop-shadow-2xl">
+            </div>
+            <h1 class="text-5xl lg:text-6xl font-black mb-6" data-aos="fade-up">
+                {% trans "À Propos de" %} <span class="gradient-text">CGA</span>
+            </h1>
+            <p class="text-xl lg:text-2xl text-gray-300" data-aos="fade-up" data-aos-delay="100">
+                Code, Growth Alive - {% trans "Votre partenaire technologique de confiance" %}
+            </p>
+        </div>
     </div>
 </section>
 
-<section class="section-padding bg-light">
-    <div class="container">
-        <div class="row mb-5">
-            <div class="col-lg-8 mx-auto text-center">
-                <p class="lead">
+<!-- Who We Are Section -->
+<section class="py-20 bg-white">
+    <div class="container mx-auto px-4">
+        <div class="max-w-5xl mx-auto">
+            <div class="text-center mb-16" data-aos="fade-up">
+                <h2 class="text-4xl lg:text-5xl font-black mb-6">
+                    {% trans "Qui sommes" %}-<span class="gradient-text">{% trans "nous?" %}</span>
+                </h2>
+            </div>
+
+            <div class="prose prose-lg max-w-none text-gray-700 leading-relaxed space-y-6" data-aos="fade-up" data-aos-delay="100">
+                <p class="text-xl">
                     {% if LANGUAGE_CODE == 'fr' %}
-                        Code, Growth Alive (CGA) est une startup technologique innovante basée à Bukavu, en République Démocratique du Congo. Nous sommes spécialisés dans le développement de solutions logicielles sur mesure, l'intelligence artificielle, et la transformation numérique des entreprises.
+                        Code, Growth Alive (CGA) est une entreprise de technologie de l'information innovante basée à <strong>Bukavu, en République Démocratique du Congo</strong>. Nous sommes spécialisés dans la fourniture de produits et services numériques, la transformation digitale et le développement de solutions technologiques sur mesure.
                     {% else %}
-                        Code, Growth Alive (CGA) is an innovative technology startup based in Bukavu, Democratic Republic of Congo. We specialize in custom software development, artificial intelligence, and digital transformation of businesses.
+                        Code, Growth Alive (CGA) is an innovative information technology company based in <strong>Bukavu, Democratic Republic of Congo</strong>. We specialize in providing digital products and services, digital transformation and custom technology solutions development.
+                    {% endif %}
+                </p>
+                <p class="text-lg">
+                    {% if LANGUAGE_CODE == 'fr' %}
+                        Depuis plus de cinq ans, nous collaborons avec des entreprises de divers secteurs à travers la région en proposant des solutions sur mesure adaptées à leurs besoins. Nous réunissons des experts qualifiés et expérimentés pour accompagner nos clients dans leur transformation numérique.
+                    {% else %}
+                        For over five years, we have been collaborating with businesses from various sectors across the region by offering custom solutions tailored to their needs. We bring together qualified and experienced experts to support our clients in their digital transformation.
+                    {% endif %}
+                </p>
+                <p class="text-lg">
+                    {% if LANGUAGE_CODE == 'fr' %}
+                        Nous croyons que la technologie est un levier puissant pour stimuler la croissance, améliorer l'efficacité et offrir des expériences client exceptionnelles. Notre priorité est de concevoir des solutions performantes, intuitives et innovantes qui maximisent l'impact de chaque entreprise dans un marché en constante évolution.
+                    {% else %}
+                        We believe that technology is a powerful lever to stimulate growth, improve efficiency and deliver exceptional customer experiences. Our priority is to design powerful, intuitive and innovative solutions that maximize the impact of each business in an ever-changing market.
                     {% endif %}
                 </p>
             </div>
         </div>
-        
-        <div class="row g-5 mb-5">
-            <div class="col-md-6">
-                <div class="enhanced-card">
-                    <div class="d-flex align-items-center mb-3">
-                        <div class="stat-icon red me-3">
-                            <i class="fas fa-bullseye"></i>
-                        </div>
-                        <h3 class="text-danger mb-0">{% trans "Notre Mission" %}</h3>
-                    </div>
-                    <p>
-                        {% if LANGUAGE_CODE == 'fr' %}
-                            Développer des solutions technologiques innovantes qui répondent aux besoins spécifiques des entreprises africaines, en combinant expertise technique et compréhension des réalités locales.
-                        {% else %}
-                            Develop innovative technological solutions that meet the specific needs of African businesses, combining technical expertise and understanding of local realities.
-                        {% endif %}
-                    </p>
+    </div>
+</section>
+
+<!-- Mission & Vision Section -->
+<section class="py-20 bg-gray-50">
+    <div class="container mx-auto px-4">
+        <div class="grid lg:grid-cols-2 gap-12">
+            <!-- Mission -->
+            <div class="bg-white p-10 rounded-3xl shadow-xl" data-aos="fade-right">
+                <div class="w-20 h-20 bg-cga-red bg-opacity-10 rounded-2xl flex items-center justify-center mb-6">
+                    <i class="fas fa-bullseye text-cga-red text-4xl"></i>
                 </div>
+                <h3 class="text-3xl font-black mb-6 text-cga-dark">{% trans "Notre Mission" %}</h3>
+                <p class="text-gray-700 leading-relaxed text-lg">
+                    {% if LANGUAGE_CODE == 'fr' %}
+                        Développer des solutions technologiques innovantes qui répondent aux besoins spécifiques des entreprises africaines, en combinant expertise technique approfondie et compréhension des réalités locales. Nous nous engageons à fournir des produits et services de haute qualité qui propulsent nos clients vers le succès.
+                    {% else %}
+                        Develop innovative technological solutions that meet the specific needs of African businesses, combining deep technical expertise and understanding of local realities. We are committed to providing high-quality products and services that propel our clients to success.
+                    {% endif %}
+                </p>
             </div>
-            <div class="col-md-6">
-                <div class="enhanced-card">
-                    <div class="d-flex align-items-center mb-3">
-                        <div class="stat-icon blue me-3">
-                            <i class="fas fa-eye"></i>
-                        </div>
-                        <h3 class="text-primary mb-0">{% trans "Notre Vision" %}</h3>
-                    </div>
-                    <p>
-                        {% if LANGUAGE_CODE == 'fr' %}
-                            Être le partenaire technologique de référence pour la transformation numérique des entreprises en Afrique centrale, en utilisant l'intelligence artificielle et les technologies de pointe.
-                        {% else %}
-                            Be the leading technology partner for digital transformation of businesses in Central Africa, using artificial intelligence and cutting-edge technologies.
-                        {% endif %}
-                    </p>
+
+            <!-- Vision -->
+            <div class="bg-white p-10 rounded-3xl shadow-xl" data-aos="fade-left">
+                <div class="w-20 h-20 bg-cga-red bg-opacity-10 rounded-2xl flex items-center justify-center mb-6">
+                    <i class="fas fa-eye text-cga-red text-4xl"></i>
                 </div>
+                <h3 class="text-3xl font-black mb-6 text-cga-dark">{% trans "Notre Vision" %}</h3>
+                <p class="text-gray-700 leading-relaxed text-lg">
+                    {% if LANGUAGE_CODE == 'fr' %}
+                        Être le partenaire technologique de référence pour la transformation numérique des entreprises en Afrique centrale, en utilisant l'intelligence artificielle et les technologies de pointe. Nous aspirons à devenir un acteur incontournable de l'écosystème technologique africain.
+                    {% else %}
+                        Be the leading technology partner for digital transformation of businesses in Central Africa, using artificial intelligence and cutting-edge technologies. We aspire to become a key player in the African technology ecosystem.
+                    {% endif %}
+                </p>
             </div>
+        </div>
+    </div>
+</section>
+
+<!-- Our Values Section -->
+<section class="py-20 bg-white">
+    <div class="container mx-auto px-4">
+        <div class="text-center mb-16" data-aos="fade-up">
+            <h2 class="text-4xl lg:text-5xl font-black mb-6">
+                {% trans "Nos" %} <span class="gradient-text">{% trans "Valeurs" %}</span>
+            </h2>
+            <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                {% trans "Les principes qui guident notre approche et notre engagement envers nos clients" %}
+            </p>
         </div>
 
-        <!-- Values Section -->
-        <div class="row g-4 mb-5">
-            <div class="col-12 text-center mb-4">
-                <h3 class="section-title">{% trans "Nos" %} <span>{% trans "Valeurs" %}</span></h3>
-            </div>
-            <div class="col-md-4">
-                <div class="text-center p-4">
-                    <div class="stat-icon orange mx-auto mb-3">
-                        <i class="fas fa-rocket"></i>
-                    </div>
-                    <h5>{% trans "Innovation" %}</h5>
-                    <p class="text-muted">{% trans "Nous repoussons constamment les limites de la technologie" %}</p>
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+            <!-- Innovation -->
+            <div class="text-center group" data-aos="zoom-in" data-aos-delay="100">
+                <div class="w-24 h-24 bg-gradient-to-br from-cga-red to-red-700 rounded-2xl flex items-center justify-center mx-auto mb-6 transform group-hover:scale-110 transition-transform duration-300 shadow-xl">
+                    <i class="fas fa-rocket text-white text-4xl"></i>
                 </div>
+                <h3 class="text-2xl font-bold mb-3">{% trans "Innovation" %}</h3>
+                <p class="text-gray-600">{% trans "Nous repoussons constamment les limites de la technologie" %}</p>
             </div>
-            <div class="col-md-4">
-                <div class="text-center p-4">
-                    <div class="stat-icon green mx-auto mb-3">
-                        <i class="fas fa-users"></i>
-                    </div>
-                    <h5>{% trans "Collaboration" %}</h5>
-                    <p class="text-muted">{% trans "Nous travaillons en étroite collaboration avec nos clients" %}</p>
+
+            <!-- Excellence -->
+            <div class="text-center group" data-aos="zoom-in" data-aos-delay="200">
+                <div class="w-24 h-24 bg-gradient-to-br from-cga-red to-red-700 rounded-2xl flex items-center justify-center mx-auto mb-6 transform group-hover:scale-110 transition-transform duration-300 shadow-xl">
+                    <i class="fas fa-award text-white text-4xl"></i>
                 </div>
+                <h3 class="text-2xl font-bold mb-3">{% trans "Excellence" %}</h3>
+                <p class="text-gray-600">{% trans "Nous visons l'excellence dans chaque projet que nous entreprise" %}</p>
             </div>
-            <div class="col-md-4">
-                <div class="text-center p-4">
-                    <div class="stat-icon red mx-auto mb-3">
-                        <i class="fas fa-award"></i>
-                    </div>
-                    <h5>{% trans "Excellence" %}</h5>
-                    <p class="text-muted">{% trans "Nous visons l'excellence dans chaque projet" %}</p>
+
+            <!-- Collaboration -->
+            <div class="text-center group" data-aos="zoom-in" data-aos-delay="300">
+                <div class="w-24 h-24 bg-gradient-to-br from-cga-red to-red-700 rounded-2xl flex items-center justify-center mx-auto mb-6 transform group-hover:scale-110 transition-transform duration-300 shadow-xl">
+                    <i class="fas fa-users text-white text-4xl"></i>
                 </div>
+                <h3 class="text-2xl font-bold mb-3">{% trans "Collaboration" %}</h3>
+                <p class="text-gray-600">{% trans "Nous travaillons en étroite collaboration avec nos clients" %}</p>
+            </div>
+
+            <!-- Impact -->
+            <div class="text-center group" data-aos="zoom-in" data-aos-delay="400">
+                <div class="w-24 h-24 bg-gradient-to-br from-cga-red to-red-700 rounded-2xl flex items-center justify-center mx-auto mb-6 transform group-hover:scale-110 transition-transform duration-300 shadow-xl">
+                    <i class="fas fa-chart-line text-white text-4xl"></i>
+                </div>
+                <h3 class="text-2xl font-bold mb-3">{% trans "Impact" %}</h3>
+                <p class="text-gray-600">{% trans "Nous créons des solutions qui génèrent un impact durable" %}</p>
             </div>
         </div>
-        
-        {% if team_members %}
-        <div class="row g-4 mt-5">
-            <div class="col-12">
-                <h3 class="text-center mb-5 section-title">{% trans "Notre" %} <span>{% trans "Équipe" %}</span></h3>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="py-20 gradient-bg relative overflow-hidden">
+    <div class="absolute inset-0">
+        <div class="absolute top-0 left-0 w-full h-full opacity-10">
+            <div class="absolute top-20 right-20 w-72 h-72 bg-cga-red rounded-full blur-3xl"></div>
+            <div class="absolute bottom-20 left-20 w-72 h-72 bg-white rounded-full blur-3xl"></div>
+        </div>
+    </div>
+    
+    <div class="container mx-auto px-4 relative z-10">
+        <div class="text-center mb-12 text-white" data-aos="fade-up">
+            <h2 class="text-4xl lg:text-5xl font-black mb-4">
+                {% trans "Nos" %} <span class="text-cga-red">{% trans "Réalisations" %}</span>
+            </h2>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-8">
+            <div class="text-center text-white" data-aos="zoom-in" data-aos-delay="100">
+                <div class="text-6xl font-black mb-2 counter" data-target="500">500+</div>
+                <div class="text-xl text-gray-300">{% trans "Clients Satisfaits" %}</div>
             </div>
+            <div class="text-center text-white" data-aos="zoom-in" data-aos-delay="200">
+                <div class="text-6xl font-black mb-2 counter" data-target="50">50+</div>
+                <div class="text-xl text-gray-300">{% trans "Projets Réalisés" %}</div>
+            </div>
+            <div class="text-center text-white" data-aos="zoom-in" data-aos-delay="300">
+                <div class="text-6xl font-black mb-2 counter" data-target="5">5+</div>
+                <div class="text-xl text-gray-300">{% trans "Années d'Expérience" %}</div>
+            </div>
+            <div class="text-center text-white" data-aos="zoom-in" data-aos-delay="400">
+                <div class="text-6xl font-black mb-2 counter" data-target="15">15+</div>
+                <div class="text-xl text-gray-300">{% trans "Ingénieurs Tech" %}</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Team Section -->
+{% if team_members %}
+<section class="py-20 bg-white">
+    <div class="container mx-auto px-4">
+        <div class="text-center mb-16" data-aos="fade-up">
+            <h2 class="text-4xl lg:text-5xl font-black mb-6">
+                {% trans "Notre" %} <span class="gradient-text">{% trans "Équipe" %}</span>
+            </h2>
+            <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                {% trans "Des experts passionnés dédiés à votre succès" %}
+            </p>
+        </div>
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
             {% for member in team_members %}
-            <div class="col-lg-3 col-md-6">
-                <div class="team-member-card">
+            <div class="group" data-aos="fade-up" data-aos-delay="{{ forloop.counter|add:'00' }}">
+                <div class="relative overflow-hidden rounded-2xl shadow-xl">
                     {% if member.photo %}
-                    <img src="{{ member.photo.url }}" alt="{{ member.name }}" class="team-member-photo">
+                    <img src="{{ member.photo.url }}" alt="{{ member.name }}" class="w-full h-80 object-cover transform group-hover:scale-110 transition-transform duration-500">
                     {% else %}
-                    <div class="team-member-photo bg-dark text-white d-flex align-items-center justify-content-center">
-                        <i class="fas fa-user fa-4x"></i>
+                    <div class="w-full h-80 bg-gradient-to-br from-cga-dark to-cga-gray flex items-center justify-center">
+                        <i class="fas fa-user text-white text-6xl"></i>
                     </div>
                     {% endif %}
-                    <div class="team-member-info">
-                        <h5 class="team-member-name">{{ member.name }}</h5>
-                        <p class="team-member-position">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-80"></div>
+                    <div class="absolute bottom-0 left-0 right-0 p-6 text-white">
+                        <h3 class="text-2xl font-bold mb-1">{{ member.name }}</h3>
+                        <p class="text-cga-red font-semibold">
                             {% if LANGUAGE_CODE == 'fr' %}{{ member.position_fr }}{% else %}{{ member.position_en }}{% endif %}
                         </p>
-                        {% if member.bio_fr or member.bio_en %}
-                        <p class="text-muted small">
-                            {% if LANGUAGE_CODE == 'fr' %}{{ member.bio_fr|truncatewords:15 }}{% else %}{{ member.bio_en|truncatewords:15 }}{% endif %}
-                        </p>
-                        {% endif %}
-                        {% if member.linkedin %}
-                        <a href="{{ member.linkedin }}" target="_blank" class="btn btn-sm btn-outline-primary">
-                            <i class="fab fa-linkedin"></i>
-                        </a>
-                        {% endif %}
                     </div>
                 </div>
             </div>
             {% endfor %}
         </div>
-        {% endif %}
     </div>
 </section>
+{% endif %}
 
-<!-- Statistics Section -->
-<section class="stats-section">
-    <div class="container">
-        <div class="row">
-            <div class="col-lg-3 col-md-6 mb-4 mb-lg-0">
-                <div class="stat-item">
-                    <span class="stat-number" data-count="50">50+</span>
-                    <span class="stat-text">{% trans "Projets Réalisés" %}</span>
-                </div>
-            </div>
-            <div class="col-lg-3 col-md-6 mb-4 mb-lg-0">
-                <div class="stat-item">
-                    <span class="stat-number" data-count="30">30+</span>
-                    <span class="stat-text">{% trans "Clients Satisfaits" %}</span>
-                </div>
-            </div>
-            <div class="col-lg-3 col-md-6 mb-4 mb-lg-0">
-                <div class="stat-item">
-                    <span class="stat-number" data-count="5">5+</span>
-                    <span class="stat-text">{% trans "Années d'Expérience" %}</span>
-                </div>
-            </div>
-            <div class="col-lg-3 col-md-6">
-                <div class="stat-item">
-                    <span class="stat-number" data-count="10">10+</span>
-                    <span class="stat-text">{% trans "Services Offerts" %}</span>
-                </div>
+<!-- CTA Section -->
+<section class="py-20 bg-gray-50">
+    <div class="container mx-auto px-4">
+        <div class="max-w-4xl mx-auto bg-gradient-to-br from-cga-dark to-cga-gray rounded-3xl p-12 text-center text-white shadow-2xl" data-aos="zoom-in">
+            <h2 class="text-4xl lg:text-5xl font-black mb-6">
+                {% trans "Prêt à Transformer Votre Entreprise?" %}
+            </h2>
+            <p class="text-xl text-gray-300 mb-8">
+                {% trans "Rejoignez les centaines d'entreprises qui nous font confiance pour leur transformation digitale" %}
+            </p>
+            <div class="flex flex-wrap gap-4 justify-center">
+                <a href="{% url 'website:contact' %}" class="bg-cga-red text-white px-10 py-5 rounded-lg hover:bg-red-700 transition-all duration-300 font-bold text-lg shadow-xl transform hover:-translate-y-1">
+                    {% trans "Contactez-nous" %} <i class="fas fa-arrow-right ml-2"></i>
+                </a>
+                <a href="{% url 'website:services' %}" class="bg-white text-cga-dark px-10 py-5 rounded-lg hover:bg-gray-100 transition-all duration-300 font-bold text-lg shadow-xl transform hover:-translate-y-1">
+                    {% trans "Nos Services" %}
+                </a>
             </div>
         </div>
     </div>
 </section>
-
-<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-<script>
-    AOS.init({
-        duration: 800,
-        once: true
-    });
-
-    // Counter animation
-    const counters = document.querySelectorAll('.stat-number');
-    const speed = 200;
-
-    counters.forEach(counter => {
-        const updateCount = () => {
-            const target = +counter.getAttribute('data-count');
-            const count = +counter.innerText.replace('+', '');
-            const inc = target / speed;
-
-            if (count < target) {
-                counter.innerText = Math.ceil(count + inc) + '+';
-                setTimeout(updateCount, 1);
-            } else {
-                counter.innerText = target + '+';
-            }
-        };
-
-        const observer = new IntersectionObserver(entries => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    updateCount();
-                    observer.unobserve(entry.target);
-                }
-            });
-        });
-
-        observer.observe(counter);
-    });
-</script>
 
 {% endblock %}

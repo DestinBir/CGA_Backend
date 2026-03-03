@@ -1,0 +1,141 @@
+{% extends 'dashboard_base.html' %}
+{% load static %}
+{% load i18n %}
+
+{% block dashboard_content %}
+<div class="mb-6">
+    <h2 class="text-3xl font-black text-cga-dark">{% trans "Tableau de Bord" %}</h2>
+    <p class="text-gray-600 mt-2">{% trans "Vue d'ensemble de votre activité" %}</p>
+</div>
+
+<!-- Stats Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <!-- Total Clients -->
+    <div class="bg-white p-6rounded-xl shadow-lg border-l-4 border-cga-red hover-lift">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-gray-600 text-sm font-semibold">{% trans "Clients Actifs" %}</p>
+                <h3 class="text-3xl font-black text-cga-dark mt-2">{{ total_clients|default:0 }}</h3>
+            </div>
+            <div class="w-14 h-14 bg-cga-red bg-opacity-10 rounded-xl flex items-center justify-center">
+                <i class="fas fa-users text-cga-red text-2xl"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Total Projects -->
+    <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 border-blue-500 hover-lift">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-gray-600 text-sm font-semibold">{% trans "Projets" %}</p>
+                <h3 class="text-3xl font-black text-cga-dark mt-2">{{ total_projects|default:0 }}</h3>
+                <p class="text-sm text-gray-500 mt-1">{{ active_projects|default:0 }} {% trans "en cours" %}</p>
+            </div>
+            <div class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center">
+                <i class="fas fa-project-diagram text-blue-500 text-2xl"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Monthly Revenue -->
+    <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 border-green-500 hover-lift">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-gray-600 text-sm font-semibold">{% trans "Revenus Mensuels" %}</p>
+                <h3 class="text-3xl font-black text-cga-dark mt-2">${{ monthly_revenue|default:0 }}</h3>
+            </div>
+            <div class="w-14 h-14 bg-green-100 rounded-xl flex items-center justify-center">
+                <i class="fas fa-dollar-sign text-green-500 text-2xl"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Monthly Expenses -->
+    <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 border-orange-500 hover-lift">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-gray-600 text-sm font-semibold">{% trans "Dépenses Mensuelles" %}</p>
+                <h3 class="text-3xl font-black text-cga-dark mt-2">${{ monthly_expenses|default:0 }}</h3>
+            </div>
+            <div class="w-14 h-14 bg-orange-100 rounded-xl flex items-center justify-center">
+                <i class="fas fa-receipt text-orange-500 text-2xl"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Content Grid -->
+<div class="grid lg:grid-cols-2 gap-6">
+    <!-- Recent Projects -->
+    <div class="bg-white rounded-xl shadow-lg p-6">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-xl font-bold text-cga-dark">{% trans "Projets Récents" %}</h3>
+            <a href="{% url 'dashboard:project_list' %}" class="text-cga-red hover:underline text-sm font-semibold">
+                {% trans "Voir tout" %} <i class="fas fa-arrow-right ml-1"></i>
+            </a>
+        </div>
+        {% if overdue_projects %}
+        <div class="space-y-4">
+            {% for project in overdue_projects %}
+            <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+                <div>
+                    <h4 class="font-bold text-cga-dark">{{ project.name }}</h4>
+                    <p class="text-sm text-gray-600">{{ project.client.name }}</p>
+                </div>
+                <span class="px-3 py-1 bg-red-100 text-red-600 rounded-full text-xs font-bold">
+                    {% trans "En retard" %}
+                </span>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-gray-500 text-center py-8">{% trans "Aucun projet en retard" %}</p>
+        {% endif %}
+    </div>
+
+    <!-- Notifications -->
+    <div class="bg-white rounded-xl shadow-lg p-6">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-xl font-bold text-cga-dark">{% trans "Notifications" %}</h3>
+            <a href="{% url 'dashboard:notifications' %}" class="text-cga-red hover:underline text-sm font-semibold">
+                {% trans "Voir tout" %} <i class="fas fa-arrow-right ml-1"></i>
+            </a>
+        </div>
+        {% if unread_notifications %}
+        <div class="space-y-4">
+            {% for notif in unread_notifications %}
+            <div class="flex items-start space-x-3 p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+                <div class="w-2 h-2 bg-cga-red rounded-full mt-2"></div>
+                <div class="flex-1">
+                    <p class="text-sm text-cga-dark font-medium">{{ notif.message }}</p>
+                    <p class="text-xs text-gray-500 mt-1">{{ notif.created_at|timesince }} {% trans "ago" %}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-gray-500 text-center py-8">{% trans "Aucune nouvelle notification" %}</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Risk Alerts -->
+{% if risk_alerts %}
+<div class="mt-6 bg-white rounded-xl shadow-lg p-6">
+    <h3 class="text-xl font-bold text-cga-dark mb-6">{% trans "Alertes de Risque" %}</h3>
+    <div class="space-y-4">
+        {% for alert in risk_alerts %}
+        <div class="flex items-start space-x-4 p-4 bg-red-50 border-l-4 border-red-500 rounded-lg">
+            <i class="fas fa-exclamation-triangle text-red-500 text-2xl mt-1"></i>
+            <div class="flex-1">
+                <h4 class="font-bold text-cga-dark">{{ alert.alert_type }}</h4>
+                <p class="text-sm text-gray-700 mt-1">{{ alert.description }}</p>
+                <p class="text-xs text-gray-500 mt-2">{% trans "Score de risque" %}: {{ alert.risk_score }}</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
