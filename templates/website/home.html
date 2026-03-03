@@ -67,31 +67,82 @@
     <div class="container">
         <div class="row align-items-center">
             <div class="col-lg-6 mb-4 mb-lg-0">
-                <h2 class="mb-4">
-                    {% if LANGUAGE_CODE == 'fr' %}
-                        Qui sommes-nous?
-                    {% else %}
-                        Who are we?
-                    {% endif %}
-                </h2>
-                <p class="lead">
-                    {% if LANGUAGE_CODE == 'fr' %}
-                        Nous concevons des <strong>solutions numériques robustes</strong> adaptées aux réalités locales, en combinant ingénierie logicielle, infrastructure réseau et intelligence artificielle.
-                    {% else %}
-                        We build <strong>robust digital solutions</strong> tailored to local realities by combining software engineering, networking infrastructure and AI.
-                    {% endif %}
-                </p>
-                <p>
-                    {% if LANGUAGE_CODE == 'fr' %}
-                        Basée à Bukavu en RDC, CGA est spécialisée dans le développement logiciel, les solutions de gestion, l'infrastructure réseau, le design multimédia et l'intelligence artificielle.
-                    {% else %}
-                        Based in Bukavu, DRC, CGA specializes in software development, management solutions, network infrastructure, multimedia design and artificial intelligence.
-                    {% endif %}
-                </p>
+                {% if homepage %}
+                    <h2 class="mb-4">
+                        {% if LANGUAGE_CODE == 'fr' %}
+                            {{ homepage.about_title_fr }}
+                        {% else %}
+                            {{ homepage.about_title_en }}
+                        {% endif %}
+                    </h2>
+                    <p class="lead">
+                        {% if LANGUAGE_CODE == 'fr' %}
+                            {{ homepage.about_text_fr|linebreaks }}
+                        {% else %}
+                            {{ homepage.about_text_en|linebreaks }}
+                        {% endif %}
+                    </p>
+                {% else %}
+                    <h2 class="mb-4">
+                        {% if LANGUAGE_CODE == 'fr' %}
+                            Qui sommes-nous?
+                        {% else %}
+                            Who are we?
+                        {% endif %}
+                    </h2>
+                    <p class="lead">
+                        {% if LANGUAGE_CODE == 'fr' %}
+                            Nous concevons des <strong>solutions numériques robustes</strong> adaptées aux réalités locales, en combinant ingénierie logicielle, infrastructure réseau et intelligence artificielle.
+                        {% else %}
+                            We build <strong>robust digital solutions</strong> tailored to local realities by combining software engineering, networking infrastructure and AI.
+                        {% endif %}
+                    </p>
+                    <p>
+                        {% if LANGUAGE_CODE == 'fr' %}
+                            Basée à Bukavu en RDC, CGA est spécialisée dans le développement logiciel, les solutions de gestion, l'infrastructure réseau, le design multimédia et l'intelligence artificielle.
+                        {% else %}
+                            Based in Bukavu, DRC, CGA specializes in software development, management solutions, network infrastructure, multimedia design and artificial intelligence.
+                        {% endif %}
+                    </p>
+                {% endif %}
                 <a href="{% url 'website:about' %}" class="btn btn-danger mt-3">{% trans "En savoir plus" %}</a>
             </div>
             <div class="col-lg-6">
-                <img src="{% static 'images/about-image.jpg' %}" alt="CGA Team" class="img-fluid rounded shadow" onerror="this.style.display='none'">
+                <div class="position-relative">
+                    <img src="{% static 'images/logo.png' %}" alt="CGA Logo" class="img-fluid rounded shadow" style="max-width: 80%; margin: 0 auto; display: block;">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Statistics Section -->
+<section class="stats-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-3 col-md-6 mb-4 mb-lg-0">
+                <div class="stat-item">
+                    <span class="stat-number" data-count="50">50+</span>
+                    <span class="stat-text">{% trans "Projets Réalisés" %}</span>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-4 mb-lg-0">
+                <div class="stat-item">
+                    <span class="stat-number" data-count="30">30+</span>
+                    <span class="stat-text">{% trans "Clients Satisfaits" %}</span>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-4 mb-lg-0">
+                <div class="stat-item">
+                    <span class="stat-number" data-count="5">5+</span>
+                    <span class="stat-text">{% trans "Années d'Expérience" %}</span>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="stat-item">
+                    <span class="stat-number" data-count="10">10+</span>
+                    <span class="stat-text">{% trans "Services Offerts" %}</span>
+                </div>
             </div>
         </div>
     </div>
@@ -209,12 +260,63 @@
 {% endif %}
 
 <!-- CTA Section -->
-<section class="section-padding bg-dark text-white">
-    <div class="container text-center">
-        <h2 class="mb-4">{% trans "Prêt à transformer votre entreprise?" %}</h2>
-        <p class="lead mb-4">{% trans "Contactez-nous dès aujourd'hui pour discuter de votre projet" %}</p>
-        <a href="{% url 'website:contact' %}" class="btn btn-danger btn-lg">{% trans "Contactez-nous" %}</a>
+<section class="cta-section">
+    <div class="container text-center position-relative" style="z-index: 2;">
+        <h2 class="mb-4" data-aos="fade-up">
+            {% trans "Prêt à transformer votre entreprise?" %}
+        </h2>
+        <p class="lead mb-4" data-aos="fade-up" data-aos-delay="100">
+            {% trans "Contactez-nous dès aujourd'hui pour discuter de votre projet" %}
+        </p>
+        <div data-aos="fade-up" data-aos-delay="200">
+            <a href="{% url 'website:contact' %}" class="btn btn-danger btn-lg me-3">
+                <i class="fas fa-envelope"></i> {% trans "Contactez-nous" %}
+            </a>
+            <a href="{% url 'website:services' %}" class="btn btn-outline-light btn-lg">
+                <i class="fas fa-arrow-right"></i> {% trans "Découvrir nos services" %}
+            </a>
+        </div>
     </div>
 </section>
 
-{% endblock %}
+<!-- AOS Animation Library -->
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+    AOS.init({
+        duration: 800,
+        once: true,
+        offset: 100
+    });
+
+    // Counter animation for statistics
+    const counters = document.querySelectorAll('.stat-number');
+    const speed = 200;
+
+    counters.forEach(counter => {
+        const updateCount = () => {
+            const target = +counter.getAttribute('data-count');
+            const count = +counter.innerText.replace('+', '');
+            const inc = target / speed;
+
+            if (count < target) {
+                counter.innerText = Math.ceil(count + inc) + '+';
+                setTimeout(updateCount, 1);
+            } else {
+                counter.innerText = target + '+';
+            }
+        };
+
+        // Intersection Observer for counter animation
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    updateCount();
+                    observer.unobserve(entry.target);
+                }
+            });
+        });
+
+        observer.observe(counter);
+    });
+</script>
