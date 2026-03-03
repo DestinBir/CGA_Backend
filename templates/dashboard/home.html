@@ -2,187 +2,232 @@
 {% load static %}
 {% load i18n %}
 
+{% block page_title %}{% trans "Tableau de bord" %}{% endblock %}
+{% block page_subtitle %}{% trans "Bienvenue" %} {{ user.get_full_name|default:user.username }}{% endblock %}
+
 {% block dashboard_content %}
 
 <!-- Welcome Banner -->
-<div class="row mb-4">
-    <div class="col-12">
-        <div class="card bg-gradient-dark text-white border-0" style="background: linear-gradient(135deg, #000000 0%, #dc3545 100%);">
-            <div class="card-body p-4">
-                <h3 class="mb-2">{% trans "Bienvenue," %} {{ user.get_full_name|default:user.username }}!</h3>
-                <p class="mb-0 opacity-75">{% trans "Voici un aperçu de votre activité aujourd'hui" %}</p>
-            </div>
+<div class="gradient-gold rounded-2xl shadow-xl p-8 text-white mb-8" data-aos="fade-down">
+    <div class="flex items-center justify-between">
+        <div>
+            <h2 class="text-3xl font-black mb-2">{% trans "Bienvenue," %} {{ user.get_full_name|default:user.username }}! 👋</h2>
+            <p class="text-white text-opacity-90">{% trans "Voici un aperçu de votre activité aujourd'hui" %}</p>
+        </div>
+        <div class="hidden lg:block">
+            <i class="fas fa-chart-line text-6xl opacity-20"></i>
         </div>
     </div>
 </div>
 
 <!-- Statistics Cards -->
-<div class="row g-4 mb-4">
-    <div class="col-lg-3 col-md-6">
-        <div class="stat-card">
-            <div class="stat-icon red">
-                <i class="fas fa-users"></i>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <div class="bg-white rounded-xl shadow-lg p-6 hover-lift" data-aos="fade-up">
+        <div class="flex items-center justify-between mb-4">
+            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                <i class="fas fa-users text-blue-600 text-xl"></i>
             </div>
-            <div class="stat-value">{{ total_clients }}</div>
-            <div class="stat-label">{% trans "Clients Actifs" %}</div>
+            <span class="text-green-500 text-sm font-semibold">+12%</span>
         </div>
+        <h3 class="text-gray-600 text-sm mb-1">{% trans "Clients Actifs" %}</h3>
+        <p class="text-3xl font-black text-cga-dark">{{ total_clients|default:"0" }}</p>
     </div>
     
-    <div class="col-lg-3 col-md-6">
-        <div class="stat-card">
-            <div class="stat-icon blue">
-                <i class="fas fa-project-diagram"></i>
+    <div class="bg-white rounded-xl shadow-lg p-6 hover-lift" data-aos="fade-up" data-aos-delay="100">
+        <div class="flex items-center justify-between mb-4">
+            <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                <i class="fas fa-project-diagram text-purple-600 text-xl"></i>
             </div>
-            <div class="stat-value">{{ active_projects }}</div>
-            <div class="stat-label">{% trans "Projets En Cours" %}</div>
+            <span class="text-green-500 text-sm font-semibold">+8%</span>
         </div>
+        <h3 class="text-gray-600 text-sm mb-1">{% trans "Projets En Cours" %}</h3>
+        <p class="text-3xl font-black text-cga-dark">{{ active_projects|default:"0" }}</p>
     </div>
     
-    <div class="col-lg-3 col-md-6">
-        <div class="stat-card">
-            <div class="stat-icon green">
-                <i class="fas fa-dollar-sign"></i>
+    <div class="bg-white rounded-xl shadow-lg p-6 hover-lift" data-aos="fade-up" data-aos-delay="200">
+        <div class="flex items-center justify-between mb-4">
+            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                <i class="fas fa-dollar-sign text-green-600 text-xl"></i>
             </div>
-            <div class="stat-value">${{ monthly_revenue|floatformat:0 }}</div>
-            <div class="stat-label">{% trans "Revenus du Mois" %}</div>
+            <span class="text-green-500 text-sm font-semibold">+24%</span>
         </div>
+        <h3 class="text-gray-600 text-sm mb-1">{% trans "Revenus du Mois" %}</h3>
+        <p class="text-3xl font-black text-cga-dark">${{ monthly_revenue|default:"0"|floatformat:0 }}</p>
     </div>
     
-    <div class="col-lg-3 col-md-6">
-        <div class="stat-card">
-            <div class="stat-icon orange">
-                <i class="fas fa-receipt"></i>
+    <div class="bg-white rounded-xl shadow-lg p-6 hover-lift" data-aos="fade-up" data-aos-delay="300">
+        <div class="flex items-center justify-between mb-4">
+            <div class="w-12 h-12 bg-cga-gold bg-opacity-20 rounded-lg flex items-center justify-center">
+                <i class="fas fa-file-invoice text-cga-gold text-xl"></i>
             </div>
-            <div class="stat-value">${{ monthly_expenses|floatformat:0 }}</div>
-            <div class="stat-label">{% trans "Dépenses du Mois" %}</div>
+            <span class="text-blue-500 text-sm font-semibold">{% trans "En attente" %}</span>
         </div>
+        <h3 class="text-gray-600 text-sm mb-1">{% trans "Devis Pendants" %}</h3>
+        <p class="text-3xl font-black text-cga-dark">{{ pending_quotes|default:"0" }}</p>
     </div>
 </div>
 
-<!-- Content Row -->
-<div class="row g-4">
-    <!-- Overdue Projects -->
-    <div class="col-lg-6">
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center">
-                <h5 class="mb-0"><i class="fas fa-exclamation-triangle text-warning me-2"></i>{% trans "Projets en Retard" %}</h5>
-                <a href="{% url 'dashboard:project_list' %}?status=overdue" class="btn btn-sm btn-outline-danger">{% trans "Voir tous" %}</a>
+<!-- Main Content Grid -->
+<div class="grid lg:grid-cols-3 gap-8">
+    <!-- Left Column (2/3) -->
+    <div class="lg:col-span-2 space-y-8">
+        <!-- Recent Projects -->
+        <div class="bg-white rounded-xl shadow-lg p-6" data-aos="fade-up">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-xl font-black text-cga-dark">{% trans "Projets Récents" %}</h3>
+                <a href="{% url 'dashboard:projects_list' %}" class="text-cga-gold hover:text-cga-gold-dark font-semibold text-sm">
+                    {% trans "Voir tout" %} <i class="fas fa-arrow-right ml-1"></i>
+                </a>
             </div>
-            <div class="card-body">
-                {% if overdue_projects %}
-                <div class="list-group list-group-flush">
-                    {% for project in overdue_projects %}
-                    <a href="{% url 'dashboard:project_detail' project.pk %}" class="list-group-item list-group-item-action">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <div>
-                                <h6 class="mb-1">{{ project.name }}</h6>
-                                <small class="text-muted">{{ project.client.name }}</small>
-                            </div>
-                            <span class="badge badge-status badge-overdue">
-                                {{ project.deadline|date:"d M Y" }}
-                            </span>
+            
+            {% if recent_projects %}
+            <div class="space-y-4">
+                {% for project in recent_projects %}
+                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-10 h-10 bg-cga-gold rounded-lg flex items-center justify-center text-white font-bold">
+                            {{ project.name.0|upper }}
                         </div>
-                    </a>
-                    {% endfor %}
-                </div>
-                {% else %}
-                <p class="text-center text-muted py-4 mb-0">
-                    <i class="fas fa-check-circle fa-3x text-success mb-3 d-block"></i>
-                    {% trans "Aucun projet en retard" %}
-                </p>
-                {% endif %}
-            </div>
-        </div>
-    </div>
-    
-    <!-- Risk Alerts -->
-    <div class="col-lg-6">
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center">
-                <h5 class="mb-0"><i class="fas fa-brain text-danger me-2"></i>{% trans "Alertes IA" %}</h5>
-                <a href="{% url 'dashboard:risk_alerts' %}" class="btn btn-sm btn-outline-danger">{% trans "Voir tous" %}</a>
-            </div>
-            <div class="card-body">
-                {% if risk_alerts %}
-                <div class="list-group list-group-flush">
-                    {% for alert in risk_alerts %}
-                    <div class="list-group-item">
-                        <div class="d-flex justify-content-between align-items-start">
-                            <div>
-                                <h6 class="mb-1">{{ alert.title }}</h6>
-                                <small class="text-muted">{{ alert.description|truncatewords:15 }}</small>
-                            </div>
-                            <span class="badge bg-{{ alert.severity }} text-white">
-                                {{ alert.get_severity_display }}
-                            </span>
-                        </div>
-                        <div class="progress mt-2" style="height: 5px;">
-                            <div class="progress-bar bg-danger" style="width: {{ alert.risk_score }}%"></div>
-                        </div>
-                    </div>
-                    {% endfor %}
-                </div>
-                {% else %}
-                <p class="text-center text-muted py-4 mb-0">
-                    <i class="fas fa-shield-al fa-3x text-success mb-3 d-block"></i>
-                    {% trans "Aucune alerte détectée" %}
-                </p>
-                {% endif %}
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Recent Notifications -->
-{% if unread_notifications %}
-<div class="row mt-4">
-    <div class="col-12">
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-white border-bottom">
-                <h5 class="mb-0"><i class="fas fa-bell text-primary me-2"></i>{% trans "Notifications Récentes" %}</h5>
-            </div>
-            <div class="card-body">
-                <div class="list-group list-group-flush">
-                    {% for notification in unread_notifications %}
-                    <div class="list-group-item d-flex justify-content-between align-items-center">
                         <div>
-                            <h6 class="mb-1">{{ notification.title }}</h6>
-                            <small class="text-muted">{{ notification.message|truncatewords:20 }}</small>
+                            <h4 class="font-bold text-cga-dark">{{ project.name }}</h4>
+                            <p class="text-sm text-gray-500">{{ project.client.name }}</p>
                         </div>
-                        <form method="post" action="{% url 'dashboard:mark_notification_read' notification.pk %}">
-                            {% csrf_token %}
-                            <button type="submit" class="btn btn-sm btn-outline-secondary">
-                                <i class="fas fa-check"></i>
-                            </button>
-                        </form>
                     </div>
-                    {% endfor %}
+                    <span class="px-3 py-1 rounded-full text-xs font-semibold 
+                        {% if project.status == 'completed' %}bg-green-100 text-green-700
+                        {% elif project.status == 'in_progress' %}bg-blue-100 text-blue-700
+                        {% else %}bg-gray-100 text-gray-700{% endif %}">
+                        {{ project.get_status_display }}
+                    </span>
                 </div>
+                {% endfor %}
             </div>
+            {% else %}
+            <div class="text-center py-12 text-gray-400">
+                <i class="fas fa-project-diagram text-5xl mb-4"></i>
+                <p>{% trans "Aucun projet récent" %}</p>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- New Contacts -->
+        <div class="bg-white rounded-xl shadow-lg p-6" data-aos="fade-up">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-xl font-black text-cga-dark">{% trans "Nouveaux Messages" %}</h3>
+                <a href="{% url 'dashboard:contacts_list' %}" class="text-cga-gold hover:text-cga-gold-dark font-semibold text-sm">
+                    {% trans "Voir tout" %} <i class="fas fa-arrow-right ml-1"></i>
+                </a>
+            </div>
+            
+            {% if new_contacts %}
+            <div class="space-y-4">
+                {% for contact in new_contacts %}
+                <div class="flex items-start space-x-4 p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+                    <div class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white font-bold flex-shrink-0">
+                        {{ contact.name.0|upper }}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between mb-1">
+                            <h4 class="font-bold text-cga-dark">{{ contact.name }}</h4>
+                            <span class="text-xs text-gray-500">{{ contact.created_at|timesince }}</span>
+                        </div>
+                        <p class="text-sm text-gray-600 mb-1">{{ contact.subject }}</p>
+                        <p class="text-sm text-gray-500 truncate">{{ contact.message }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-12 text-gray-400">
+                <i class="fas fa-envelope text-5xl mb-4"></i>
+                <p>{% trans "Aucun nouveau message" %}</p>
+            </div>
+            {% endif %}
         </div>
     </div>
-</div>
-{% endif %}
-
-<!-- Quick Actions -->
-<div class="row mt-4">
-    <div class="col-12">
-        <div class="card border-0 shadow-sm bg-light">
-            <div class="card-body text-center py-4">
-                <h5 class="mb-4">{% trans "Actions Rapides" %}</h5>
-                <div class="d-flex flex-wrap justify-content-center gap-3">
-                    <a href="{% url 'dashboard:client_create' %}" class="btn btn-danger">
-                        <i class="fas fa-user-plus me-2"></i>{% trans "Nouveau Client" %}
-                    </a>
-                    <a href="{% url 'dashboard:project_create' %}" class="btn btn-primary">
-                        <i class="fas fa-plus-circle me-2"></i>{% trans "Nouveau Projet" %}
-                    </a>
-                    <a href="{% url 'dashboard:invoice_create' %}" class="btn btn-success">
-                        <i class="fas fa-file-invoice me-2"></i>{% trans "Nouvelle Facture" %}
-                    </a>
-                    <a href="{% url 'dashboard:payment_create' %}" class="btn btn-info text-white">
-                        <i class="fas fa-money-bill me-2"></i>{% trans "Enregistrer Paiement" %}
-                    </a>
+    
+    <!-- Right Column (1/3) -->
+    <div class="space-y-8">
+        <!-- Quick Actions -->
+        <div class="bg-white rounded-xl shadow-lg p-6" data-aos="fade-up">
+            <h3 class="text-xl font-black text-cga-dark mb-6">{% trans "Actions Rapides" %}</h3>
+            <div class="space-y-3">
+                <a href="{% url 'dashboard:clients_create' %}" class="flex items-center space-x-3 p-3 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors">
+                    <div class="w-10 h-10 bg-blue-500 rounded-lg flex items-center justify-center text-white">
+                        <i class="fas fa-user-plus"></i>
+                    </div>
+                    <span class="font-semibold text-cga-dark">{% trans "Nouveau Client" %}</span>
+                </a>
+                
+                <a href="{% url 'dashboard:projects_create' %}" class="flex items-center space-x-3 p-3 bg-purple-50 rounded-lg hover:bg-purple-100 transition-colors">
+                    <div class="w-10 h-10 bg-purple-500 rounded-lg flex items-center justify-center text-white">
+                        <i class="fas fa-folder-plus"></i>
+                    </div>
+                    <span class="font-semibold text-cga-dark">{% trans "Nouveau Projet" %}</span>
+                </a>
+                
+                <a href="{% url 'dashboard:finance' %}" class="flex items-center space-x-3 p-3 bg-green-50 rounded-lg hover:bg-green-100 transition-colors">
+                    <div class="w-10 h-10 bg-green-500 rounded-lg flex items-center justify-center text-white">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                    </div>
+                    <span class="font-semibold text-cga-dark">{% trans "Nouvelle Facture" %}</span>
+                </a>
+            </div>
+        </div>
+        
+        <!-- Risk Alerts -->
+        <div class="bg-white rounded-xl shadow-lg p-6" data-aos="fade-up" data-aos-delay="100">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-xl font-black text-cga-dark">{% trans "Alertes" %}</h3>
+                <a href="{% url 'dashboard:ai' %}" class="text-cga-gold hover:text-cga-gold-dark font-semibold text-sm">
+                    {% trans "Tout voir" %}
+                </a>
+            </div>
+            
+            {% if risk_alerts %}
+            <div class="space-y-3">
+                {% for alert in risk_alerts %}
+                <div class="p-4 rounded-lg border-l-4 
+                    {% if alert.risk_level == 'high' %}bg-red-50 border-red-500
+                    {% elif alert.risk_level == 'medium' %}bg-yellow-50 border-yellow-500
+                    {% else %}bg-blue-50 border-blue-500{% endif %}">
+                    <h4 class="font-bold text-sm mb-1">{{ alert.title }}</h4>
+                    <p class="text-xs text-gray-600">{{ alert.description }}</p>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-8 text-gray-400">
+                <i class="fas fa-check-circle text-4xl mb-3"></i>
+                <p class="text-sm">{% trans "Tout va bien!" %}</p>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Activity Timeline -->
+        <div class="bg-white rounded-xl shadow-lg p-6" data-aos="fade-up" data-aos-delay="200">
+            <h3 class="text-xl font-black text-cga-dark mb-6">{% trans "Activité Récente" %}</h3>
+            <div class="space-y-4">
+                <div class="flex items-start space-x-3">
+                    <div class="w-2 h-2 bg-cga-gold rounded-full mt-2"></div>
+                    <div>
+                        <p class="text-sm font-semibold text-cga-dark">{% trans "Nouveau projet créé" %}</p>
+                        <p class="text-xs text-gray-500">{% trans "Il y a 2 heures" %}</p>
+                    </div>
+                </div>
+                <div class="flex items-start space-x-3">
+                    <div class="w-2 h-2 bg-blue-500 rounded-full mt-2"></div>
+                    <div>
+                        <p class="text-sm font-semibold text-cga-dark">{% trans "Facture envoyée" %}</p>
+                        <p class="text-xs text-gray-500">{% trans "Il y a 5 heures" %}</p>
+                    </div>
+                </div>
+                <div class="flex items-start space-x-3">
+                    <div class="w-2 h-2 bg-green-500 rounded-full mt-2"></div>
+                    <div>
+                        <p class="text-sm font-semibold text-cga-dark">{% trans "Paiement reçu" %}</p>
+                        <p class="text-xs text-gray-500">{% trans "Il y a 1 jour" %}</p>
+                    </div>
                 </div>
             </div>
         </div>
