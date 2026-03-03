@@ -81,3 +81,95 @@ class NewsletterSubscription(models.Model):
     
     def __str__(self):
         return self.email
+
+
+class Contact(models.Model):
+    """
+    Système de contact interne (messages des visiteurs)
+    """
+    STATUS_CHOICES = [
+        ('new', 'Nouveau'),
+        ('in_progress', 'En cours'),
+        ('resolved', 'Résolu'),
+        ('closed', 'Fermé'),
+    ]
+    
+    PRIORITY_CHOICES = [
+        ('low', 'Basse'),
+        ('medium', 'Moyenne'),
+        ('high', 'Haute'),
+        ('urgent', 'Urgente'),
+    ]
+    
+    name = models.CharField(max_length=200, verbose_name='Nom')
+    email = models.EmailField(verbose_name='Email')
+    phone = models.CharField(max_length=50, blank=True, verbose_name='Téléphone')
+    subject = models.CharField(max_length=300, verbose_name='Sujet')
+    message = models.TextField(verbose_name='Message')
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='new', verbose_name='Statut')
+    priority = models.CharField(max_length=20, choices=PRIORITY_CHOICES, default='medium', verbose_name='Priorité')
+    assigned_to = models.ForeignKey('auth.User', on_delete=models.SET_NULL, null=True, blank=True, related_name='assigned_contacts', verbose_name='Assigné à')
+    notes = models.TextField(blank=True, verbose_name='Notes internes')
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='Créé le')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='Mis à jour le')
+    resolved_at = models.DateTimeField(null=True, blank=True, verbose_name='Résolu le')
+    
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'Contact'
+        verbose_name_plural = 'Contacts'
+    
+    def __str__(self):
+        return f"{self.name} - {self.subject}"
+
+
+class Quote(models.Model):
+    """
+    Demandes de devis
+    """
+    STATUS_CHOICES = [
+        ('pending', 'En attente'),
+        ('reviewing', 'En révision'),
+        ('sent', 'Envoyé'),
+        ('accepted', 'Accepté'),
+        ('rejected', 'Rejeté'),
+        ('expired', 'Expiré'),
+    ]
+    
+    # Informations client
+    company_name = models.CharField(max_length=300, verbose_name='Nom de l\'entreprise')
+    contact_name = models.CharField(max_length=200, verbose_name='Nom du contact')
+    email = models.EmailField(verbose_name='Email')
+    phone = models.CharField(max_length=50, verbose_name='Téléphone')
+    
+    # Informations projet
+    service = models.ForeignKey('services.Service', on_delete=models.SET_NULL, null=True, blank=True, verbose_name='Service demandé')
+    project_title = models.CharField(max_length=300, verbose_name='Titre du projet')
+    project_description = models.TextField(verbose_name='Description du projet')
+    budget_range = models.CharField(max_length=100, blank=True, verbose_name='Budget estimé')
+    deadline = models.DateField(null=True, blank=True, verbose_name='Date limite souhaitée')
+    
+    # Informations techniques
+    requirements = models.TextField(blank=True, verbose_name='Exigences spécifiques')
+    attachments = models.FileField(upload_to='quotes/attachments/', null=True, blank=True, verbose_name='Fichiers joints')
+    
+    # Gestion
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending', verbose_name='Statut')
+    assigned_to = models.ForeignKey('auth.User', on_delete=models.SET_NULL, null=True, blank=True, related_name='assigned_quotes', verbose_name='Assigné à')
+    estimated_price = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True, verbose_name='Prix estimé')
+    quote_document = models.FileField(upload_to='quotes/documents/', null=True, blank=True, verbose_name='Document de devis')
+    notes = models.TextField(blank=True, verbose_name='Notes internes')
+    
+    # Dates
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='Créé le')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='Mis à jour le')
+    sent_at = models.DateTimeField(null=True, blank=True, verbose_name='Envoyé le')
+    valid_until = models.DateField(null=True, blank=True, verbose_name='Valable jusqu\'au')
+    
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'Devis'
+        verbose_name_plural = 'Devis'
+    
+    def __str__(self):
+        return f"{self.company_name} - {self.project_title}"
