@@ -23,24 +23,16 @@
 </nav>
 
 <div class="max-w-4xl">
-    <div class="bg-white rounded-xl shadow-lg p-8" data-aos="fade-up">
-        <h2 class="text-2xl font-black text-cga-dark mb-6">
-            {% if action == 'create' %}
-                <i class="fas fa-plus mr-2"></i> {% trans "Nouveau Projet" %}
-            {% else %}
-                <i class="fas fa-edit mr-2"></i> {% trans "Modifier Projet" %}
-            {% endif %}
-        </h2>
-        
+    <div class="bg-white rounded-lg shadow-md p-8">
         <form method="post" class="space-y-6">
             {% csrf_token %}
             
             {% if form.errors %}
-            <div class="bg-red-50 border-l-4 border-red-500 p-4 rounded-lg">
+            <div class="bg-red-50 border-l-4 border-red-500 p-4 rounded-r-lg">
                 <div class="flex">
-                    <i class="fas fa-exclamation-circle text-red-500 text-xl mr-3"></i>
+                    <i class="fas fa-exclamation-circle text-red-500 mr-3 mt-0.5"></i>
                     <div>
-                        <p class="font-semibold text-red-800">{% trans "Erreur!" %}</p>
+                        <p class="font-semibold text-red-800">{% trans "Erreur" %}</p>
                         <p class="text-sm text-red-700">{% trans "Veuillez corriger les erreurs ci-dessous." %}</p>
                     </div>
                 </div>
@@ -49,7 +41,7 @@
             
             <!-- Project Name -->
             <div>
-                <label for="{{ form.name.id_for_label }}" class="block text-sm font-semibold text-gray-700 mb-2">
+                <label for="{{ form.name.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
                     {% trans "Nom du projet" %} <span class="text-red-500">*</span>
                 </label>
                 {{ form.name }}
@@ -61,7 +53,7 @@
             <!-- Client & Service -->
             <div class="grid md:grid-cols-2 gap-6">
                 <div>
-                    <label for="{{ form.client.id_for_label }}" class="block text-sm font-semibold text-gray-700 mb-2">
+                    <label for="{{ form.client.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
                         {% trans "Client" %} <span class="text-red-500">*</span>
                     </label>
                     {{ form.client }}
@@ -71,7 +63,7 @@
                 </div>
                 
                 <div>
-                    <label for="{{ form.service.id_for_label }}" class="block text-sm font-semibold text-gray-700 mb-2">
+                    <label for="{{ form.service.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
                         {% trans "Service" %}
                     </label>
                     {{ form.service }}
@@ -83,7 +75,7 @@
             
             <!-- Description -->
             <div>
-                <label for="{{ form.description.id_for_label }}" class="block text-sm font-semibold text-gray-700 mb-2">
+                <label for="{{ form.description.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
                     {% trans "Description" %}
                 </label>
                 {{ form.description }}
@@ -95,7 +87,7 @@
             <!-- Status & Priority -->
             <div class="grid md:grid-cols-2 gap-6">
                 <div>
-                    <label for="{{ form.status.id_for_label }}" class="block text-sm font-semibold text-gray-700 mb-2">
+                    <label for="{{ form.status.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
                         {% trans "Statut" %} <span class="text-red-500">*</span>
                     </label>
                     {{ form.status }}
@@ -105,7 +97,7 @@
                 </div>
                 
                 <div>
-                    <label for="{{ form.priority.id_for_label }}" class="block text-sm font-semibold text-gray-700 mb-2">
+                    <label for="{{ form.priority.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
                         {% trans "Priorité" %}
                     </label>
                     {{ form.priority }}
@@ -118,7 +110,7 @@
             <!-- Dates -->
             <div class="grid md:grid-cols-2 gap-6">
                 <div>
-                    <label for="{{ form.start_date.id_for_label }}" class="block text-sm font-semibold text-gray-700 mb-2">
+                    <label for="{{ form.start_date.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
                         {% trans "Date de début" %} <span class="text-red-500">*</span>
                     </label>
                     {{ form.start_date }}
@@ -128,7 +120,7 @@
                 </div>
                 
                 <div>
-                    <label for="{{ form.deadline.id_for_label }}" class="block text-sm font-semibold text-gray-700 mb-2">
+                    <label for="{{ form.deadline.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
                         {% trans "Date limite" %}
                     </label>
                     {{ form.deadline }}
@@ -141,7 +133,7 @@
             <!-- Budget & Progress -->
             <div class="grid md:grid-cols-2 gap-6">
                 <div>
-                    <label for="{{ form.budget.id_for_label }}" class="block text-sm font-semibold text-gray-700 mb-2">
+                    <label for="{{ form.budget.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
                         {% trans "Budget" %} (USD)
                     </label>
                     {{ form.budget }}
@@ -151,7 +143,7 @@
                 </div>
                 
                 <div>
-                    <label for="{{ form.progress.id_for_label }}" class="block text-sm font-semibold text-gray-700 mb-2">
+                    <label for="{{ form.progress.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
                         {% trans "Progression" %} (%)
                     </label>
                     {{ form.progress }}
@@ -164,7 +156,7 @@
             <!-- Project Manager -->
             {% if form.project_manager %}
             <div>
-                <label for="{{ form.project_manager.id_for_label }}" class="block text-sm font-semibold text-gray-700 mb-2">
+                <label for="{{ form.project_manager.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
                     {% trans "Chef de projet" %}
                 </label>
                 {{ form.project_manager }}
@@ -175,16 +167,18 @@
             {% endif %}
             
             <!-- Form Actions -->
-            <div class="flex items-center justify-between pt-6 border-t-2 border-gray-100">
+            <div class="flex items-center justify-between pt-6 border-t border-gray-200">
                 <a href="{% url 'dashboard:project_list' %}" 
-                   class="px-6 py-3 border-2 border-gray-300 text-gray-700 font-semibold rounded-lg hover:bg-gray-50 transition-colors">
-                    <i class="fas fa-times mr-2"></i>
+                   class="px-6 py-2.5 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium">
                     {% trans "Annuler" %}
                 </a>
                 <button type="submit" 
-                        class="bg-cga-gold hover:bg-cga-gold-dark text-white font-bold px-8 py-3 rounded-lg transition-colors">
-                    <i class="fas fa-save mr-2"></i>
-                    {% trans "Enregistrer" %}
+                        class="px-8 py-2.5 bg-cga-gold text-white rounded-lg hover:bg-yellow-600 transition-colors font-medium">
+                    {% if action == 'create' %}
+                        {% trans "Créer le projet" %}
+                    {% else %}
+                        {% trans "Enregistrer" %}
+                    {% endif %}
                 </button>
             </div>
         </form>
@@ -201,9 +195,9 @@
     select {
         width: 100%;
         padding: 0.75rem 1rem;
-        border: 2px solid #e5e7eb;
+        border: 1px solid #e5e7eb;
         border-radius: 0.5rem;
-        transition: border-color 0.2s;
+        transition: all 0.2s;
     }
     
     input[type="text"]:focus,
@@ -214,6 +208,7 @@
     select:focus {
         outline: none;
         border-color: #DCAF26;
+        box-shadow: 0 0 0 3px rgba(220, 175, 38, 0.1);
     }
     
     textarea {
