@@ -427,6 +427,40 @@ class ServiceUpdateView(DashboardAccessMixin, UpdateView):
         return context
 
 
+class ServiceDetailView(DashboardAccessMixin, DetailView):
+    model = Service
+    template_name = 'dashboard/services/detail.html'
+    context_object_name = 'service'
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = _('Détails du Service')
+        # Récupérer les projets liés à ce service
+        context['related_projects'] = Project.objects.filter(
+            service=self.object
+        ).order_by('-created_at')[:5]
+        # Compter les projets utilisant ce service
+        context['projects_count'] = Project.objects.filter(service=self.object).count()
+        return context
+
+
+class ServiceDeleteView(DashboardAccessMixin, DeleteView):
+    model = Service
+    template_name = 'dashboard/services/confirm_delete.html'
+    success_url = reverse_lazy('dashboard:service_list')
+    
+    def delete(self, request, *args, **kwargs):
+        messages.success(self.request, _('Service supprimé avec succès.'))
+        return super().delete(request, *args, **kwargs)
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = _('Supprimer Service')
+        # Vérifier si le service est utilisé dans des projets
+        context['projects_count'] = Project.objects.filter(service=self.object).count()
+        return context
+
+
 # ========== AI & ANALYTICS ==========
 
 class AIAnalyticsView(DashboardAccessMixin, TemplateView):

@@ -37,7 +37,9 @@ urlpatterns = [
     # Services
     path('services/', views.ServiceListView.as_view(), name='service_list'),
     path('services/create/', views.ServiceCreateView.as_view(), name='service_create'),
+    path('services/<int:pk>/', views.ServiceDetailView.as_view(), name='service_detail'),
     path('services/<int:pk>/edit/', views.ServiceUpdateView.as_view(), name='service_update'),
+    path('services/<int:pk>/delete/', views.ServiceDeleteView.as_view(), name='service_delete'),
     
     # AI & Analytics
     path('ai/', views.AIAnalyticsView.as_view(), name='ai_analytics'),
