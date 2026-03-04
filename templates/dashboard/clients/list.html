@@ -7,45 +7,45 @@
 
 {% block dashboard_content %}
 <div class="flex items-center justify-between mb-8">
-    <h1 class="text-3xl font-black text-cga-dark">{% trans "Gestion des Clients" %}</h1>
-    <a href="{% url 'dashboard:client_create' %}" class="bg-cga-gold hover:bg-cga-gold-dark text-white font-bold px-6 py-3 rounded-lg transition-colors">
-        <i class="fas fa-plus mr-2"></i>
+    <h1 class="text-2xl font-bold text-gray-900">{% trans "Gestion des Clients" %}</h1>
+    <a href="{% url 'dashboard:client_create' %}" class="bg-cga-gold hover:bg-yellow-600 text-white font-medium px-6 py-2.5 rounded-lg transition-colors">
+        <i class="fas fa-plus text-sm mr-2"></i>
         {% trans "Nouveau Client" %}
     </a>
 </div>
 
 <!-- Barre de recherche -->
-<div class="bg-white rounded-xl shadow-md p-6 mb-6">
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
     <form method="get" class="flex gap-4">
         <input type="text" name="search" value="{{ request.GET.search }}" 
                placeholder="{% trans 'Rechercher un client...' %}"
-               class="flex-1 px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none">
-        <button type="submit" class="bg-cga-dark hover:bg-gray-800 text-white font-bold px-8 py-3 rounded-lg transition-colors">
-            <i class="fas fa-search mr-2"></i>
+               class="flex-1 px-4 py-2.5 border border-gray-300 rounded-lg focus:border-cga-gold focus:outline-none focus:ring-2 focus:ring-cga-gold focus:ring-opacity-20">
+        <button type="submit" class="bg-gray-900 hover:bg-gray-800 text-white font-medium px-8 py-2.5 rounded-lg transition-colors">
+            <i class="fas fa-search text-sm mr-2"></i>
             {% trans "Rechercher" %}
         </button>
     </form>
 </div>
 
 <!-- Liste des clients -->
-<div class="bg-white rounded-xl shadow-lg overflow-hidden">
+<div class="bg-white rounded-lg shadow-md overflow-hidden">
     <table class="w-full">
-        <thead class="bg-gray-50 border-b-2 border-gray-200">
+        <thead class="bg-gray-50 border-b border-gray-200">
             <tr>
-                <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase tracking-wider">{% trans "Nom" %}</th>
-                <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase tracking-wider">{% trans "Email" %}</th>
-                <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase tracking-wider">{% trans "Téléphone" %}</th>
-                <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase tracking-wider">{% trans "Société" %}</th>
-                <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase tracking-wider">{% trans "Statut" %}</th>
-                <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase tracking-wider">{% trans "Projets" %}</th>
-                <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase tracking-wider">{% trans "Actions" %}</th>
+                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">{% trans "Nom" %}</th>
+                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">{% trans "Email" %}</th>
+                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">{% trans "Téléphone" %}</th>
+                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">{% trans "Société" %}</th>
+                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">{% trans "Statut" %}</th>
+                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">{% trans "Projets" %}</th>
+                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">{% trans "Actions" %}</th>
             </tr>
         </thead>
         <tbody class="divide-y divide-gray-200">
             {% for client in clients %}
             <tr class="hover:bg-gray-50 transition-colors">
                 <td class="px-6 py-4">
-                    <a href="{% url 'dashboard:client_detail' client.pk %}" class="font-bold text-cga-dark hover:text-cga-gold transition-colors">
+                    <a href="{% url 'dashboard:client_detail' client.pk %}" class="font-semibold text-gray-900 hover:text-cga-gold transition-colors">
                         {{ client.name }}
                     </a>
                 </td>
@@ -54,21 +54,21 @@
                 <td class="px-6 py-4 text-gray-700">{{ client.company|default:"-" }}</td>
                 <td class="px-6 py-4">
                     {% if client.status == 'active' %}
-                        <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-xs font-bold">
-                            <i class="fas fa-check-circle"></i> {% trans "Actif" %}
+                        <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-xs font-medium">
+                            {% trans "Actif" %}
                         </span>
                     {% elif client.status == 'inactive' %}
-                        <span class="px-3 py-1 bg-gray-100 text-gray-800 rounded-full text-xs font-bold">
+                        <span class="px-3 py-1 bg-gray-100 text-gray-800 rounded-full text-xs font-medium">
                             {% trans "Inactif" %}
                         </span>
                     {% else %}
-                        <span class="px-3 py-1 bg-yellow-100 text-yellow-800 rounded-full text-xs font-bold">
+                        <span class="px-3 py-1 bg-yellow-100 text-yellow-800 rounded-full text-xs font-medium">
                             {% trans "En attente" %}
                         </span>
                     {% endif %}
                 </td>
                 <td class="px-6 py-4">
-                    <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-bold">
+                    <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium">
                         {{ client.projects.count }}
                     </span>
                 </td>
@@ -77,17 +77,17 @@
                         <a href="{% url 'dashboard:client_detail' client.pk %}" 
                            class="p-2 bg-blue-100 text-blue-600 rounded-lg hover:bg-blue-200 transition-colors" 
                            title="{% trans 'Voir' %}">
-                            <i class="fas fa-eye"></i>
+                            <i class="fas fa-eye text-sm"></i>
                         </a>
                         <a href="{% url 'dashboard:client_update' client.pk %}" 
                            class="p-2 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 transition-colors" 
                            title="{% trans 'Modifier' %}">
-                            <i class="fas fa-edit"></i>
+                            <i class="fas fa-edit text-sm"></i>
                         </a>
                         <button type="button" onclick="confirmDelete({{ client.pk }})" 
                                 class="p-2 bg-red-100 text-red-600 rounded-lg hover:bg-red-200 transition-colors" 
                                 title="{% trans 'Supprimer' %}">
-                            <i class="fas fa-trash"></i>
+                            <i class="fas fa-trash text-sm"></i>
                         </button>
                     </div>
                 </td>
@@ -95,10 +95,9 @@
             {% empty %}
             <tr>
                 <td colspan="7" class="px-6 py-12 text-center">
-                    <i class="fas fa-users text-gray-300 text-5xl mb-4"></i>
                     <p class="text-gray-500 mb-4">{% trans "Aucun client trouvé" %}</p>
-                    <a href="{% url 'dashboard:client_create' %}" class="inline-block bg-cga-gold hover:bg-cga-gold-dark text-white font-bold px-6 py-3 rounded-lg transition-colors">
-                        <i class="fas fa-plus mr-2"></i>
+                    <a href="{% url 'dashboard:client_create' %}" class="inline-block bg-cga-gold hover:bg-yellow-600 text-white font-medium px-6 py-2.5 rounded-lg transition-colors">
+                        <i class="fas fa-plus text-sm mr-2"></i>
                         {% trans "Créer le premier client" %}
                     </a>
                 </td>
@@ -109,7 +108,7 @@
 
     <!-- Pagination -->
     {% if is_paginated %}
-    <div class="bg-gray-50 px-6 py-4 border-t-2 border-gray-200">
+    <div class="bg-gray-50 px-6 py-4 border-t border-gray-200">
         <nav class="flex items-center justify-between">
             <div class="text-sm text-gray-600">
                 {% trans "Page" %} {{ page_obj.number }} {% trans "sur" %} {{ page_obj.paginator.num_pages }}
@@ -117,22 +116,22 @@
             <div class="flex space-x-2">
                 {% if page_obj.has_previous %}
                 <a href="?page=1{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}" 
-                   class="px-4 py-2 bg-white border-2 border-gray-200 rounded-lg hover:border-cga-gold transition-colors">
-                    <i class="fas fa-angle-double-left"></i>
+                   class="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:border-cga-gold transition-colors">
+                    <i class="fas fa-angle-double-left text-sm"></i>
                 </a>
                 <a href="?page={{ page_obj.previous_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}" 
-                   class="px-4 py-2 bg-white border-2 border-gray-200 rounded-lg hover:border-cga-gold transition-colors">
-                    <i class="fas fa-chevron-left"></i>
+                   class="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:border-cga-gold transition-colors">
+                    <i class="fas fa-chevron-left text-sm"></i>
                 </a>
                 {% endif %}
                 {% if page_obj.has_next %}
                 <a href="?page={{ page_obj.next_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}" 
-                   class="px-4 py-2 bg-white border-2 border-gray-200 rounded-lg hover:border-cga-gold transition-colors">
-                    <i class="fas fa-chevron-right"></i>
+                   class="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:border-cga-gold transition-colors">
+                    <i class="fas fa-chevron-right text-sm"></i>
                 </a>
                 <a href="?page={{ page_obj.paginator.num_pages }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}" 
-                   class="px-4 py-2 bg-white border-2 border-gray-200 rounded-lg hover:border-cga-gold transition-colors">
-                    <i class="fas fa-angle-double-right"></i>
+                   class="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:border-cga-gold transition-colors">
+                    <i class="fas fa-angle-double-right text-sm"></i>
                 </a>
                 {% endif %}
             </div>
