@@ -141,28 +141,27 @@
     <div class="mt-6 flex justify-center">
         <nav class="flex space-x-2">
             {% if page_obj.has_previous %}
-            <a href="?page=1" class="px-4 py-2 bg-white rounded-lg border-2 border-gray-200 hover:border-cga-gold transition-colors">
-                <i class="fas fa-angle-double-left"></i>
+            <a href="?page=1" class="px-4 py-2 bg-white rounded-lg border border-gray-300 hover:border-cga-gold transition-colors">
+                <i class="fas fa-angle-double-left text-sm"></i>
             </a>
-            <a href="?page={{ page_obj.previous_page_number }}" class="px-4 py-2 bg-white rounded-lg border-2 border-gray-200 hover:border-cga-gold transition-colors">
-                <i class="fas fa-angle-left"></i>
+            <a href="?page={{ page_obj.previous_page_number }}" class="px-4 py-2 bg-white rounded-lg border border-gray-300 hover:border-cga-gold transition-colors">
+                <i class="fas fa-angle-left text-sm"></i>
             </a>
             {% endif %}
             
-            <span class="px-4 py-2 bg-cga-gold text-white rounded-lg font-semibold">
+            <span class="px-4 py-2 text-gray-600 font-medium">
                 {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
             </span>
             
             {% if page_obj.has_next %}
-            <a href="?page={{ page_obj.next_page_number }}" class="px-4 py-2 bg-white rounded-lg border-2 border-gray-200 hover:border-cga-gold transition-colors">
-                <i class="fas fa-angle-right"></i>
+            <a href="?page={{ page_obj.next_page_number }}" class="px-4 py-2 bg-white rounded-lg border border-gray-300 hover:border-cga-gold transition-colors">
+                <i class="fas fa-angle-right text-sm"></i>
             </a>
-            <a href="?page={{ page_obj.paginator.num_pages }}" class="px-4 py-2 bg-white rounded-lg border-2 border-gray-200 hover:border-cga-gold transition-colors">
-                <i class="fas fa-angle-double-right"></i>
+            <a href="?page={{ page_obj.paginator.num_pages }}" class="px-4 py-2 bg-white rounded-lg border border-gray-300 hover:border-cga-gold transition-colors">
+                <i class="fas fa-angle-double-right text-sm"></i>
             </a>
             {% endif %}
         </nav>
     </div>
     {% endif %}
-</div>
 {% endblock %}
