@@ -40,6 +40,7 @@ class AboutView(TemplateView):
         context['page_title'] = _('À Propos')
         context['team_members'] = TeamMember.objects.filter(is_active=True)
         context['core_team'] = User.objects.filter(is_core_team=True, is_active=True).order_by('display_order', 'first_name')
+        context['partners'] = Partner.objects.filter(is_featured=True).order_by('order')
         
         # Get site settings for statistics
         site_settings = SiteSettings.get_settings()
@@ -58,6 +59,7 @@ class ServicesView(TemplateView):
         context['page_title'] = _('Nos Services')
         context['services'] = Service.objects.filter(is_active=True).order_by('order', 'name_fr')
         context['testimonials'] = Testimonial.objects.filter(is_featured=True)[:2]
+        context['partners'] = Partner.objects.filter(is_featured=True).order_by('order')
         return context
 
 class ServiceDetailView(DetailView):
