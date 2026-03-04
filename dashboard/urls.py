@@ -55,6 +55,15 @@ urlpatterns = [
     path('notifications/', views.NotificationListView.as_view(), name='notifications'),
     path('notifications/<int:pk>/mark-read/', views.MarkNotificationReadView.as_view(), name='mark_notification_read'),
     
+    # Partners
+    path('partners/', views.PartnerListView.as_view(), name='partner_list'),
+    path('partners/create/', views.PartnerCreateView.as_view(), name='partner_create'),
+    path('partners/<int:pk>/edit/', views.PartnerUpdateView.as_view(), name='partner_update'),
+    path('partners/<int:pk>/delete/', views.PartnerDeleteView.as_view(), name='partner_delete'),
+    
+    # Profile
+    path('profile/', views.ProfileView.as_view(), name='profile'),
+    
     # Site Settings
     path('settings/site/', views.SiteSettingsView.as_view(), name='site_settings'),
 ]

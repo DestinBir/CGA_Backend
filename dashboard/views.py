@@ -14,8 +14,9 @@ from finance.models import Invoice, Payment, Expense, FinancialReport
 from services.models import Service
 from dashboard.models import Notification
 from ai_engine.models import RiskAlert
-from website.models import Contact, Quote, SiteSettings
-from .forms import ClientForm, ProjectForm, InvoiceForm, PaymentForm, ExpenseForm, ServiceForm
+from website.models import Contact, Quote, SiteSettings, Partner
+from accounts.models import User
+from .forms import ClientForm, ProjectForm, InvoiceForm, PaymentForm, ExpenseForm, ServiceForm, PartnerForm
 
 
 class DashboardAccessMixin(LoginRequiredMixin, UserPassesTestMixin):
@@ -713,4 +714,93 @@ class SiteSettingsView(DashboardAccessMixin, UpdateView):
     def form_valid(self, form):
         form.instance.updated_by = self.request.user
         messages.success(self.request, _('Les paramètres du site ont été mis à jour avec succès.'))
+        return super().form_valid(form)
+
+
+# ========== PARTNERS ==========
+
+class PartnerListView(DashboardAccessMixin, ListView):
+    model = Partner
+    template_name = 'dashboard/partners/list.html'
+    context_object_name = 'partners'
+    paginate_by = 20
+    
+    def get_queryset(self):
+        queryset = Partner.objects.all()
+        search = self.request.GET.get('search')
+        if search:
+            queryset = queryset.filter(
+                Q(name__icontains=search) | 
+                Q(description_fr__icontains=search) |
+                Q(description_en__icontains=search)
+            )
+        return queryset
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = _('Partenaires')
+        return context
+
+
+class PartnerCreateView(DashboardAccessMixin, CreateView):
+    model = Partner
+    form_class = PartnerForm
+    template_name = 'dashboard/partners/form.html'
+    success_url = reverse_lazy('dashboard:partner_list')
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = _('Nouveau Partenaire')
+        return context
+    
+    def form_valid(self, form):
+        messages.success(self.request, _('Partenaire créé avec succès.'))
+        return super().form_valid(form)
+
+
+class PartnerUpdateView(DashboardAccessMixin, UpdateView):
+    model = Partner
+    form_class = PartnerForm
+    template_name = 'dashboard/partners/form.html'
+    success_url = reverse_lazy('dashboard:partner_list')
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = _('Modifier Partenaire')
+        return context
+    
+    def form_valid(self, form):
+        messages.success(self.request, _('Partenaire modifié avec succès.'))
+        return super().form_valid(form)
+
+
+class PartnerDeleteView(DashboardAccessMixin, DeleteView):
+    model = Partner
+    template_name = 'dashboard/partners/confirm_delete.html'
+    success_url = reverse_lazy('dashboard:partner_list')
+    
+    def delete(self, request, *args, **kwargs):
+        messages.success(request, _('Partenaire supprimé avec succès.'))
+        return super().delete(request, *args, **kwargs)
+
+
+# ========== PROFILE MANAGEMENT ==========
+
+class ProfileView(DashboardAccessMixin, UpdateView):
+    """Vue pour gérer le profil utilisateur"""
+    model = User
+    template_name = 'dashboard/profile/edit.html'
+    fields = ['first_name', 'last_name', 'email', 'phone', 'avatar']
+    success_url = reverse_lazy('dashboard:profile')
+    
+    def get_object(self, queryset=None):
+        return self.request.user
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = _('Mon Profil')
+        return context
+    
+    def form_valid(self, form):
+        messages.success(self.request, _('Votre profil a été mis à jour avec succès.'))
         return super().form_valid(form)

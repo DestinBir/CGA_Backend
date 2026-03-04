@@ -1,0 +1,118 @@
+{% extends 'dashboard_base.html' %}
+{% load static %}
+{% load i18n %}
+
+{% block page_title %}{% trans "Partenaires" %}{% endblock %}
+{% block page_subtitle %}{% trans "Ils nous font confiance" %}{% endblock %}
+
+{% block dashboard_content %}
+<div class="flex items-center justify-between mb-8">
+    <h1 class="text-3xl font-black text-cga-dark">{% trans "Partenaires" %}</h1>
+    <a href="{% url 'dashboard:partner_create' %}" class="bg-cga-gold hover:bg-cga-gold-dark text-white font-bold px-6 py-3 rounded-lg transition-colors">
+        <i class="fas fa-plus mr-2"></i>
+        {% trans "Nouveau Partenaire" %}
+    </a>
+</div>
+
+<!-- Search -->
+<div class="bg-white rounded-xl shadow-md p-6 mb-6">
+    <form method="get" class="flex gap-4">
+        <input type="text" name="search" value="{{ request.GET.search }}" 
+               placeholder="{% trans 'Rechercher un partenaire...' %}"
+               class="flex-1 px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none">
+        <button type="submit" class="bg-cga-dark hover:bg-gray-800 text-white font-bold px-6 py-3 rounded-lg transition-colors">
+            <i class="fas fa-search mr-2"></i>
+            {% trans "Rechercher" %}
+        </button>
+    </form>
+</div>
+
+<!-- Partners Grid -->
+<div class="grid lg:grid-cols-4 md:grid-cols-3 sm:grid-cols-2 gap-6">
+    {% for partner in partners %}
+    <div class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow" data-aos="fade-up">
+        {% if partner.logo %}
+        <div class="h-40 bg-gray-50 flex items-center justify-center p-4">
+            <img src="{{ partner.logo.url }}" alt="{{ partner.name }}" class="max-h-full max-w-full object-contain">
+        </div>
+        {% else %}
+        <div class="h-40 bg-gradient-to-br from-cga-gold to-yellow-500 flex items-center justify-center">
+            <i class="fas fa-building text-white text-5xl"></i>
+        </div>
+        {% endif %}
+        
+        <div class="p-6">
+            <div class="flex items-start justify-between mb-3">
+                <h3 class="text-lg font-black text-cga-dark flex-1">{{ partner.name }}</h3>
+                {% if partner.is_featured %}
+                    <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-xs font-bold">
+                        <i class="fas fa-check-circle"></i> {% trans "Actif" %}
+                    </span>
+                {% else %}
+                    <span class="px-3 py-1 bg-gray-100 text-gray-800 rounded-full text-xs font-bold">
+                        {% trans "Inactif" %}
+                    </span>
+                {% endif %}
+            </div>
+            
+            {% if partner.website_url %}
+            <p class="text-sm text-blue-600 mb-3 truncate">
+                <i class="fas fa-globe mr-1"></i> {{ partner.website_url }}
+            </p>
+            {% endif %}
+
+            <div class="flex items-center justify-between pt-4 border-t-2 border-gray-100">
+                <p class="text-xs text-gray-500">
+                    <i class="fas fa-sort-numeric-down mr-1"></i> {% trans "Ordre" %}: {{ partner.order }}
+                </p>
+                <div class="flex space-x-2">
+                    <a href="{% url 'dashboard:partner_update' partner.pk %}" 
+                       class="p-2 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 transition-colors" 
+                       title="{% trans 'Modifier' %}">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    <a href="{% url 'dashboard:partner_delete' partner.pk %}" 
+                       class="p-2 bg-red-100 text-red-600 rounded-lg hover:bg-red-200 transition-colors" 
+                       title="{% trans 'Supprimer' %}">
+                        <i class="fas fa-trash"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-span-full bg-white rounded-xl shadow-lg p-12 text-center">
+        <i class="fas fa-handshake text-gray-300 text-6xl mb-4"></i>
+        <h3 class="text-2xl font-black text-gray-700 mb-2">{% trans "Aucun partenaire trouvé" %}</h3>
+        <p class="text-gray-500 mb-6">{% trans "Commencez par ajouter vos premiers partenaires" %}</p>
+        <a href="{% url 'dashboard:partner_create' %}" class="inline-block bg-cga-gold hover:bg-cga-gold-dark text-white font-bold px-8 py-3 rounded-lg transition-colors">
+            <i class="fas fa-plus mr-2"></i>
+            {% trans "Ajouter un partenaire" %}
+        </a>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Pagination -->
+{% if is_paginated %}
+<div class="mt-8">
+    <nav class="flex items-center justify-center space-x-2">
+        {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}" 
+           class="px-4 py-2 bg-white border-2 border-gray-200 rounded-lg hover:border-cga-gold transition-colors">
+            <i class="fas fa-chevron-left"></i>
+        </a>
+        {% endif %}
+        <span class="px-4 py-2 text-gray-600">
+            {% trans "Page" %} {{ page_obj.number }} {% trans "sur" %} {{ page_obj.paginator.num_pages }}
+        </span>
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}" 
+           class="px-4 py-2 bg-white border-2 border-gray-200 rounded-lg hover:border-cga-gold transition-colors">
+            <i class="fas fa-chevron-right"></i>
+        </a>
+        {% endif %}
+    </nav>
+</div>
+{% endif %}
+{% endblock %}

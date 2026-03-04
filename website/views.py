@@ -7,7 +7,7 @@ from django.core.mail import send_mail
 from django.conf import settings
 from services.models import Service
 from projects.models import Project
-from website.models import HomePage, Testimonial, TeamMember, Contact, Quote, SiteSettings
+from website.models import HomePage, Testimonial, TeamMember, Contact, Quote, SiteSettings, Partner
 from accounts.models import User
 from .forms import ContactForm, NewsletterForm, QuoteForm
 
@@ -21,6 +21,7 @@ class HomeView(TemplateView):
         context['services'] = Service.objects.filter(is_active=True).order_by('order')[:6]
         context['testimonials'] = Testimonial.objects.filter(is_featured=True)[:3]
         context['recent_projects'] = Project.objects.filter(status='completed')[:3]
+        context['partners'] = Partner.objects.filter(is_featured=True).order_by('order')
         
         # Get site settings for statistics
         site_settings = SiteSettings.get_settings()

@@ -233,3 +233,25 @@ class SiteSettings(models.Model):
         if not settings_obj:
             settings_obj = cls.objects.create()
         return settings_obj
+
+
+class Partner(models.Model):
+    """
+    Partenaires et clients qui font confiance à CGA
+    """
+    name = models.CharField(max_length=200, verbose_name='Nom du partenaire')
+    logo = models.ImageField(upload_to='partners/', verbose_name='Logo')
+    website_url = models.URLField(blank=True, verbose_name='Site web')
+    description_fr = models.TextField(blank=True, verbose_name='Description (FR)')
+    description_en = models.TextField(blank=True, verbose_name='Description (EN)')
+    order = models.IntegerField(default=0, verbose_name='Ordre d\'affichage')
+    is_featured = models.BooleanField(default=True, verbose_name='Affiché sur le site')
+    created_at = models.DateTimeField(auto_now_add=True)
+    
+    class Meta:
+        ordering = ['order', 'name']
+        verbose_name = 'Partenaire'
+        verbose_name_plural = 'Partenaires'
+    
+    def __str__(self):
+        return self.name

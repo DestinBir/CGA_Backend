@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import HomePage, Testimonial, TeamMember, NewsletterSubscription, Contact, Quote, SiteSettings
+from .models import HomePage, Testimonial, TeamMember, NewsletterSubscription, Contact, Quote, SiteSettings, Partner
 
 @admin.register(HomePage)
 class HomePageAdmin(admin.ModelAdmin):
@@ -121,3 +121,11 @@ class SiteSettingsAdmin(admin.ModelAdmin):
     def has_add_permission(self, request):
         # Limite à une seule instance
         return not SiteSettings.objects.exists()
+
+
+@admin.register(Partner)
+class PartnerAdmin(admin.ModelAdmin):
+    list_display = ['name', 'order', 'is_featured', 'created_at']
+    list_filter = ['is_featured', 'created_at']
+    search_fields = ['name', 'description_fr', 'description_en']
+    list_editable = ['order', 'is_featured']

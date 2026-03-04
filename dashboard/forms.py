@@ -4,6 +4,7 @@ from clients.models import Client, ClientDocument
 from projects.models import Project, ProjectMilestone
 from finance.models import Invoice, Payment, Expense
 from services.models import Service
+from website.models import Partner
 
 class ClientForm(forms.ModelForm):
     class Meta:
@@ -111,4 +112,19 @@ class ServiceForm(forms.ModelForm):
             'base_price': forms.NumberInput(attrs={'class': 'form-control'}),
             'is_active': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
             'order': forms.NumberInput(attrs={'class': 'form-control'}),
+        }
+
+
+class PartnerForm(forms.ModelForm):
+    class Meta:
+        model = Partner
+        fields = ['name', 'logo', 'website_url', 'description_fr', 'description_en', 'order', 'is_featured']
+        widgets = {
+            'name': forms.TextInput(attrs={'class': 'form-control'}),
+            'logo': forms.FileInput(attrs={'class': 'form-control'}),
+            'website_url': forms.URLInput(attrs={'class': 'form-control'}),
+            'description_fr': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
+            'description_en': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
+            'order': forms.NumberInput(attrs={'class': 'form-control'}),
+            'is_featured': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
         }

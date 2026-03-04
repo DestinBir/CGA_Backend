@@ -35,6 +35,12 @@
                 </a>
             </li>
             
+            <li class="nav-item">
+                <a class="nav-link text-white" href="{% url 'dashboard:partner_list' %}">
+                    <i class="fas fa-handshake me-2"></i> {% trans "Partenaires" %}
+                </a>
+            </li>
+            
             <li class="nav-header text-white-50 mt-3 mb-2">{% trans "Finance" %}</li>
             
             <li class="nav-item">
@@ -76,6 +82,12 @@
             </li>
             
             <li class="nav-header text-white-50 mt-3 mb-2">{% trans "Configuration" %}</li>
+            
+            <li class="nav-item">
+                <a class="nav-link text-white" href="{% url 'dashboard:profile' %}">
+                    <i class="fas fa-user-circle me-2"></i> {% trans "Mon Profil" %}
+                </a>
+            </li>
             
             <li class="nav-item">
                 <a class="nav-link text-white" href="{% url 'dashboard:site_settings' %}">
