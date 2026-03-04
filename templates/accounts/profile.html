@@ -1,0 +1,108 @@
+{% extends 'dashboard_base.html' %}
+{% load static %}
+{% load i18n %}
+
+{% block page_title %}{% trans "Mon Profil" %}{% endblock %}
+{% block page_subtitle %}{% trans "Gérez vos informations personnelles" %}{% endblock %}
+
+{% block dashboard_content %}
+<div class="max-w-4xl">
+    <!-- Profile Card -->
+    <div class="bg-white rounded-xl shadow-lg overflow-hidden" data-aos="fade-up">
+        <!-- Header Banner -->
+        <div class="gradient-gold h-32 relative">
+            <div class="absolute -bottom-16 left-8">
+                <div class="w-32 h-32 bg-white rounded-full border-4 border-white shadow-xl flex items-center justify-center">
+                    <span class="text-5xl font-black text-cga-gold">
+                        {{ user.first_name.0|default:user.username.0|upper }}
+                    </span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Profile Content -->
+        <div class="pt-20 pb-8 px-8">
+            <div class="flex items-start justify-between mb-6">
+                <div>
+                    <h2 class="text-3xl font-black text-cga-dark">
+                        {{ user.get_full_name|default:user.username }}
+                    </h2>
+                    <p class="text-gray-600 mt-1">{{ user.email }}</p>
+                </div>
+                <a href="{% url 'accounts:profile_edit' %}" 
+                   class="bg-cga-gold hover:bg-cga-gold-dark text-white font-bold px-6 py-3 rounded-lg transition-colors">
+                    <i class="fas fa-edit mr-2"></i>
+                    {% trans "Modifier" %}
+                </a>
+            </div>
+            
+            <!-- Info Grid -->
+            <div class="grid md:grid-cols-2 gap-6 mt-8">
+                <div class="border-l-4 border-cga-gold pl-4">
+                    <label class="text-sm font-semibold text-gray-500 uppercase">{% trans "Prénom" %}</label>
+                    <p class="text-lg font-semibold text-cga-dark">{{ user.first_name|default:"-" }}</p>
+                </div>
+                
+                <div class="border-l-4 border-cga-gold pl-4">
+                    <label class="text-sm font-semibold text-gray-500 uppercase">{% trans "Nom" %}</label>
+                    <p class="text-lg font-semibold text-cga-dark">{{ user.last_name|default:"-" }}</p>
+                </div>
+                
+                <div class="border-l-4 border-cga-gold pl-4">
+                    <label class="text-sm font-semibold text-gray-500 uppercase">{% trans "Email" %}</label>
+                    <p class="text-lg font-semibold text-cga-dark">{{ user.email }}</p>
+                </div>
+                
+                <div class="border-l-4 border-cga-gold pl-4">
+                    <label class="text-sm font-semibold text-gray-500 uppercase">{% trans "Nom d'utilisateur" %}</label>
+                    <p class="text-lg font-semibold text-cga-dark">{{ user.username }}</p>
+                </div>
+                
+                <div class="border-l-4 border-cga-gold pl-4">
+                    <label class="text-sm font-semibold text-gray-500 uppercase">{% trans "Date d'inscription" %}</label>
+                    <p class="text-lg font-semibold text-cga-dark">{{ user.date_joined|date:"d/m/Y" }}</p>
+                </div>
+                
+                <div class="border-l-4 border-cga-gold pl-4">
+                    <label class="text-sm font-semibold text-gray-500 uppercase">{% trans "Dernière connexion" %}</label>
+                    <p class="text-lg font-semibold text-cga-dark">{{ user.last_login|date:"d/m/Y H:i" }}</p>
+                </div>
+            </div>
+            
+            {% if user.is_staff %}
+            <div class="mt-8 p-4 bg-blue-50 border-l-4 border-blue-500 rounded-lg">
+                <div class="flex items-center">
+                    <i class="fas fa-user-shield text-blue-600 text-2xl mr-3"></i>
+                    <div>
+                        <p class="font-semibold text-blue-900">{% trans "Compte Administrateur" %}</p>
+                        <p class="text-sm text-blue-700">{% trans "Vous avez accès aux fonctionnalités d'administration" %}</p>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Security Section -->
+    <div class="bg-white rounded-xl shadow-lg p-8 mt-8" data-aos="fade-up" data-aos-delay="100">
+        <h3 class="text-2xl font-black text-cga-dark mb-6">
+            <i class="fas fa-lock mr-2"></i>
+            {% trans "Sécurité" %}
+        </h3>
+        
+        <div class="space-y-4">
+            <a href="{% url 'password_change' %}" 
+               class="flex items-center justify-between p-4 border-2 border-gray-200 rounded-lg hover:border-cga-gold transition-colors">
+                <div class="flex items-center">
+                    <i class="fas fa-key text-cga-gold text-xl mr-4"></i>
+                    <div>
+                        <p class="font-semibold text-cga-dark">{% trans "Changer le mot de passe" %}</p>
+                        <p class="text-sm text-gray-600">{% trans "Mettez à jour votre mot de passe régulièrement" %}</p>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-right text-gray-400"></i>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
