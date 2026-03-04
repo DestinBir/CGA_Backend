@@ -37,9 +37,11 @@
                 {% endif %}
                 
                 <div class="p-8">
+                    {% if not service.image %}
                     <div class="w-16 h-16 bg-cga-gold bg-opacity-10 rounded-xl flex items-center justify-center mb-6 group-hover:bg-cga-gold transition-all duration-300">
                         <i class="{{ service.icon|default:'fas fa-laptop-code' }} text-cga-gold text-3xl group-hover:text-white transition-colors duration-300"></i>
                     </div>
+                    {% endif %}
                     
                     <h3 class="text-2xl font-bold mb-4 text-cga-dark">
                         {% if LANGUAGE_CODE == 'fr' %}{{ service.name_fr }}{% else %}{{ service.name_en }}{% endif %}

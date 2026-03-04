@@ -144,9 +144,15 @@
         <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
             {% for service in services %}
             <div class="bg-white p-8 rounded-2xl shadow-lg hover-lift group" data-aos="fade-up" data-aos-delay="{{ forloop.counter|add:'00' }}">
+                {% if service.image %}
+                <div class="w-full h-48 mb-6 rounded-xl overflow-hidden">
+                    <img src="{{ service.image.url }}" alt="{{ service.name_fr }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300">
+                </div>
+                {% else %}
                 <div class="w-16 h-16 bg-cga-gold bg-opacity-10 rounded-xl flex items-center justify-center mb-6 group-hover:bg-cga-gold transition-all duration-300">
                     <i class="{{ service.icon|default:'fas fa-laptop-code' }} text-cga-gold text-3xl group-hover:text-white transition-colors duration-300"></i>
                 </div>
+                {% endif %}
                 <h3 class="text-2xl font-bold mb-4">
                     {% if LANGUAGE_CODE == 'fr' %}{{ service.name_fr }}{% else %}{{ service.name_en }}{% endif %}
                 </h3>
