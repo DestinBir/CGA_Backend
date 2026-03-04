@@ -5,112 +5,182 @@
 {% block website_content %}
 
 <!-- Hero Section -->
-<section class="gradient-bg pt-32 pb-20 relative overflow-hidden">
-    <div class="absolute inset-0">
-        <div class="absolute top-20 right-20 w-96 h-96 bg-cga-gold opacity-10 rounded-full blur-3xl"></div>
-        <div class="absolute bottom-20 left-20 w-96 h-96 bg-white opacity-5 rounded-full blur-3xl"></div>
+<section class="relative pt-32 pb-24 overflow-hidden bg-gradient-to-br from-cga-dark via-gray-900 to-cga-dark">
+    <!-- Animated Background -->
+    <div class="absolute inset-0 opacity-20">
+        <div class="absolute top-0 left-1/4 w-96 h-96 bg-cga-gold rounded-full mix-blend-multiply filter blur-3xl animate-blob"></div>
+        <div class="absolute top-0 right-1/4 w-96 h-96 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl animate-blob animation-delay-2000"></div>
+        <div class="absolute -bottom-32 left-1/2 w-96 h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl animate-blob animation-delay-4000"></div>
     </div>
     
     <div class="container mx-auto px-4 relative z-10">
-        <div class="max-w-4xl mx-auto text-center text-white">
-            <h1 class="text-5xl lg:text-6xl font-black mb-6" data-aos="fade-up">
-                {% trans "Contactez" %} <span class="gradient-text">CGA</span>
+        <div class="max-w-4xl mx-auto text-center">
+            <div class="inline-flex items-center px-4 py-2 bg-cga-gold bg-opacity-20 rounded-full mb-6 backdrop-blur-sm border border-cga-gold border-opacity-30" data-aos="fade-down">
+                <span class="w-2 h-2 bg-cga-gold rounded-full mr-2 animate-pulse"></span>
+                <span class="text-cga-gold text-sm font-semibold">{% trans "Disponible 24/7" %}</span>
+            </div>
+            
+            <h1 class="text-5xl lg:text-7xl font-black mb-6 text-white leading-tight" data-aos="fade-up">
+                {% trans "Parlons de votre" %}<br>
+                <span class="bg-gradient-to-r from-cga-gold via-yellow-400 to-cga-gold bg-clip-text text-transparent">
+                    {% trans "Projet" %}
+                </span>
             </h1>
-            <p class="text-xl lg:text-2xl text-gray-300" data-aos="fade-up" data-aos-delay="100">
-                {% trans "Nous sommes là pour vous aider à concrétiser vos projets" %}
+            
+            <p class="text-xl lg:text-2xl text-gray-300 mb-8 leading-relaxed" data-aos="fade-up" data-aos-delay="100">
+                {% trans "Transformez vos idées en solutions digitales innovantes avec notre équipe d'experts" %}
             </p>
+            
+            <div class="flex flex-wrap justify-center gap-4 text-gray-400" data-aos="fade-up" data-aos-delay="200">
+                <div class="flex items-center">
+                    <i class="fas fa-check-circle text-cga-gold mr-2"></i>
+                    <span>{% trans "Réponse rapide" %}</span>
+                </div>
+                <div class="flex items-center">
+                    <i class="fas fa-check-circle text-cga-gold mr-2"></i>
+                    <span>{% trans "Devis gratuit" %}</span>
+                </div>
+                <div class="flex items-center">
+                    <i class="fas fa-check-circle text-cga-gold mr-2"></i>
+                    <span>{% trans "Consultation offerte" %}</span>
+                </div>
+            </div>
         </div>
+    </div>
+    
+    <!-- Decorative Elements -->
+    <div class="absolute bottom-0 left-0 right-0">
+        <svg class="w-full h-24 text-white" preserveAspectRatio="none" viewBox="0 0 1440 74" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0 74L60 69.3C120 64.7 240 55.3 360 50.7C480 46 600 46 720 50.7C840 55.3 960 64.7 1080 64.7C1200 64.7 1320 55.3 1380 50.7L1440 46V74H1380C1320 74 1200 74 1080 74C960 74 840 74 720 74C600 74 480 74 360 74C240 74 120 74 60 74H0Z" fill="currentColor"/>
+        </svg>
     </div>
 </section>
 
 <!-- Contact Section -->
-<section class="py-20 bg-white">
+<section class="py-20 bg-gradient-to-b from-white to-gray-50">
     <div class="container mx-auto px-4">
-        <div class="grid lg:grid-cols-2 gap-12 max-w-6xl mx-auto">
-            <!-- Contact Form -->
-            <div class="bg-white rounded-2xl shadow-xl p-8 lg:p-10" data-aos="fade-right">
-                <h2 class="text-3xl font-black mb-8 text-cga-dark">{% trans "Envoyez-nous un message" %}</h2>
-                
-                <form method="post" action="{% url 'website:contact' %}" class="space-y-6">
-                    {% csrf_token %}
-                    
-                    {% if messages %}
-                    <div class="space-y-3">
-                        {% for message in messages %}
-                        <div class="{% if message.tags == 'success' %}bg-green-100 border border-green-400 text-green-700{% else %}bg-red-100 border border-red-400 text-red-700{% endif %} px-4 py-3 rounded-lg">
-                            {{ message }}
+        <div class="grid lg:grid-cols-5 gap-8 max-w-7xl mx-auto">
+            <!-- Contact Form - Takes 3 columns -->
+            <div class="lg:col-span-3" data-aos="fade-right">
+                <div class="bg-white rounded-3xl shadow-2xl p-8 lg:p-12 border border-gray-100">
+                    <div class="flex items-center mb-8">
+                        <div class="w-12 h-12 bg-gradient-to-br from-cga-gold to-yellow-600 rounded-xl flex items-center justify-center mr-4">
+                            <i class="fas fa-envelope text-white text-xl"></i>
                         </div>
-                        {% endfor %}
-                    </div>
-                    {% endif %}
-                    
-                    <div class="grid md:grid-cols-2 gap-6">
                         <div>
-                            <label for="{{ form.name.id_for_label }}" class="block text-sm font-bold text-gray-700 mb-2">
-                                {{ form.name.label }}
-                            </label>
-                            <input type="text" name="name" id="{{ form.name.id_for_label }}" 
-                                   class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none transition-colors duration-300"
-                                   required>
-                            {% if form.name.errors %}
-                            <p class="text-red-500 text-sm mt-1">{{ form.name.errors }}</p>
-                            {% endif %}
+                            <h2 class="text-3xl lg:text-4xl font-black text-cga-dark">{% trans "Envoyez-nous un message" %}</h2>
+                            <p class="text-gray-500">{% trans "Nous répondons sous 24h" %}</p>
                         </div>
+                    </div>
+                    
+                    <form method="post" action="{% url 'website:contact' %}" class="space-y-6">
+                        {% csrf_token %}
                         
-                        <div>
-                            <label for="{{ form.email.id_for_label }}" class="block text-sm font-bold text-gray-700 mb-2">
-                                {{ form.email.label }}
-                            </label>
-                            <input type="email" name="email" id="{{ form.email.id_for_label }}" 
-                                   class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none transition-colors duration-300"
-                                   required>
-                            {% if form.email.errors %}
-                            <p class="text-red-500 text-sm mt-1">{{ form.email.errors }}</p>
-                            {% endif %}
+                        {% if messages %}
+                        <div class="space-y-3">
+                            {% for message in messages %}
+                            <div class="{% if message.tags == 'success' %}bg-green-50 border-l-4 border-green-500 text-green-800{% else %}bg-red-50 border-l-4 border-red-500 text-red-800{% endif %} px-6 py-4 rounded-lg shadow-sm">
+                                <div class="flex items-center">
+                                    <i class="fas fa-{% if message.tags == 'success' %}check-circle{% else %}exclamation-circle{% endif %} mr-3 text-lg"></i>
+                                    <span class="font-medium">{{ message }}</span>
+                                </div>
+                            </div>
+                            {% endfor %}
                         </div>
-                    </div>
-                    
-                    <div class="grid md:grid-cols-2 gap-6">
-                        <div>
-                            <label for="{{ form.phone.id_for_label }}" class="block text-sm font-bold text-gray-700 mb-2">
-                                {{ form.phone.label }}
-                            </label>
-                            <input type="tel" name="phone" id="{{ form.phone.id_for_label }}" 
-                                   class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none transition-colors duration-300">
-                            {% if form.phone.errors %}
-                            <p class="text-red-500 text-sm mt-1">{{ form.phone.errors }}</p>
-                            {% endif %}
-                        </div>
-                        
-                        <div>
-                            <label for="{{ form.subject.id_for_label }}" class="block text-sm font-bold text-gray-700 mb-2">
-                                {{ form.subject.label }}
-                            </label>
-                            <input type="text" name="subject" id="{{ form.subject.id_for_label }}" 
-                                   class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none transition-colors duration-300"
-                                   required>
-                            {% if form.subject.errors %}
-                            <p class="text-red-500 text-sm mt-1">{{ form.subject.errors }}</p>
-                            {% endif %}
-                        </div>
-                    </div>
-                    
-                    <div>
-                        <label for="{{ form.message.id_for_label }}" class="block text-sm font-bold text-gray-700 mb-2">
-                            {{ form.message.label }}
-                        </label>
-                        <textarea name="message" id="{{ form.message.id_for_label }}" rows="6" 
-                                  class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none transition-colors duration-300"
-                                  required></textarea>
-                        {% if form.message.errors %}
-                        <p class="text-red-500 text-sm mt-1">{{ form.message.errors }}</p>
                         {% endif %}
-                    </div>
-                    
-                    <button type="submit" class="w-full bg-cga-gold text-white px-8 py-4 rounded-lg hover:bg-cga-gold-dark transition-all duration-300 font-bold text-lg shadow-xl transform hover:-translate-y-1">
-                        {% trans "Envoyer le message" %} <i class="fas fa-paper-plane ml-2"></i>
-                    </button>
-                </form>
+                        
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div class="relative">
+                                <label for="{{ form.name.id_for_label }}" class="block text-sm font-bold text-gray-700 mb-2">
+                                    <i class="fas fa-user text-cga-gold mr-2"></i>{{ form.name.label }}
+                                </label>
+                                <input type="text" name="name" id="{{ form.name.id_for_label }}" 
+                                       class="w-full px-5 py-4 bg-gray-50 border-2 border-transparent rounded-xl focus:border-cga-gold focus:bg-white focus:ring-4 focus:ring-cga-gold focus:ring-opacity-10 focus:outline-none transition-all duration-300 text-gray-800 placeholder-gray-400"
+                                       placeholder="{% trans 'Votre nom complet' %}"
+                                       required>
+                                {% if form.name.errors %}
+                                <p class="text-red-500 text-sm mt-2 flex items-center">
+                                    <i class="fas fa-exclamation-triangle mr-1"></i>{{ form.name.errors }}
+                                </p>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="relative">
+                                <label for="{{ form.email.id_for_label }}" class="block text-sm font-bold text-gray-700 mb-2">
+                                    <i class="fas fa-envelope text-cga-gold mr-2"></i>{{ form.email.label }}
+                                </label>
+                                <input type="email" name="email" id="{{ form.email.id_for_label }}" 
+                                       class="w-full px-5 py-4 bg-gray-50 border-2 border-transparent rounded-xl focus:border-cga-gold focus:bg-white focus:ring-4 focus:ring-cga-gold focus:ring-opacity-10 focus:outline-none transition-all duration-300 text-gray-800 placeholder-gray-400"
+                                       placeholder="exemple@email.com"
+                                       required>
+                                {% if form.email.errors %}
+                                <p class="text-red-500 text-sm mt-2 flex items-center">
+                                    <i class="fas fa-exclamation-triangle mr-1"></i>{{ form.email.errors }}
+                                </p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div class="relative">
+                                <label for="{{ form.phone.id_for_label }}" class="block text-sm font-bold text-gray-700 mb-2">
+                                    <i class="fas fa-phone text-cga-gold mr-2"></i>{{ form.phone.label }}
+                                </label>
+                                <input type="tel" name="phone" id="{{ form.phone.id_for_label }}" 
+                                       class="w-full px-5 py-4 bg-gray-50 border-2 border-transparent rounded-xl focus:border-cga-gold focus:bg-white focus:ring-4 focus:ring-cga-gold focus:ring-opacity-10 focus:outline-none transition-all duration-300 text-gray-800 placeholder-gray-400"
+                                       placeholder="+243 999 999 999">
+                                {% if form.phone.errors %}
+                                <p class="text-red-500 text-sm mt-2 flex items-center">
+                                    <i class="fas fa-exclamation-triangle mr-1"></i>{{ form.phone.errors }}
+                                </p>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="relative">
+                                <label for="{{ form.subject.id_for_label }}" class="block text-sm font-bold text-gray-700 mb-2">
+                                    <i class="fas fa-tag text-cga-gold mr-2"></i>{{ form.subject.label }}
+                                </label>
+                                <input type="text" name="subject" id="{{ form.subject.id_for_label }}" 
+                                       class="w-full px-5 py-4 bg-gray-50 border-2 border-transparent rounded-xl focus:border-cga-gold focus:bg-white focus:ring-4 focus:ring-cga-gold focus:ring-opacity-10 focus:outline-none transition-all duration-300 text-gray-800 placeholder-gray-400"
+                                       placeholder="{% trans 'Sujet de votre demande' %}"
+                                       required>
+                                {% if form.subject.errors %}
+                                <p class="text-red-500 text-sm mt-2 flex items-center">
+                                    <i class="fas fa-exclamation-triangle mr-1"></i>{{ form.subject.errors }}
+                                </p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="relative">
+                            <label for="{{ form.message.id_for_label }}" class="block text-sm font-bold text-gray-700 mb-2">
+                                <i class="fas fa-comment-dots text-cga-gold mr-2"></i>{{ form.message.label }}
+                            </label>
+                            <textarea name="message" id="{{ form.message.id_for_label }}" rows="6" 
+                                      class="w-full px-5 py-4 bg-gray-50 border-2 border-transparent rounded-xl focus:border-cga-gold focus:bg-white focus:ring-4 focus:ring-cga-gold focus:ring-opacity-10 focus:outline-none transition-all duration-300 text-gray-800 placeholder-gray-400 resize-none"
+                                      placeholder="{% trans 'Décrivez-nous votre projet ou votre demande...' %}"
+                                      required></textarea>
+                            {% if form.message.errors %}
+                            <p class="text-red-500 text-sm mt-2 flex items-center">
+                                <i class="fas fa-exclamation-triangle mr-1"></i>{{ form.message.errors }}
+                            </p>
+                            {% endif %}
+                        </div>
+                        
+                        <button type="submit" class="group relative w-full bg-gradient-to-r from-cga-gold to-yellow-600 text-white px-8 py-5 rounded-xl hover:from-yellow-600 hover:to-cga-gold transition-all duration-300 font-bold text-lg shadow-2xl transform hover:-translate-y-1 overflow-hidden">
+                            <span class="relative z-10 flex items-center justify-center">
+                                {% trans "Envoyer le message" %} 
+                                <i class="fas fa-paper-plane ml-3 group-hover:translate-x-1 transition-transform duration-300"></i>
+                            </span>
+                            <div class="absolute inset-0 bg-white opacity-0 group-hover:opacity-20 transition-opacity duration-300"></div>
+                        </button>
+                        
+                        <p class="text-center text-sm text-gray-500 flex items-center justify-center">
+                            <i class="fas fa-lock mr-2 text-cga-gold"></i>
+                            {% trans "Vos informations sont protégées et confidentielles" %}
+                        </p>
+                    </form>
+                </div>
             </div>
             
             <!-- Contact Information -->
