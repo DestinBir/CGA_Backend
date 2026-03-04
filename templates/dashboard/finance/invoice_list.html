@@ -1,0 +1,119 @@
+{% extends 'dashboard_base.html' %}
+{% load static %}
+{% load i18n %}
+
+{% block page_title %}{% trans "Factures" %}{% endblock %}
+{% block page_subtitle %}{% trans "Gestion des factures" %}{% endblock %}
+
+{% block dashboard_content %}
+<div class="flex items-center justify-between mb-8">
+    <h1 class="text-3xl font-black text-cga-dark">{% trans "Factures" %}</h1>
+    <a href="{% url 'dashboard:invoice_create' %}" class="bg-cga-gold hover:bg-cga-gold-dark text-white font-bold px-6 py-3 rounded-lg transition-colors">
+        <i class="fas fa-plus mr-2"></i>
+        {% trans "Nouvelle Facture" %}
+    </a>
+</div>
+
+<!-- Invoices List -->
+<div class="bg-white rounded-xl shadow-lg overflow-hidden">
+    <table class="w-full">
+        <thead class="bg-gray-50 border-b-2 border-gray-200">
+            <tr>
+                <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase tracking-wider">{% trans "Numéro" %}</th>
+                <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase tracking-wider">{% trans "Client" %}</th>
+                <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase tracking-wider">{% trans "Montant" %}</th>
+                <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase tracking-wider">{% trans "Date" %}</th>
+                <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase tracking-wider">{% trans "Échéance" %}</th>
+                <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase tracking-wider">{% trans "Statut" %}</th>
+                <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase tracking-wider">{% trans "Actions" %}</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200">
+            {% for invoice in invoices %}
+            <tr class="hover:bg-gray-50 transition-colors">
+                <td class="px-6 py-4">
+                    <span class="font-bold text-cga-dark">#{{ invoice.invoice_number }}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <a href="{% url 'dashboard:client_detail' invoice.client.pk %}" class="font-semibold text-cga-dark hover:text-cga-gold">
+                        {{ invoice.client.name }}
+                    </a>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="font-black text-cga-gold">{{ invoice.amount|floatformat:2 }} USD</span>
+                </td>
+                <td class="px-6 py-4 text-gray-600">{{ invoice.issue_date|date:"d/m/Y" }}</td>
+                <td class="px-6 py-4 text-gray-600">{{ invoice.due_date|date:"d/m/Y" }}</td>
+                <td class="px-6 py-4">
+                    {% if invoice.status == 'paid' %}
+                        <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-xs font-bold">
+                            <i class="fas fa-check-circle"></i> {% trans "Payée" %}
+                        </span>
+                    {% elif invoice.status == 'sent' %}
+                        <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-bold">
+                            <i class="fas fa-paper-plane"></i> {% trans "Envoyée" %}
+                        </span>
+                    {% elif invoice.status == 'overdue' %}
+                        <span class="px-3 py-1 bg-red-100 text-red-800 rounded-full text-xs font-bold">
+                            <i class="fas fa-exclamation-circle"></i> {% trans "En retard" %}
+                        </span>
+                    {% else %}
+                        <span class="px-3 py-1 bg-gray-100 text-gray-800 rounded-full text-xs font-bold">
+                            {% trans "Brouillon" %}
+                        </span>
+                    {% endif %}
+                </td>
+                <td class="px-6 py-4">
+                    <div class="flex space-x-2">
+                        <a href="{% url 'dashboard:invoice_detail' invoice.pk %}" 
+                           class="p-2 bg-blue-100 text-blue-600 rounded-lg hover:bg-blue-200 transition-colors" 
+                           title="{% trans 'Voir' %}">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                        <a href="{% url 'dashboard:invoice_pdf' invoice.pk %}" 
+                           class="p-2 bg-green-100 text-green-600 rounded-lg hover:bg-green-200 transition-colors" 
+                           title="{% trans 'PDF' %}">
+                            <i class="fas fa-file-pdf"></i>
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" class="px-6 py-12 text-center">
+                    <i class="fas fa-file-invoice text-gray-300 text-5xl mb-4"></i>
+                    <p class="text-gray-500 mb-4">{% trans "Aucune facture trouvée" %}</p>
+                    <a href="{% url 'dashboard:invoice_create' %}" class="inline-block bg-cga-gold hover:bg-cga-gold-dark text-white font-bold px-6 py-3 rounded-lg transition-colors">
+                        <i class="fas fa-plus mr-2"></i>
+                        {% trans "Créer la première facture" %}
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <!-- Pagination -->
+    {% if is_paginated %}
+    <div class="bg-gray-50 px-6 py-4 border-t-2 border-gray-200">
+        <nav class="flex items-center justify-between">
+            <div class="text-sm text-gray-600">
+                {% trans "Page" %} {{ page_obj.number }} {% trans "sur" %} {{ page_obj.paginator.num_pages }}
+            </div>
+            <div class="flex space-x-2">
+                {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}" class="px-4 py-2 bg-white border-2 border-gray-200 rounded-lg hover:border-cga-gold transition-colors">
+                    <i class="fas fa-chevron-left"></i>
+                </a>
+                {% endif %}
+                {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}" class="px-4 py-2 bg-white border-2 border-gray-200 rounded-lg hover:border-cga-gold transition-colors">
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+                {% endif %}
+            </div>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
