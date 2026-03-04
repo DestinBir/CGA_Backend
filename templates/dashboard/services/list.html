@@ -2,102 +2,135 @@
 {% load static %}
 {% load i18n %}
 
+{% block page_title %}{% trans "Services" %}{% endblock %}
+{% block page_subtitle %}{% trans "Gestion des services" %}{% endblock %}
+
 {% block dashboard_content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h2>{% trans "Gestion des Services" %}</h2>
-    <a href="{% url 'dashboard:service_create' %}" class="btn btn-danger">
-        <i class="fas fa-plus"></i> {% trans "Nouveau Service" %}
+<div class="flex items-center justify-between mb-8">
+    <h1 class="text-3xl font-black text-cga-dark">{% trans "Gestion des Services" %}</h1>
+    <a href="{% url 'dashboard:service_create' %}" class="bg-cga-gold hover:bg-cga-gold-dark text-white font-bold px-6 py-3 rounded-lg transition-colors">
+        <i class="fas fa-plus mr-2"></i>
+        {% trans "Nouveau Service" %}
     </a>
 </div>
 
 <!-- Filtres -->
-<div class="card mb-4">
-    <div class="card-body">
-        <form method="get" class="row g-3">
-            <div class="col-md-8">
-                <input type="text" name="search" class="form-control" placeholder="{% trans 'Rechercher un service...' %}" value="{{ request.GET.search }}">
-            </div>
-            <div class="col-md-2">
-                <select name="category" class="form-select">
-                    <option value="">{% trans "Toutes catégories" %}</option>
-                    <option value="development">{% trans "Développement" %}</option>
-                    <option value="erp_crm">ERP/CRM</option>
-                    <option value="infrastructure">{% trans "Infrastructure" %}</option>
-                    <option value="design">{% trans "Design" %}</option>
-                    <option value="training">{% trans "Formation" %}</option>
-                    <option value="ai">{% trans "IA" %}</option>
-                </select>
-            </div>
-            <div class="col-md-2">
-                <button type="submit" class="btn btn-dark w-100">
-                    <i class="fas fa-search"></i> {% trans "Rechercher" %}
-                </button>
-            </div>
-        </form>
-    </div>
+<div class="bg-white rounded-xl shadow-md p-6 mb-6">
+    <form method="get" class="grid md:grid-cols-12 gap-4">
+        <div class="md:col-span-7">
+            <input type="text" name="search" value="{{ request.GET.search }}" 
+                   placeholder="{% trans 'Rechercher un service...' %}"
+                   class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none">
+        </div>
+        <div class="md:col-span-3">
+            <select name="category" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none">
+                <option value="">{% trans "Toutes catégories" %}</option>
+                <option value="development">{% trans "Développement" %}</option>
+                <option value="erp_crm">ERP/CRM</option>
+                <option value="infrastructure">{% trans "Infrastructure" %}</option>
+                <option value="design">{% trans "Design" %}</option>
+                <option value="training">{% trans "Formation" %}</option>
+                <option value="ai">{% trans "IA" %}</option>
+            </select>
+        </div>
+        <div class="md:col-span-2">
+            <button type="submit" class="w-full bg-cga-dark hover:bg-gray-800 text-white font-bold px-6 py-3 rounded-lg transition-colors">
+                <i class="fas fa-search mr-2"></i>
+                {% trans "Filtrer" %}
+            </button>
+        </div>
+    </form>
 </div>
 
 <!-- Liste des services -->
-<div class="row g-4">
+<div class="grid lg:grid-cols-3 md:grid-cols-2 gap-6">
     {% for service in services %}
-    <div class="col-lg-4 col-md-6">
-        <div class="card h-100">
-            {% if service.image %}
-            <img src="{{ service.image.url }}" class="card-img-top" alt="{{ service.name_fr }}" style="height: 200px; object-fit: cover;">
-            {% else %}
-            <div class="card-img-top bg-dark text-white d-flex align-items-center justify-content-center" style="height: 200px;">
-                <i class="{{ service.icon|default:'fas fa-laptop-code' }} fa-3x"></i>
+    <div class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow" data-aos="fade-up">
+        {% if service.image %}
+        <img src="{{ service.image.url }}" alt="{{ service.name_fr }}" class="w-full h-48 object-cover">
+        {% else %}
+        <div class="w-full h-48 bg-gradient-to-br from-cga-dark to-gray-800 flex items-center justify-center">
+            <i class="{{ service.icon|default:'fas fa-laptop-code' }} text-white text-5xl"></i>
+        </div>
+        {% endif %}
+        
+        <div class="p-6">
+            <div class="flex items-start justify-between mb-3">
+                <h3 class="text-lg font-black text-cga-dark flex-1">{{ service.name_fr }}</h3>
+                {% if service.is_active %}
+                    <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-xs font-bold">
+                        <i class="fas fa-check-circle"></i> {% trans "Actif" %}
+                    </span>
+                {% else %}
+                    <span class="px-3 py-1 bg-gray-100 text-gray-800 rounded-full text-xs font-bold">
+                        {% trans "Inactif" %}
+                    </span>
+                {% endif %}
+            </div>
+            
+            <p class="text-sm text-gray-600 mb-3">
+                <i class="fas fa-tag mr-1"></i> {{ service.get_category_display }}
+            </p>
+            
+            <p class="text-gray-700 mb-4">{{ service.description_fr|truncatewords:15 }}</p>
+            
+            {% if service.base_price %}
+            <div class="mb-4">
+                <p class="text-sm text-gray-600">{% trans "À partir de" %}</p>
+                <p class="text-2xl font-black text-cga-gold">{{ service.base_price }} USD</p>
             </div>
             {% endif %}
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-start mb-2">
-                    <h5 class="card-title mb-0">{{ service.name_fr }}</h5>
-                    {% if service.is_active %}
-                        <span class="badge bg-success">{% trans "Actif" %}</span>
-                    {% else %}
-                        <span class="badge bg-secondary">{% trans "Inactif" %}</span>
-                    {% endif %}
-                </div>
-                
-                <p class="text-muted small mb-2">
-                    <i class="fas fa-tag"></i> {{ service.get_category_display }}
-                </p>
-                
-                <p class="card-text">{{ service.description_fr|truncatewords:20 }}</p>
-                
-                {% if service.base_price %}
-                <div class="mb-3">
-                    <strong class="text-danger">{% trans "À partir de" %} {{ service.base_price }} USD</strong>
-                </div>
-                {% endif %}
 
-                <div class="d-flex justify-content-between align-items-center">
-                    <small class="text-muted">
-                        <i class="fas fa-sort-numeric-down"></i> {% trans "Ordre" %}: {{ service.order }}
-                    </small>
-                    <div class="btn-group">
-                        <a href="{% url 'dashboard:service_detail' service.pk %}" class="btn btn-sm btn-outline-primary" title="{% trans 'Voir' %}">
-                            <i class="fas fa-eye"></i>
-                        </a>
-                        <a href="{% url 'dashboard:service_update' service.pk %}" class="btn btn-sm btn-outline-secondary" title="{% trans 'Modifier' %}">
-                            <i class="fas fa-edit"></i>
-                        </a>
-                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="confirmDelete({{ service.pk }})" title="{% trans 'Supprimer' %}">
-                            <i class="fas fa-trash"></i>
-                        </button>
-                    </div>
+            <div class="flex items-center justify-between pt-4 border-t-2 border-gray-100">
+                <p class="text-xs text-gray-500">
+                    <i class="fas fa-sort-numeric-down mr-1"></i> {% trans "Ordre" %}: {{ service.order }}
+                </p>
+                <div class="flex space-x-2">
+                    <a href="{% url 'dashboard:service_update' service.pk %}" 
+                       class="p-2 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 transition-colors" 
+                       title="{% trans 'Modifier' %}">
+                        <i class="fas fa-edit"></i>
+                    </a>
                 </div>
             </div>
         </div>
     </div>
     {% empty %}
-    <div class="col-12">
-        <div class="card">
-            <div class="card-body text-center py-5">
-                <i class="fas fa-concierge-bell fa-3x text-muted mb-3"></i>
-                <h5 class="text-muted">{% trans "Aucun service trouvé" %}</h5>
-                <p class="text-muted">{% trans "Commencez par créer votre premier service" %}</p>
-                <a href="{% url 'dashboard:service_create' %}" class="btn btn-danger">
+    <div class="col-span-full bg-white rounded-xl shadow-lg p-12 text-center">
+        <i class="fas fa-concierge-bell text-gray-300 text-6xl mb-4"></i>
+        <h3 class="text-2xl font-black text-gray-700 mb-2">{% trans "Aucun service trouvé" %}</h3>
+        <p class="text-gray-500 mb-6">{% trans "Commencez par créer votre premier service" %}</p>
+        <a href="{% url 'dashboard:service_create' %}" class="inline-block bg-cga-gold hover:bg-cga-gold-dark text-white font-bold px-8 py-3 rounded-lg transition-colors">
+            <i class="fas fa-plus mr-2"></i>
+            {% trans "Créer un service" %}
+        </a>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Pagination -->
+{% if is_paginated %}
+<div class="mt-8">
+    <nav class="flex items-center justify-center space-x-2">
+        {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}" 
+           class="px-4 py-2 bg-white border-2 border-gray-200 rounded-lg hover:border-cga-gold transition-colors">
+            <i class="fas fa-chevron-left"></i>
+        </a>
+        {% endif %}
+        <span class="px-4 py-2 text-gray-600">
+            {% trans "Page" %} {{ page_obj.number }} {% trans "sur" %} {{ page_obj.paginator.num_pages }}
+        </span>
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}" 
+           class="px-4 py-2 bg-white border-2 border-gray-200 rounded-lg hover:border-cga-gold transition-colors">
+            <i class="fas fa-chevron-right"></i>
+        </a>
+        {% endif %}
+    </nav>
+</div>
+{% endif %}
+{% endblock %}
                     <i class="fas fa-plus"></i> {% trans "Créer un service" %}
                 </a>
             </div>
