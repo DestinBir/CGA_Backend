@@ -3,44 +3,41 @@
 
 {% block title %}{% trans "Messages" %} - {{ block.super }}{% endblock %}
 
-{% block content %}
-<div class="p-8">
-    <!-- Header -->
-    <div class="flex items-center justify-between mb-8">
-        <div>
-            <h1 class="text-3xl font-black text-cga-dark mb-2">{% trans "Messages" %}</h1>
-            <p class="text-gray-600">{% trans "Gérez les messages de contact" %}</p>
-        </div>
-        
+{% block page_title %}{% trans "Messages" %}{% endblock %}
+{% block page_subtitle %}{% trans "Gérez les messages de contact" %}{% endblock %}
+
+{% block dashboard_content %}
+    <!-- Stats -->
+    <div class="flex items-center justify-between mb-6">
         <div class="flex space-x-4">
-            <div class="bg-white px-4 py-2 rounded-lg shadow-sm">
+            <div class="bg-white px-4 py-2 rounded-lg shadow-sm border border-gray-200">
                 <span class="text-sm text-gray-500">{% trans "Total" %}:</span>
-                <span class="font-bold text-cga-dark ml-2">{{ total_contacts }}</span>
+                <span class="font-semibold text-gray-900 ml-2">{{ total_contacts }}</span>
             </div>
             <div class="bg-blue-50 px-4 py-2 rounded-lg">
                 <span class="text-sm text-blue-600">{% trans "Nouveaux" %}:</span>
-                <span class="font-bold text-blue-600 ml-2">{{ new_contacts }}</span>
+                <span class="font-semibold text-blue-600 ml-2">{{ new_contacts }}</span>
             </div>
             <div class="bg-green-50 px-4 py-2 rounded-lg">
                 <span class="text-sm text-green-600">{% trans "En cours" %}:</span>
-                <span class="font-bold text-green-600 ml-2">{{ in_progress_contacts }}</span>
+                <span class="font-semibold text-green-600 ml-2">{{ in_progress_contacts }}</span>
             </div>
         </div>
     </div>
     
     <!-- Filters -->
-    <div class="bg-white rounded-xl shadow-md p-6 mb-6">
+    <div class="bg-white rounded-lg shadow-md p-6 mb-6">
         <form method="get" class="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-2">{% trans "Rechercher" %}</label>
+                <label class="block text-sm font-medium text-gray-700 mb-2">{% trans "Rechercher" %}</label>
                 <input type="text" name="search" value="{{ request.GET.search }}" 
                        placeholder="{% trans 'Nom, email, sujet...' %}"
-                       class="w-full px-4 py-2 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none">
+                       class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:border-cga-gold focus:ring-2 focus:ring-cga-gold focus:ring-opacity-20 focus:outline-none">
             </div>
             
             <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-2">{% trans "Statut" %}</label>
-                <select name="status" class="w-full px-4 py-2 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none">
+                <label class="block text-sm font-medium text-gray-700 mb-2">{% trans "Statut" %}</label>
+                <select name="status" class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:border-cga-gold focus:ring-2 focus:ring-cga-gold focus:ring-opacity-20 focus:outline-none">
                     <option value="">{% trans "Tous" %}</option>
                     <option value="new" {% if request.GET.status == 'new' %}selected{% endif %}>{% trans "Nouveau" %}</option>
                     <option value="in_progress" {% if request.GET.status == 'in_progress' %}selected{% endif %}>{% trans "En cours" %}</option>
@@ -50,8 +47,8 @@
             </div>
             
             <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-2">{% trans "Priorité" %}</label>
-                <select name="priority" class="w-full px-4 py-2 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none">
+                <label class="block text-sm font-medium text-gray-700 mb-2">{% trans "Priorité" %}</label>
+                <select name="priority" class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:border-cga-gold focus:ring-2 focus:ring-cga-gold focus:ring-opacity-20 focus:outline-none">
                     <option value="">{% trans "Toutes" %}</option>
                     <option value="low" {% if request.GET.priority == 'low' %}selected{% endif %}>{% trans "Basse" %}</option>
                     <option value="medium" {% if request.GET.priority == 'medium' %}selected{% endif %}>{% trans "Moyenne" %}</option>
@@ -60,8 +57,8 @@
             </div>
             
             <div class="flex items-end">
-                <button type="submit" class="w-full bg-cga-gold hover:bg-cga-gold-dark text-white font-bold py-2 px-6 rounded-lg transition-colors">
-                    <i class="fas fa-search mr-2"></i>
+                <button type="submit" class="w-full bg-gray-900 hover:bg-gray-800 text-white font-medium py-2.5 px-6 rounded-lg transition-colors">
+                    <i class="fas fa-search text-sm mr-2"></i>
                     {% trans "Filtrer" %}
                 </button>
             </div>
@@ -69,16 +66,16 @@
     </div>
     
     <!-- Contacts List -->
-    <div class="bg-white rounded-xl shadow-md overflow-hidden">
+    <div class="bg-white rounded-lg shadow-md overflow-hidden">
         <table class="w-full">
-            <thead class="bg-gray-50 border-b-2 border-gray-200">
+            <thead class="bg-gray-50 border-b border-gray-200">
                 <tr>
-                    <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase tracking-wider">{% trans "Contact" %}</th>
-                    <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase tracking-wider">{% trans "Sujet" %}</th>
-                    <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase tracking-wider">{% trans "Statut" %}</th>
-                    <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase tracking-wider">{% trans "Priorité" %}</th>
-                    <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase tracking-wider">{% trans "Date" %}</th>
-                    <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase tracking-wider">{% trans "Actions" %}</th>
+                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">{% trans "Contact" %}</th>
+                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">{% trans "Sujet" %}</th>
+                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">{% trans "Statut" %}</th>
+                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">{% trans "Priorité" %}</th>
+                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">{% trans "Date" %}</th>
+                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">{% trans "Actions" %}</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-200">
@@ -86,7 +83,7 @@
                 <tr class="hover:bg-gray-50 transition-colors">
                     <td class="px-6 py-4">
                         <div>
-                            <div class="font-semibold text-cga-dark">{{ contact.name }}</div>
+                            <div class="font-semibold text-gray-900">{{ contact.name }}</div>
                             <div class="text-sm text-gray-500">{{ contact.email }}</div>
                             {% if contact.phone %}
                             <div class="text-sm text-gray-500">{{ contact.phone }}</div>
@@ -98,22 +95,22 @@
                     </td>
                     <td class="px-6 py-4">
                         {% if contact.status == 'new' %}
-                        <span class="px-3 py-1 text-xs font-bold bg-blue-100 text-blue-800 rounded-full">{% trans "Nouveau" %}</span>
+                        <span class="px-3 py-1 text-xs font-medium bg-blue-100 text-blue-800 rounded-full">{% trans "Nouveau" %}</span>
                         {% elif contact.status == 'in_progress' %}
-                        <span class="px-3 py-1 text-xs font-bold bg-yellow-100 text-yellow-800 rounded-full">{% trans "En cours" %}</span>
+                        <span class="px-3 py-1 text-xs font-medium bg-yellow-100 text-yellow-800 rounded-full">{% trans "En cours" %}</span>
                         {% elif contact.status == 'resolved' %}
-                        <span class="px-3 py-1 text-xs font-bold bg-green-100 text-green-800 rounded-full">{% trans "Résolu" %}</span>
+                        <span class="px-3 py-1 text-xs font-medium bg-green-100 text-green-800 rounded-full">{% trans "Résolu" %}</span>
                         {% elif contact.status == 'closed' %}
-                        <span class="px-3 py-1 text-xs font-bold bg-gray-100 text-gray-800 rounded-full">{% trans "Fermé" %}</span>
+                        <span class="px-3 py-1 text-xs font-medium bg-gray-100 text-gray-800 rounded-full">{% trans "Fermé" %}</span>
                         {% endif %}
                     </td>
                     <td class="px-6 py-4">
                         {% if contact.priority == 'low' %}
-                        <span class="px-3 py-1 text-xs font-bold bg-gray-100 text-gray-700 rounded-full">{% trans "Basse" %}</span>
+                        <span class="px-3 py-1 text-xs font-medium bg-gray-100 text-gray-700 rounded-full">{% trans "Basse" %}</span>
                         {% elif contact.priority == 'medium' %}
-                        <span class="px-3 py-1 text-xs font-bold bg-orange-100 text-orange-700 rounded-full">{% trans "Moyenne" %}</span>
+                        <span class="px-3 py-1 text-xs font-medium bg-orange-100 text-orange-700 rounded-full">{% trans "Moyenne" %}</span>
                         {% elif contact.priority == 'high' %}
-                        <span class="px-3 py-1 text-xs font-bold bg-red-100 text-red-700 rounded-full">{% trans "Haute" %}</span>
+                        <span class="px-3 py-1 text-xs font-medium bg-red-100 text-red-700 rounded-full">{% trans "Haute" %}</span>
                         {% endif %}
                     </td>
                     <td class="px-6 py-4 text-sm text-gray-500">
@@ -121,8 +118,8 @@
                     </td>
                     <td class="px-6 py-4">
                         <a href="{% url 'dashboard:contact_detail' contact.pk %}" 
-                           class="inline-flex items-center px-4 py-2 bg-cga-gold hover:bg-cga-gold-dark text-white font-semibold text-sm rounded-lg transition-colors">
-                            <i class="fas fa-eye mr-2"></i>
+                           class="inline-flex items-center px-4 py-2 bg-blue-100 text-blue-600 hover:bg-blue-200 font-medium text-sm rounded-lg transition-colors">
+                            <i class="fas fa-eye text-sm mr-2"></i>
                             {% trans "Voir" %}
                         </a>
                     </td>
