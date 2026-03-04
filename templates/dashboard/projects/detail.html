@@ -1,0 +1,219 @@
+{% extends 'dashboard_base.html' %}
+{% load static %}
+{% load i18n %}
+
+{% block page_title %}{{ project.name }}{% endblock %}
+{% block page_subtitle %}{% trans "Détails du projet" %}{% endblock %}
+
+{% block dashboard_content %}
+<!-- Breadcrumb -->
+<nav class="mb-6" aria-label="breadcrumb">
+    <ol class="flex items-center space-x-2 text-sm">
+        <li><a href="{% url 'dashboard:project_list' %}" class="text-cga-gold hover:underline">{% trans "Projets" %}</a></li>
+        <li class="text-gray-400">/</li>
+        <li class="text-gray-600">{{ project.name|truncatewords:5 }}</li>
+    </ol>
+</nav>
+
+<div class="flex items-center justify-between mb-6">
+    <h1 class="text-3xl font-black text-cga-dark">{{ project.name }}</h1>
+    <div class="flex space-x-3">
+        <a href="{% url 'dashboard:project_update' project.pk %}" 
+           class="bg-cga-dark hover:bg-gray-800 text-white font-bold px-6 py-3 rounded-lg transition-colors">
+            <i class="fas fa-edit mr-2"></i>
+            {% trans "Modifier" %}
+        </a>
+    </div>
+</div>
+
+<div class="grid lg:grid-cols-3 gap-6">
+    <!-- Main Content -->
+    <div class="lg:col-span-2 space-y-6">
+        <!-- Project Info -->
+        <div class="bg-white rounded-xl shadow-lg p-8" data-aos="fade-up">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-black text-cga-dark">
+                    <i class="fas fa-info-circle mr-2"></i>
+                    {% trans "Informations du Projet" %}
+                </h2>
+                {% if project.status == 'completed' %}
+                    <span class="px-4 py-2 bg-green-100 text-green-800 font-bold rounded-lg">
+                        <i class="fas fa-check-circle mr-1"></i> {% trans "Terminé" %}
+                    </span>
+                {% elif project.status == 'in_progress' %}
+                    <span class="px-4 py-2 bg-blue-100 text-blue-800 font-bold rounded-lg">
+                        <i class="fas fa-spinner mr-1"></i> {% trans "En cours" %}
+                    </span>
+                {% elif project.status == 'on_hold' %}
+                    <span class="px-4 py-2 bg-yellow-100 text-yellow-800 font-bold rounded-lg">
+                        <i class="fas fa-pause-circle mr-1"></i> {% trans "En attente" %}
+                    </span>
+                {% elif project.status == 'cancelled' %}
+                    <span class="px-4 py-2 bg-red-100 text-red-800 font-bold rounded-lg">
+                        <i class="fas fa-times-circle mr-1"></i> {% trans "Annulé" %}
+                    </span>
+                {% else %}
+                    <span class="px-4 py-2 bg-gray-100 text-gray-800 font-bold rounded-lg">
+                        <i class="fas fa-clipboard mr-1"></i> {% trans "Planification" %}
+                    </span>
+                {% endif %}
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="border-l-4 border-cga-gold pl-4">
+                    <label class="text-sm font-semibold text-gray-500 uppercase">{% trans "Client" %}</label>
+                    <p class="text-lg font-semibold text-cga-dark">
+                        <a href="{% url 'dashboard:client_detail' project.client.pk %}" class="hover:text-cga-gold">
+                            {{ project.client.name }}
+                        </a>
+                    </p>
+                </div>
+                
+                {% if project.service %}
+                <div class="border-l-4 border-cga-gold pl-4">
+                    <label class="text-sm font-semibold text-gray-500 uppercase">{% trans "Service" %}</label>
+                    <p class="text-lg font-semibold text-cga-dark">{{ project.service.name_fr }}</p>
+                </div>
+                {% endif %}
+                
+                <div class="border-l-4 border-cga-gold pl-4">
+                    <label class="text-sm font-semibold text-gray-500 uppercase">{% trans "Date de début" %}</label>
+                    <p class="text-lg font-semibold text-cga-dark">{{ project.start_date|date:"d/m/Y" }}</p>
+                </div>
+                
+                <div class="border-l-4 border-cga-gold pl-4">
+                    <label class="text-sm font-semibold text-gray-500 uppercase">{% trans "Date limite" %}</label>
+                    <p class="text-lg font-semibold text-cga-dark">{{ project.deadline|date:"d/m/Y"|default:"-" }}</p>
+                </div>
+                
+                {% if project.project_manager %}
+                <div class="border-l-4 border-cga-gold pl-4">
+                    <label class="text-sm font-semibold text-gray-500 uppercase">{% trans "Chef de projet" %}</label>
+                    <p class="text-lg font-semibold text-cga-dark">{{ project.project_manager.get_full_name }}</p>
+                </div>
+                {% endif %}
+                
+                <div class="border-l-4 border-cga-gold pl-4">
+                    <label class="text-sm font-semibold text-gray-500 uppercase">{% trans "Budget" %}</label>
+                    <p class="text-lg font-semibold text-cga-gold">{{ project.budget|default:"N/A" }} USD</p>
+                </div>
+            </div>
+            
+            {% if project.description %}
+            <div class="mt-6 pt-6 border-t-2 border-gray-100">
+                <label class="text-sm font-semibold text-gray-500 uppercase block mb-2">{% trans "Description" %}</label>
+                <p class="text-gray-700 leading-relaxed">{{ project.description|linebreaks }}</p>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Progress -->
+        <div class="bg-white rounded-xl shadow-lg p-8" data-aos="fade-up" data-aos-delay="100">
+            <h3 class="text-xl font-black text-cga-dark mb-4">
+                <i class="fas fa-chart-line mr-2"></i>
+                {% trans "Progression" %}
+            </h3>
+            <div class="mb-2 flex justify-between text-sm">
+                <span class="font-semibold text-gray-600">{% trans "Avancement" %}</span>
+                <span class="font-bold text-cga-gold">{{ project.progress|default:0 }}%</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-4">
+                <div class="bg-gradient-to-r from-cga-gold to-cga-gold-light h-4 rounded-full transition-all duration-500" 
+                     style="width: {{ project.progress|default:0 }}%"></div>
+            </div>
+        </div>
+        
+        <!-- Milestones -->
+        {% if milestones %}
+        <div class="bg-white rounded-xl shadow-lg p-8" data-aos="fade-up" data-aos-delay="200">
+            <h3 class="text-xl font-black text-cga-dark mb-6">
+                <i class="fas fa-flag-checkered mr-2"></i>
+                {% trans "Jalons" %}
+            </h3>
+            <div class="space-y-4">
+                {% for milestone in milestones %}
+                <div class="flex items-start space-x-4 p-4 border-2 border-gray-100 rounded-lg hover:border-cga-gold transition-colors">
+                    <div class="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-full {% if milestone.is_completed %}bg-green-100 text-green-600{% else %}bg-gray-100 text-gray-400{% endif %}">
+                        <i class="fas {% if milestone.is_completed %}fa-check{% else %}fa-circle{% endif %}"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h4 class="font-bold text-cga-dark">{{ milestone.name }}</h4>
+                        <p class="text-sm text-gray-600 mt-1">{{ milestone.description|default:"" }}</p>
+                        <p class="text-xs text-gray-500 mt-2">
+                            <i class="fas fa-calendar mr-1"></i>
+                            {{ milestone.due_date|date:"d/m/Y" }}
+                        </p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Documents -->
+        {% if documents %}
+        <div class="bg-white rounded-xl shadow-lg p-8" data-aos="fade-up" data-aos-delay="300">
+            <h3 class="text-xl font-black text-cga-dark mb-6">
+                <i class="fas fa-file-alt mr-2"></i>
+                {% trans "Documents" %}
+            </h3>
+            <div class="space-y-3">
+                {% for document in documents %}
+                <a href="{{ document.file.url }}" target="_blank" 
+                   class="flex items-center justify-between p-4 border-2 border-gray-100 rounded-lg hover:border-cga-gold transition-colors">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-file text-cga-gold text-xl"></i>
+                        <div>
+                            <p class="font-semibold text-cga-dark">{{ document.name }}</p>
+                            <p class="text-xs text-gray-500">{{ document.uploaded_at|date:"d/m/Y" }}</p>
+                        </div>
+                    </div>
+                    <i class="fas fa-download text-gray-400"></i>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Sidebar -->
+    <div class="space-y-6">
+        <!-- Quick Stats -->
+        <div class="bg-gradient-to-br from-cga-gold to-cga-gold-dark rounded-xl shadow-lg p-6 text-white" data-aos="fade-up">
+            <h3 class="text-lg font-black mb-6">{% trans "Statistiques" %}</h3>
+            <div class="space-y-4">
+                <div class="text-center p-4 bg-white bg-opacity-20 rounded-lg">
+                    <div class="text-3xl font-black">{{ project.progress|default:0 }}%</div>
+                    <div class="text-sm opacity-90">{% trans "Progression" %}</div>
+                </div>
+                <div class="text-center p-4 bg-white bg-opacity-20 rounded-lg">
+                    <div class="text-3xl font-black">{{ milestones.count }}</div>
+                    <div class="text-sm opacity-90">{% trans "Jalons" %}</div>
+                </div>
+                <div class="text-center p-4 bg-white bg-opacity-20 rounded-lg">
+                    <div class="text-3xl font-black">{{ documents.count }}</div>
+                    <div class="text-sm opacity-90">{% trans "Documents" %}</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Timeline -->
+        <div class="bg-white rounded-xl shadow-lg p-6" data-aos="fade-up" data-aos-delay="100">
+            <h3 class="text-lg font-black text-cga-dark mb-4">
+                <i class="fas fa-clock mr-2"></i>
+                {% trans "Chronologie" %}
+            </h3>
+            <div class="space-y-3 text-sm">
+                <div class="flex justify-between">
+                    <span class="text-gray-600">{% trans "Créé le" %}</span>
+                    <span class="font-semibold">{{ project.created_at|date:"d/m/Y" }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-600">{% trans "Mis à jour le" %}</span>
+                    <span class="font-semibold">{{ project.updated_at|date:"d/m/Y" }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
