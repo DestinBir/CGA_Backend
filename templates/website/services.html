@@ -30,18 +30,21 @@
             {% for service in services %}
             <div class="bg-white rounded-2xl shadow-lg overflow-hidden hover-lift group" data-aos="fade-up" data-aos-delay="{{ forloop.counter|add:'00' }}">
                 {% if service.image %}
-                <div class="relative overflow-hidden h-64">
-                    <img src="{{ service.image.url }}" alt="{% if LANGUAGE_CODE == 'fr' %}{{ service.name_fr }}{% else %}{{ service.name_en }}{% endif %}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                <div class="relative overflow-hidden h-64 bg-gray-100">
+                    <img src="{{ service.image.url }}" alt="{% if LANGUAGE_CODE == 'fr' %}{{ service.name_fr }}{% else %}{{ service.name_en }}{% endif %}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" onerror="this.parentElement.innerHTML='<div class=\'w-full h-full flex items-center justify-center bg-gradient-to-br from-cga-gold to-yellow-500\'><i class=\'fas fa-laptop-code text-white text-6xl\'></i></div>'">
                     <div class="absolute inset-0 bg-gradient-to-t from-cga-dark to-transparent opacity-60"></div>
+                </div>
+                {% else %}
+                <div class="relative overflow-hidden h-64 bg-gradient-to-br from-cga-gold to-yellow-500 flex items-center justify-center">
+                    {% if service.icon %}
+                        <i class="{{ service.icon }} text-white text-7xl group-hover:scale-110 transition-transform duration-500"></i>
+                    {% else %}
+                        <i class="fas fa-cog text-white text-7xl group-hover:scale-110 transition-transform duration-500"></i>
+                    {% endif %}
                 </div>
                 {% endif %}
                 
                 <div class="p-8">
-                    {% if not service.image %}
-                    <div class="w-16 h-16 bg-cga-gold bg-opacity-10 rounded-xl flex items-center justify-center mb-6 group-hover:bg-cga-gold transition-all duration-300">
-                        <i class="{{ service.icon|default:'fas fa-laptop-code' }} text-cga-gold text-3xl group-hover:text-white transition-colors duration-300"></i>
-                    </div>
-                    {% endif %}
                     
                     <h3 class="text-2xl font-bold mb-4 text-cga-dark">
                         {% if LANGUAGE_CODE == 'fr' %}{{ service.name_fr }}{% else %}{{ service.name_en }}{% endif %}
