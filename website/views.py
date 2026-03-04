@@ -6,7 +6,9 @@ from django.urls import reverse_lazy
 from django.core.mail import send_mail
 from django.conf import settings
 from services.models import Service
+from projects.models import Project
 from website.models import HomePage, Testimonial, TeamMember, Contact, Quote
+from accounts.models import User
 from .forms import ContactForm, NewsletterForm, QuoteForm
 
 class HomeView(TemplateView):
@@ -16,8 +18,11 @@ class HomeView(TemplateView):
         context = super().get_context_data(**kwargs)
         context['page_title'] = 'CGA - Code, Growth Alive'
         context['homepage'] = HomePage.objects.filter(is_active=True).first()
-        context['services'] = Service.objects.filter(is_active=True)[:6]
+        context['services'] = Service.objects.filter(is_active=True).order_by('order')[:6]
         context['testimonials'] = Testimonial.objects.filter(is_featured=True)[:3]
+        context['recent_projects'] = Project.objects.filter(status='completed')[:3]
+        context['team_count'] = User.objects.filter(is_core_team=True, is_active=True).count()
+        context['projects_count'] = Project.objects.filter(status='completed').count()
         return context
 
 class AboutView(TemplateView):
@@ -27,6 +32,10 @@ class AboutView(TemplateView):
         context = super().get_context_data(**kwargs)
         context['page_title'] = _('À Propos')
         context['team_members'] = TeamMember.objects.filter(is_active=True)
+        context['core_team'] = User.objects.filter(is_core_team=True, is_active=True).order_by('display_order', 'first_name')
+        context['services_count'] = Service.objects.filter(is_active=True).count()
+        context['projects_count'] = Project.objects.filter(status='completed').count()
+        context['clients_count'] = Project.objects.values('client').distinct().count()
         return context
 
 class ServicesView(TemplateView):
@@ -35,7 +44,8 @@ class ServicesView(TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['page_title'] = _('Nos Services')
-        context['services'] = Service.objects.filter(is_active=True)
+        context['services'] = Service.objects.filter(is_active=True).order_by('order', 'name_fr')
+        context['testimonials'] = Testimonial.objects.filter(is_featured=True)[:2]
         return context
 
 class ServiceDetailView(DetailView):

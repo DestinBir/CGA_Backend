@@ -42,16 +42,16 @@
                 <!-- Quick Stats -->
                 <div class="grid grid-cols-3 gap-6 mt-12" data-aos="fade-up" data-aos-delay="200">
                     <div>
-                        <div class="text-4xl font-black text-cga-gold">500+</div>
+                        <div class="text-4xl font-black text-cga-gold">{{ clients_count|default:500 }}+</div>
                         <div class="text-gray-400 text-sm mt-1">{% trans "Clients Satisfaits" %}</div>
                     </div>
                     <div>
-                        <div class="text-4xl font-black text-cga-gold">50+</div>
+                        <div class="text-4xl font-black text-cga-gold">{{ projects_count|default:50 }}+</div>
                         <div class="text-gray-400 text-sm mt-1">{% trans "Projets" %}</div>
                     </div>
                     <div>
-                        <div class="text-4xl font-black text-cga-gold">5+</div>
-                        <div class="text-gray-400 text-sm mt-1">{% trans "Années" %}</div>
+                        <div class="text-4xl font-black text-cga-gold">{{ team_count|default:15 }}+</div>
+                        <div class="text-gray-400 text-sm mt-1">{% trans "Experts" %}</div>
                     </div>
                 </div>
             </div>
