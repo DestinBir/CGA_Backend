@@ -1,0 +1,96 @@
+{% extends 'dashboard_base.html' %}
+{% load static %}
+{% load i18n %}
+
+{% block page_title %}{% trans "Facture" %} #{{ invoice.invoice_number }}{% endblock %}
+{% block page_subtitle %}{% trans "Détails de la facture" %}{% endblock %}
+
+{% block dashboard_content %}
+<!-- Breadcrumb -->
+<nav class="mb-6" aria-label="breadcrumb">
+    <ol class="flex items-center space-x-2 text-sm">
+        <li><a href="{% url 'dashboard:invoice_list' %}" class="text-cga-gold hover:underline">{% trans "Factures" %}</a></li>
+        <li class="text-gray-400">/</li>
+        <li class="text-gray-600">#{{ invoice.invoice_number }}</li>
+    </ol>
+</nav>
+
+<div class="flex items-center justify-between mb-6">
+    <h1 class="text-3xl font-black text-cga-dark">{% trans "Facture" %} #{{ invoice.invoice_number }}</h1>
+    <a href="{% url 'dashboard:invoice_pdf' invoice.pk %}" 
+       class="bg-cga-gold hover:bg-cga-gold-dark text-white font-bold px-6 py-3 rounded-lg transition-colors">
+        <i class="fas fa-file-pdf mr-2"></i>
+        {% trans "Télécharger PDF" %}
+    </a>
+</div>
+
+<!-- Invoice Content -->
+<div class="bg-white rounded-xl shadow-lg p-8 mb-6">
+    <!-- Header -->
+    <div class="flex justify-between items-start mb-8 pb-8 border-b-2 border-gray-200">
+        <div>
+            <h2 class="text-4xl font-black text-cga-dark mb-2">{% trans "FACTURE" %}</h2>
+            <p class="text-gray-600">#{{ invoice.invoice_number }}</p>
+        </div>
+        <div class="text-right">
+            {% if invoice.status == 'paid' %}
+                <span class="inline-block px-6 py-3 bg-green-100 text-green-800 rounded-lg text-lg font-black">
+                    <i class="fas fa-check-circle"></i> {% trans "PAYÉE" %}
+                </span>
+            {% elif invoice.status == 'overdue' %}
+                <span class="inline-block px-6 py-3 bg-red-100 text-red-800 rounded-lg text-lg font-black">
+                    <i class="fas fa-exclamation-circle"></i> {% trans "EN RETARD" %}
+                </span>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Parties Info -->
+    <div class="grid md:grid-cols-2 gap-8 mb-8">
+        <div>
+            <h3 class="font-black text-gray-700 mb-3">{% trans "De:" %}</h3>
+            <p class="font-bold text-cga-dark text-lg">CGA - Code, Growth Alive</p>
+            <p class="text-gray-600">{% trans "Votre adresse" %}</p>
+            <p class="text-gray-600">contact@cga.com</p>
+        </div>
+        <div>
+            <h3 class="font-black text-gray-700 mb-3">{% trans "À:" %}</h3>
+            <p class="font-bold text-cga-dark text-lg">{{ invoice.client.name }}</p>
+            <p class="text-gray-600">{{ invoice.client.email }}</p>
+            {% if invoice.client.phone %}<p class="text-gray-600">{{ invoice.client.phone }}</p>{% endif %}
+        </div>
+    </div>
+    
+    <!-- Dates -->
+    <div class="grid md:grid-cols-3 gap-6 mb-8 p-6 bg-gray-50 rounded-lg">
+        <div>
+            <p class="text-sm font-semibold text-gray-600 mb-1">{% trans "Date d'émission" %}</p>
+            <p class="font-bold text-cga-dark">{{ invoice.issue_date|date:"d/m/Y" }}</p>
+        </div>
+        <div>
+            <p class="text-sm font-semibold text-gray-600 mb-1">{% trans "Date d'échéance" %}</p>
+            <p class="font-bold text-cga-dark">{{ invoice.due_date|date:"d/m/Y" }}</p>
+        </div>
+        {% if invoice.project %}
+        <div>
+            <p class="text-sm font-semibold text-gray-600 mb-1">{% trans "Projet" %}</p>
+            <p class="font-bold text-cga-dark">{{ invoice.project.name }}</p>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Amount -->
+    <div class="text-center py-8 bg-gradient-to-r from-cga-gold to-cga-gold-dark rounded-xl text-white mb-8">
+        <p class="text-lg mb-2 opacity-90">{% trans "Montant Total" %}</p>
+        <p class="text-5xl font-black">{{ invoice.amount|floatformat:2 }} USD</p>
+    </div>
+    
+    <!-- Notes -->
+    {% if invoice.notes %}
+    <div class="border-t-2 border-gray-200 pt-6">
+        <h3 class="font-black text-gray-700 mb-3">{% trans "Notes" %}</h3>
+        <p class="text-gray-600">{{ invoice.notes|linebreaks }}</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
