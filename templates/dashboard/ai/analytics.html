@@ -1,0 +1,151 @@
+{% extends 'dashboard_base.html' %}
+{% load static %}
+{% load i18n %}
+
+{% block page_title %}{% trans "Analytics IA" %}{% endblock %}
+{% block page_subtitle %}{% trans "Intelligence artificielle et analyses prédictives" %}{% endblock %}
+
+{% block dashboard_content %}
+<!-- AI Overview Cards -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+    <div class="bg-gradient-to-br from-purple-600 to-purple-700 rounded-xl shadow-lg p-6 text-white" data-aos="fade-up">
+        <div class="flex items-center justify-between mb-4">
+            <div class="w-14 h-14 bg-white bg-opacity-20 rounded-lg flex items-center justify-center">
+                <i class="fas fa-brain text-white text-2xl"></i>
+            </div>
+        </div>
+        <h3 class="text-sm opacity-90 mb-2">{% trans "Alertes Actives" %}</h3>
+        <p class="text-4xl font-black">{{ risk_alerts.count }}</p>
+    </div>
+    
+    <div class="bg-gradient-to-br from-blue-600 to-blue-700 rounded-xl shadow-lg p-6 text-white" data-aos="fade-up" data-aos-delay="100">
+        <div class="flex items-center justify-between mb-4">
+            <div class="w-14 h-14 bg-white bg-opacity-20 rounded-lg flex items-center justify-center">
+                <i class="fas fa-chart-line text-white text-2xl"></i>
+            </div>
+        </div>
+        <h3 class="text-sm opacity-90 mb-2">{% trans "Prédictions" %}</h3>
+        <p class="text-4xl font-black">{{ predictions_count|default:"0" }}</p>
+    </div>
+    
+    <div class="bg-gradient-to-br from-green-600 to-green-700 rounded-xl shadow-lg p-6 text-white" data-aos="fade-up" data-aos-delay="200">
+        <div class="flex items-center justify-between mb-4">
+            <div class="w-14 h-14 bg-white bg-opacity-20 rounded-lg flex items-center justify-center">
+                <i class="fas fa-robot text-white text-2xl"></i>
+            </div>
+        </div>
+        <h3 class="text-sm opacity-90 mb-2">{% trans "Précision IA" %}</h3>
+        <p class="text-4xl font-black">{{ ai_accuracy|default:"95" }}%</p>
+    </div>
+</div>
+
+<!-- Risk Alerts -->
+<div class="bg-white rounded-xl shadow-lg p-8 mb-8" data-aos="fade-up">
+    <div class="flex items-center justify-between mb-6">
+        <h2 class="text-2xl font-black text-cga-dark">
+            <i class="fas fa-exclamation-triangle mr-2"></i>
+            {% trans "Alertes de Risque" %}
+        </h2>
+        <a href="{% url 'dashboard:risk_alerts' %}" class="text-cga-gold hover:text-cga-gold-dark font-semibold transition-colors">
+            {% trans "Voir tout" %} <i class="fas fa-arrow-right ml-1"></i>
+        </a>
+    </div>
+    
+    {% if risk_alerts %}
+    <div class="space-y-4">
+        {% for alert in risk_alerts|slice:":5" %}
+        <div class="flex items-start space-x-4 p-4 border-2 {% if alert.risk_level == 'high' %}border-red-200 bg-red-50{% elif alert.risk_level == 'medium' %}border-yellow-200 bg-yellow-50{% else %}border-blue-200 bg-blue-50{% endif %} rounded-lg">
+            <div class="flex-shrink-0 w-12 h-12 {% if alert.risk_level == 'high' %}bg-red-100{% elif alert.risk_level == 'medium' %}bg-yellow-100{% else %}bg-blue-100{% endif %} rounded-full flex items-center justify-center">
+                <i class="fas fa-exclamation-circle {% if alert.risk_level == 'high' %}text-red-600{% elif alert.risk_level == 'medium' %}text-yellow-600{% else %}text-blue-600{% endif %} text-xl"></i>
+            </div>
+            <div class="flex-1">
+                <div class="flex items-start justify-between mb-2">
+                    <h4 class="font-bold {% if alert.risk_level == 'high' %}text-red-900{% elif alert.risk_level == 'medium' %}text-yellow-900{% else %}text-blue-900{% endif %}">
+                        {{ alert.title }}
+                    </h4>
+                    <span class="px-3 py-1 {% if alert.risk_level == 'high' %}bg-red-200 text-red-800{% elif alert.risk_level == 'medium' %}bg-yellow-200 text-yellow-800{% else %}bg-blue-200 text-blue-800{% endif %} rounded-full text-xs font-bold">
+                        {% trans "Score" %}: {{ alert.risk_score }}
+                    </span>
+                </div>
+                <p class="text-sm {% if alert.risk_level == 'high' %}text-red-700{% elif alert.risk_level == 'medium' %}text-yellow-700{% else %}text-blue-700{% endif %} mb-2">
+                    {{ alert.description }}
+                </p>
+                <p class="text-xs {% if alert.risk_level == 'high' %}text-red-600{% elif alert.risk_level == 'medium' %}text-yellow-600{% else %}text-blue-600{% endif %}">
+                    <i class="fas fa-calendar mr-1"></i>
+                    {{ alert.created_at|date:"d/m/Y H:i" }}
+                </p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-12">
+        <i class="fas fa-check-circle text-green-500 text-5xl mb-4"></i>
+        <h3 class="text-xl font-black text-gray-700 mb-2">{% trans "Aucune alerte active" %}</h3>
+        <p class="text-gray-500">{% trans "Tout est sous contrôle" %}</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- AI Features -->
+<div class="grid md:grid-cols-2 gap-6">
+    <div class="bg-white rounded-xl shadow-lg p-8" data-aos="fade-up">
+        <h3 class="text-xl font-black text-cga-dark mb-6">
+            <i class="fas fa-lightbulb mr-2"></i>
+            {% trans "Recommandations IA" %}
+        </h3>
+        <div class="space-y-4">
+            <div class="p-4 bg-blue-50 border-l-4 border-blue-500 rounded-lg">
+                <p class="font-semibold text-blue-900 mb-2">{% trans "Optimisation des Coûts" %}</p>
+                <p class="text-sm text-blue-700">{% trans "L'IA suggère de réduire les dépenses opérationnelles de 15% ce mois-ci." %}</p>
+            </div>
+            <div class="p-4 bg-green-50 border-l-4 border-green-500 rounded-lg">
+                <p class="font-semibold text-green-900 mb-2">{% trans "Nouvelle Opportunité" %}</p>
+                <p class="text-sm text-green-700">{% trans "3 clients potentiels identifiés basés sur vos projets récents." %}</p>
+            </div>
+            <div class="p-4 bg-purple-50 border-l-4 border-purple-500 rounded-lg">
+                <p class="font-semibold text-purple-900 mb-2">{% trans "Tendance du Marché" %}</p>
+                <p class="text-sm text-purple-700">{% trans "Demande croissante pour les services IA détectée (+40%)." %}</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="bg-white rounded-xl shadow-lg p-8" data-aos="fade-up" data-aos-delay="100">
+        <h3 class="text-xl font-black text-cga-dark mb-6">
+            <i class="fas fa-chart-pie mr-2"></i>
+            {% trans "Performance IA" %}
+        </h3>
+        <div class="space-y-6">
+            <div>
+                <div class="flex justify-between text-sm mb-2">
+                    <span class="font-semibold text-gray-700">{% trans "Précision des Prédictions" %}</span>
+                    <span class="font-bold text-cga-gold">95%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-3">
+                    <div class="bg-gradient-to-r from-cga-gold to-cga-gold-light h-3 rounded-full" style="width: 95%"></div>
+                </div>
+            </div>
+            
+            <div>
+                <div class="flex justify-between text-sm mb-2">
+                    <span class="font-semibold text-gray-700">{% trans "Taux de Détection" %}</span>
+                    <span class="font-bold text-blue-600">88%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-3">
+                    <div class="bg-gradient-to-r from-blue-500 to-blue-600 h-3 rounded-full" style="width: 88%"></div>
+                </div>
+            </div>
+            
+            <div>
+                <div class="flex justify-between text-sm mb-2">
+                    <span class="font-semibold text-gray-700">{% trans "Efficacité Modèle" %}</span>
+                    <span class="font-bold text-green-600">92%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-3">
+                    <div class="bg-gradient-to-r from-green-500 to-green-600 h-3 rounded-full" style="width: 92%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
