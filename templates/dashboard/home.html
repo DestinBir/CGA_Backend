@@ -21,7 +21,7 @@
 </div>
 
 <!-- Statistics Cards -->
-<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
     <div class="bg-white rounded-xl shadow-lg p-6 hover-lift" data-aos="fade-up">
         <div class="flex items-center justify-between mb-4">
             <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
@@ -57,13 +57,24 @@
     
     <div class="bg-white rounded-xl shadow-lg p-6 hover-lift" data-aos="fade-up" data-aos-delay="300">
         <div class="flex items-center justify-between mb-4">
-            <div class="w-12 h-12 bg-cga-gold bg-opacity-20 rounded-lg flex items-center justify-center">
-                <i class="fas fa-file-invoice text-cga-gold text-xl"></i>
+            <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
+                <i class="fas fa-handshake text-orange-600 text-xl"></i>
             </div>
-            <span class="text-blue-500 text-sm font-semibold">{% trans "En attente" %}</span>
+            <span class="text-green-500 text-sm font-semibold">{{ featured_partners }}/{{ total_partners }}</span>
         </div>
-        <h3 class="text-gray-600 text-sm mb-1">{% trans "Devis Pendants" %}</h3>
-        <p class="text-3xl font-black text-cga-dark">{{ pending_quotes|default:"0" }}</p>
+        <h3 class="text-gray-600 text-sm mb-1">{% trans "Partenaires" %}</h3>
+        <p class="text-3xl font-black text-cga-dark">{{ total_partners|default:"0" }}</p>
+    </div>
+    
+    <div class="bg-white rounded-xl shadow-lg p-6 hover-lift" data-aos="fade-up" data-aos-delay="400">
+        <div class="flex items-center justify-between mb-4">
+            <div class="w-12 h-12 bg-cga-gold bg-opacity-20 rounded-lg flex items-center justify-center">
+                <i class="fas fa-briefcase text-cga-gold text-xl"></i>
+            </div>
+            <span class="text-blue-500 text-sm font-semibold">{% trans "Actifs" %}</span>
+        </div>
+        <h3 class="text-gray-600 text-sm mb-1">{% trans "Services" %}</h3>
+        <p class="text-3xl font-black text-cga-dark">{{ total_services|default:"0" }}</p>
     </div>
 </div>
 
@@ -166,11 +177,18 @@
                     <span class="font-semibold text-cga-dark">{% trans "Nouveau Projet" %}</span>
                 </a>
                 
-                <a href="{% url 'dashboard:invoice_create' %}" class="flex items-center space-x-3 p-3 bg-green-50 rounded-lg hover:bg-green-100 transition-colors">
-                    <div class="w-10 h-10 bg-green-500 rounded-lg flex items-center justify-center text-white">
-                        <i class="fas fa-file-invoice-dollar"></i>
+                <a href="{% url 'dashboard:partner_create' %}" class="flex items-center space-x-3 p-3 bg-orange-50 rounded-lg hover:bg-orange-100 transition-colors">
+                    <div class="w-10 h-10 bg-orange-500 rounded-lg flex items-center justify-center text-white">
+                        <i class="fas fa-handshake"></i>
                     </div>
-                    <span class="font-semibold text-cga-dark">{% trans "Nouvelle Facture" %}</span>
+                    <span class="font-semibold text-cga-dark">{% trans "Nouveau Partenaire" %}</span>
+                </a>
+                
+                <a href="{% url 'dashboard:service_create' %}" class="flex items-center space-x-3 p-3 bg-cga-gold bg-opacity-20 rounded-lg hover:bg-opacity-30 transition-colors">
+                    <div class="w-10 h-10 bg-cga-gold rounded-lg flex items-center justify-center text-white">
+                        <i class="fas fa-briefcase"></i>
+                    </div>
+                    <span class="font-semibold text-cga-dark">{% trans "Nouveau Service" %}</span>
                 </a>
             </div>
         </div>

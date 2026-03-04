@@ -37,6 +37,9 @@ class DashboardHomeView(DashboardAccessMixin, TemplateView):
         context['total_projects'] = Project.objects.count()
         context['active_projects'] = Project.objects.filter(status='in_progress').count()
         context['pending_quotes'] = Quote.objects.filter(status='pending').count()
+        context['total_partners'] = Partner.objects.count()
+        context['featured_partners'] = Partner.objects.filter(is_featured=True).count()
+        context['total_services'] = Service.objects.count()
         
         # Finances
         current_month = timezone.now().month
@@ -67,6 +70,9 @@ class DashboardHomeView(DashboardAccessMixin, TemplateView):
         context['risk_alerts'] = RiskAlert.objects.filter(
             is_resolved=False
         ).order_by('-risk_score')[:5]
+        
+        # Partenaires récents
+        context['recent_partners'] = Partner.objects.all().order_by('-created_at')[:3]
         
         return context
 
