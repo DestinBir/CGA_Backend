@@ -7,7 +7,7 @@ from django.core.mail import send_mail
 from django.conf import settings
 from services.models import Service
 from projects.models import Project
-from website.models import HomePage, Testimonial, TeamMember, Contact, Quote
+from website.models import HomePage, Testimonial, TeamMember, Contact, Quote, SiteSettings
 from accounts.models import User
 from .forms import ContactForm, NewsletterForm, QuoteForm
 
@@ -21,8 +21,14 @@ class HomeView(TemplateView):
         context['services'] = Service.objects.filter(is_active=True).order_by('order')[:6]
         context['testimonials'] = Testimonial.objects.filter(is_featured=True)[:3]
         context['recent_projects'] = Project.objects.filter(status='completed')[:3]
-        context['team_count'] = User.objects.filter(is_core_team=True, is_active=True).count()
-        context['projects_count'] = Project.objects.filter(status='completed').count()
+        
+        # Get site settings for statistics
+        site_settings = SiteSettings.get_settings()
+        context['clients_count'] = site_settings.clients_count
+        context['projects_count'] = site_settings.projects_completed
+        context['team_count'] = site_settings.team_members_count
+        context['years_experience'] = site_settings.years_experience
+        
         return context
 
 class AboutView(TemplateView):
@@ -33,9 +39,14 @@ class AboutView(TemplateView):
         context['page_title'] = _('À Propos')
         context['team_members'] = TeamMember.objects.filter(is_active=True)
         context['core_team'] = User.objects.filter(is_core_team=True, is_active=True).order_by('display_order', 'first_name')
-        context['services_count'] = Service.objects.filter(is_active=True).count()
-        context['projects_count'] = Project.objects.filter(status='completed').count()
-        context['clients_count'] = Project.objects.values('client').distinct().count()
+        
+        # Get site settings for statistics
+        site_settings = SiteSettings.get_settings()
+        context['services_count'] = site_settings.services_count
+        context['projects_count'] = site_settings.projects_completed
+        context['clients_count'] = site_settings.clients_count
+        context['years_experience'] = site_settings.years_experience
+        
         return context
 
 class ServicesView(TemplateView):

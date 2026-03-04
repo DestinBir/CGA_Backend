@@ -74,6 +74,14 @@
                     <i class="fas fa-exclamation-triangle me-2"></i> {% trans "Alertes de Risque" %}
                 </a>
             </li>
+            
+            <li class="nav-header text-white-50 mt-3 mb-2">{% trans "Configuration" %}</li>
+            
+            <li class="nav-item">
+                <a class="nav-link text-white" href="{% url 'dashboard:site_settings' %}">
+                    <i class="fas fa-cog me-2"></i> {% trans "Paramètres du Site" %}
+                </a>
+            </li>
         </ul>
     </nav>
 </aside>

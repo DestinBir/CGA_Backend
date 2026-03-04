@@ -14,7 +14,7 @@ from finance.models import Invoice, Payment, Expense, FinancialReport
 from services.models import Service
 from dashboard.models import Notification
 from ai_engine.models import RiskAlert
-from website.models import Contact, Quote
+from website.models import Contact, Quote, SiteSettings
 from .forms import ClientForm, ProjectForm, InvoiceForm, PaymentForm, ExpenseForm, ServiceForm
 
 
@@ -681,3 +681,36 @@ class MarkNotificationReadView(DashboardAccessMixin, View):
         notification.is_read = True
         notification.save()
         return redirect('dashboard:notifications')
+
+
+# ========== SITE SETTINGS ==========
+
+class SiteSettingsView(DashboardAccessMixin, UpdateView):
+    """Vue pour gérer les paramètres et statistiques du site"""
+    model = SiteSettings
+    template_name = 'dashboard/settings/site_settings.html'
+    fields = [
+        'clients_count', 'projects_completed', 'years_experience', 
+        'team_members_count', 'services_count',
+        'phone_number', 'email_address', 'address_fr', 'address_en',
+        'working_hours_fr', 'working_hours_en',
+        'facebook_url', 'twitter_url', 'linkedin_url', 
+        'instagram_url', 'youtube_url', 'github_url',
+        'newsletter_description_fr', 'newsletter_description_en',
+        'meta_description_fr', 'meta_description_en', 'meta_keywords'
+    ]
+    success_url = reverse_lazy('dashboard:site_settings')
+    
+    def get_object(self, queryset=None):
+        """Récupère ou crée l'instance de paramètres"""
+        return SiteSettings.get_settings()
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = _('Paramètres du Site')
+        return context
+    
+    def form_valid(self, form):
+        form.instance.updated_by = self.request.user
+        messages.success(self.request, _('Les paramètres du site ont été mis à jour avec succès.'))
+        return super().form_valid(form)

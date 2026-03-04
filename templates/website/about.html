@@ -178,7 +178,7 @@
                 <div class="text-xl text-gray-300">{% trans "Projets Réalisés" %}</div>
             </div>
             <div class="text-center text-white" data-aos="zoom-in" data-aos-delay="300">
-                <div class="text-6xl font-black mb-2 counter" data-target="5">5+</div>
+                <div class="text-6xl font-black mb-2 counter" data-target="{{ years_experience|default:5 }}">{{ years_experience|default:5 }}+</div>
                 <div class="text-xl text-gray-300">{% trans "Années d'Expérience" %}</div>
             </div>
             <div class="text-center text-white" data-aos="zoom-in" data-aos-delay="400">

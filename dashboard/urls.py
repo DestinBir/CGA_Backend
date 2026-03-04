@@ -54,4 +54,7 @@ urlpatterns = [
     # Notifications
     path('notifications/', views.NotificationListView.as_view(), name='notifications'),
     path('notifications/<int:pk>/mark-read/', views.MarkNotificationReadView.as_view(), name='mark_notification_read'),
+    
+    # Site Settings
+    path('settings/site/', views.SiteSettingsView.as_view(), name='site_settings'),
 ]

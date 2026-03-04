@@ -174,3 +174,62 @@ class Quote(models.Model):
     
     def __str__(self):
         return f"{self.company_name} - {self.project_title}"
+
+
+class SiteSettings(models.Model):
+    """
+    Paramètres et statistiques du site web (modifiables depuis le dashboard)
+    """
+    # Statistiques affichées sur le site
+    clients_count = models.IntegerField(default=500, verbose_name='Nombre de clients')
+    projects_completed = models.IntegerField(default=50, verbose_name='Projets complétés')
+    years_experience = models.IntegerField(default=5, verbose_name='Années d\'expérience')
+    team_members_count = models.IntegerField(default=15, verbose_name='Membres de l\'équipe')
+    services_count = models.IntegerField(default=10, verbose_name='Services offerts')
+    
+    # Informations de contact
+    phone_number = models.CharField(max_length=50, blank=True, verbose_name='Téléphone')
+    email_address = models.EmailField(blank=True, verbose_name='Email')
+    address_fr = models.TextField(blank=True, verbose_name='Adresse (FR)')
+    address_en = models.TextField(blank=True, verbose_name='Adresse (EN)')
+    
+    # Heures d'ouverture
+    working_hours_fr = models.TextField(blank=True, default='Lundi - Vendredi: 8h00 - 17h00', verbose_name='Heures de travail (FR)')
+    working_hours_en = models.TextField(blank=True, default='Monday - Friday: 8:00 AM - 5:00 PM', verbose_name='Heures de travail (EN)')
+    
+    # Réseaux sociaux
+    facebook_url = models.URLField(blank=True, verbose_name='Facebook')
+    twitter_url = models.URLField(blank=True, verbose_name='Twitter')
+    linkedin_url = models.URLField(blank=True, verbose_name='LinkedIn')
+    instagram_url = models.URLField(blank=True, verbose_name='Instagram')
+    youtube_url = models.URLField(blank=True, verbose_name='YouTube')
+    github_url = models.URLField(blank=True, verbose_name='GitHub')
+    
+    # Newsletter et marketing
+    newsletter_description_fr = models.TextField(blank=True, verbose_name='Description newsletter (FR)')
+    newsletter_description_en = models.TextField(blank=True, verbose_name='Description newsletter (EN)')
+    
+    # SEO
+    meta_description_fr = models.TextField(blank=True, verbose_name='Meta description (FR)')
+    meta_description_en = models.TextField(blank=True, verbose_name='Meta description (EN)')
+    meta_keywords = models.TextField(blank=True, verbose_name='Mots-clés SEO')
+    
+    # Gestion
+    is_active = models.BooleanField(default=True, verbose_name='Actif')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='Dernière mise à jour')
+    updated_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, verbose_name='Modifié par')
+    
+    class Meta:
+        verbose_name = 'Paramètres du site'
+        verbose_name_plural = 'Paramètres du site'
+    
+    def __str__(self):
+        return f"Paramètres du site (mis à jour le {self.updated_at.strftime('%d/%m/%Y')})"
+    
+    @classmethod
+    def get_settings(cls):
+        """Récupère les paramètres actifs ou crée des paramètres par défaut"""
+        settings_obj = cls.objects.filter(is_active=True).first()
+        if not settings_obj:
+            settings_obj = cls.objects.create()
+        return settings_obj

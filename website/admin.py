@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import HomePage, Testimonial, TeamMember, NewsletterSubscription, Contact, Quote
+from .models import HomePage, Testimonial, TeamMember, NewsletterSubscription, Contact, Quote, SiteSettings
 
 @admin.register(HomePage)
 class HomePageAdmin(admin.ModelAdmin):
@@ -84,3 +84,40 @@ class QuoteAdmin(admin.ModelAdmin):
     def mark_as_accepted(self, request, queryset):
         queryset.update(status='accepted')
     mark_as_accepted.short_description = "Marquer comme accepté"
+
+
+@admin.register(SiteSettings)
+class SiteSettingsAdmin(admin.ModelAdmin):
+    list_display = ['id', 'clients_count', 'projects_completed', 'years_experience', 'is_active', 'updated_at', 'updated_by']
+    list_filter = ['is_active', 'updated_at']
+    readonly_fields = ['updated_at', 'updated_by']
+    
+    fieldsets = (
+        ('Statistiques', {
+            'fields': ('clients_count', 'projects_completed', 'years_experience', 'team_members_count', 'services_count'),
+            'description': 'Statistiques affichées sur le site web'
+        }),
+        ('Contact', {
+            'fields': ('phone_number', 'email_address', 'address_fr', 'address_en', 'working_hours_fr', 'working_hours_en'),
+        }),
+        ('Réseaux Sociaux', {
+            'fields': ('facebook_url', 'twitter_url', 'linkedin_url', 'instagram_url', 'youtube_url', 'github_url'),
+        }),
+        ('Newsletter', {
+            'fields': ('newsletter_description_fr', 'newsletter_description_en'),
+        }),
+        ('SEO', {
+            'fields': ('meta_description_fr', 'meta_description_en', 'meta_keywords'),
+        }),
+        ('Gestion', {
+            'fields': ('is_active', 'updated_at', 'updated_by'),
+        }),
+    )
+    
+    def save_model(self, request, obj, form, change):
+        obj.updated_by = request.user
+        super().save_model(request, obj, form, change)
+    
+    def has_add_permission(self, request):
+        # Limite à une seule instance
+        return not SiteSettings.objects.exists()
