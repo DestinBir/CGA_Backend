@@ -183,88 +183,127 @@
                 </div>
             </div>
             
-            <!-- Contact Information -->
-            <div class="space-y-8" data-aos="fade-left">
-                <!-- Office Location -->
-                <div class="bg-gradient-gold rounded-2xl shadow-xl p-8 text-white">
-                    <div class="flex items-start space-x-4">
-                        <div class="w-16 h-16 bg-white bg-opacity-20 rounded-xl flex items-center justify-center flex-shrink-0">
-                            <i class="fas fa-map-marker-alt text-3xl"></i>
+            <!-- Contact Information - Takes 2 columns -->
+            <div class="lg:col-span-2 space-y-6" data-aos="fade-left">
+                <!-- Quick Contact Cards -->
+                <div class="bg-gradient-to-br from-cga-gold via-yellow-500 to-yellow-600 rounded-3xl shadow-2xl p-8 text-white relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-white opacity-10 rounded-full -mr-16 -mt-16"></div>
+                    <div class="absolute bottom-0 left-0 w-24 h-24 bg-white opacity-10 rounded-full -ml-12 -mb-12"></div>
+                    
+                    <div class="relative z-10">
+                        <div class="flex items-center mb-6">
+                            <div class="w-14 h-14 bg-white bg-opacity-20 backdrop-blur-sm rounded-2xl flex items-center justify-center mr-4">
+                                <i class="fas fa-map-marker-alt text-2xl"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-semibold opacity-90">{% trans "Visitez-nous" %}</p>
+                                <h3 class="text-xl font-black">{% trans "Notre Bureau" %}</h3>
+                            </div>
                         </div>
-                        <div>
-                            <h3 class="text-xl font-bold mb-2">{% trans "Notre Bureau" %}</h3>
-                            <p class="text-white text-opacity-90">
-                                Bukavu, République Démocratique du Congo<br>
-                                Avenue Industrielle, Q. Kadutu
-                            </p>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Email -->
-                <div class="bg-white rounded-2xl shadow-xl p-8 border-2 border-cga-gold">
-                    <div class="flex items-start space-x-4">
-                        <div class="w-16 h-16 bg-cga-gold bg-opacity-10 rounded-xl flex items-center justify-center flex-shrink-0">
-                            <i class="fas fa-envelope text-cga-gold text-3xl"></i>
-                        </div>
-                        <div>
-                            <h3 class="text-xl font-bold mb-2 text-cga-dark">{% trans "Email" %}</h3>
-                            <p class="text-gray-600">
-                                <a href="mailto:contact@cga.com" class="hover:text-cga-gold transition-colors duration-300">contact@cga.com</a><br>
-                                <a href="mailto:info@cga.com" class="hover:text-cga-gold transition-colors duration-300">info@cga.com</a>
-                            </p>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Phone -->
-                <div class="bg-white rounded-2xl shadow-xl p-8 border-2 border-cga-gold">
-                    <div class="flex items-start space-x-4">
-                        <div class="w-16 h-16 bg-cga-gold bg-opacity-10 rounded-xl flex items-center justify-center flex-shrink-0">
-                            <i class="fas fa-phone text-cga-gold text-3xl"></i>
-                        </div>
-                        <div>
-                            <h3 class="text-xl font-bold mb-2 text-cga-dark">{% trans "Téléphone" %}</h3>
-                            <p class="text-gray-600">
-                                <a href="tel:+243999999999" class="hover:text-cga-gold transition-colors duration-300">+243 (0) 999 999 999</a><br>
-                                <a href="tel:+243888888888" class="hover:text-cga-gold transition-colors duration-300">+243 (0) 888 888 888</a>
-                            </p>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Working Hours -->
-                <div class="bg-white rounded-2xl shadow-xl p-8 border-2 border-cga-gold">
-                    <div class="flex items-start space-x-4">
-                        <div class="w-16 h-16 bg-cga-gold bg-opacity-10 rounded-xl flex items-center justify-center flex-shrink-0">
-                            <i class="fas fa-clock text-cga-gold text-3xl"></i>
-                        </div>
-                        <div>
-                            <h3 class="text-xl font-bold mb-2 text-cga-dark">{% trans "Heures d'Ouverture" %}</h3>
-                            <p class="text-gray-600">
-                                {% trans "Lundi - Vendredi" %}: 8:00 - 17:00<br>
-                                {% trans "Samedi" %}: 9:00 - 13:00<br>
-                                {% trans "Dimanche" %}: {% trans "Fermé" %}
-                            </p>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Social Media -->
-                <div class="bg-cga-dark rounded-2xl shadow-xl p-8 text-white">
-                    <h3 class="text-xl font-bold mb-4">{% trans "Suivez-nous" %}</h3>
-                    <div class="flex space-x-4">
-                        <a href="#" class="w-12 h-12 bg-white bg-opacity-10 rounded-lg flex items-center justify-center hover:bg-cga-gold transition-all duration-300 transform hover:scale-110">
-                            <i class="fab fa-facebook-f"></i>
+                        <p class="text-lg leading-relaxed">
+                            <strong>Bukavu, RD Congo</strong><br>
+                            Avenue Industrielle, Q. Kadutu<br>
+                            Immeuble CGA, 3ème étage
+                        </p>
+                        <a href="https://maps.google.com" target="_blank" class="inline-flex items-center mt-4 px-5 py-3 bg-white bg-opacity-20 backdrop-blur-sm rounded-xl hover:bg-opacity-30 transition-all duration-300 font-semibold">
+                            {% trans "Voir sur la carte" %}
+                            <i class="fas fa-arrow-right ml-2"></i>
                         </a>
-                        <a href="#" class="w-12 h-12 bg-white bg-opacity-10 rounded-lg flex items-center justify-center hover:bg-cga-gold transition-all duration-300 transform hover:scale-110">
-                            <i class="fab fa-twitter"></i>
+                    </div>
+                </div>
+                
+                <!-- Email Card -->
+                <div class="bg-white rounded-3xl shadow-xl p-8 border-2 border-gray-100 hover:border-cga-gold hover:shadow-2xl transition-all duration-300 group">
+                    <div class="flex items-start">
+                        <div class="w-14 h-14 bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-lg group-hover:scale-110 transition-transform duration-300">
+                            <i class="fas fa-envelope text-white text-xl"></i>
+                        </div>
+                        <div class="ml-5 flex-1">
+                            <p class="text-sm font-semibold text-gray-500 mb-1">{% trans "Envoyez-nous un email" %}</p>
+                            <h3 class="text-xl font-bold mb-3 text-cga-dark">{% trans "Email" %}</h3>
+                            <div class="space-y-2">
+                                <a href="mailto:contact@cga.com" class="flex items-center text-gray-600 hover:text-cga-gold transition-colors duration-300 font-medium">
+                                    <i class="fas fa-chevron-right text-xs mr-2"></i>
+                                    contact@cga.com
+                                </a>
+                                <a href="mailto:info@cga.com" class="flex items-center text-gray-600 hover:text-cga-gold transition-colors duration-300 font-medium">
+                                    <i class="fas fa-chevron-right text-xs mr-2"></i>
+                                    info@cga.com
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Phone Card -->
+                <div class="bg-white rounded-3xl shadow-xl p-8 border-2 border-gray-100 hover:border-cga-gold hover:shadow-2xl transition-all duration-300 group">
+                    <div class="flex items-start">
+                        <div class="w-14 h-14 bg-gradient-to-br from-green-500 to-green-600 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-lg group-hover:scale-110 transition-transform duration-300">
+                            <i class="fas fa-phone-alt text-white text-xl"></i>
+                        </div>
+                        <div class="ml-5 flex-1">
+                            <p class="text-sm font-semibold text-gray-500 mb-1">{% trans "Appelez-nous maintenant" %}</p>
+                            <h3 class="text-xl font-bold mb-3 text-cga-dark">{% trans "Téléphone" %}</h3>
+                            <div class="space-y-2">
+                                <a href="tel:+243999999999" class="flex items-center text-gray-600 hover:text-cga-gold transition-colors duration-300 font-medium">
+                                    <i class="fas fa-chevron-right text-xs mr-2"></i>
+                                    +243 (0) 999 999 999
+                                </a>
+                                <a href="tel:+243888888888" class="flex items-center text-gray-600 hover:text-cga-gold transition-colors duration-300 font-medium">
+                                    <i class="fas fa-chevron-right text-xs mr-2"></i>
+                                    +243 (0) 888 888 888
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Working Hours Card -->
+                <div class="bg-gradient-to-br from-cga-dark to-gray-900 rounded-3xl shadow-xl p-8 text-white">
+                    <div class="flex items-start mb-6">
+                        <div class="w-14 h-14 bg-cga-gold bg-opacity-20 backdrop-blur-sm rounded-2xl flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-clock text-cga-gold text-2xl"></i>
+                        </div>
+                        <div class="ml-5">
+                            <p class="text-sm font-semibold text-gray-400 mb-1">{% trans "Quand nous contacter" %}</p>
+                            <h3 class="text-xl font-bold">{% trans "Heures d'Ouverture" %}</h3>
+                        </div>
+                    </div>
+                    <div class="space-y-3 text-gray-300">
+                        <div class="flex justify-between items-center pb-3 border-b border-gray-700">
+                            <span class="font-semibold">{% trans "Lundi - Vendredi" %}</span>
+                            <span class="text-cga-gold font-bold">8:00 - 17:00</span>
+                        </div>
+                        <div class="flex justify-between items-center pb-3 border-b border-gray-700">
+                            <span class="font-semibold">{% trans "Samedi" %}</span>
+                            <span class="text-cga-gold font-bold">9:00 - 13:00</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="font-semibold">{% trans "Dimanche" %}</span>
+                            <span class="text-red-400 font-bold">{% trans "Fermé" %}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Social Media Card -->
+                <div class="bg-white rounded-3xl shadow-xl p-8 border-2 border-gray-100">
+                    <h3 class="text-xl font-bold mb-4 text-cga-dark flex items-center">
+                        <i class="fas fa-share-alt text-cga-gold mr-3"></i>
+                        {% trans "Suivez-nous" %}
+                    </h3>
+                    <p class="text-gray-600 mb-6 text-sm">{% trans "Restez connectés avec nous sur les réseaux sociaux" %}</p>
+                    <div class="grid grid-cols-4 gap-3">
+                        <a href="#" class="group aspect-square bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl flex items-center justify-center hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+                            <i class="fab fa-facebook-f text-white text-xl group-hover:scale-110 transition-transform duration-300"></i>
                         </a>
-                        <a href="#" class="w-12 h-12 bg-white bg-opacity-10 rounded-lg flex items-center justify-center hover:bg-cga-gold transition-all duration-300 transform hover:scale-110">
-                            <i class="fab fa-linkedin-in"></i>
+                        <a href="#" class="group aspect-square bg-gradient-to-br from-sky-400 to-sky-500 rounded-2xl flex items-center justify-center hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+                            <i class="fab fa-twitter text-white text-xl group-hover:scale-110 transition-transform duration-300"></i>
                         </a>
-                        <a href="#" class="w-12 h-12 bg-white bg-opacity-10 rounded-lg flex items-center justify-center hover:bg-cga-gold transition-all duration-300 transform hover:scale-110">
-                            <i class="fab fa-instagram"></i>
+                        <a href="#" class="group aspect-square bg-gradient-to-br from-blue-600 to-blue-700 rounded-2xl flex items-center justify-center hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+                            <i class="fab fa-linkedin-in text-white text-xl group-hover:scale-110 transition-transform duration-300"></i>
+                        </a>
+                        <a href="#" class="group aspect-square bg-gradient-to-br from-pink-500 to-purple-600 rounded-2xl flex items-center justify-center hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+                            <i class="fab fa-instagram text-white text-xl group-hover:scale-110 transition-transform duration-300"></i>
                         </a>
                     </div>
                 </div>
@@ -273,23 +312,50 @@
     </div>
 </section>
 
-<!-- Map Section (Optional) -->
+<!-- Map Section -->
 <section class="py-20 bg-gray-50">
     <div class="container mx-auto px-4">
         <div class="max-w-6xl mx-auto">
-            <div class="bg-white rounded-2xl shadow-xl overflow-hidden" data-aos="fade-up">
-                <div class="aspect-w-16 aspect-h-9">
-                    <!-- Replace with actual Google Maps embed -->
-                    <iframe 
-                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d255041.99706493457!2d28.82827!3d-2.50894!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x19c2971cf47fca43%3A0x2e9787b0e0b4e251!2sBukavu%2C%20Democratic%20Republic%20of%20the%20Congo!5e0!3m2!1sen!2s!4v1234567890!5m2!1sen!2s" 
-                        width="100%" 
-                        height="450" 
-                        style="border:0;" 
-                        allowfullscreen="" 
-                        loading="lazy" 
-                        referrerpolicy="no-referrer-when-downgrade"
-                        class="w-full">
-                    </iframe>
+            <div class="text-center mb-12" data-aos="fade-up">
+                <h2 class="text-4xl lg:text-5xl font-black mb-4">
+                    {% trans "Trouvez" %} <span class="bg-gradient-to-r from-cga-gold to-yellow-600 bg-clip-text text-transparent">{% trans "notre bureau" %}</span>
+                </h2>
+                <p class="text-gray-600 text-lg">{% trans "Venez nous rendre visite à notre bureau principal à Bukavu" %}</p>
+            </div>
+            
+            <div class="relative" data-aos="fade-up">
+                <div class="bg-white rounded-3xl shadow-2xl overflow-hidden border-4 border-gray-100">
+                    <div class="aspect-w-16 aspect-h-9">
+                        <iframe 
+                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d255041.99706493457!2d28.82827!3d-2.50894!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x19c2971cf47fca43%3A0x2e9787b0e0b4e251!2sBukavu%2C%20Democratic%20Republic%20of%20the%20Congo!5e0!3m2!1sen!2s!4v1234567890!5m2!1sen!2s" 
+                            width="100%" 
+                            height="500" 
+                            style="border:0;" 
+                            allowfullscreen="" 
+                            loading="lazy" 
+                            referrerpolicy="no-referrer-when-downgrade"
+                            class="w-full">
+                        </iframe>
+                    </div>
+                </div>
+                
+                <!-- Floating Info Card on Map -->
+                <div class="absolute bottom-8 left-8 right-8 md:left-8 md:right-auto md:max-w-md">
+                    <div class="bg-white rounded-2xl shadow-2xl p-6 backdrop-blur-sm bg-opacity-95">
+                        <div class="flex items-start">
+                            <div class="w-12 h-12 bg-cga-gold rounded-xl flex items-center justify-center mr-4 flex-shrink-0">
+                                <i class="fas fa-location-arrow text-white text-lg"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-lg text-cga-dark mb-1">CGA Headquarters</h4>
+                                <p class="text-gray-600 text-sm mb-3">Avenue Industrielle, Q. Kadutu<br>Bukavu, RD Congo</p>
+                                <a href="https://maps.google.com" target="_blank" class="inline-flex items-center text-cga-gold hover:text-yellow-600 font-semibold text-sm transition-colors duration-300">
+                                    {% trans "Obtenir l'itinéraire" %}
+                                    <i class="fas fa-arrow-right ml-2 text-xs"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
