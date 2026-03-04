@@ -73,30 +73,30 @@
 <!-- Main Content Grid -->
 <div class="grid lg:grid-cols-3 gap-8">
     <!-- Left Column (2/3) -->
-    <div class="lg:col-span-2 space-y-8">
+    <div class="lg:col-span-2 space-y-6">
         <!-- Recent Projects -->
-        <div class="bg-white rounded-xl shadow-lg p-6" data-aos="fade-up">
+        <div class="bg-white rounded-lg shadow-md p-6">
             <div class="flex items-center justify-between mb-6">
-                <h3 class="text-xl font-black text-cga-dark">{% trans "Projets Récents" %}</h3>
-                <a href="{% url 'dashboard:project_list' %}" class="text-cga-gold hover:text-cga-gold-dark font-semibold text-sm">
-                    {% trans "Voir tout" %} <i class="fas fa-arrow-right ml-1"></i>
+                <h3 class="text-lg font-bold text-gray-900">{% trans "Projets Récents" %}</h3>
+                <a href="{% url 'dashboard:project_list' %}" class="text-cga-gold hover:text-yellow-600 text-sm font-medium">
+                    {% trans "Voir tout" %}
                 </a>
             </div>
             
             {% if recent_projects %}
-            <div class="space-y-4">
+            <div class="space-y-3">
                 {% for project in recent_projects %}
                 <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
                     <div class="flex items-center space-x-4">
-                        <div class="w-10 h-10 bg-cga-gold rounded-lg flex items-center justify-center text-white font-bold">
+                        <div class="w-10 h-10 bg-cga-gold rounded-lg flex items-center justify-center text-white font-semibold text-sm">
                             {{ project.name.0|upper }}
                         </div>
                         <div>
-                            <h4 class="font-bold text-cga-dark">{{ project.name }}</h4>
+                            <h4 class="font-semibold text-gray-900">{{ project.name }}</h4>
                             <p class="text-sm text-gray-500">{{ project.client.name }}</p>
                         </div>
                     </div>
-                    <span class="px-3 py-1 rounded-full text-xs font-semibold 
+                    <span class="px-3 py-1 rounded-full text-xs font-medium 
                         {% if project.status == 'completed' %}bg-green-100 text-green-700
                         {% elif project.status == 'in_progress' %}bg-blue-100 text-blue-700
                         {% else %}bg-gray-100 text-gray-700{% endif %}">
@@ -107,31 +107,30 @@
             </div>
             {% else %}
             <div class="text-center py-12 text-gray-400">
-                <i class="fas fa-project-diagram text-5xl mb-4"></i>
-                <p>{% trans "Aucun projet récent" %}</p>
+                <p class="text-sm">{% trans "Aucun projet récent" %}</p>
             </div>
             {% endif %}
         </div>
         
         <!-- New Contacts -->
-        <div class="bg-white rounded-xl shadow-lg p-6" data-aos="fade-up">
+        <div class="bg-white rounded-lg shadow-md p-6">
             <div class="flex items-center justify-between mb-6">
-                <h3 class="text-xl font-black text-cga-dark">{% trans "Nouveaux Messages" %}</h3>
-                <a href="{% url 'dashboard:contact_list' %}" class="text-cga-gold hover:text-cga-gold-dark font-semibold text-sm">
-                    {% trans "Voir tout" %} <i class="fas fa-arrow-right ml-1"></i>
+                <h3 class="text-lg font-bold text-gray-900">{% trans "Nouveaux Messages" %}</h3>
+                <a href="{% url 'dashboard:contact_list' %}" class="text-cga-gold hover:text-yellow-600 text-sm font-medium">
+                    {% trans "Voir tout" %}
                 </a>
             </div>
             
             {% if new_contacts %}
-            <div class="space-y-4">
+            <div class="space-y-3">
                 {% for contact in new_contacts %}
-                <div class="flex items-start space-x-4 p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
-                    <div class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white font-bold flex-shrink-0">
+                <div class="flex items-start space-x-3 p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+                    <div class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white font-semibold text-sm flex-shrink-0">
                         {{ contact.name.0|upper }}
                     </div>
                     <div class="flex-1 min-w-0">
                         <div class="flex items-center justify-between mb-1">
-                            <h4 class="font-bold text-cga-dark">{{ contact.name }}</h4>
+                            <h4 class="font-semibold text-gray-900">{{ contact.name }}</h4>
                             <span class="text-xs text-gray-500">{{ contact.created_at|timesince }}</span>
                         </div>
                         <p class="text-sm text-gray-600 mb-1">{{ contact.subject }}</p>
@@ -142,54 +141,53 @@
             </div>
             {% else %}
             <div class="text-center py-12 text-gray-400">
-                <i class="fas fa-envelope text-5xl mb-4"></i>
-                <p>{% trans "Aucun nouveau message" %}</p>
+                <p class="text-sm">{% trans "Aucun nouveau message" %}</p>
             </div>
             {% endif %}
         </div>
     </div>
     
     <!-- Right Column (1/3) -->
-    <div class="space-y-8">
+    <div class="space-y-6">
         <!-- Quick Actions -->
-        <div class="bg-white rounded-xl shadow-lg p-6" data-aos="fade-up">
-            <h3 class="text-xl font-black text-cga-dark mb-6">{% trans "Actions Rapides" %}</h3>
-            <div class="space-y-3">
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h3 class="text-lg font-bold text-gray-900 mb-4">{% trans "Actions Rapides" %}</h3>
+            <div class="space-y-2">
                 <a href="{% url 'dashboard:client_create' %}" class="flex items-center space-x-3 p-3 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors">
-                    <div class="w-10 h-10 bg-blue-500 rounded-lg flex items-center justify-center text-white">
-                        <i class="fas fa-user-plus"></i>
+                    <div class="w-9 h-9 bg-blue-500 rounded-lg flex items-center justify-center text-white text-sm">
+                        <i class="fas fa-plus"></i>
                     </div>
-                    <span class="font-semibold text-cga-dark">{% trans "Nouveau Client" %}</span>
+                    <span class="font-medium text-gray-900 text-sm">{% trans "Nouveau Client" %}</span>
                 </a>
                 
                 <a href="{% url 'dashboard:project_create' %}" class="flex items-center space-x-3 p-3 bg-purple-50 rounded-lg hover:bg-purple-100 transition-colors">
-                    <div class="w-10 h-10 bg-purple-500 rounded-lg flex items-center justify-center text-white">
-                        <i class="fas fa-folder-plus"></i>
+                    <div class="w-9 h-9 bg-purple-500 rounded-lg flex items-center justify-center text-white text-sm">
+                        <i class="fas fa-plus"></i>
                     </div>
-                    <span class="font-semibold text-cga-dark">{% trans "Nouveau Projet" %}</span>
+                    <span class="font-medium text-gray-900 text-sm">{% trans "Nouveau Projet" %}</span>
                 </a>
                 
                 <a href="{% url 'dashboard:partner_create' %}" class="flex items-center space-x-3 p-3 bg-orange-50 rounded-lg hover:bg-orange-100 transition-colors">
-                    <div class="w-10 h-10 bg-orange-500 rounded-lg flex items-center justify-center text-white">
-                        <i class="fas fa-handshake"></i>
+                    <div class="w-9 h-9 bg-orange-500 rounded-lg flex items-center justify-center text-white text-sm">
+                        <i class="fas fa-plus"></i>
                     </div>
-                    <span class="font-semibold text-cga-dark">{% trans "Nouveau Partenaire" %}</span>
+                    <span class="font-medium text-gray-900 text-sm">{% trans "Nouveau Partenaire" %}</span>
                 </a>
                 
-                <a href="{% url 'dashboard:service_create' %}" class="flex items-center space-x-3 p-3 bg-cga-gold bg-opacity-20 rounded-lg hover:bg-opacity-30 transition-colors">
-                    <div class="w-10 h-10 bg-cga-gold rounded-lg flex items-center justify-center text-white">
-                        <i class="fas fa-briefcase"></i>
+                <a href="{% url 'dashboard:service_create' %}" class="flex items-center space-x-3 p-3 bg-yellow-50 rounded-lg hover:bg-yellow-100 transition-colors">
+                    <div class="w-9 h-9 bg-cga-gold rounded-lg flex items-center justify-center text-white text-sm">
+                        <i class="fas fa-plus"></i>
                     </div>
-                    <span class="font-semibold text-cga-dark">{% trans "Nouveau Service" %}</span>
+                    <span class="font-medium text-gray-900 text-sm">{% trans "Nouveau Service" %}</span>
                 </a>
             </div>
         </div>
         
         <!-- Risk Alerts -->
-        <div class="bg-white rounded-xl shadow-lg p-6" data-aos="fade-up" data-aos-delay="100">
-            <div class="flex items-center justify-between mb-6">
-                <h3 class="text-xl font-black text-cga-dark">{% trans "Alertes" %}</h3>
-                <a href="{% url 'dashboard:risk_alerts' %}" class="text-cga-gold hover:text-cga-gold-dark font-semibold text-sm">
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-gray-900">{% trans "Alertes" %}</h3>
+                <a href="{% url 'dashboard:risk_alerts' %}" class="text-cga-gold hover:text-yellow-600 text-sm font-medium">
                     {% trans "Tout voir" %}
                 </a>
             </div>
@@ -197,45 +195,44 @@
             {% if risk_alerts %}
             <div class="space-y-3">
                 {% for alert in risk_alerts %}
-                <div class="p-4 rounded-lg border-l-4 
+                <div class="p-3 rounded-lg border-l-4 
                     {% if alert.risk_level == 'high' %}bg-red-50 border-red-500
                     {% elif alert.risk_level == 'medium' %}bg-yellow-50 border-yellow-500
                     {% else %}bg-blue-50 border-blue-500{% endif %}">
-                    <h4 class="font-bold text-sm mb-1">{{ alert.title }}</h4>
+                    <h4 class="font-semibold text-sm mb-1">{{ alert.title }}</h4>
                     <p class="text-xs text-gray-600">{{ alert.description }}</p>
                 </div>
                 {% endfor %}
             </div>
             {% else %}
             <div class="text-center py-8 text-gray-400">
-                <i class="fas fa-check-circle text-4xl mb-3"></i>
-                <p class="text-sm">{% trans "Tout va bien!" %}</p>
+                <p class="text-sm">{% trans "Aucune alerte" %}</p>
             </div>
             {% endif %}
         </div>
         
         <!-- Activity Timeline -->
-        <div class="bg-white rounded-xl shadow-lg p-6" data-aos="fade-up" data-aos-delay="200">
-            <h3 class="text-xl font-black text-cga-dark mb-6">{% trans "Activité Récente" %}</h3>
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h3 class="text-lg font-bold text-gray-900 mb-4">{% trans "Activité Récente" %}</h3>
             <div class="space-y-4">
                 <div class="flex items-start space-x-3">
                     <div class="w-2 h-2 bg-cga-gold rounded-full mt-2"></div>
                     <div>
-                        <p class="text-sm font-semibold text-cga-dark">{% trans "Nouveau projet créé" %}</p>
+                        <p class="text-sm font-medium text-gray-900">{% trans "Nouveau projet créé" %}</p>
                         <p class="text-xs text-gray-500">{% trans "Il y a 2 heures" %}</p>
                     </div>
                 </div>
                 <div class="flex items-start space-x-3">
                     <div class="w-2 h-2 bg-blue-500 rounded-full mt-2"></div>
                     <div>
-                        <p class="text-sm font-semibold text-cga-dark">{% trans "Facture envoyée" %}</p>
+                        <p class="text-sm font-medium text-gray-900">{% trans "Facture envoyée" %}</p>
                         <p class="text-xs text-gray-500">{% trans "Il y a 5 heures" %}</p>
                     </div>
                 </div>
                 <div class="flex items-start space-x-3">
                     <div class="w-2 h-2 bg-green-500 rounded-full mt-2"></div>
                     <div>
-                        <p class="text-sm font-semibold text-cga-dark">{% trans "Paiement reçu" %}</p>
+                        <p class="text-sm font-medium text-gray-900">{% trans "Paiement reçu" %}</p>
                         <p class="text-xs text-gray-500">{% trans "Il y a 1 jour" %}</p>
                     </div>
                 </div>
