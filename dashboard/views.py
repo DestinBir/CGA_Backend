@@ -811,3 +811,107 @@ class ProfileView(DashboardAccessMixin, UpdateView):
     def form_valid(self, form):
         messages.success(self.request, _('Votre profil a été mis à jour avec succès.'))
         return super().form_valid(form)
+
+
+# ========== USER MANAGEMENT ==========
+
+class UserListView(DashboardAccessMixin, ListView):
+    """Liste des utilisateurs"""
+    model = User
+    template_name = 'dashboard/users/list.html'
+    context_object_name = 'users'
+    paginate_by = 20
+    
+    def get_queryset(self):
+        queryset = User.objects.all().order_by('-date_joined')
+        search = self.request.GET.get('search')
+        role = self.request.GET.get('role')
+        status = self.request.GET.get('status')
+        
+        if search:
+            queryset = queryset.filter(
+                Q(username__icontains=search) | 
+                Q(email__icontains=search) |
+                Q(first_name__icontains=search) |
+                Q(last_name__icontains=search)
+            )
+        
+        if role:
+            queryset = queryset.filter(role=role)
+        
+        if status == 'active':
+            queryset = queryset.filter(is_active=True)
+        elif status == 'inactive':
+            queryset = queryset.filter(is_active=False)
+        
+        return queryset
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = _('Gestion des Utilisateurs')
+        context['total_users'] = User.objects.count()
+        context['active_users'] = User.objects.filter(is_active=True).count()
+        context['staff_users'] = User.objects.filter(is_staff=True).count()
+        context['roles'] = User.ROLE_CHOICES
+        return context
+
+
+class UserDetailView(DashboardAccessMixin, DetailView):
+    """Détails d'un utilisateur"""
+    model = User
+    template_name = 'dashboard/users/detail.html'
+    context_object_name = 'user_detail'
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = self.object.get_full_name() or self.object.username
+        context['projects_managed'] = Project.objects.filter(project_manager=self.object)
+        context['projects_member'] = Project.objects.filter(team_members=self.object)
+        return context
+
+
+class UserCreateView(DashboardAccessMixin, CreateView):
+    """Création d'un nouvel utilisateur"""
+    model = User
+    form_class = UserCreateForm
+    template_name = 'dashboard/users/form.html'
+    success_url = reverse_lazy('dashboard:user_list')
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = _('Nouvel Utilisateur')
+        context['action'] = 'create'
+        return context
+    
+    def form_valid(self, form):
+        messages.success(self.request, _('Utilisateur créé avec succès.'))
+        return super().form_valid(form)
+
+
+class UserUpdateView(DashboardAccessMixin, UpdateView):
+    """Modification d'un utilisateur"""
+    model = User
+    form_class = UserUpdateForm
+    template_name = 'dashboard/users/form.html'
+    success_url = reverse_lazy('dashboard:user_list')
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = _('Modifier Utilisateur')
+        context['action'] = 'update'
+        return context
+    
+    def form_valid(self, form):
+        messages.success(self.request, _('Utilisateur modifié avec succès.'))
+        return super().form_valid(form)
+
+
+class UserDeleteView(DashboardAccessMixin, DeleteView):
+    """Suppression d'un utilisateur"""
+    model = User
+    template_name = 'dashboard/users/confirm_delete.html'
+    success_url = reverse_lazy('dashboard:user_list')
+    
+    def delete(self, request, *args, **kwargs):
+        messages.success(request, _('Utilisateur supprimé avec succès.'))
+        return super().delete(request, *args, **kwargs)
