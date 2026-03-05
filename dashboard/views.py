@@ -16,7 +16,8 @@ from dashboard.models import Notification
 from ai_engine.models import RiskAlert
 from website.models import Contact, Quote, SiteSettings, Partner
 from accounts.models import User
-from .forms import ClientForm, ProjectForm, InvoiceForm, PaymentForm, ExpenseForm, ServiceForm, PartnerForm
+from .forms import (ClientForm, ProjectForm, InvoiceForm, PaymentForm, ExpenseForm, 
+                    ServiceForm, PartnerForm, UserCreateForm, UserUpdateForm)
 
 
 class DashboardAccessMixin(LoginRequiredMixin, UserPassesTestMixin):
