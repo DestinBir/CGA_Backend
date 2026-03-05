@@ -1,10 +1,12 @@
 from django import forms
 from django.utils.translation import gettext_lazy as _
+from django.contrib.auth.forms import UserCreationForm, UserChangeForm
 from clients.models import Client, ClientDocument
 from projects.models import Project, ProjectMilestone
 from finance.models import Invoice, Payment, Expense
 from services.models import Service
 from website.models import Partner
+from accounts.models import User
 
 class ClientForm(forms.ModelForm):
     class Meta:
@@ -127,4 +129,58 @@ class PartnerForm(forms.ModelForm):
             'description_en': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
             'order': forms.NumberInput(attrs={'class': 'form-control'}),
             'is_featured': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+        }
+
+
+class UserCreateForm(UserCreationForm):
+    """Formulaire de création d'utilisateur"""
+    class Meta:
+        model = User
+        fields = ['username', 'email', 'first_name', 'last_name', 'role', 'phone', 
+                  'avatar', 'is_active', 'is_staff']
+        widgets = {
+            'username': forms.TextInput(attrs={'class': 'form-control'}),
+            'email': forms.EmailInput(attrs={'class': 'form-control'}),
+            'first_name': forms.TextInput(attrs={'class': 'form-control'}),
+            'last_name': forms.TextInput(attrs={'class': 'form-control'}),
+            'role': forms.Select(attrs={'class': 'form-control'}),
+            'phone': forms.TextInput(attrs={'class': 'form-control'}),
+            'avatar': forms.FileInput(attrs={'class': 'form-control'}),
+            'is_active': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'is_staff': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+        }
+    
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['password1'].widget.attrs.update({'class': 'form-control'})
+        self.fields['password2'].widget.attrs.update({'class': 'form-control'})
+
+
+class UserUpdateForm(forms.ModelForm):
+    """Formulaire de modification d'utilisateur"""
+    class Meta:
+        model = User
+        fields = ['username', 'email', 'first_name', 'last_name', 'role', 'phone', 
+                  'avatar', 'is_active', 'is_staff', 'is_core_team', 'position_fr', 
+                  'position_en', 'bio_fr', 'bio_en', 'linkedin', 'twitter', 'github', 
+                  'display_order']
+        widgets = {
+            'username': forms.TextInput(attrs={'class': 'form-control'}),
+            'email': forms.EmailInput(attrs={'class': 'form-control'}),
+            'first_name': forms.TextInput(attrs={'class': 'form-control'}),
+            'last_name': forms.TextInput(attrs={'class': 'form-control'}),
+            'role': forms.Select(attrs={'class': 'form-control'}),
+            'phone': forms.TextInput(attrs={'class': 'form-control'}),
+            'avatar': forms.FileInput(attrs={'class': 'form-control'}),
+            'is_active': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'is_staff': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'is_core_team': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'position_fr': forms.TextInput(attrs={'class': 'form-control'}),
+            'position_en': forms.TextInput(attrs={'class': 'form-control'}),
+            'bio_fr': forms.Textarea(attrs={'class': 'form-control', 'rows': 4}),
+            'bio_en': forms.Textarea(attrs={'class': 'form-control', 'rows': 4}),
+            'linkedin': forms.URLInput(attrs={'class': 'form-control'}),
+            'twitter': forms.URLInput(attrs={'class': 'form-control'}),
+            'github': forms.URLInput(attrs={'class': 'form-control'}),
+            'display_order': forms.NumberInput(attrs={'class': 'form-control'}),
         }
