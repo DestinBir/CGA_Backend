@@ -109,6 +109,11 @@
                 <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider">{% trans "Configuration" %}</span>
             </div>
             
+            <a href="{% url 'dashboard:user_list' %}" class="flex items-center space-x-3 px-4 py-2.5 rounded-lg hover:bg-gray-700 transition-colors">
+                <span class="w-5 text-center"><i class="fas fa-users-cog text-sm"></i></span>
+                <span class="text-sm">{% trans "Utilisateurs" %}</span>
+            </a>
+            
             <a href="{% url 'dashboard:profile' %}" class="flex items-center space-x-3 px-4 py-2.5 rounded-lg hover:bg-gray-700 transition-colors">
                 <span class="w-5 text-center"><i class="fas fa-user text-sm"></i></span>
                 <span class="text-sm">{% trans "Profil" %}</span>
