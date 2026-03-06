@@ -39,25 +39,58 @@
             <div class="prose prose-lg max-w-none text-gray-700 leading-relaxed space-y-6" data-aos="fade-up" data-aos-delay="100">
                 <p class="text-xl">
                     {% if LANGUAGE_CODE == 'fr' %}
-                        Code, Growth Alive (CGA) est une entreprise de technologie de l'information innovante basée à <strong>Bukavu, en République Démocratique du Congo</strong>. Nous sommes spécialisés dans la fourniture de produits et services numériques, la transformation digitale et le développement de solutions technologiques sur mesure.
+                        <strong>Code, Growth Alive (CGA)</strong> est une <strong>Société par Actions Simplifiée (SAS)</strong> de droit congolais, constituée et immatriculée suivant les dispositions de l'Acte Uniforme relatif au droit des sociétés commerciales et du Groupement d'Intérêt Economique (AUSCGIE).
                     {% else %}
-                        Code, Growth Alive (CGA) is an innovative information technology company based in <strong>Bukavu, Democratic Republic of Congo</strong>. We specialize in providing digital products and services, digital transformation and custom technology solutions development.
+                        <strong>Code, Growth Alive (CGA)</strong> is a <strong>Simplified Joint Stock Company (SAS)</strong> under Congolese law, incorporated and registered in accordance with the provisions of the Uniform Act relating to the law of commercial companies and Economic Interest Grouping (AUSCGIE).
                     {% endif %}
                 </p>
                 <p class="text-lg">
                     {% if LANGUAGE_CODE == 'fr' %}
-                        Depuis plus de cinq ans, nous collaborons avec des entreprises de divers secteurs à travers la région en proposant des solutions sur mesure adaptées à leurs besoins. Nous réunissons des experts qualifiés et expérimentés pour accompagner nos clients dans leur transformation numérique.
+                        Basée à <strong>Bukavu, en République Démocratique du Congo</strong>, CGA est spécialisée dans la fourniture de produits et services numériques de pointe, la transformation digitale et le développement de solutions technologiques sur mesure. Notre siège social est situé au <strong>14, Avenue Mulendema, Quartier Cahi, Commune d'Ibanda, Bukavu</strong>.
                     {% else %}
-                        For over five years, we have been collaborating with businesses from various sectors across the region by offering custom solutions tailored to their needs. We bring together qualified and experienced experts to support our clients in their digital transformation.
+                        Based in <strong>Bukavu, Democratic Republic of Congo</strong>, CGA specializes in providing cutting-edge digital products and services, digital transformation and custom technology solutions development. Our headquarters is located at <strong>14, Avenue Mulendema, Cahi District, Ibanda Commune, Bukavu</strong>.
                     {% endif %}
                 </p>
                 <p class="text-lg">
                     {% if LANGUAGE_CODE == 'fr' %}
-                        Nous croyons que la technologie est un levier puissant pour stimuler la croissance, améliorer l'efficacité et offrir des expériences client exceptionnelles. Notre priorité est de concevoir des solutions performantes, intuitives et innovantes qui maximisent l'impact de chaque entreprise dans un marché en constante évolution.
+                        Depuis notre création, nous collaborons avec des entreprises de divers secteurs à travers la région en proposant des solutions innovantes adaptées à leurs besoins. Nous réunissons des experts qualifiés et expérimentés pour accompagner nos clients dans leur transformation numérique et maximiser leur impact dans un marché en constante évolution.
                     {% else %}
-                        We believe that technology is a powerful lever to stimulate growth, improve efficiency and deliver exceptional customer experiences. Our priority is to design powerful, intuitive and innovative solutions that maximize the impact of each business in an ever-changing market.
+                        Since our inception, we have been collaborating with businesses from various sectors across the region by offering innovative solutions tailored to their needs. We bring together qualified and experienced experts to support our clients in their digital transformation and maximize their impact in an ever-changing market.
                     {% endif %}
                 </p>
+                <p class="text-lg">
+                    {% if LANGUAGE_CODE == 'fr' %}
+                        Nous croyons que la technologie est un levier puissant pour stimuler la croissance, améliorer l'efficacité et offrir des expériences exceptionnelles. Notre priorité est de concevoir des solutions performantes, intuitives et innovantes qui maximisent l'impact de chaque entreprise.
+                    {% else %}
+                        We believe that technology is a powerful lever to stimulate growth, improve efficiency and deliver exceptional experiences. Our priority is to design powerful, intuitive and innovative solutions that maximize the impact of each business.
+                    {% endif %}
+                </p>
+                
+                <!-- Company Structure -->
+                <div class="bg-gradient-to-br from-cga-gold to-yellow-600 text-white p-8 rounded-2xl shadow-xl mt-8">
+                    <h3 class="text-2xl font-black mb-4 flex items-center">
+                        <i class="fas fa-building mr-3"></i>
+                        {% trans "Structure de la Société" %}
+                    </h3>
+                    <div class="grid md:grid-cols-2 gap-4 text-white">
+                        <div>
+                            <p class="font-bold text-lg">{% trans "Forme juridique" %}:</p>
+                            <p>{% trans "Société par Actions Simplifiée (SAS)" %}</p>
+                        </div>
+                        <div>
+                            <p class="font-bold text-lg">{% trans "Durée" %}:</p>
+                            <p>{% trans "99 ans à compter de son immatriculation" %}</p>
+                        </div>
+                        <div>
+                            <p class="font-bold text-lg">{% trans "Siège Social" %}:</p>
+                            <p>14, Avenue Mulendema, Q. Cahi, C. Ibanda, Bukavu, RDC</p>
+                        </div>
+                        <div>
+                            <p class="font-bold text-lg">{% trans "Exercice Social" %}:</p>
+                            <p>{% trans "Du 1er janvier au 31 décembre" %}</p>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
