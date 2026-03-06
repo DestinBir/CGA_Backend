@@ -142,8 +142,8 @@ class ChangeLanguageView(TemplateView):
         # Activer la langue
         translation.activate(language)
         
-        # Sauvegarder dans la session avec la bonne clé
-        request.session[translation.LANGUAGE_SESSION_KEY] = language
+        # Sauvegarder dans la session
+        request.session['_language'] = language
         
         # Créer la réponse de redirection
         next_url = request.META.get('HTTP_REFERER', '/')

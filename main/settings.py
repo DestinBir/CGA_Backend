@@ -58,6 +58,7 @@ TEMPLATES = [
                 'django.template.context_processors.i18n',  # i18n support
                 'django.template.context_processors.media',
                 'django.template.context_processors.static',
+                'main.context_processors.language_context',  # Custom language context
             ],
         },
     },
