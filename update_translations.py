@@ -13,6 +13,10 @@ project_root = Path(__file__).parent
 sys.path.insert(0, str(project_root))
 
 from translations_helper import TRANSLATIONS
+from additional_translations import ADDITIONAL_TRANSLATIONS
+
+# Fusionner toutes les traductions
+ALL_TRANSLATIONS = {**TRANSLATIONS, **ADDITIONAL_TRANSLATIONS}
 
 def update_po_file(po_file_path, translations_dict):
     """
