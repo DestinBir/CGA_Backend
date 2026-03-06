@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import HomePage, Testimonial, TeamMember, NewsletterSubscription, Contact, Quote, SiteSettings, Partner
+from .models import HomePage, Testimonial, TeamMember, NewsletterSubscription, Contact, Quote, SiteSettings, Partner, LegalPage
 
 @admin.register(HomePage)
 class HomePageAdmin(admin.ModelAdmin):
@@ -129,3 +129,34 @@ class PartnerAdmin(admin.ModelAdmin):
     list_filter = ['is_featured', 'created_at']
     search_fields = ['name', 'description_fr', 'description_en']
     list_editable = ['order', 'is_featured']
+
+
+@admin.register(LegalPage)
+class LegalPageAdmin(admin.ModelAdmin):
+    list_display = ['title_fr', 'page_type', 'slug', 'is_active', 'updated_at', 'updated_by']
+    list_filter = ['page_type', 'is_active', 'created_at']
+    search_fields = ['title_fr', 'title_en', 'content_fr', 'content_en', 'company_name']
+    prepopulated_fields = {'slug': ('title_fr',)}
+    readonly_fields = ['created_at', 'updated_at']
+    
+    fieldsets = (
+        ('Informations générales', {
+            'fields': ('title_fr', 'title_en', 'slug', 'page_type', 'is_active')
+        }),
+        ('Contenu', {
+            'fields': ('content_fr', 'content_en'),
+            'description': 'Le contenu supporte le HTML'
+        }),
+        ('Informations société (optionnel)', {
+            'fields': ('company_name', 'company_form', 'registration_number', 'headquarters_address', 'share_capital', 'legal_representative'),
+            'classes': ('collapse',)
+        }),
+        ('Meta', {
+            'fields': ('created_at', 'updated_at', 'updated_by'),
+            'classes': ('collapse',)
+        }),
+    )
+    
+    def save_model(self, request, obj, form, change):
+        obj.updated_by = request.user
+        super().save_model(request, obj, form, change)

@@ -255,3 +255,47 @@ class Partner(models.Model):
     
     def __str__(self):
         return self.name
+
+
+class LegalPage(models.Model):
+    """
+    Pages légales et statutaires (Mentions légales, CGU, Politique de confidentialité, Statuts, etc.)
+    """
+    PAGE_TYPE_CHOICES = [
+        ('legal', 'Mentions légales'),
+        ('terms', 'Conditions générales d\'utilisation'),
+        ('privacy', 'Politique de confidentialité'),
+        ('statuts', 'Statuts de la société'),
+        ('other', 'Autre'),
+    ]
+    
+    title_fr = models.CharField(max_length=300, verbose_name='Titre (FR)')
+    title_en = models.CharField(max_length=300, verbose_name='Titre (EN)')
+    slug = models.SlugField(unique=True, verbose_name='Slug URL')
+    page_type = models.CharField(max_length=20, choices=PAGE_TYPE_CHOICES, default='other', verbose_name='Type de page')
+    
+    # Contenu principal
+    content_fr = models.TextField(verbose_name='Contenu (FR)', help_text='Supporte le HTML')
+    content_en = models.TextField(verbose_name='Contenu (EN)', help_text='Supporte le HTML')
+    
+    # Informations société (pour page mentions légales)
+    company_name = models.CharField(max_length=300, blank=True, verbose_name='Raison sociale')
+    company_form = models.CharField(max_length=100, blank=True, verbose_name='Forme juridique')
+    registration_number = models.CharField(max_length=200, blank=True, verbose_name='Numéro d\'enregistrement')
+    headquarters_address = models.TextField(blank=True, verbose_name='Siège social')
+    share_capital = models.CharField(max_length=200, blank=True, verbose_name='Capital social')
+    legal_representative = models.CharField(max_length=200, blank=True, verbose_name='Représentant légal')
+    
+    # Meta
+    is_active = models.BooleanField(default=True, verbose_name='Active')
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='Créé le')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='Mis à jour le')
+    updated_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, verbose_name='Modifié par')
+    
+    class Meta:
+        ordering = ['page_type', 'title_fr']
+        verbose_name = 'Page légale'
+        verbose_name_plural = 'Pages légales'
+    
+    def __str__(self):
+        return f"{self.get_page_type_display()} - {self.title_fr}"
