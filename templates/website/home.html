@@ -83,11 +83,18 @@
             <h2 class="text-4xl lg:text-5xl font-black mb-6">
                 {% trans "Bienvenue chez" %} <span class="gradient-text">CGA</span>
             </h2>
-            <p class="text-xl text-gray-600 leading-relaxed">
+            <p class="text-xl text-gray-600 leading-relaxed mb-4">
                 {% if LANGUAGE_CODE == 'fr' %}
-                    Code, Growth Alive est une entreprise technologique innovante basée à Bukavu, spécialisée dans la fourniture de produits et services numériques de pointe. Nous réunissons des experts qualifiés pour accompagner nos clients dans leur transformation numérique.
+                    <strong>Code, Growth Alive (CGA)</strong> est une <strong>Société par Actions Simplifiée (SAS)</strong> basée à Bukavu, spécialisée dans la fourniture de produits et services numériques de pointe. Nous réunissons des experts qualifiés pour accompagner nos clients dans leur transformation numérique.
                 {% else %}
-                    Code, Growth Alive is an innovative technology company based in Bukavu, specialized in providing cutting-edge digital products and services. We bring together qualified experts to support our clients in their digital transformation.
+                    <strong>Code, Growth Alive (CGA)</strong> is a <strong>Simplified Joint Stock Company (SAS)</strong> based in Bukavu, specialized in providing cutting-edge digital products and services. We bring together qualified experts to support our clients in their digital transformation.
+                {% endif %}
+            </p>
+            <p class="text-lg text-gray-600">
+                {% if LANGUAGE_CODE == 'fr' %}
+                    Notre priorité est de concevoir des solutions performantes, intuitives et innovantes qui maximisent l'impact de chaque entreprise en RDC et en Afrique.
+                {% else %}
+                    Our priority is to design powerful, intuitive and innovative solutions that maximize the impact of each business in DRC and Africa.
                 {% endif %}
             </p>
         </div>
