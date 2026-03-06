@@ -5,6 +5,8 @@ from django.utils.translation import gettext_lazy as _, activate
 from django.urls import reverse_lazy
 from django.core.mail import send_mail
 from django.conf import settings
+from django.conf import settings as django_settings
+from django.utils import translation
 from services.models import Service
 from projects.models import Project
 from website.models import HomePage, Testimonial, TeamMember, Contact, Quote, SiteSettings, Partner, LegalPage
@@ -131,12 +133,35 @@ class NewsletterSubscribeView(FormView):
 class ChangeLanguageView(TemplateView):
     def get(self, request, *args, **kwargs):
         language = kwargs.get('language', 'fr')
-        if language in ['fr', 'en']:
-            activate(language)
-            request.session['django_language'] = language
         
-        # Rediriger vers la page précédente
-        return redirect(request.META.get('HTTP_REFERER', '/'))
+        # Vérifier que la langue est supportée
+        supported_languages = [lang[0] for lang in django_settings.LANGUAGES]
+        if language not in supported_languages:
+            language = django_settings.LANGUAGE_CODE
+        
+        # Activer la langue
+        translation.activate(language)
+        
+        # Sauvegarder dans la session avec la bonne clé
+        request.session[translation.LANGUAGE_SESSION_KEY] = language
+        
+        # Créer la réponse de redirection
+        next_url = request.META.get('HTTP_REFERER', '/')
+        response = redirect(next_url)
+        
+        # Définir le cookie de langue
+        response.set_cookie(
+            django_settings.LANGUAGE_COOKIE_NAME,
+            language,
+            max_age=django_settings.LANGUAGE_COOKIE_AGE,
+            path=django_settings.LANGUAGE_COOKIE_PATH,
+            domain=django_settings.LANGUAGE_COOKIE_DOMAIN,
+            secure=django_settings.LANGUAGE_COOKIE_SECURE,
+            httponly=django_settings.LANGUAGE_COOKIE_HTTPONLY,
+            samesite=django_settings.LANGUAGE_COOKIE_SAMESITE,
+        )
+        
+        return response
 
 
 class LegalPageView(DetailView):
