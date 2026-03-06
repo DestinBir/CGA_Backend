@@ -79,13 +79,13 @@
                         </a>
                     </li>
                     <li>
-                        <a href="#" class="text-gray-400 hover:text-cga-gold transition-colors duration-300">
-                            {% trans "Carrières" %}
+                        <a href="{% url 'website:quote' %}" class="text-gray-400 hover:text-cga-gold transition-colors duration-300">
+                            {% trans "Demander un Devis" %}
                         </a>
                     </li>
                     <li>
                         <a href="#" class="text-gray-400 hover:text-cga-gold transition-colors duration-300">
-                            {% trans "Blog" %}
+                            {% trans "Carrières" %}
                         </a>
                     </li>
                 </ul>
@@ -97,7 +97,7 @@
                 <ul class="space-y-4">
                     <li class="flex items-start space-x-3">
                         <i class="fas fa-map-marker-alt text-cga-gold mt-1"></i>
-                        <span class="text-gray-400">Bukavu, RD Congo<br>Avenue XXX</span>
+                        <span class="text-gray-400">14, Avenue Mulendema<br>Q. Cahi, C. Ibanda<br>Bukavu, RD Congo</span>
                     </li>
                     <li class="flex items-center space-x-3">
                         <i class="fas fa-envelope text-cga-gold"></i>
@@ -122,9 +122,28 @@
         <!-- Bottom Bar -->
         <div class="border-t border-gray-800 mt-12 pt-8">
             <div class="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
-                <p class="text-gray-400 text-sm">
-                    &copy; {{ current_year|default:"2026" }} Code, Growth Alive. {% trans "Tous droits réservés." %}
-                </p>
+                <div class="text-center md:text-left">
+                    <p class="text-gray-400 text-sm mb-2">
+                        &copy; {{ current_year|default:"2026" }} Code, Growth Alive (CGA) - SAS. {% trans "Tous droits réservés." %}
+                    </p>
+                    <div class="flex flex-wrap justify-center md:justify-start gap-4 text-xs">
+                        <a href="{% url 'website:legal_page' slug='mentions-legales' %}" class="text-gray-500 hover:text-cga-gold transition-colors">
+                            {% trans "Mentions légales" %}
+                        </a>
+                        <span class="text-gray-700">|</span>
+                        <a href="{% url 'website:legal_page' slug='politique-confidentialite' %}" class="text-gray-500 hover:text-cga-gold transition-colors">
+                            {% trans "Politique de confidentialité" %}
+                        </a>
+                        <span class="text-gray-700">|</span>
+                        <a href="{% url 'website:legal_page' slug='conditions-utilisation' %}" class="text-gray-500 hover:text-cga-gold transition-colors">
+                            {% trans "Conditions d'utilisation" %}
+                        </a>
+                        <span class="text-gray-700">|</span>
+                        <a href="{% url 'website:legal_page' slug='statuts' %}" class="text-gray-500 hover:text-cga-gold transition-colors">
+                            {% trans "Statuts" %}
+                        </a>
+                    </div>
+                </div>
                 <p class="text-gray-400 text-sm">
                     {% trans "Développé avec" %} <span class="text-cga-gold">❤</span> {% trans "à Bukavu, RDC" %}
                 </p>
