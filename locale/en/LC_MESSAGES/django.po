@@ -3008,23 +3008,23 @@ msgstr ""
 
 #: templates/website/about.html:227
 msgid "Nos Domaines d'"
-msgstr ""
+msgstr "Our Areas of"
 
 #: templates/website/about.html:227
 msgid "Expertise"
-msgstr ""
+msgstr "Expertise"
 
 #: templates/website/about.html:230
 msgid "Une approche 360° pour répondre à tous vos besoins numériques"
-msgstr ""
+msgstr "A 360° approach to meet all your digital needs"
 
 #: templates/website/about.html:241
 msgid "Pôle CODEGA"
-msgstr ""
+msgstr "CODEGA Division"
 
 #: templates/website/about.html:242
 msgid "Développement & Ingénierie"
-msgstr ""
+msgstr "Development & Engineering"
 
 #: templates/website/about.html:244
 msgid ""
@@ -3045,23 +3045,23 @@ msgstr ""
 
 #: templates/website/about.html:257
 msgid "Partenariat Technologique : Sous-traitance pour projets d'envergure"
-msgstr ""
+msgstr "Technology Partnership: Subcontracting for major projects"
 
 #: templates/website/about.html:265
 msgid "Image : Équipe en développement"
-msgstr ""
+msgstr "Image: Development team"
 
 #: templates/website/about.html:277
 msgid "Image : Créations graphiques"
-msgstr ""
+msgstr "Image: Graphic creations"
 
 #: templates/website/about.html:285
 msgid "Pôle CGA DESIGN"
-msgstr ""
+msgstr "CGA DESIGN Division"
 
 #: templates/website/about.html:286
 msgid "Création Graphique"
-msgstr ""
+msgstr "Graphic Design"
 
 #: templates/website/about.html:288
 msgid ""
@@ -3071,55 +3071,55 @@ msgstr ""
 
 #: templates/website/about.html:293
 msgid "Conception d'identités visuelles (Logos, Chartes graphiques)"
-msgstr ""
+msgstr "Visual identity design (Logos, Graphic charters)"
 
 #: templates/website/about.html:297
 msgid "Production de contenus multimédias (Vidéo, Audio)"
-msgstr ""
+msgstr "Multimedia content production (Video, Audio)"
 
 #: templates/website/about.html:301
 msgid "Design UI/UX pour applications web et mobile"
-msgstr ""
+msgstr "UI/UX design for web and mobile applications"
 
 #: templates/website/about.html:313
 msgid "Pôle ÉDUCATION"
-msgstr ""
+msgstr "EDUCATION Division"
 
 #: templates/website/about.html:314
 msgid "Formation & Développement des Compétences"
-msgstr ""
+msgstr "Training & Skills Development"
 
 #: templates/website/about.html:316
 msgid "Nous formons vos équipes ou les particuliers aux compétences du futur."
-msgstr ""
+msgstr "We train your teams or individuals in the skills of the future."
 
 #: templates/website/about.html:321
 msgid "Cours de programmation (Web, Python, Algorithmes)"
-msgstr ""
+msgstr "Programming courses (Web, Python, Algorithms)"
 
 #: templates/website/about.html:325
 msgid "Formation en Data Science et Machine Learning"
-msgstr ""
+msgstr "Data Science and Machine Learning training"
 
 #: templates/website/about.html:329
 msgid "Maîtrise des logiciels de bureau et outils professionnels"
-msgstr ""
+msgstr "Mastery of office software and professional tools"
 
 #: templates/website/about.html:337
 msgid "Image : Formation en cours"
-msgstr ""
+msgstr "Image: Training in progress"
 
 #: templates/website/about.html:349
 msgid "Image : Infrastructure réseau"
-msgstr ""
+msgstr "Image: Network infrastructure"
 
 #: templates/website/about.html:357
 msgid "Pôle CGA NETWORK"
-msgstr ""
+msgstr "CGA NETWORK Division"
 
 #: templates/website/about.html:358
 msgid "Infrastructure & Connectivité"
-msgstr ""
+msgstr "Infrastructure & Connectivity"
 
 #: templates/website/about.html:360
 msgid ""
@@ -3128,19 +3128,19 @@ msgstr ""
 
 #: templates/website/about.html:365
 msgid "Installation de connexions Internet stables"
-msgstr ""
+msgstr "Installation of stable Internet connections"
 
 #: templates/website/about.html:369
 msgid "Déploiement de réseaux locaux (LAN/WLAN)"
-msgstr ""
+msgstr "Deployment of local networks (LAN/WLAN)"
 
 #: templates/website/about.html:373
 msgid "Installation de systèmes de vidéosurveillance (CCTV)"
-msgstr ""
+msgstr "Installation of video surveillance systems (CCTV)"
 
 #: templates/website/about.html:377
 msgid "Maintenance de vos infrastructures IT"
-msgstr ""
+msgstr "Maintenance of your IT infrastructure"
 
 #: templates/website/about.html:398 templates/website/services.html:17
 msgid "Nos"
@@ -3212,7 +3212,7 @@ msgstr ""
 
 #: templates/website/about.html:597
 msgid "Engagement Total"
-msgstr ""
+msgstr "Total Commitment"
 
 #: templates/website/about.html:600
 msgid ""
@@ -3223,19 +3223,19 @@ msgstr ""
 
 #: templates/website/about.html:605
 msgid "Suivi régulier et rapports transparents"
-msgstr ""
+msgstr "Regular monitoring and transparent reports"
 
 #: templates/website/about.html:609
 msgid "Support technique réactif"
-msgstr ""
+msgstr "Responsive technical support"
 
 #: templates/website/about.html:613
 msgid "Formation de vos équipes incluse"
-msgstr ""
+msgstr "Training of your teams included"
 
 #: templates/website/about.html:624
 msgid "Expertise Locale, Standards Internationaux"
-msgstr ""
+msgstr "Local Expertise, International Standards"
 
 #: templates/website/about.html:627
 msgid ""
@@ -3246,19 +3246,19 @@ msgstr ""
 
 #: templates/website/about.html:632
 msgid "Connaissance du contexte local (infrastructures, contraintes)"
-msgstr ""
+msgstr "Knowledge of the local context (infrastructure, constraints)"
 
 #: templates/website/about.html:636
 msgid "Technologies modernes et éprouvées"
-msgstr ""
+msgstr "Modern and proven technologies"
 
 #: templates/website/about.html:640
 msgid "Équipe jeune, agile et compétente"
-msgstr ""
+msgstr "Young, agile and competent team"
 
 #: templates/website/about.html:651
 msgid "Vision à Long Terme"
-msgstr ""
+msgstr "Long-Term Vision"
 
 #: templates/website/about.html:654
 msgid ""
@@ -3269,15 +3269,15 @@ msgstr ""
 
 #: templates/website/about.html:659
 msgid "Maintenance et évolutions incluses"
-msgstr ""
+msgstr "Maintenance and upgrades included"
 
 #: templates/website/about.html:663
 msgid "Conseils stratégiques pour votre croissance"
-msgstr ""
+msgstr "Strategic advice for your growth"
 
 #: templates/website/about.html:667
 msgid "Partenaire de votre transformation digitale"
-msgstr ""
+msgstr "Partner in your digital transformation"
 
 #: templates/website/about.html:678
 msgid ""
