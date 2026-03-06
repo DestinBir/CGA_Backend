@@ -77,11 +77,13 @@ def main():
         print("✗ Locale directory not found!")
         return
     
+    print(f"\n📚 Total translations to process: {len(ALL_TRANSLATIONS)}")
+    
     # Mettre à jour le fichier .po anglais
     en_po_file = locale_dir / 'en' / 'LC_MESSAGES' / 'django.po'
     if en_po_file.exists():
         print("\n🌍 Updating English translations...")
-        update_po_file(en_po_file, TRANSLATIONS)
+        update_po_file(en_po_file, ALL_TRANSLATIONS)
     else:
         print(f"✗ English .po file not found at {en_po_file}")
     

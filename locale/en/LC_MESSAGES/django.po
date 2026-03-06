@@ -128,7 +128,7 @@ msgstr ""
 #: templates/dashboard_base.html:44 templates/dashboard_base_tailwind.html:36
 #: templates/website/home.html:50
 msgid "Projets"
-msgstr ""
+msgstr "Projects"
 
 #: dashboard/views.py:203
 msgid "Projet créé avec succès."
@@ -245,7 +245,7 @@ msgstr ""
 #: templates/dashboard/services/list.html:5 templates/dashboard_base.html:49
 #: templates/dashboard_base_tailwind.html:41 templates/website/services.html:17
 msgid "Services"
-msgstr ""
+msgstr "Services"
 
 #: dashboard/views.py:413
 msgid "Service créé avec succès."
@@ -654,49 +654,49 @@ msgstr ""
 #: templates/components/footer.html:37 templates/website/about.html:704
 #: templates/website/home.html:38 website/views.py:61
 msgid "Nos Services"
-msgstr ""
+msgstr "Our Services"
 
 #: templates/components/footer.html:41
 msgid "Développement Web & Mobile"
-msgstr ""
+msgstr "Web & Mobile Development"
 
 #: templates/components/footer.html:51
 msgid "Infrastructure & Réseaux"
-msgstr ""
+msgstr "Infrastructure & Networks"
 
 #: templates/components/footer.html:56
 #: templates/website/service_detail.html:189
 #: templates/website/services.html:104
 msgid "Intelligence Artificielle"
-msgstr ""
+msgstr "Artificial Intelligence"
 
 #: templates/components/footer.html:61
 msgid "Design & Multimédia"
-msgstr ""
+msgstr "Design & Multimedia"
 
 #: templates/components/footer.html:69
 #: templates/dashboard/quotes/detail.html:50
 #: templates/dashboard/quotes/list.html:73
 msgid "Entreprise"
-msgstr ""
+msgstr "Company"
 
 #: templates/components/footer.html:73
 msgid "À Propos de CGA"
-msgstr ""
+msgstr "About CGA"
 
 #: templates/components/footer.html:78 templates/website/about.html:701
 #: templates/website/service_detail.html:252
 #: templates/website/services.html:224
 msgid "Contactez-nous"
-msgstr ""
+msgstr "Contact Us"
 
 #: templates/components/footer.html:83
 msgid "Demander un Devis"
-msgstr ""
+msgstr "Request a Quote"
 
 #: templates/components/footer.html:88
 msgid "Carrières"
-msgstr ""
+msgstr "Careers"
 
 #: templates/components/footer.html:96 templates/components/navbar.html:31
 #: templates/components/navbar.html:75
@@ -704,43 +704,43 @@ msgstr ""
 #: templates/dashboard/quotes/detail.html:54
 #: templates/dashboard/quotes/list.html:74 website/views.py:92
 msgid "Contact"
-msgstr ""
+msgstr "Contact"
 
 #: templates/components/footer.html:118
 msgid "Lun - Sam: 8h - 18h"
-msgstr ""
+msgstr "Mon - Sat: 8am - 6pm"
 
 #: templates/components/footer.html:129
 msgid "Tous droits réservés."
-msgstr ""
+msgstr "All rights reserved."
 
 #: templates/components/footer.html:133
 msgid "Mentions légales"
-msgstr ""
+msgstr "Legal Notice"
 
 #: templates/components/footer.html:137
 msgid "Politique de confidentialité"
-msgstr ""
+msgstr "Privacy Policy"
 
 #: templates/components/footer.html:141
 msgid "Conditions d'utilisation"
-msgstr ""
+msgstr "Terms of Use"
 
 #: templates/components/footer.html:145
 msgid "Statuts"
-msgstr ""
+msgstr "About CGA"
 
 #: templates/components/footer.html:150
 msgid "Développé avec"
-msgstr ""
+msgstr "Developed with"
 
 #: templates/components/footer.html:150
 msgid "à Bukavu, RDC"
-msgstr ""
+msgstr "in Bukavu, DRC"
 
 #: templates/components/navbar.html:19 templates/components/navbar.html:71
 msgid "Accueil"
-msgstr ""
+msgstr "Home"
 
 #: templates/components/navbar.html:25 templates/components/navbar.html:73
 msgid "IA & Data"
@@ -749,7 +749,7 @@ msgstr ""
 #: templates/components/navbar.html:28 templates/components/navbar.html:74
 #: website/views.py:42
 msgid "À Propos"
-msgstr ""
+msgstr "About"
 
 #: templates/components/navbar.html:36 templates/components/navbar.html:77
 msgid "Dashboard"
@@ -1851,7 +1851,7 @@ msgstr ""
 
 #: templates/dashboard/finance/report_list.html:56
 msgid "Télécharger"
-msgstr ""
+msgstr "Download"
 
 #: templates/dashboard/finance/report_list.html:63
 msgid "Généré le"
@@ -2956,31 +2956,31 @@ msgstr ""
 
 #: templates/website/about.html:113
 msgid "L'Évolution"
-msgstr ""
+msgstr "The Evolution"
 
 #: templates/website/about.html:132
 msgid "La Consécration"
-msgstr ""
+msgstr "The Consecration"
 
 #: templates/website/about.html:159
 msgid "Notre Mission &"
-msgstr ""
+msgstr "Our Mission &"
 
 #: templates/website/about.html:159
 msgid "Nos Valeurs"
-msgstr ""
+msgstr "Our Values"
 
 #: templates/website/about.html:169
 msgid "Notre Mission"
-msgstr ""
+msgstr "Our Mission"
 
 #: templates/website/about.html:193
 msgid "Nos Valeurs Fondamentales"
-msgstr ""
+msgstr "Our Core Values"
 
 #: templates/website/about.html:198
 msgid "Croissance (Growth)"
-msgstr ""
+msgstr "Growth"
 
 #: templates/website/about.html:199
 msgid ""
@@ -2990,15 +2990,15 @@ msgstr ""
 
 #: templates/website/about.html:205
 msgid "Innovation Pragmatique"
-msgstr ""
+msgstr "Pragmatic Innovation"
 
 #: templates/website/about.html:206
 msgid "Pas de gadget inutile, que des solutions qui marchent"
-msgstr ""
+msgstr "No useless gadgets, only solutions that work"
 
 #: templates/website/about.html:212
 msgid "Excellence & Agilité"
-msgstr ""
+msgstr "Excellence & Agility"
 
 #: templates/website/about.html:213
 msgid ""
@@ -3144,39 +3144,39 @@ msgstr "Maintenance of your IT infrastructure"
 
 #: templates/website/about.html:398 templates/website/services.html:17
 msgid "Nos"
-msgstr ""
+msgstr "Our"
 
 #: templates/website/about.html:398
 msgid "Réalisations"
-msgstr ""
+msgstr "Achievements"
 
 #: templates/website/about.html:405 templates/website/home.html:46
 msgid "Clients Satisfaits"
-msgstr ""
+msgstr "Satisfied Clients"
 
 #: templates/website/about.html:409
 msgid "Projets Réalisés"
-msgstr ""
+msgstr "Completed Projects"
 
 #: templates/website/about.html:413
 msgid "Années d'Expérience"
-msgstr ""
+msgstr "Years of Experience"
 
 #: templates/website/about.html:417
 msgid "Services Offerts"
-msgstr ""
+msgstr "Services Offered"
 
 #: templates/website/about.html:429
 msgid "L'Équipe"
-msgstr ""
+msgstr "The Team"
 
 #: templates/website/about.html:429
 msgid "Principale"
-msgstr ""
+msgstr "Core"
 
 #: templates/website/about.html:432
 msgid "Les experts qui dirigent CGA vers l'excellence"
-msgstr ""
+msgstr "The experts leading CGA to excellence"
 
 #: templates/website/about.html:501
 msgid "Équipe"
@@ -3188,27 +3188,27 @@ msgstr ""
 
 #: templates/website/about.html:540 templates/website/home.html:253
 msgid "Ils nous font"
-msgstr ""
+msgstr "They trust"
 
 #: templates/website/about.html:540 templates/website/home.html:253
 msgid "confiance"
-msgstr ""
+msgstr "us"
 
 #: templates/website/about.html:543
 msgid "Des entreprises et organisations qui témoignent de notre excellence"
-msgstr ""
+msgstr "Companies and organizations that testify to our excellence"
 
 #: templates/website/about.html:583
 msgid "Pourquoi Choisir"
-msgstr ""
+msgstr "Why Choose"
 
 #: templates/website/about.html:583
 msgid "CGA ?"
-msgstr ""
+msgstr "CGA?"
 
 #: templates/website/about.html:586
 msgid "Trois raisons qui font la différence"
-msgstr ""
+msgstr "Three reasons that make the difference"
 
 #: templates/website/about.html:597
 msgid "Engagement Total"
@@ -3292,7 +3292,7 @@ msgstr ""
 
 #: templates/website/about.html:694
 msgid "Prêt à Transformer Votre Entreprise?"
-msgstr ""
+msgstr "Ready to Transform Your Business?"
 
 #: templates/website/about.html:697
 msgid ""
@@ -3385,7 +3385,7 @@ msgstr ""
 
 #: templates/website/contact.html:20
 msgid "Disponible 24/7"
-msgstr ""
+msgstr "Available 24/7"
 
 #: templates/website/contact.html:24
 msgid "Parlons de votre"
@@ -3399,15 +3399,15 @@ msgstr ""
 
 #: templates/website/contact.html:37
 msgid "Réponse rapide"
-msgstr ""
+msgstr "Quick response"
 
 #: templates/website/contact.html:41
 msgid "Devis gratuit"
-msgstr ""
+msgstr "Free quote"
 
 #: templates/website/contact.html:45
 msgid "Consultation offerte"
-msgstr ""
+msgstr "Free consultation"
 
 #: templates/website/contact.html:71
 msgid "Envoyez-nous un message"
@@ -3641,7 +3641,7 @@ msgstr ""
 #: templates/website/services.html:123 templates/website/services.html:137
 #: templates/website/services.html:151 templates/website/services.html:227
 msgid "En savoir plus"
-msgstr ""
+msgstr "Learn more"
 
 #: templates/website/home.html:196
 msgid "Voir tous les services"
