@@ -742,6 +742,117 @@
 </section>
 {% endif %}
 
+<!-- Pourquoi Choisir CGA Section -->
+<section class="py-20 bg-gradient-to-br from-gray-50 to-white">
+    <div class="container mx-auto px-4">
+        <div class="text-center mb-16" data-aos="fade-up">
+            <h2 class="text-4xl lg:text-5xl font-black mb-6">
+                {% trans "Pourquoi Choisir" %} <span class="gradient-text">{% trans "CGA ?" %}</span>
+            </h2>
+            <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                {% trans "Trois raisons qui font la différence" %}
+            </p>
+        </div>
+
+        <div class="grid lg:grid-cols-3 gap-8">
+            <!-- Engagement et Transparence -->
+            <div class="bg-white p-8 rounded-3xl shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2" data-aos="fade-up" data-aos-delay="100">
+                <div class="bg-gradient-to-br from-cga-gold to-yellow-600 w-20 h-20 rounded-2xl flex items-center justify-center mb-6 mx-auto">
+                    <i class="fas fa-handshake text-white text-4xl"></i>
+                </div>
+                <h3 class="text-2xl font-black mb-4 text-center text-cga-dark">
+                    {% trans "Engagement Total" %}
+                </h3>
+                <p class="text-gray-700 text-center leading-relaxed mb-4">
+                    {% trans "Nous ne livrons pas simplement un projet — nous livrons une solution qui fait grandir votre business. Chaque ligne de code, chaque design est pensé pour générer des résultats mesurables." %}
+                </p>
+                <ul class="space-y-2 text-gray-600">
+                    <li class="flex items-start gap-2">
+                        <i class="fas fa-check-circle text-cga-gold mt-1"></i>
+                        <span>{% trans "Suivi régulier et rapports transparents" %}</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <i class="fas fa-check-circle text-cga-gold mt-1"></i>
+                        <span>{% trans "Support technique réactif" %}</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <i class="fas fa-check-circle text-cga-gold mt-1"></i>
+                        <span>{% trans "Formation de vos équipes incluse" %}</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Expertise Locale + Standards Globaux -->
+            <div class="bg-white p-8 rounded-3xl shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2" data-aos="fade-up" data-aos-delay="200">
+                <div class="bg-gradient-to-br from-blue-500 to-cyan-600 w-20 h-20 rounded-2xl flex items-center justify-center mb-6 mx-auto">
+                    <i class="fas fa-globe-africa text-white text-4xl"></i>
+                </div>
+                <h3 class="text-2xl font-black mb-4 text-center text-cga-dark">
+                    {% trans "Expertise Locale, Standards Internationaux" %}
+                </h3>
+                <p class="text-gray-700 text-center leading-relaxed mb-4">
+                    {% trans "Basés à Bukavu, nous comprenons les réalités du terrain congolais tout en appliquant les meilleures pratiques internationales. Cette double expertise nous permet de créer des solutions adaptées, performantes et évolutives." %}
+                </p>
+                <ul class="space-y-2 text-gray-600">
+                    <li class="flex items-start gap-2">
+                        <i class="fas fa-check-circle text-blue-600 mt-1"></i>
+                        <span>{% trans "Connaissance du contexte local (infrastructures, contraintes)" %}</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <i class="fas fa-check-circle text-blue-600 mt-1"></i>
+                        <span>{% trans "Technologies modernes et éprouvées" %}</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <i class="fas fa-check-circle text-blue-600 mt-1"></i>
+                        <span>{% trans "Équipe jeune, agile et compétente" %}</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Vision à Long Terme -->
+            <div class="bg-white p-8 rounded-3xl shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2" data-aos="fade-up" data-aos-delay="300">
+                <div class="bg-gradient-to-br from-green-500 to-emerald-600 w-20 h-20 rounded-2xl flex items-center justify-center mb-6 mx-auto">
+                    <i class="fas fa-rocket text-white text-4xl"></i>
+                </div>
+                <h3 class="text-2xl font-black mb-4 text-center text-cga-dark">
+                    {% trans "Vision à Long Terme" %}
+                </h3>
+                <p class="text-gray-700 text-center leading-relaxed mb-4">
+                    {% trans "Nous ne sommes pas qu'un prestataire, nous sommes votre partenaire de croissance. Notre objectif : bâtir une relation durable, vous accompagner au-delà de la livraison, et grandir ensemble." %}
+                </p>
+                <ul class="space-y-2 text-gray-600">
+                    <li class="flex items-start gap-2">
+                        <i class="fas fa-check-circle text-green-600 mt-1"></i>
+                        <span>{% trans "Maintenance et évolutions incluses" %}</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <i class="fas fa-check-circle text-green-600 mt-1"></i>
+                        <span>{% trans "Conseils stratégiques pour votre croissance" %}</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <i class="fas fa-check-circle text-green-600 mt-1"></i>
+                        <span>{% trans "Partenaire de votre transformation digitale" %}</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Citation/Message final -->
+        <div class="mt-16 text-center" data-aos="fade-up" data-aos-delay="400">
+            <div class="bg-gradient-to-r from-cga-gold via-cga-dark to-cga-gold p-1 rounded-3xl inline-block">
+                <div class="bg-white px-12 py-8 rounded-3xl">
+                    <p class="text-2xl font-bold text-cga-dark italic mb-4">
+                        {% trans "« Code, Growth, Alive — Ce n'est pas qu'un slogan, c'est notre promesse »" %}
+                    </p>
+                    <p class="text-gray-600 font-semibold">
+                        {% trans "Nous codons pour vous faire grandir, et vos résultats font vivre notre entreprise." %}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
 <!-- CTA Section -->
 <section class="py-20 bg-white">
     <div class="container mx-auto px-4">

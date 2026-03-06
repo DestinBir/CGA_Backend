@@ -115,10 +115,9 @@ def create_core_team_members(apps, schema_editor):
     for member_data in core_team_members:
         # Only create if doesn't already exist
         if not User.objects.filter(username=member_data['username']).exists():
+            # Add hashed password to the data
+            member_data['password'] = default_password
             user = User.objects.create(**member_data)
-            # Set a default password (should be changed on first login)
-            user.set_password('CGA2024!ChangeMe')
-            user.save()
             print(f"✓ Created Core Team member: {member_data['first_name']} {member_data['last_name']}")
         else:
             print(f"✗ Skipped (already exists): {member_data['first_name']} {member_data['last_name']}")
