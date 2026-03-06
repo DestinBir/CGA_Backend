@@ -8,7 +8,7 @@ SECRET_KEY = 'R-YefRuTG7foasBQOPrC93WAdFXTk5ZayrD5U2_-seo64NgxJIbvY2QKh-C4EJr3uz
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['*']
+ALLOWED_HOSTS = ['codegrowthalive.com', 'www.codegrowthalive.com', 'localhost', '127.0.0.1', '*']
 
 # Application definition
 
