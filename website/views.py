@@ -1,4 +1,4 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.views.generic import TemplateView, DetailView, FormView
 from django.contrib import messages
 from django.utils.translation import gettext_lazy as _, activate
@@ -7,7 +7,7 @@ from django.core.mail import send_mail
 from django.conf import settings
 from services.models import Service
 from projects.models import Project
-from website.models import HomePage, Testimonial, TeamMember, Contact, Quote, SiteSettings, Partner
+from website.models import HomePage, Testimonial, TeamMember, Contact, Quote, SiteSettings, Partner, LegalPage
 from accounts.models import User
 from .forms import ContactForm, NewsletterForm, QuoteForm
 
@@ -137,3 +137,27 @@ class ChangeLanguageView(TemplateView):
         
         # Rediriger vers la page précédente
         return redirect(request.META.get('HTTP_REFERER', '/'))
+
+
+class LegalPageView(DetailView):
+    """
+    Vue pour afficher les pages légales (Mentions légales, CGU, Politique de confidentialité, Statuts, etc.)
+    """
+    model = LegalPage
+    template_name = 'website/legal.html'
+    context_object_name = 'page'
+    slug_field = 'slug'
+    slug_url_kwarg = 'slug'
+    
+    def get_queryset(self):
+        return LegalPage.objects.filter(is_active=True)
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        page = self.get_object()
+        if self.request.LANGUAGE_CODE == 'fr':
+            context['page_title'] = page.title_fr
+        else:
+            context['page_title'] = page.title_en
+        return context
+
