@@ -1,5 +1,6 @@
 from django.urls import path
 from . import views
+from .language_views import SetLanguageView
 
 app_name = 'website'
 
@@ -13,4 +14,7 @@ urlpatterns = [
     path('quote/', views.QuoteView.as_view(), name='quote'),
     path('newsletter/subscribe/', views.NewsletterSubscribeView.as_view(), name='newsletter_subscribe'),
     path('legal/<slug:slug>/', views.LegalPageView.as_view(), name='legal_page'),
+    
+    # Language API
+    path('api/set-language/', SetLanguageView.as_view(), name='set_language'),
 ]

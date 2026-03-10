@@ -80,53 +80,67 @@ function setLanguage(lang) {
 
 // Switch language function
 function switchLanguage(lang) {
-    setLanguage(lang);
+    // Send request to set language cookie
+    fetch('/api/set-language/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ language: lang })
+    })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                setLanguage(lang);
 
-    // Update the language display
-    const currentLangEl = document.getElementById('currentLang');
-    if (currentLangEl) {
-        currentLangEl.textContent = lang.toUpperCase();
-    }
+                // Update the language display
+                const currentLangEl = document.getElementById('currentLang');
+                if (currentLangEl) {
+                    currentLangEl.textContent = lang.toUpperCase();
+                }
 
-    // Update LANGUAGE_CODE for templates
-    document.body.setAttribute('data-language', lang);
+                // Update LANGUAGE_CODE for templates
+                document.body.setAttribute('data-language', lang);
 
-    // Show success message
-    const message = lang === 'fr' ? 'Langue changée en Français' : 'Language changed to English';
-    showNotification(message);
+                // Show success message
+                const message = lang === 'fr' ? 'Langue changée en Français' : 'Language changed to English';
+                showNotification(message);
 
-    // Reload page to apply language changes
-    setTimeout(() => {
-        location.reload();
-    }, 500);
-}
+                // Reload page to apply language changes
+                setTimeout(() => {
+                    location.reload();
+                }, 500);
+            }
+        })
+        .catch(error => {
+            console.error('Error switching language:', error);
+        });
+    // Initialize language on page load
+    document.addEventListener('DOMContentLoaded', function () {
+        const currentLang = getCurrentLanguage();
+        const currentLangEl = document.getElementById('currentLang');
 
-// Initialize language on page load
-document.addEventListener('DOMContentLoaded', function () {
-    const currentLang = getCurrentLanguage();
-    const currentLangEl = document.getElementById('currentLang');
+        if (currentLangEl) {
+            currentLangEl.textContent = currentLang.toUpperCase();
+        }
 
-    if (currentLangEl) {
-        currentLangEl.textContent = currentLang.toUpperCase();
-    }
+        document.body.setAttribute('data-language', currentLang);
+    });
 
-    document.body.setAttribute('data-language', currentLang);
-});
+    // Show notification helper
+    function showNotification(message) {
+        // Create notification element
+        const notification = document.createElement('div');
+        notification.className = 'fixed top-24 right-4 bg-cga-gold text-white px-6 py-3 rounded-lg shadow-lg z-50 transform transition-all duration-300';
+        notification.textContent = message;
 
-// Show notification helper
-function showNotification(message) {
-    // Create notification element
-    const notification = document.createElement('div');
-    notification.className = 'fixed top-24 right-4 bg-cga-gold text-white px-6 py-3 rounded-lg shadow-lg z-50 transform transition-all duration-300';
-    notification.textContent = message;
+        document.body.appendChild(notification);
 
-    document.body.appendChild(notification);
-
-    // Fade out and remove
-    setTimeout(() => {
-        notification.style.opacity = '0';
+        // Fade out and remove
         setTimeout(() => {
-            notification.remove();
-        }, 300);
-    }, 2500);
-}
+            notification.style.opacity = '0';
+            setTimeout(() => {
+                notification.remove();
+            }, 300);
+        }, 2500);
+    }

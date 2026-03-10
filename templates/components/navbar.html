@@ -77,6 +77,18 @@
                 {% else %}
                     <a href="{% url 'accounts:login' %}" class="bg-cga-gold text-white px-4 py-2 rounded-lg text-center">Connexion</a>
                 {% endif %}
+                
+                <!-- Mobile Language Switcher -->
+                <div class="flex items-center justify-center space-x-2 pt-4 border-t border-gray-700">
+                    <button onclick="switchLanguage('fr')" class="flex items-center space-x-1 px-4 py-2 rounded-lg bg-gray-700 hover:bg-cga-gold transition-colors">
+                        <span>🇫🇷</span>
+                        <span class="text-sm">FR</span>
+                    </button>
+                    <button onclick="switchLanguage('en')" class="flex items-center space-x-1 px-4 py-2 rounded-lg bg-gray-700 hover:bg-cga-gold transition-colors">
+                        <span>🇬🇧</span>
+                        <span class="text-sm">EN</span>
+                    </button>
+                </div>
             </div>
         </div>
     </div>
