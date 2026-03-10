@@ -69,6 +69,53 @@
                 </div>
             </div>
             
+            {% if user.linkedin or user.instagram or user.facebook or user.twitter or user.github %}
+            <!-- Social Media Section -->
+            <div class="mt-8 p-6 bg-gray-50 rounded-lg">
+                <h4 class="text-lg font-bold text-gray-900 mb-4">
+                    <i class="fas fa-share-alt text-cga-gold mr-2"></i>
+                    Réseaux sociaux
+                </h4>
+                <div class="flex flex-wrap gap-3">
+                    {% if user.linkedin %}
+                    <a href="{{ user.linkedin }}" target="_blank" rel="noopener noreferrer" 
+                       class="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                        <i class="fab fa-linkedin"></i>
+                        <span class="text-sm font-medium">LinkedIn</span>
+                    </a>
+                    {% endif %}
+                    {% if user.instagram %}
+                    <a href="{{ user.instagram }}" target="_blank" rel="noopener noreferrer" 
+                       class="flex items-center gap-2 px-4 py-2 bg-pink-500 text-white rounded-lg hover:bg-pink-600 transition-colors">
+                        <i class="fab fa-instagram"></i>
+                        <span class="text-sm font-medium">Instagram</span>
+                    </a>
+                    {% endif %}
+                    {% if user.facebook %}
+                    <a href="{{ user.facebook }}" target="_blank" rel="noopener noreferrer" 
+                       class="flex items-center gap-2 px-4 py-2 bg-blue-700 text-white rounded-lg hover:bg-blue-800 transition-colors">
+                        <i class="fab fa-facebook-f"></i>
+                        <span class="text-sm font-medium">Facebook</span>
+                    </a>
+                    {% endif %}
+                    {% if user.twitter %}
+                    <a href="{{ user.twitter }}" target="_blank" rel="noopener noreferrer" 
+                       class="flex items-center gap-2 px-4 py-2 bg-sky-500 text-white rounded-lg hover:bg-sky-600 transition-colors">
+                        <i class="fab fa-twitter"></i>
+                        <span class="text-sm font-medium">Twitter</span>
+                    </a>
+                    {% endif %}
+                    {% if user.github %}
+                    <a href="{{ user.github }}" target="_blank" rel="noopener noreferrer" 
+                       class="flex items-center gap-2 px-4 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-900 transition-colors">
+                        <i class="fab fa-github"></i>
+                        <span class="text-sm font-medium">GitHub</span>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+            
             {% if user.is_staff %}
             <div class="mt-8 p-4 bg-blue-50 border-l-4 border-blue-500 rounded-lg">
                 <div class="flex items-center">
@@ -91,7 +138,7 @@
         </h3>
         
         <div class="space-y-4">
-            <a href="{% url 'password_change' %}" 
+            <a href="{% url 'accounts:password_change' %}" 
                class="flex items-center justify-between p-4 border-2 border-gray-200 rounded-lg hover:border-cga-gold transition-colors">
                 <div class="flex items-center">
                     <i class="fas fa-key text-cga-gold text-xl mr-4"></i>
