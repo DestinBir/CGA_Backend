@@ -27,6 +27,8 @@ class User(AbstractUser):
     linkedin = models.URLField(blank=True, verbose_name='LinkedIn')
     twitter = models.URLField(blank=True, verbose_name='Twitter')
     github = models.URLField(blank=True, verbose_name='GitHub')
+    instagram = models.URLField(blank=True, verbose_name='Instagram')
+    facebook = models.URLField(blank=True, verbose_name='Facebook')
     display_order = models.IntegerField(default=0, verbose_name='Ordre d\'affichage')
     
     date_joined = models.DateTimeField(auto_now_add=True)
