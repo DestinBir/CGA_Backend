@@ -43,8 +43,8 @@ class Project(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     
     class Meta:
-        verbose_name = _('Projet')
-        verbose_name_plural = _('Projets')
+        verbose_name = 'Projet'
+        verbose_name_plural = 'Projets'
         ordering = ['-created_at']
     
     def __str__(self):

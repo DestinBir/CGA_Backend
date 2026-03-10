@@ -38,8 +38,8 @@ class Client(models.Model):
     created_by = models.ForeignKey('accounts.User', on_delete=models.SET_NULL, null=True, related_name='created_clients')
     
     class Meta:
-        verbose_name = _('Client')
-        verbose_name_plural = _('Clients')
+        verbose_name = 'Client'
+        verbose_name_plural = 'Clients'
         ordering = ['-created_at']
     
     def __str__(self):
