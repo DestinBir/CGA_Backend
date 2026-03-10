@@ -421,7 +421,7 @@
                 <div class="bg-white rounded-2xl shadow-xl overflow-hidden hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2">
                     <div class="relative overflow-hidden">
                         {% if member.avatar %}
-                        <img src="{{ member.avatar.url }}" alt="{{ member.get_full_name }}" class="w-full h-80 object-cover transform group-hover:scale-110 transition-transform duration-500">
+                        <img src="{{ member.avatar.url }}" alt="{{ member.get_full_name }}" class="w-full h-80 object-cover object-top transform group-hover:scale-110 transition-transform duration-500">
                         {% else %}
                         <div class="w-full h-80 bg-gradient-to-br from-cga-dark to-gray-700 flex items-center justify-center">
                             <i class="fas fa-user text-white text-7xl"></i>
@@ -492,7 +492,7 @@
             <div class="group" data-aos="fade-up" data-aos-delay="{{ forloop.counter|add:'00' }}">
                 <div class="relative overflow-hidden rounded-2xl shadow-xl">
                     {% if member.photo %}
-                    <img src="{{ member.photo.url }}" alt="{{ member.name }}" class="w-full h-80 object-cover transform group-hover:scale-110 transition-transform duration-500">
+                    <img src="{{ member.photo.url }}" alt="{{ member.name }}" class="w-full h-80 object-cover object-top transform group-hover:scale-110 transition-transform duration-500">
                     {% else %}
                     <div class="w-full h-80 bg-gradient-to-br from-cga-dark to-cga-gray flex items-center justify-center">
                         <i class="fas fa-user text-white text-6xl"></i>
