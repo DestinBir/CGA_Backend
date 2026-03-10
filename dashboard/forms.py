@@ -161,8 +161,8 @@ class UserUpdateForm(forms.ModelForm):
         model = User
         fields = ['username', 'email', 'first_name', 'last_name', 'role', 'phone', 
                   'avatar', 'is_active', 'is_staff', 'is_core_team', 'position_fr', 
-                  'position_en', 'bio_fr', 'bio_en', 'linkedin', 'twitter', 'github', 
-                  'display_order']
+                  'position_en', 'bio_fr', 'bio_en', 'linkedin', 'instagram', 'facebook', 
+                  'twitter', 'github', 'display_order']
         widgets = {
             'username': forms.TextInput(attrs={'class': 'form-control'}),
             'email': forms.EmailInput(attrs={'class': 'form-control'}),
@@ -179,6 +179,8 @@ class UserUpdateForm(forms.ModelForm):
             'bio_fr': forms.Textarea(attrs={'class': 'form-control', 'rows': 4}),
             'bio_en': forms.Textarea(attrs={'class': 'form-control', 'rows': 4}),
             'linkedin': forms.URLInput(attrs={'class': 'form-control'}),
+            'instagram': forms.URLInput(attrs={'class': 'form-control'}),
+            'facebook': forms.URLInput(attrs={'class': 'form-control'}),
             'twitter': forms.URLInput(attrs={'class': 'form-control'}),
             'github': forms.URLInput(attrs={'class': 'form-control'}),
             'display_order': forms.NumberInput(attrs={'class': 'form-control'}),
