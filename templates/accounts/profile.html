@@ -2,8 +2,8 @@
 {% load static %}
 
 
-{% block page_title %}{% if LANGUAGE_CODE == 'fr' %}Mon Profil{% else %}Mon Profil{% endif %}{% endblock %}
-{% block page_subtitle %}{% if LANGUAGE_CODE == 'fr' %}Gérez vos informations personnelles{% else %}Gérez vos informations personnelles{% endif %}{% endblock %}
+{% block page_title %}Mon Profil{% endblock %}
+{% block page_subtitle %}Gérez vos informations personnelles{% endblock %}
 
 {% block dashboard_content %}
 <div class="max-w-4xl">
@@ -32,24 +32,24 @@
                 <a href="{% url 'accounts:profile_edit' %}" 
                    class="bg-cga-gold hover:bg-cga-gold-dark text-white font-bold px-6 py-3 rounded-lg transition-colors">
                     <i class="fas fa-edit mr-2"></i>
-                    {% if LANGUAGE_CODE == 'fr' %}Modifier{% else %}Modifier{% endif %}
+                    Modifier
                 </a>
             </div>
             
             <!-- Info Grid -->
             <div class="grid md:grid-cols-2 gap-6 mt-8">
                 <div class="border-l-4 border-cga-gold pl-4">
-                    <label class="text-sm font-semibold text-gray-500 uppercase">{% if LANGUAGE_CODE == 'fr' %}Prénom{% else %}Prénom{% endif %}</label>
+                    <label class="text-sm font-semibold text-gray-500 uppercase">Prénom</label>
                     <p class="text-lg font-semibold text-cga-dark">{{ user.first_name|default:"-" }}</p>
                 </div>
                 
                 <div class="border-l-4 border-cga-gold pl-4">
-                    <label class="text-sm font-semibold text-gray-500 uppercase">{% if LANGUAGE_CODE == 'fr' %}Nom{% else %}Nom{% endif %}</label>
+                    <label class="text-sm font-semibold text-gray-500 uppercase">Nom</label>
                     <p class="text-lg font-semibold text-cga-dark">{{ user.last_name|default:"-" }}</p>
                 </div>
                 
                 <div class="border-l-4 border-cga-gold pl-4">
-                    <label class="text-sm font-semibold text-gray-500 uppercase">{% if LANGUAGE_CODE == 'fr' %}Email{% else %}Email{% endif %}</label>
+                    <label class="text-sm font-semibold text-gray-500 uppercase">Email</label>
                     <p class="text-lg font-semibold text-cga-dark">{{ user.email }}</p>
                 </div>
                 
@@ -64,7 +64,7 @@
                 </div>
                 
                 <div class="border-l-4 border-cga-gold pl-4">
-                    <label class="text-sm font-semibold text-gray-500 uppercase">{% if LANGUAGE_CODE == 'fr' %}Dernière connexion{% else %}Dernière connexion{% endif %}</label>
+                    <label class="text-sm font-semibold text-gray-500 uppercase">Dernière connexion</label>
                     <p class="text-lg font-semibold text-cga-dark">{{ user.last_login|date:"d/m/Y H:i" }}</p>
                 </div>
             </div>
@@ -74,7 +74,7 @@
                 <div class="flex items-center">
                     <i class="fas fa-user-shield text-blue-600 text-2xl mr-3"></i>
                     <div>
-                        <p class="font-semibold text-blue-900">{% if LANGUAGE_CODE == 'fr' %}Compte Administrateur{% else %}Compte Administrateur{% endif %}</p>
+                        <p class="font-semibold text-blue-900">Compte Administrateur</p>
                         <p class="text-sm text-blue-700">Vous avez accès aux fonctionnalités d'administration</p>
                     </div>
                 </div>
@@ -87,7 +87,7 @@
     <div class="bg-white rounded-xl shadow-lg p-8 mt-8" data-aos="fade-up" data-aos-delay="100">
         <h3 class="text-2xl font-black text-cga-dark mb-6">
             <i class="fas fa-lock mr-2"></i>
-            {% if LANGUAGE_CODE == 'fr' %}Sécurité{% else %}Sécurité{% endif %}
+            Sécurité
         </h3>
         
         <div class="space-y-4">
@@ -96,8 +96,8 @@
                 <div class="flex items-center">
                     <i class="fas fa-key text-cga-gold text-xl mr-4"></i>
                     <div>
-                        <p class="font-semibold text-cga-dark">{% if LANGUAGE_CODE == 'fr' %}Changer le mot de passe{% else %}Changer le mot de passe{% endif %}</p>
-                        <p class="text-sm text-gray-600">{% if LANGUAGE_CODE == 'fr' %}Mettez à jour votre mot de passe régulièrement{% else %}Mettez à jour votre mot de passe régulièrement{% endif %}</p>
+                        <p class="font-semibold text-cga-dark">Changer le mot de passe</p>
+                        <p class="text-sm text-gray-600">Mettez à jour votre mot de passe régulièrement</p>
                     </div>
                 </div>
                 <i class="fas fa-chevron-right text-gray-400"></i>

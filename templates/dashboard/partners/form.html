@@ -7,7 +7,7 @@
 {% block dashboard_content %}
 <nav class="mb-6" aria-label="breadcrumb">
     <ol class="flex items-center space-x-2 text-sm">
-        <li><a href="{% url 'dashboard:partner_list' %}" class="text-cga-gold hover:underline">{% if LANGUAGE_CODE == 'fr' %}Partenaires{% else %}Partenaires{% endif %}</a></li>
+        <li><a href="{% url 'dashboard:partner_list' %}" class="text-cga-gold hover:underline">Partenaires</a></li>
         <li class="text-gray-400">/</li>
         <li class="text-gray-600">{{ page_title }}</li>
     </ol>
@@ -22,7 +22,7 @@
             <!-- Name -->
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-2">
-                    {% if LANGUAGE_CODE == 'fr' %}Nom du partenaire{% else %}Nom du partenaire{% endif %} <span class="text-red-500">*</span>
+                    Nom du partenaire <span class="text-red-500">*</span>
                 </label>
                 {{ form.name }}
                 {% if form.name.errors %}
@@ -33,7 +33,7 @@
             <!-- Logo -->
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-2">
-                    {% if LANGUAGE_CODE == 'fr' %}Logo{% else %}Logo{% endif %} <span class="text-red-500">*</span>
+                    Logo <span class="text-red-500">*</span>
                 </label>
                 {% if form.instance.logo %}
                     <div class="mb-3">
@@ -41,7 +41,7 @@
                     </div>
                 {% endif %}
                 {{ form.logo }}
-                <p class="text-xs text-gray-500 mt-1">{% if LANGUAGE_CODE == 'fr' %}Format recommandé: PNG avec fond transparent{% else %}Format recommandé: PNG avec fond transparent{% endif %}</p>
+                <p class="text-xs text-gray-500 mt-1">Format recommandé: PNG avec fond transparent</p>
                 {% if form.logo.errors %}
                     <p class="text-red-600 text-sm mt-1">{{ form.logo.errors.0 }}</p>
                 {% endif %}
@@ -50,7 +50,7 @@
             <!-- Website URL -->
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-2">
-                    {% if LANGUAGE_CODE == 'fr' %}Site web{% else %}Site web{% endif %}
+                    Site web
                 </label>
                 {{ form.website_url }}
                 {% if form.website_url.errors %}
@@ -61,7 +61,7 @@
             <!-- Description FR -->
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-2">
-                    {% if LANGUAGE_CODE == 'fr' %}Description (Français){% else %}Description (Français){% endif %}
+                    Description (Français)
                 </label>
                 {{ form.description_fr }}
                 {% if form.description_fr.errors %}
@@ -72,7 +72,7 @@
             <!-- Description EN -->
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-2">
-                    {% if LANGUAGE_CODE == 'fr' %}Description (English){% else %}Description (English){% endif %}
+                    Description (English)
                 </label>
                 {{ form.description_en }}
                 {% if form.description_en.errors %}
@@ -86,7 +86,7 @@
                     Ordre d'affichage
                 </label>
                 {{ form.order }}
-                <p class="text-xs text-gray-500 mt-1">{% if LANGUAGE_CODE == 'fr' %}Les nombres plus petits apparaissent en premier{% else %}Les nombres plus petits apparaissent en premier{% endif %}</p>
+                <p class="text-xs text-gray-500 mt-1">Les nombres plus petits apparaissent en premier</p>
                 {% if form.order.errors %}
                     <p class="text-red-600 text-sm mt-1">{{ form.order.errors.0 }}</p>
                 {% endif %}
@@ -96,16 +96,16 @@
             <div class="flex items-center space-x-2">
                 {{ form.is_featured }}
                 <label class="text-sm font-medium text-gray-700">
-                    {% if LANGUAGE_CODE == 'fr' %}Afficher sur le site web{% else %}Afficher sur le site web{% endif %}
+                    Afficher sur le site web
                 </label>
             </div>
 
             <div class="flex items-center justify-between pt-6 border-t border-gray-200">
                 <a href="{% url 'dashboard:partner_list' %}" class="px-6 py-2.5 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium">
-                    {% if LANGUAGE_CODE == 'fr' %}Annuler{% else %}Annuler{% endif %}
+                    Annuler
                 </a>
                 <button type="submit" class="bg-cga-gold hover:bg-yellow-600 text-white font-medium px-8 py-2.5 rounded-lg transition-colors">
-                    {% if LANGUAGE_CODE == 'fr' %}Enregistrer{% else %}Enregistrer{% endif %}
+                    Enregistrer
                 </button>
             </div>
         </form>

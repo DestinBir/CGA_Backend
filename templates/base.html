@@ -8,7 +8,7 @@
     <title>{% block title %}{{ page_title|default:"CGA - Code, Growth Alive" }}{% endblock %}</title>
     
     <!-- Meta Description -->
-    <meta name="description" content="{% block meta_description %}{% if LANGUAGE_CODE == 'fr' %}Code, Growth Alive (CGA) - Entreprise technologique spécialisée dans les solutions numériques innovantes à Bukavu, RDC. Développement web & mobile, IA, transformation digitale. Plus de 500 clients satisfaits.{% else %}Code, Growth Alive (CGA) - Technology company specialized in innovative digital solutions in Bukavu, DRC. Web & mobile development, AI, digital transformation. Over 500 satisfied clients.{% endif %}{% endblock %}">
+    <meta name="description" content="{% block meta_description %}Code, Growth Alive (CGA) - Entreprise technologique spécialisée dans les solutions numériques innovantes à Bukavu, RDC. Développement web & mobile, IA, transformation digitale. Plus de 500 clients satisfaits.{% endblock %}">
     <meta name="keywords" content="CGA, Code Growth Alive, développement web Bukavu, développement mobile RDC, intelligence artificielle, transformation digitale, solutions numériques Congo, software development, ERP, CRM">
     <meta name="author" content="Code, Growth Alive">
     
@@ -20,16 +20,16 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ request.build_absolute_uri }}">
     <meta property="og:title" content="{% block og_title %}{{ page_title|default:'CGA - Code, Growth Alive' }}{% endblock %}">
-    <meta property="og:description" content="{% block og_description %}{% if LANGUAGE_CODE == 'fr' %}Solutions numériques innovantes et transformation digitale en RDC. CGA, votre partenaire technologique de confiance.{% else %}Innovative digital solutions and digital transformation in DRC. CGA, your trusted technology partner.{% endif %}{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}Solutions numériques innovantes et transformation digitale en RDC. CGA, votre partenaire technologique de confiance.{% endblock %}">
     <meta property="og:image" content="{% block og_image %}{{ request.scheme }}://{{ request.get_host }}{% static 'images/logo.png' %}{% endblock %}">
     <meta property="og:site_name" content="Code, Growth Alive">
-    <meta property="og:locale" content="{% if LANGUAGE_CODE == 'fr' %}fr_CD{% else %}en_US{% endif %}">
+    <meta property="og:locale" content="fr_CD">
     
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="{{ request.build_absolute_uri }}">
     <meta name="twitter:title" content="{% block twitter_title %}{{ page_title|default:'CGA - Code, Growth Alive' }}{% endblock %}">
-    <meta name="twitter:description" content="{% block twitter_description %}{% if LANGUAGE_CODE == 'fr' %}Solutions numériques innovantes et transformation digitale en RDC{% else %}Innovative digital solutions and digital transformation in DRC{% endif %}{% endblock %}">
+    <meta name="twitter:description" content="{% block twitter_description %}Solutions numériques innovantes et transformation digitale en RDC{% endblock %}">
     <meta name="twitter:image" content="{% block twitter_image %}{{ request.scheme }}://{{ request.get_host }}{% static 'images/logo.png' %}{% endblock %}">
     
     <!-- Tailwind CSS -->

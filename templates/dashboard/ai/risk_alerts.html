@@ -2,27 +2,27 @@
 {% load static %}
 
 
-{% block page_title %}{% if LANGUAGE_CODE == 'fr' %}Alertes de Risque{% else %}Alertes de Risque{% endif %}{% endblock %}
-{% block page_subtitle %}{% if LANGUAGE_CODE == 'fr' %}Gestion des alertes et risques{% else %}Gestion des alertes et risques{% endif %}{% endblock %}
+{% block page_title %}Alertes de Risque{% endblock %}
+{% block page_subtitle %}Gestion des alertes et risques{% endblock %}
 
 {% block dashboard_content %}
 <div class="mb-8">
-    <h1 class="text-3xl font-black text-cga-dark">{% if LANGUAGE_CODE == 'fr' %}Alertes de Risque{% else %}Alertes de Risque{% endif %}</h1>
+    <h1 class="text-3xl font-black text-cga-dark">Alertes de Risque</h1>
 </div>
 
 <!-- Filter Tabs -->
 <div class="flex space-x-2 mb-6">
     <button class="px-6 py-3 bg-red-100 text-red-800 font-bold rounded-lg" onclick="filterAlerts('high')">
-        {% if LANGUAGE_CODE == 'fr' %}Élevé{% else %}Élevé{% endif %} ({{ alerts|length }})
+        Élevé ({{ alerts|length }})
     </button>
     <button class="px-6 py-3 bg-yellow-100 text-yellow-800 font-bold rounded-lg" onclick="filterAlerts('medium')">
-        {% if LANGUAGE_CODE == 'fr' %}Moyen{% else %}Moyen{% endif %}
+        Moyen
     </button>
     <button class="px-6 py-3 bg-blue-100 text-blue-800 font-bold rounded-lg" onclick="filterAlerts('low')">
-        {% if LANGUAGE_CODE == 'fr' %}Faible{% else %}Faible{% endif %}
+        Faible
     </button>
     <button class="px-6 py-3 bg-gray-100 text-gray-800 font-bold rounded-lg" onclick="filterAlerts('resolved')">
-        {% if LANGUAGE_CODE == 'fr' %}Résolues{% else %}Résolues{% endif %}
+        Résolues
     </button>
 </div>
 
@@ -44,17 +44,17 @@
                         </div>
                         <div class="flex flex-col items-end space-y-2">
                             <span class="px-4 py-2 {% if alert.risk_level == 'high' %}bg-red-100 text-red-800{% elif alert.risk_level == 'medium' %}bg-yellow-100 text-yellow-800{% else %}bg-blue-100 text-blue-800{% endif %} rounded-lg font-black">
-                                {% if LANGUAGE_CODE == 'fr' %}Score{% else %}Score{% endif %}: {{ alert.risk_score }}/100
+                                Score: {{ alert.risk_score }}/100
                             </span>
                             {% if not alert.is_resolved %}
                             <button class="px-4 py-2 bg-green-100 text-green-800 rounded-lg font-semibold hover:bg-green-200 transition-colors">
                                 <i class="fas fa-check mr-1"></i>
-                                {% if LANGUAGE_CODE == 'fr' %}Résoudre{% else %}Résoudre{% endif %}
+                                Résoudre
                             </button>
                             {% else %}
                             <span class="px-4 py-2 bg-gray-100 text-gray-800 rounded-lg font-semibold">
                                 <i class="fas fa-check-circle mr-1"></i>
-                                {% if LANGUAGE_CODE == 'fr' %}Résolue{% else %}Résolue{% endif %}
+                                Résolue
                             </span>
                             {% endif %}
                         </div>
@@ -64,25 +64,25 @@
                     <div class="grid md:grid-cols-3 gap-4 mt-4 pt-4 border-t-2 border-gray-100">
                         {% if alert.project %}
                         <div>
-                            <p class="text-xs text-gray-500 mb-1">{% if LANGUAGE_CODE == 'fr' %}Projet{% else %}Projet{% endif %}</p>
+                            <p class="text-xs text-gray-500 mb-1">Projet</p>
                             <p class="font-semibold text-cga-dark">{{ alert.project.name }}</p>
                         </div>
                         {% endif %}
                         
                         <div>
-                            <p class="text-xs text-gray-500 mb-1">{% if LANGUAGE_CODE == 'fr' %}Type{% else %}Type{% endif %}</p>
+                            <p class="text-xs text-gray-500 mb-1">Type</p>
                             <p class="font-semibold text-cga-dark">{{ alert.get_alert_type_display }}</p>
                         </div>
                         
                         <div>
-                            <p class="text-xs text-gray-500 mb-1">{% if LANGUAGE_CODE == 'fr' %}Détecté le{% else %}Détecté le{% endif %}</p>
+                            <p class="text-xs text-gray-500 mb-1">Détecté le</p>
                             <p class="font-semibold text-cga-dark">{{ alert.created_at|date:"d/m/Y H:i" }}</p>
                         </div>
                     </div>
                     
                     {% if alert.recommendation %}
                     <div class="mt-4 p-4 bg-blue-50 border-l-4 border-blue-500 rounded-lg">
-                        <p class="text-sm font-semibold text-blue-900 mb-1">{% if LANGUAGE_CODE == 'fr' %}Recommandation{% else %}Recommandation{% endif %}:</p>
+                        <p class="text-sm font-semibold text-blue-900 mb-1">Recommandation:</p>
                         <p class="text-sm text-blue-700">{{ alert.recommendation }}</p>
                     </div>
                     {% endif %}
@@ -93,8 +93,8 @@
     {% empty %}
     <div class="bg-white rounded-xl shadow-lg p-12 text-center">
         <i class="fas fa-shield-alt text-green-500 text-6xl mb-4"></i>
-        <h3 class="text-2xl font-black text-gray-700 mb-2">{% if LANGUAGE_CODE == 'fr' %}Aucune alerte active{% else %}Aucune alerte active{% endif %}</h3>
-        <p class="text-gray-500">{% if LANGUAGE_CODE == 'fr' %}Tous les systèmes fonctionnent normalement{% else %}Tous les systèmes fonctionnent normalement{% endif %}</p>
+        <h3 class="text-2xl font-black text-gray-700 mb-2">Aucune alerte active</h3>
+        <p class="text-gray-500">Tous les systèmes fonctionnent normalement</p>
     </div>
     {% endfor %}
 </div>
@@ -109,7 +109,7 @@
         </a>
         {% endif %}
         <span class="px-4 py-2 text-gray-600">
-            {% if LANGUAGE_CODE == 'fr' %}Page{% else %}Page{% endif %} {{ page_obj.number }} {% if LANGUAGE_CODE == 'fr' %}sur{% else %}sur{% endif %} {{ page_obj.paginator.num_pages }}
+            Page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}
         </span>
         {% if page_obj.has_next %}
         <a href="?page={{ page_obj.next_page_number }}" class="px-4 py-2 bg-white border-2 border-gray-200 rounded-lg hover:border-cga-gold transition-colors">

@@ -2,8 +2,8 @@
 {% load static %}
 
 
-{% block page_title %}{% if LANGUAGE_CODE == 'fr' %}Tableau de bord{% else %}Tableau de bord{% endif %}{% endblock %}
-{% block page_subtitle %}{% if LANGUAGE_CODE == 'fr' %}Bienvenue{% else %}Bienvenue{% endif %} {{ user.get_full_name|default:user.username }}{% endblock %}
+{% block page_title %}Tableau de bord{% endblock %}
+{% block page_subtitle %}Bienvenue {{ user.get_full_name|default:user.username }}{% endblock %}
 
 {% block dashboard_content %}
 
@@ -11,7 +11,7 @@
 <div class="bg-gradient-to-r from-cga-dark to-gray-800 rounded-xl shadow-lg p-8 text-white mb-8">
     <div class="flex items-center justify-between">
         <div>
-            <h2 class="text-3xl font-bold mb-2">{% if LANGUAGE_CODE == 'fr' %}Bienvenue,{% else %}Bienvenue,{% endif %} {{ user.get_full_name|default:user.username }}</h2>
+            <h2 class="text-3xl font-bold mb-2">Bienvenue, {{ user.get_full_name|default:user.username }}</h2>
             <p class="text-gray-300">Voici un aperçu de votre activité aujourd'hui</p>
         </div>
     </div>
@@ -25,7 +25,7 @@
                 <i class="fas fa-users text-blue-600 text-xl"></i>
             </div>
         </div>
-        <h3 class="text-gray-500 text-xs font-medium uppercase tracking-wider mb-1">{% if LANGUAGE_CODE == 'fr' %}Clients Actifs{% else %}Clients Actifs{% endif %}</h3>
+        <h3 class="text-gray-500 text-xs font-medium uppercase tracking-wider mb-1">Clients Actifs</h3>
         <p class="text-3xl font-bold text-gray-900">{{ total_clients|default:"0" }}</p>
     </div>
     
@@ -35,7 +35,7 @@
                 <i class="fas fa-folder text-purple-600 text-xl"></i>
             </div>
         </div>
-        <h3 class="text-gray-500 text-xs font-medium uppercase tracking-wider mb-1">{% if LANGUAGE_CODE == 'fr' %}Projets En Cours{% else %}Projets En Cours{% endif %}</h3>
+        <h3 class="text-gray-500 text-xs font-medium uppercase tracking-wider mb-1">Projets En Cours</h3>
         <p class="text-3xl font-bold text-gray-900">{{ active_projects|default:"0" }}</p>
     </div>
     
@@ -45,7 +45,7 @@
                 <i class="fas fa-dollar-sign text-green-600 text-xl"></i>
             </div>
         </div>
-        <h3 class="text-gray-500 text-xs font-medium uppercase tracking-wider mb-1">{% if LANGUAGE_CODE == 'fr' %}Revenus du Mois{% else %}Revenus du Mois{% endif %}</h3>
+        <h3 class="text-gray-500 text-xs font-medium uppercase tracking-wider mb-1">Revenus du Mois</h3>
         <p class="text-3xl font-bold text-gray-900">${{ monthly_revenue|default:"0"|floatformat:0 }}</p>
     </div>
     
@@ -55,7 +55,7 @@
                 <i class="fas fa-handshake text-orange-600 text-xl"></i>
             </div>
         </div>
-        <h3 class="text-gray-500 text-xs font-medium uppercase tracking-wider mb-1">{% if LANGUAGE_CODE == 'fr' %}Partenaires{% else %}Partenaires{% endif %}</h3>
+        <h3 class="text-gray-500 text-xs font-medium uppercase tracking-wider mb-1">Partenaires</h3>
         <p class="text-3xl font-bold text-gray-900">{{ total_partners|default:"0" }}</p>
     </div>
     
@@ -65,7 +65,7 @@
                 <i class="fas fa-briefcase text-cga-gold text-xl"></i>
             </div>
         </div>
-        <h3 class="text-gray-500 text-xs font-medium uppercase tracking-wider mb-1">{% if LANGUAGE_CODE == 'fr' %}Services{% else %}Services{% endif %}</h3>
+        <h3 class="text-gray-500 text-xs font-medium uppercase tracking-wider mb-1">Services</h3>
         <p class="text-3xl font-bold text-gray-900">{{ total_services|default:"0" }}</p>
     </div>
 </div>
@@ -77,9 +77,9 @@
         <!-- Recent Projects -->
         <div class="bg-white rounded-lg shadow-md p-6">
             <div class="flex items-center justify-between mb-6">
-                <h3 class="text-lg font-bold text-gray-900">{% if LANGUAGE_CODE == 'fr' %}Projets Récents{% else %}Projets Récents{% endif %}</h3>
+                <h3 class="text-lg font-bold text-gray-900">Projets Récents</h3>
                 <a href="{% url 'dashboard:project_list' %}" class="text-cga-gold hover:text-yellow-600 text-sm font-medium">
-                    {% if LANGUAGE_CODE == 'fr' %}Voir tout{% else %}Voir tout{% endif %}
+                    Voir tout
                 </a>
             </div>
             
@@ -107,7 +107,7 @@
             </div>
             {% else %}
             <div class="text-center py-12 text-gray-400">
-                <p class="text-sm">{% if LANGUAGE_CODE == 'fr' %}Aucun projet récent{% else %}Aucun projet récent{% endif %}</p>
+                <p class="text-sm">Aucun projet récent</p>
             </div>
             {% endif %}
         </div>
@@ -115,9 +115,9 @@
         <!-- New Contacts -->
         <div class="bg-white rounded-lg shadow-md p-6">
             <div class="flex items-center justify-between mb-6">
-                <h3 class="text-lg font-bold text-gray-900">{% if LANGUAGE_CODE == 'fr' %}Nouveaux Messages{% else %}Nouveaux Messages{% endif %}</h3>
+                <h3 class="text-lg font-bold text-gray-900">Nouveaux Messages</h3>
                 <a href="{% url 'dashboard:contact_list' %}" class="text-cga-gold hover:text-yellow-600 text-sm font-medium">
-                    {% if LANGUAGE_CODE == 'fr' %}Voir tout{% else %}Voir tout{% endif %}
+                    Voir tout
                 </a>
             </div>
             
@@ -141,7 +141,7 @@
             </div>
             {% else %}
             <div class="text-center py-12 text-gray-400">
-                <p class="text-sm">{% if LANGUAGE_CODE == 'fr' %}Aucun nouveau message{% else %}Aucun nouveau message{% endif %}</p>
+                <p class="text-sm">Aucun nouveau message</p>
             </div>
             {% endif %}
         </div>
@@ -151,34 +151,34 @@
     <div class="space-y-6">
         <!-- Quick Actions -->
         <div class="bg-white rounded-lg shadow-md p-6">
-            <h3 class="text-lg font-bold text-gray-900 mb-4">{% if LANGUAGE_CODE == 'fr' %}Actions Rapides{% else %}Actions Rapides{% endif %}</h3>
+            <h3 class="text-lg font-bold text-gray-900 mb-4">Actions Rapides</h3>
             <div class="space-y-2">
                 <a href="{% url 'dashboard:client_create' %}" class="flex items-center space-x-3 p-3 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors">
                     <div class="w-9 h-9 bg-blue-500 rounded-lg flex items-center justify-center text-white text-sm">
                         <i class="fas fa-plus"></i>
                     </div>
-                    <span class="font-medium text-gray-900 text-sm">{% if LANGUAGE_CODE == 'fr' %}Nouveau Client{% else %}Nouveau Client{% endif %}</span>
+                    <span class="font-medium text-gray-900 text-sm">Nouveau Client</span>
                 </a>
                 
                 <a href="{% url 'dashboard:project_create' %}" class="flex items-center space-x-3 p-3 bg-purple-50 rounded-lg hover:bg-purple-100 transition-colors">
                     <div class="w-9 h-9 bg-purple-500 rounded-lg flex items-center justify-center text-white text-sm">
                         <i class="fas fa-plus"></i>
                     </div>
-                    <span class="font-medium text-gray-900 text-sm">{% if LANGUAGE_CODE == 'fr' %}Nouveau Projet{% else %}Nouveau Projet{% endif %}</span>
+                    <span class="font-medium text-gray-900 text-sm">Nouveau Projet</span>
                 </a>
                 
                 <a href="{% url 'dashboard:partner_create' %}" class="flex items-center space-x-3 p-3 bg-orange-50 rounded-lg hover:bg-orange-100 transition-colors">
                     <div class="w-9 h-9 bg-orange-500 rounded-lg flex items-center justify-center text-white text-sm">
                         <i class="fas fa-plus"></i>
                     </div>
-                    <span class="font-medium text-gray-900 text-sm">{% if LANGUAGE_CODE == 'fr' %}Nouveau Partenaire{% else %}Nouveau Partenaire{% endif %}</span>
+                    <span class="font-medium text-gray-900 text-sm">Nouveau Partenaire</span>
                 </a>
                 
                 <a href="{% url 'dashboard:service_create' %}" class="flex items-center space-x-3 p-3 bg-yellow-50 rounded-lg hover:bg-yellow-100 transition-colors">
                     <div class="w-9 h-9 bg-cga-gold rounded-lg flex items-center justify-center text-white text-sm">
                         <i class="fas fa-plus"></i>
                     </div>
-                    <span class="font-medium text-gray-900 text-sm">{% if LANGUAGE_CODE == 'fr' %}Nouveau Service{% else %}Nouveau Service{% endif %}</span>
+                    <span class="font-medium text-gray-900 text-sm">Nouveau Service</span>
                 </a>
             </div>
         </div>
@@ -186,9 +186,9 @@
         <!-- Risk Alerts -->
         <div class="bg-white rounded-lg shadow-md p-6">
             <div class="flex items-center justify-between mb-4">
-                <h3 class="text-lg font-bold text-gray-900">{% if LANGUAGE_CODE == 'fr' %}Alertes{% else %}Alertes{% endif %}</h3>
+                <h3 class="text-lg font-bold text-gray-900">Alertes</h3>
                 <a href="{% url 'dashboard:risk_alerts' %}" class="text-cga-gold hover:text-yellow-600 text-sm font-medium">
-                    {% if LANGUAGE_CODE == 'fr' %}Tout voir{% else %}Tout voir{% endif %}
+                    Tout voir
                 </a>
             </div>
             
@@ -206,34 +206,34 @@
             </div>
             {% else %}
             <div class="text-center py-8 text-gray-400">
-                <p class="text-sm">{% if LANGUAGE_CODE == 'fr' %}Aucune alerte{% else %}Aucune alerte{% endif %}</p>
+                <p class="text-sm">Aucune alerte</p>
             </div>
             {% endif %}
         </div>
         
         <!-- Activity Timeline -->
         <div class="bg-white rounded-lg shadow-md p-6">
-            <h3 class="text-lg font-bold text-gray-900 mb-4">{% if LANGUAGE_CODE == 'fr' %}Activité Récente{% else %}Activité Récente{% endif %}</h3>
+            <h3 class="text-lg font-bold text-gray-900 mb-4">Activité Récente</h3>
             <div class="space-y-4">
                 <div class="flex items-start space-x-3">
                     <div class="w-2 h-2 bg-cga-gold rounded-full mt-2"></div>
                     <div>
-                        <p class="text-sm font-medium text-gray-900">{% if LANGUAGE_CODE == 'fr' %}Nouveau projet créé{% else %}Nouveau projet créé{% endif %}</p>
-                        <p class="text-xs text-gray-500">{% if LANGUAGE_CODE == 'fr' %}Il y a 2 heures{% else %}Il y a 2 heures{% endif %}</p>
+                        <p class="text-sm font-medium text-gray-900">Nouveau projet créé</p>
+                        <p class="text-xs text-gray-500">Il y a 2 heures</p>
                     </div>
                 </div>
                 <div class="flex items-start space-x-3">
                     <div class="w-2 h-2 bg-blue-500 rounded-full mt-2"></div>
                     <div>
-                        <p class="text-sm font-medium text-gray-900">{% if LANGUAGE_CODE == 'fr' %}Facture envoyée{% else %}Facture envoyée{% endif %}</p>
-                        <p class="text-xs text-gray-500">{% if LANGUAGE_CODE == 'fr' %}Il y a 5 heures{% else %}Il y a 5 heures{% endif %}</p>
+                        <p class="text-sm font-medium text-gray-900">Facture envoyée</p>
+                        <p class="text-xs text-gray-500">Il y a 5 heures</p>
                     </div>
                 </div>
                 <div class="flex items-start space-x-3">
                     <div class="w-2 h-2 bg-green-500 rounded-full mt-2"></div>
                     <div>
-                        <p class="text-sm font-medium text-gray-900">{% if LANGUAGE_CODE == 'fr' %}Paiement reçu{% else %}Paiement reçu{% endif %}</p>
-                        <p class="text-xs text-gray-500">{% if LANGUAGE_CODE == 'fr' %}Il y a 1 jour{% else %}Il y a 1 jour{% endif %}</p>
+                        <p class="text-sm font-medium text-gray-900">Paiement reçu</p>
+                        <p class="text-xs text-gray-500">Il y a 1 jour</p>
                     </div>
                 </div>
             </div>

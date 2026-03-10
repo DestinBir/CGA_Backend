@@ -17,10 +17,10 @@
                 <i class="fas fa-file-invoice text-6xl text-cga-gold"></i>
             </div>
             <h1 class="text-5xl lg:text-6xl font-black mb-6" data-aos="fade-up">
-                {% if LANGUAGE_CODE == 'fr' %}Demande de{% else %}Demande de{% endif %} <span class="gradient-text">{% if LANGUAGE_CODE == 'fr' %}Devis{% else %}Devis{% endif %}</span>
+                Demande de <span class="gradient-text">Devis</span>
             </h1>
             <p class="text-xl lg:text-2xl text-gray-300" data-aos="fade-up" data-aos-delay="100">
-                {% if LANGUAGE_CODE == 'fr' %}Décrivez-nous votre projet et recevez une estimation détaillée{% else %}Décrivez-nous votre projet et recevez une estimation détaillée{% endif %}
+                Décrivez-nous votre projet et recevez une estimation détaillée
             </p>
         </div>
     </div>
@@ -31,7 +31,7 @@
     <div class="container mx-auto px-4">
         <div class="max-w-4xl mx-auto">
             <div class="bg-white rounded-2xl shadow-2xl p-8 lg:p-12" data-aos="fade-up">
-                <h2 class="text-3xl font-black mb-8 text-cga-dark">{% if LANGUAGE_CODE == 'fr' %}Remplissez le formulaire{% else %}Remplissez le formulaire{% endif %}</h2>
+                <h2 class="text-3xl font-black mb-8 text-cga-dark">Remplissez le formulaire</h2>
                 
                 {% if messages %}
                 <div class="space-y-3 mb-8">
@@ -51,7 +51,7 @@
                     <div>
                         <h3 class="text-xl font-bold mb-6 text-cga-gold flex items-center">
                             <i class="fas fa-building mr-2"></i>
-                            {% if LANGUAGE_CODE == 'fr' %}Informations Entreprise{% else %}Informations Entreprise{% endif %}
+                            Informations Entreprise
                         </h3>
                         <div class="grid md:grid-cols-2 gap-6">
                             <div>
@@ -100,7 +100,7 @@
                     <div class="pt-8 border-t-2 border-gray-100">
                         <h3 class="text-xl font-bold mb-6 text-cga-gold flex items-center">
                             <i class="fas fa-project-diagram mr-2"></i>
-                            {% if LANGUAGE_CODE == 'fr' %}Informations Projet{% else %}Informations Projet{% endif %}
+                            Informations Projet
                         </h3>
                         <div class="space-y-6">
                             <div>
@@ -170,7 +170,7 @@
                                     {{ form.attachments.label }}
                                 </label>
                                 {{ form.attachments }}
-                                <p class="text-sm text-gray-500 mt-2">{% if LANGUAGE_CODE == 'fr' %}Formats acceptés: PDF, DOC, DOCX, ZIP (Max 10MB){% else %}Formats acceptés: PDF, DOC, DOCX, ZIP (Max 10MB){% endif %}</p>
+                                <p class="text-sm text-gray-500 mt-2">Formats acceptés: PDF, DOC, DOCX, ZIP (Max 10MB)</p>
                                 {% if form.attachments.errors %}
                                 <p class="text-red-500 text-sm mt-1">{{ form.attachments.errors }}</p>
                                 {% endif %}
@@ -181,7 +181,7 @@
                     <!-- Submit Button -->
                     <div class="pt-8">
                         <button type="submit" class="w-full bg-cga-gold text-white px-10 py-5 rounded-lg hover:bg-cga-gold-dark transition-all duration-300 font-bold text-lg shadow-2xl transform hover:-translate-y-1">
-                            {% if LANGUAGE_CODE == 'fr' %}Envoyer la demande de devis{% else %}Envoyer la demande de devis{% endif %} <i class="fas fa-paper-plane ml-2"></i>
+                            Envoyer la demande de devis <i class="fas fa-paper-plane ml-2"></i>
                         </button>
                     </div>
                 </form>
@@ -193,24 +193,24 @@
                     <div class="w-16 h-16 bg-cga-gold bg-opacity-10 rounded-full flex items-center justify-center mx-auto mb-4">
                         <i class="fas fa-check-circle text-cga-gold text-2xl"></i>
                     </div>
-                    <h4 class="font-bold mb-2">{% if LANGUAGE_CODE == 'fr' %}Réponse Rapide{% else %}Réponse Rapide{% endif %}</h4>
-                    <p class="text-sm text-gray-600">{% if LANGUAGE_CODE == 'fr' %}Nous vous répondons sous 24-48h{% else %}Nous vous répondons sous 24-48h{% endif %}</p>
+                    <h4 class="font-bold mb-2">Réponse Rapide</h4>
+                    <p class="text-sm text-gray-600">Nous vous répondons sous 24-48h</p>
                 </div>
                 
                 <div class="bg-white rounded-xl shadow-lg p-6 text-center" data-aos="fade-up" data-aos-delay="200">
                     <div class="w-16 h-16 bg-cga-gold bg-opacity-10 rounded-full flex items-center justify-center mx-auto mb-4">
                         <i class="fas fa-shield-alt text-cga-gold text-2xl"></i>
                     </div>
-                    <h4 class="font-bold mb-2">{% if LANGUAGE_CODE == 'fr' %}Devis Gratuit{% else %}Devis Gratuit{% endif %}</h4>
-                    <p class="text-sm text-gray-600">{% if LANGUAGE_CODE == 'fr' %}Sans engagement de votre part{% else %}Sans engagement de votre part{% endif %}</p>
+                    <h4 class="font-bold mb-2">Devis Gratuit</h4>
+                    <p class="text-sm text-gray-600">Sans engagement de votre part</p>
                 </div>
                 
                 <div class="bg-white rounded-xl shadow-lg p-6 text-center" data-aos="fade-up" data-aos-delay="300">
                     <div class="w-16 h-16 bg-cga-gold bg-opacity-10 rounded-full flex items-center justify-center mx-auto mb-4">
                         <i class="fas fa-users text-cga-gold text-2xl"></i>
                     </div>
-                    <h4 class="font-bold mb-2">{% if LANGUAGE_CODE == 'fr' %}Consultation{% else %}Consultation{% endif %}</h4>
-                    <p class="text-sm text-gray-600">{% if LANGUAGE_CODE == 'fr' %}Discussion approfondie de vos besoins{% else %}Discussion approfondie de vos besoins{% endif %}</p>
+                    <h4 class="font-bold mb-2">Consultation</h4>
+                    <p class="text-sm text-gray-600">Discussion approfondie de vos besoins</p>
                 </div>
             </div>
         </div>
@@ -223,7 +223,7 @@
         <div class="max-w-4xl mx-auto">
             <div class="text-center mb-16" data-aos="fade-up">
                 <h2 class="text-4xl font-black mb-6">
-                    {% if LANGUAGE_CODE == 'fr' %}Que se passe-t-il{% else %}Que se passe-t-il{% endif %} <span class="gradient-text">{% if LANGUAGE_CODE == 'fr' %}ensuite?{% else %}ensuite?{% endif %}</span>
+                    Que se passe-t-il <span class="gradient-text">ensuite?</span>
                 </h2>
             </div>
             
@@ -233,8 +233,8 @@
                         1
                     </div>
                     <div>
-                        <h3 class="text-xl font-bold mb-2">{% if LANGUAGE_CODE == 'fr' %}Analyse de votre demande{% else %}Analyse de votre demande{% endif %}</h3>
-                        <p class="text-gray-600">{% if LANGUAGE_CODE == 'fr' %}Notre équipe étudie attentivement votre projet et vos besoins spécifiques.{% else %}Notre équipe étudie attentivement votre projet et vos besoins spécifiques.{% endif %}</p>
+                        <h3 class="text-xl font-bold mb-2">Analyse de votre demande</h3>
+                        <p class="text-gray-600">Notre équipe étudie attentivement votre projet et vos besoins spécifiques.</p>
                     </div>
                 </div>
                 
@@ -243,8 +243,8 @@
                         2
                     </div>
                     <div>
-                        <h3 class="text-xl font-bold mb-2">{% if LANGUAGE_CODE == 'fr' %}Consultation gratuite{% else %}Consultation gratuite{% endif %}</h3>
-                        <p class="text-gray-600">{% if LANGUAGE_CODE == 'fr' %}Nous vous contactons pour discuter en détail de votre projet et clarifier vos attentes.{% else %}Nous vous contactons pour discuter en détail de votre projet et clarifier vos attentes.{% endif %}</p>
+                        <h3 class="text-xl font-bold mb-2">Consultation gratuite</h3>
+                        <p class="text-gray-600">Nous vous contactons pour discuter en détail de votre projet et clarifier vos attentes.</p>
                     </div>
                 </div>
                 
@@ -253,8 +253,8 @@
                         3
                     </div>
                     <div>
-                        <h3 class="text-xl font-bold mb-2">{% if LANGUAGE_CODE == 'fr' %}Proposition détaillée{% else %}Proposition détaillée{% endif %}</h3>
-                        <p class="text-gray-600">{% if LANGUAGE_CODE == 'fr' %}Vous recevez un devis complet avec le détail des livrables, délais et coûts.{% else %}Vous recevez un devis complet avec le détail des livrables, délais et coûts.{% endif %}</p>
+                        <h3 class="text-xl font-bold mb-2">Proposition détaillée</h3>
+                        <p class="text-gray-600">Vous recevez un devis complet avec le détail des livrables, délais et coûts.</p>
                     </div>
                 </div>
                 
@@ -263,8 +263,8 @@
                         4
                     </div>
                     <div>
-                        <h3 class="text-xl font-bold mb-2">{% if LANGUAGE_CODE == 'fr' %}Démarrage du projet{% else %}Démarrage du projet{% endif %}</h3>
-                        <p class="text-gray-600">{% if LANGUAGE_CODE == 'fr' %}Une fois le devis accepté, nous lançons votre projet avec une équipe dédiée.{% else %}Une fois le devis accepté, nous lançons votre projet avec une équipe dédiée.{% endif %}</p>
+                        <h3 class="text-xl font-bold mb-2">Démarrage du projet</h3>
+                        <p class="text-gray-600">Une fois le devis accepté, nous lançons votre projet avec une équipe dédiée.</p>
                     </div>
                 </div>
             </div>

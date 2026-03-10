@@ -17,7 +17,7 @@
             </div>
             <a href="{% url 'website:home' %}" target="_blank" class="flex items-center text-gray-400 hover:text-white text-sm transition-colors group">
                 <i class="fas fa-arrow-left text-xs mr-2 group-hover:-translate-x-1 transition-transform"></i>
-                <span>{% if LANGUAGE_CODE == 'fr' %}Retour au site{% else %}Retour au site{% endif %}</span>
+                <span>Retour au site</span>
             </a>
         </div>
         
@@ -26,32 +26,32 @@
             <!-- Dashboard -->
             <a href="{% url 'dashboard:home' %}" class="flex items-center space-x-3 px-4 py-2.5 rounded-lg hover:bg-gray-700 transition-colors {% if request.resolver_match.url_name == 'home' %}bg-cga-gold text-white{% endif %}">
                 <span class="w-5 text-center"><i class="fas fa-chart-line text-sm"></i></span>
-                <span class="text-sm">{% if LANGUAGE_CODE == 'fr' %}Tableau de bord{% else %}Tableau de bord{% endif %}</span>
+                <span class="text-sm">Tableau de bord</span>
             </a>
             
             <!-- Section: Gestion -->
             <div class="pt-4 pb-2 px-4">
-                <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider">{% if LANGUAGE_CODE == 'fr' %}Gestion{% else %}Gestion{% endif %}</span>
+                <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Gestion</span>
             </div>
             
             <a href="{% url 'dashboard:client_list' %}" class="flex items-center space-x-3 px-4 py-2.5 rounded-lg hover:bg-gray-700 transition-colors">
                 <span class="w-5 text-center"><i class="fas fa-users text-sm"></i></span>
-                <span class="text-sm">{% if LANGUAGE_CODE == 'fr' %}Clients{% else %}Clients{% endif %}</span>
+                <span class="text-sm">Clients</span>
             </a>
             
             <a href="{% url 'dashboard:project_list' %}" class="flex items-center space-x-3 px-4 py-2.5 rounded-lg hover:bg-gray-700 transition-colors">
                 <span class="w-5 text-center"><i class="fas fa-folder text-sm"></i></span>
-                <span class="text-sm">{% if LANGUAGE_CODE == 'fr' %}Projets{% else %}Projets{% endif %}</span>
+                <span class="text-sm">Projets</span>
             </a>
             
             <a href="{% url 'dashboard:service_list' %}" class="flex items-center space-x-3 px-4 py-2.5 rounded-lg hover:bg-gray-700 transition-colors">
                 <span class="w-5 text-center"><i class="fas fa-briefcase text-sm"></i></span>
-                <span class="text-sm">{% if LANGUAGE_CODE == 'fr' %}Services{% else %}Services{% endif %}</span>
+                <span class="text-sm">Services</span>
             </a>
             
             <!-- Section: Finance -->
             <div class="pt-4 pb-2 px-4">
-                <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider">{% if LANGUAGE_CODE == 'fr' %}Finance{% else %}Finance{% endif %}</span>
+                <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Finance</span>
             </div>
             
             <a href="{% url 'dashboard:finance_overview' %}" class="flex items-center space-x-3 px-4 py-2.5 rounded-lg hover:bg-gray-700 transition-colors">
@@ -61,67 +61,67 @@
             
             <a href="{% url 'dashboard:invoice_list' %}" class="flex items-center space-x-3 px-4 py-2.5 rounded-lg hover:bg-gray-700 transition-colors">
                 <span class="w-5 text-center"><i class="fas fa-file-invoice text-sm"></i></span>
-                <span class="text-sm">{% if LANGUAGE_CODE == 'fr' %}Factures{% else %}Factures{% endif %}</span>
+                <span class="text-sm">Factures</span>
             </a>
             
             <a href="{% url 'dashboard:payment_list' %}" class="flex items-center space-x-3 px-4 py-2.5 rounded-lg hover:bg-gray-700 transition-colors">
                 <span class="w-5 text-center"><i class="fas fa-credit-card text-sm"></i></span>
-                <span class="text-sm">{% if LANGUAGE_CODE == 'fr' %}Paiements{% else %}Paiements{% endif %}</span>
+                <span class="text-sm">Paiements</span>
             </a>
             
             <a href="{% url 'dashboard:expense_list' %}" class="flex items-center space-x-3 px-4 py-2.5 rounded-lg hover:bg-gray-700 transition-colors">
                 <span class="w-5 text-center"><i class="fas fa-receipt text-sm"></i></span>
-                <span class="text-sm">{% if LANGUAGE_CODE == 'fr' %}Dépenses{% else %}Dépenses{% endif %}</span>
+                <span class="text-sm">Dépenses</span>
             </a>
             
             <!-- Section: Communication -->
             <div class="pt-4 pb-2 px-4">
-                <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider">{% if LANGUAGE_CODE == 'fr' %}Communication{% else %}Communication{% endif %}</span>
+                <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Communication</span>
             </div>
             
             <a href="{% url 'dashboard:contact_list' %}" class="flex items-center space-x-3 px-4 py-2.5 rounded-lg hover:bg-gray-700 transition-colors">
                 <span class="w-5 text-center"><i class="fas fa-envelope text-sm"></i></span>
-                <span class="text-sm">{% if LANGUAGE_CODE == 'fr' %}Messages{% else %}Messages{% endif %}</span>
+                <span class="text-sm">Messages</span>
             </a>
             
             <a href="{% url 'dashboard:quote_list' %}" class="flex items-center space-x-3 px-4 py-2.5 rounded-lg hover:bg-gray-700 transition-colors">
                 <span class="w-5 text-center"><i class="fas fa-file-alt text-sm"></i></span>
-                <span class="text-sm">{% if LANGUAGE_CODE == 'fr' %}Devis{% else %}Devis{% endif %}</span>
+                <span class="text-sm">Devis</span>
             </a>
             
             <!-- Section: Analytics -->
             <div class="pt-4 pb-2 px-4">
-                <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider">{% if LANGUAGE_CODE == 'fr' %}Analytics{% else %}Analytics{% endif %}</span>
+                <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Analytics</span>
             </div>
             
             <a href="{% url 'dashboard:ai_analytics' %}" class="flex items-center space-x-3 px-4 py-2.5 rounded-lg hover:bg-gray-700 transition-colors">
                 <span class="w-5 text-center"><i class="fas fa-brain text-sm"></i></span>
-                <span class="text-sm">{% if LANGUAGE_CODE == 'fr' %}IA & Analytics{% else %}IA & Analytics{% endif %}</span>
+                <span class="text-sm">IA & Analytics</span>
             </a>
             
             <a href="{% url 'dashboard:risk_alerts' %}" class="flex items-center space-x-3 px-4 py-2.5 rounded-lg hover:bg-gray-700 transition-colors">
                 <span class="w-5 text-center"><i class="fas fa-exclamation-triangle text-sm"></i></span>
-                <span class="text-sm">{% if LANGUAGE_CODE == 'fr' %}Alertes{% else %}Alertes{% endif %}</span>
+                <span class="text-sm">Alertes</span>
             </a>
             
             <!-- Section: Configuration -->
             <div class="pt-4 pb-2 px-4">
-                <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider">{% if LANGUAGE_CODE == 'fr' %}Configuration{% else %}Configuration{% endif %}</span>
+                <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Configuration</span>
             </div>
             
             <a href="{% url 'dashboard:user_list' %}" class="flex items-center space-x-3 px-4 py-2.5 rounded-lg hover:bg-gray-700 transition-colors">
                 <span class="w-5 text-center"><i class="fas fa-users-cog text-sm"></i></span>
-                <span class="text-sm">{% if LANGUAGE_CODE == 'fr' %}Utilisateurs{% else %}Utilisateurs{% endif %}</span>
+                <span class="text-sm">Utilisateurs</span>
             </a>
             
             <a href="{% url 'dashboard:profile' %}" class="flex items-center space-x-3 px-4 py-2.5 rounded-lg hover:bg-gray-700 transition-colors">
                 <span class="w-5 text-center"><i class="fas fa-user text-sm"></i></span>
-                <span class="text-sm">{% if LANGUAGE_CODE == 'fr' %}Profil{% else %}Profil{% endif %}</span>
+                <span class="text-sm">Profil</span>
             </a>
             
             <a href="{% url 'dashboard:site_settings' %}" class="flex items-center space-x-3 px-4 py-2.5 rounded-lg hover:bg-gray-700 transition-colors">
                 <span class="w-5 text-center"><i class="fas fa-cog text-sm"></i></span>
-                <span class="text-sm">{% if LANGUAGE_CODE == 'fr' %}Paramètres{% else %}Paramètres{% endif %}</span>
+                <span class="text-sm">Paramètres</span>
             </a>
         </nav>
     </aside>
@@ -132,7 +132,7 @@
         <header class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-10">
             <div class="px-8 py-4 flex items-center justify-between">
                 <div>
-                    <h1 class="text-2xl font-bold text-gray-900">{% block page_title %}{% if LANGUAGE_CODE == 'fr' %}Tableau de bord{% else %}Tableau de bord{% endif %}{% endblock %}</h1>
+                    <h1 class="text-2xl font-bold text-gray-900">{% block page_title %}Tableau de bord{% endblock %}</h1>
                     <p class="text-sm text-gray-500 mt-0.5">{% block page_subtitle %}Vue d'ensemble de votre activité{% endblock %}</p>
                 </div>
                 
@@ -146,7 +146,7 @@
                     <!-- Website Link -->
                     <a href="{% url 'website:home' %}" target="_blank" class="inline-flex items-center px-4 py-2 border border-gray-300 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-50 transition-colors group">
                         <i class="fas fa-arrow-left text-sm mr-2 group-hover:-translate-x-1 transition-transform"></i>
-                        <span>{% if LANGUAGE_CODE == 'fr' %}Retour au site{% else %}Retour au site{% endif %}</span>
+                        <span>Retour au site</span>
                     </a>
 
                     <!-- User Dropdown Menu -->
@@ -177,19 +177,19 @@
                             <!-- Profile -->
                             <a href="{% url 'dashboard:profile' %}" class="flex items-center px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors">
                                 <i class="fas fa-user text-sm text-gray-500 mr-3 w-4"></i>
-                                <span>{% if LANGUAGE_CODE == 'fr' %}Mon Profil{% else %}Mon Profil{% endif %}</span>
+                                <span>Mon Profil</span>
                             </a>
 
                             <!-- Messages -->
                             <a href="{% url 'dashboard:contact_list' %}" class="flex items-center px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors">
                                 <i class="fas fa-envelope text-sm text-gray-500 mr-3 w-4"></i>
-                                <span>{% if LANGUAGE_CODE == 'fr' %}Messages{% else %}Messages{% endif %}</span>
+                                <span>Messages</span>
                             </a>
 
                             <!-- Settings -->
                             <a href="{% url 'dashboard:site_settings' %}" class="flex items-center px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors">
                                 <i class="fas fa-cog text-sm text-gray-500 mr-3 w-4"></i>
-                                <span>{% if LANGUAGE_CODE == 'fr' %}Paramètres{% else %}Paramètres{% endif %}</span>
+                                <span>Paramètres</span>
                             </a>
 
                             <div class="border-t border-gray-200 my-2"></div>
@@ -197,7 +197,7 @@
                             <!-- Logout -->
                             <a href="{% url 'accounts:logout' %}" class="flex items-center px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors">
                                 <i class="fas fa-sign-out-alt text-sm mr-3 w-4"></i>
-                                <span>{% if LANGUAGE_CODE == 'fr' %}Déconnexion{% else %}Déconnexion{% endif %}</span>
+                                <span>Déconnexion</span>
                             </a>
                         </div>
                     </div>

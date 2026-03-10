@@ -4,7 +4,7 @@
 
 {% block dashboard_content %}
 <div class="mb-6">
-    <h2 class="text-3xl font-black text-cga-dark">{% if LANGUAGE_CODE == 'fr' %}Tableau de Bord{% else %}Tableau de Bord{% endif %}</h2>
+    <h2 class="text-3xl font-black text-cga-dark">Tableau de Bord</h2>
     <p class="text-gray-600 mt-2">Vue d'ensemble de votre activité</p>
 </div>
 
@@ -14,7 +14,7 @@
     <div class="bg-white p-6rounded-xl shadow-lg border-l-4 border-cga-red hover-lift">
         <div class="flex items-center justify-between">
             <div>
-                <p class="text-gray-600 text-sm font-semibold">{% if LANGUAGE_CODE == 'fr' %}Clients Actifs{% else %}Clients Actifs{% endif %}</p>
+                <p class="text-gray-600 text-sm font-semibold">Clients Actifs</p>
                 <h3 class="text-3xl font-black text-cga-dark mt-2">{{ total_clients|default:0 }}</h3>
             </div>
             <div class="w-14 h-14 bg-cga-red bg-opacity-10 rounded-xl flex items-center justify-center">
@@ -27,9 +27,9 @@
     <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 border-blue-500 hover-lift">
         <div class="flex items-center justify-between">
             <div>
-                <p class="text-gray-600 text-sm font-semibold">{% if LANGUAGE_CODE == 'fr' %}Projets{% else %}Projets{% endif %}</p>
+                <p class="text-gray-600 text-sm font-semibold">Projets</p>
                 <h3 class="text-3xl font-black text-cga-dark mt-2">{{ total_projects|default:0 }}</h3>
-                <p class="text-sm text-gray-500 mt-1">{{ active_projects|default:0 }} {% if LANGUAGE_CODE == 'fr' %}en cours{% else %}en cours{% endif %}</p>
+                <p class="text-sm text-gray-500 mt-1">{{ active_projects|default:0 }} en cours</p>
             </div>
             <div class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center">
                 <i class="fas fa-project-diagram text-blue-500 text-2xl"></i>
@@ -41,7 +41,7 @@
     <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 border-green-500 hover-lift">
         <div class="flex items-center justify-between">
             <div>
-                <p class="text-gray-600 text-sm font-semibold">{% if LANGUAGE_CODE == 'fr' %}Revenus Mensuels{% else %}Revenus Mensuels{% endif %}</p>
+                <p class="text-gray-600 text-sm font-semibold">Revenus Mensuels</p>
                 <h3 class="text-3xl font-black text-cga-dark mt-2">${{ monthly_revenue|default:0 }}</h3>
             </div>
             <div class="w-14 h-14 bg-green-100 rounded-xl flex items-center justify-center">
@@ -54,7 +54,7 @@
     <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 border-orange-500 hover-lift">
         <div class="flex items-center justify-between">
             <div>
-                <p class="text-gray-600 text-sm font-semibold">{% if LANGUAGE_CODE == 'fr' %}Dépenses Mensuelles{% else %}Dépenses Mensuelles{% endif %}</p>
+                <p class="text-gray-600 text-sm font-semibold">Dépenses Mensuelles</p>
                 <h3 class="text-3xl font-black text-cga-dark mt-2">${{ monthly_expenses|default:0 }}</h3>
             </div>
             <div class="w-14 h-14 bg-orange-100 rounded-xl flex items-center justify-center">
@@ -69,9 +69,9 @@
     <!-- Recent Projects -->
     <div class="bg-white rounded-xl shadow-lg p-6">
         <div class="flex items-center justify-between mb-6">
-            <h3 class="text-xl font-bold text-cga-dark">{% if LANGUAGE_CODE == 'fr' %}Projets Récents{% else %}Projets Récents{% endif %}</h3>
+            <h3 class="text-xl font-bold text-cga-dark">Projets Récents</h3>
             <a href="{% url 'dashboard:project_list' %}" class="text-cga-red hover:underline text-sm font-semibold">
-                {% if LANGUAGE_CODE == 'fr' %}Voir tout{% else %}Voir tout{% endif %} <i class="fas fa-arrow-right ml-1"></i>
+                Voir tout <i class="fas fa-arrow-right ml-1"></i>
             </a>
         </div>
         {% if overdue_projects %}
@@ -83,22 +83,22 @@
                     <p class="text-sm text-gray-600">{{ project.client.name }}</p>
                 </div>
                 <span class="px-3 py-1 bg-red-100 text-red-600 rounded-full text-xs font-bold">
-                    {% if LANGUAGE_CODE == 'fr' %}En retard{% else %}En retard{% endif %}
+                    En retard
                 </span>
             </div>
             {% endfor %}
         </div>
         {% else %}
-        <p class="text-gray-500 text-center py-8">{% if LANGUAGE_CODE == 'fr' %}Aucun projet en retard{% else %}Aucun projet en retard{% endif %}</p>
+        <p class="text-gray-500 text-center py-8">Aucun projet en retard</p>
         {% endif %}
     </div>
 
     <!-- Notifications -->
     <div class="bg-white rounded-xl shadow-lg p-6">
         <div class="flex items-center justify-between mb-6">
-            <h3 class="text-xl font-bold text-cga-dark">{% if LANGUAGE_CODE == 'fr' %}Notifications{% else %}Notifications{% endif %}</h3>
+            <h3 class="text-xl font-bold text-cga-dark">Notifications</h3>
             <a href="{% url 'dashboard:notifications' %}" class="text-cga-red hover:underline text-sm font-semibold">
-                {% if LANGUAGE_CODE == 'fr' %}Voir tout{% else %}Voir tout{% endif %} <i class="fas fa-arrow-right ml-1"></i>
+                Voir tout <i class="fas fa-arrow-right ml-1"></i>
             </a>
         </div>
         {% if unread_notifications %}
@@ -108,13 +108,13 @@
                 <div class="w-2 h-2 bg-cga-red rounded-full mt-2"></div>
                 <div class="flex-1">
                     <p class="text-sm text-cga-dark font-medium">{{ notif.message }}</p>
-                    <p class="text-xs text-gray-500 mt-1">{{ notif.created_at|timesince }} {% if LANGUAGE_CODE == 'fr' %}ago{% else %}ago{% endif %}</p>
+                    <p class="text-xs text-gray-500 mt-1">{{ notif.created_at|timesince }} ago</p>
                 </div>
             </div>
             {% endfor %}
         </div>
         {% else %}
-        <p class="text-gray-500 text-center py-8">{% if LANGUAGE_CODE == 'fr' %}Aucune nouvelle notification{% else %}Aucune nouvelle notification{% endif %}</p>
+        <p class="text-gray-500 text-center py-8">Aucune nouvelle notification</p>
         {% endif %}
     </div>
 </div>
@@ -122,7 +122,7 @@
 <!-- Risk Alerts -->
 {% if risk_alerts %}
 <div class="mt-6 bg-white rounded-xl shadow-lg p-6">
-    <h3 class="text-xl font-bold text-cga-dark mb-6">{% if LANGUAGE_CODE == 'fr' %}Alertes de Risque{% else %}Alertes de Risque{% endif %}</h3>
+    <h3 class="text-xl font-bold text-cga-dark mb-6">Alertes de Risque</h3>
     <div class="space-y-4">
         {% for alert in risk_alerts %}
         <div class="flex items-start space-x-4 p-4 bg-red-50 border-l-4 border-red-500 rounded-lg">
@@ -130,7 +130,7 @@
             <div class="flex-1">
                 <h4 class="font-bold text-cga-dark">{{ alert.alert_type }}</h4>
                 <p class="text-sm text-gray-700 mt-1">{{ alert.description }}</p>
-                <p class="text-xs text-gray-500 mt-2">{% if LANGUAGE_CODE == 'fr' %}Score de risque{% else %}Score de risque{% endif %}: {{ alert.risk_score }}</p>
+                <p class="text-xs text-gray-500 mt-2">Score de risque: {{ alert.risk_score }}</p>
             </div>
         </div>
         {% endfor %}

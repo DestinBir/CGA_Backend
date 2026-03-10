@@ -14,21 +14,19 @@
     <div class="container mx-auto px-4 relative z-10">
         <div class="max-w-4xl mx-auto text-center text-white">
             <h1 class="text-5xl lg:text-6xl font-black mb-6" data-aos="fade-up">
-                {% if LANGUAGE_CODE == 'fr' %}
+                
                     {{ page.title_fr }}
-                {% else %}
-                    {{ page.title_en }}
-                {% endif %}
+                
             </h1>
             <p class="text-xl text-gray-300" data-aos="fade-up" data-aos-delay="100">
                 {% if page.page_type == 'statuts' %}
-                    {% if LANGUAGE_CODE == 'fr' %}Statuts officiels de la société{% else %}Statuts officiels de la société{% endif %}
+                    Statuts officiels de la société
                 {% elif page.page_type == 'legal' %}
                     Informations légales de l'entreprise
                 {% elif page.page_type == 'terms' %}
                     Conditions générales d'utilisation
                 {% elif page.page_type == 'privacy' %}
-                    {% if LANGUAGE_CODE == 'fr' %}Protection de vos données personnelles{% else %}Protection de vos données personnelles{% endif %}
+                    Protection de vos données personnelles
                 {% endif %}
             </p>
         </div>
@@ -44,19 +42,19 @@
             {% if page.company_name %}
             <div class="bg-gradient-to-br from-cga-dark to-cga-gray text-white p-8 rounded-3xl shadow-2xl mb-12" data-aos="fade-up">
                 <h2 class="text-3xl font-black mb-6">
-                    <i class="fas fa-building mr-3"></i>{% if LANGUAGE_CODE == 'fr' %}Informations sur la Société{% else %}Informations sur la Société{% endif %}
+                    <i class="fas fa-building mr-3"></i>Informations sur la Société
                 </h2>
                 <div class="grid md:grid-cols-2 gap-6 text-lg">
                     {% if page.company_name %}
                     <div>
-                        <p class="text-cga-gold font-bold mb-1">{% if LANGUAGE_CODE == 'fr' %}Raison Sociale{% else %}Raison Sociale{% endif %}</p>
+                        <p class="text-cga-gold font-bold mb-1">Raison Sociale</p>
                         <p class="text-gray-200">{{ page.company_name }}</p>
                     </div>
                     {% endif %}
                     
                     {% if page.company_form %}
                     <div>
-                        <p class="text-cga-gold font-bold mb-1">{% if LANGUAGE_CODE == 'fr' %}Forme Juridique{% else %}Forme Juridique{% endif %}</p>
+                        <p class="text-cga-gold font-bold mb-1">Forme Juridique</p>
                         <p class="text-gray-200">{{ page.company_form }}</p>
                     </div>
                     {% endif %}
@@ -70,21 +68,21 @@
                     
                     {% if page.share_capital %}
                     <div>
-                        <p class="text-cga-gold font-bold mb-1">{% if LANGUAGE_CODE == 'fr' %}Capital Social{% else %}Capital Social{% endif %}</p>
+                        <p class="text-cga-gold font-bold mb-1">Capital Social</p>
                         <p class="text-gray-200">{{ page.share_capital }}</p>
                     </div>
                     {% endif %}
                     
                     {% if page.headquarters_address %}
                     <div class="md:col-span-2">
-                        <p class="text-cga-gold font-bold mb-1">{% if LANGUAGE_CODE == 'fr' %}Siège Social{% else %}Siège Social{% endif %}</p>
+                        <p class="text-cga-gold font-bold mb-1">Siège Social</p>
                         <p class="text-gray-200">{{ page.headquarters_address|linebreaks }}</p>
                     </div>
                     {% endif %}
                     
                     {% if page.legal_representative %}
                     <div class="md:col-span-2">
-                        <p class="text-cga-gold font-bold mb-1">{% if LANGUAGE_CODE == 'fr' %}Représentant Légal{% else %}Représentant Légal{% endif %}</p>
+                        <p class="text-cga-gold font-bold mb-1">Représentant Légal</p>
                         <p class="text-gray-200">{{ page.legal_representative }}</p>
                     </div>
                     {% endif %}
@@ -95,11 +93,9 @@
             <!-- Main Content -->
             <div class="bg-white rounded-3xl shadow-xl p-10" data-aos="fade-up" data-aos-delay="100">
                 <div class="prose prose-lg max-w-none text-gray-700 leading-relaxed legal-content">
-                    {% if LANGUAGE_CODE == 'fr' %}
+                    
                         {{ page.content_fr|safe }}
-                    {% else %}
-                        {{ page.content_en|safe }}
-                    {% endif %}
+                    
                 </div>
             </div>
             
@@ -107,7 +103,7 @@
             <div class="text-center mt-8 text-gray-600" data-aos="fade-up" data-aos-delay="200">
                 <p>
                     <i class="far fa-calendar-alt mr-2"></i>
-                    {% if LANGUAGE_CODE == 'fr' %}Dernière mise à jour{% else %}Dernière mise à jour{% endif %}: {{ page.updated_at|date:"d F Y" }}
+                    Dernière mise à jour: {{ page.updated_at|date:"d F Y" }}
                 </p>
             </div>
             

@@ -19,30 +19,30 @@
         <nav class="p-4 space-y-2">
             <a href="{% url 'dashboard:home' %}" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-cga-red transition-colors duration-300">
                 <i class="fas fa-home"></i>
-                <span>{% if LANGUAGE_CODE == 'fr' %}Tableau de Bord{% else %}Tableau de Bord{% endif %}</span>
+                <span>Tableau de Bord</span>
             </a>
 
             <div class="pt-4 pb-2">
-                <h3 class="text-xs font-bold text-gray-400 uppercase px-4">{% if LANGUAGE_CODE == 'fr' %}Gestion{% else %}Gestion{% endif %}</h3>
+                <h3 class="text-xs font-bold text-gray-400 uppercase px-4">Gestion</h3>
             </div>
 
             <a href="{% url 'dashboard:client_list' %}" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-cga-red transition-colors duration-300">
                 <i class="fas fa-users"></i>
-                <span>{% if LANGUAGE_CODE == 'fr' %}Clients{% else %}Clients{% endif %}</span>
+                <span>Clients</span>
             </a>
 
             <a href="{% url 'dashboard:project_list' %}" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-cga-red transition-colors duration-300">
                 <i class="fas fa-project-diagram"></i>
-                <span>{% if LANGUAGE_CODE == 'fr' %}Projets{% else %}Projets{% endif %}</span>
+                <span>Projets</span>
             </a>
 
             <a href="{% url 'dashboard:service_list' %}" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-cga-red transition-colors duration-300">
                 <i class="fas fa-briefcase"></i>
-                <span>{% if LANGUAGE_CODE == 'fr' %}Services{% else %}Services{% endif %}</span>
+                <span>Services</span>
             </a>
 
             <div class="pt-4 pb-2">
-                <h3 class="text-xs font-bold text-gray-400 uppercase px-4">{% if LANGUAGE_CODE == 'fr' %}Finance{% else %}Finance{% endif %}</h3>
+                <h3 class="text-xs font-bold text-gray-400 uppercase px-4">Finance</h3>
             </div>
 
             <a href="{% url 'dashboard:finance_overview' %}" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-cga-red transition-colors duration-300">
@@ -52,16 +52,16 @@
 
             <a href="{% url 'dashboard:invoice_list' %}" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-cga-red transition-colors duration-300">
                 <i class="fas fa-file-invoice"></i>
-                <span>{% if LANGUAGE_CODE == 'fr' %}Factures{% else %}Factures{% endif %}</span>
+                <span>Factures</span>
             </a>
 
             <div class="pt-4 pb-2">
-                <h3 class="text-xs font-bold text-gray-400 uppercase px-4">{% if LANGUAGE_CODE == 'fr' %}IA{% else %}IA{% endif %}</h3>
+                <h3 class="text-xs font-bold text-gray-400 uppercase px-4">IA</h3>
             </div>
 
             <a href="{% url 'dashboard:ai_analytics' %}" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-cga-red transition-colors duration-300">
                 <i class="fas fa-brain"></i>
-                <span>{% if LANGUAGE_CODE == 'fr' %}Analytics{% else %}Analytics{% endif %}</span>
+                <span>Analytics</span>
             </a>
         </nav>
     </aside>

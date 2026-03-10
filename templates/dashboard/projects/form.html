@@ -3,21 +3,21 @@
 
 
 {% block page_title %}
-{% if action == 'create' %}{% if LANGUAGE_CODE == 'fr' %}Nouveau Projet{% else %}Nouveau Projet{% endif %}{% else %}{% if LANGUAGE_CODE == 'fr' %}Modifier Projet{% else %}Modifier Projet{% endif %}{% endif %}
+{% if action == 'create' %}Nouveau Projet{% else %}Modifier Projet{% endif %}
 {% endblock %}
 
 {% block page_subtitle %}
-{% if action == 'create' %}{% if LANGUAGE_CODE == 'fr' %}Créer un nouveau projet{% else %}Créer un nouveau projet{% endif %}{% else %}{% if LANGUAGE_CODE == 'fr' %}Modifier les informations du projet{% else %}Modifier les informations du projet{% endif %}{% endif %}
+{% if action == 'create' %}Créer un nouveau projet{% else %}Modifier les informations du projet{% endif %}
 {% endblock %}
 
 {% block dashboard_content %}
 <!-- Breadcrumb -->
 <nav class="mb-6" aria-label="breadcrumb">
     <ol class="flex items-center space-x-2 text-sm">
-        <li><a href="{% url 'dashboard:project_list' %}" class="text-cga-gold hover:underline">{% if LANGUAGE_CODE == 'fr' %}Projets{% else %}Projets{% endif %}</a></li>
+        <li><a href="{% url 'dashboard:project_list' %}" class="text-cga-gold hover:underline">Projets</a></li>
         <li class="text-gray-400">/</li>
         <li class="text-gray-600">
-            {% if action == 'create' %}{% if LANGUAGE_CODE == 'fr' %}Nouveau{% else %}Nouveau{% endif %}{% else %}{% if LANGUAGE_CODE == 'fr' %}Modifier{% else %}Modifier{% endif %}{% endif %}
+            {% if action == 'create' %}Nouveau{% else %}Modifier{% endif %}
         </li>
     </ol>
 </nav>
@@ -32,8 +32,8 @@
                 <div class="flex">
                     <i class="fas fa-exclamation-circle text-red-500 mr-3 mt-0.5"></i>
                     <div>
-                        <p class="font-semibold text-red-800">{% if LANGUAGE_CODE == 'fr' %}Erreur{% else %}Erreur{% endif %}</p>
-                        <p class="text-sm text-red-700">{% if LANGUAGE_CODE == 'fr' %}Veuillez corriger les erreurs ci-dessous.{% else %}Veuillez corriger les erreurs ci-dessous.{% endif %}</p>
+                        <p class="font-semibold text-red-800">Erreur</p>
+                        <p class="text-sm text-red-700">Veuillez corriger les erreurs ci-dessous.</p>
                     </div>
                 </div>
             </div>
@@ -42,7 +42,7 @@
             <!-- Project Name -->
             <div>
                 <label for="{{ form.name.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
-                    {% if LANGUAGE_CODE == 'fr' %}Nom du projet{% else %}Nom du projet{% endif %} <span class="text-red-500">*</span>
+                    Nom du projet <span class="text-red-500">*</span>
                 </label>
                 {{ form.name }}
                 {% if form.name.errors %}
@@ -54,7 +54,7 @@
             <div class="grid md:grid-cols-2 gap-6">
                 <div>
                     <label for="{{ form.client.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
-                        {% if LANGUAGE_CODE == 'fr' %}Client{% else %}Client{% endif %} <span class="text-red-500">*</span>
+                        Client <span class="text-red-500">*</span>
                     </label>
                     {{ form.client }}
                     {% if form.client.errors %}
@@ -64,7 +64,7 @@
                 
                 <div>
                     <label for="{{ form.service.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
-                        {% if LANGUAGE_CODE == 'fr' %}Service{% else %}Service{% endif %}
+                        Service
                     </label>
                     {{ form.service }}
                     {% if form.service.errors %}
@@ -76,7 +76,7 @@
             <!-- Description -->
             <div>
                 <label for="{{ form.description.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
-                    {% if LANGUAGE_CODE == 'fr' %}Description{% else %}Description{% endif %}
+                    Description
                 </label>
                 {{ form.description }}
                 {% if form.description.errors %}
@@ -88,7 +88,7 @@
             <div class="grid md:grid-cols-2 gap-6">
                 <div>
                     <label for="{{ form.status.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
-                        {% if LANGUAGE_CODE == 'fr' %}Statut{% else %}Statut{% endif %} <span class="text-red-500">*</span>
+                        Statut <span class="text-red-500">*</span>
                     </label>
                     {{ form.status }}
                     {% if form.status.errors %}
@@ -98,7 +98,7 @@
                 
                 <div>
                     <label for="{{ form.priority.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
-                        {% if LANGUAGE_CODE == 'fr' %}Priorité{% else %}Priorité{% endif %}
+                        Priorité
                     </label>
                     {{ form.priority }}
                     {% if form.priority.errors %}
@@ -111,7 +111,7 @@
             <div class="grid md:grid-cols-2 gap-6">
                 <div>
                     <label for="{{ form.start_date.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
-                        {% if LANGUAGE_CODE == 'fr' %}Date de début{% else %}Date de début{% endif %} <span class="text-red-500">*</span>
+                        Date de début <span class="text-red-500">*</span>
                     </label>
                     {{ form.start_date }}
                     {% if form.start_date.errors %}
@@ -121,7 +121,7 @@
                 
                 <div>
                     <label for="{{ form.deadline.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
-                        {% if LANGUAGE_CODE == 'fr' %}Date limite{% else %}Date limite{% endif %}
+                        Date limite
                     </label>
                     {{ form.deadline }}
                     {% if form.deadline.errors %}
@@ -134,7 +134,7 @@
             <div class="grid md:grid-cols-2 gap-6">
                 <div>
                     <label for="{{ form.budget.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
-                        {% if LANGUAGE_CODE == 'fr' %}Budget{% else %}Budget{% endif %} (USD)
+                        Budget (USD)
                     </label>
                     {{ form.budget }}
                     {% if form.budget.errors %}
@@ -144,7 +144,7 @@
                 
                 <div>
                     <label for="{{ form.progress.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
-                        {% if LANGUAGE_CODE == 'fr' %}Progression{% else %}Progression{% endif %} (%)
+                        Progression (%)
                     </label>
                     {{ form.progress }}
                     {% if form.progress.errors %}
@@ -157,7 +157,7 @@
             {% if form.project_manager %}
             <div>
                 <label for="{{ form.project_manager.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
-                    {% if LANGUAGE_CODE == 'fr' %}Chef de projet{% else %}Chef de projet{% endif %}
+                    Chef de projet
                 </label>
                 {{ form.project_manager }}
                 {% if form.project_manager.errors %}
@@ -170,14 +170,14 @@
             <div class="flex items-center justify-between pt-6 border-t border-gray-200">
                 <a href="{% url 'dashboard:project_list' %}" 
                    class="px-6 py-2.5 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium">
-                    {% if LANGUAGE_CODE == 'fr' %}Annuler{% else %}Annuler{% endif %}
+                    Annuler
                 </a>
                 <button type="submit" 
                         class="px-8 py-2.5 bg-cga-gold text-white rounded-lg hover:bg-yellow-600 transition-colors font-medium">
                     {% if action == 'create' %}
-                        {% if LANGUAGE_CODE == 'fr' %}Créer le projet{% else %}Créer le projet{% endif %}
+                        Créer le projet
                     {% else %}
-                        {% if LANGUAGE_CODE == 'fr' %}Enregistrer{% else %}Enregistrer{% endif %}
+                        Enregistrer
                     {% endif %}
                 </button>
             </div>

@@ -2,15 +2,15 @@
 {% load static %}
 
 
-{% block page_title %}{% if LANGUAGE_CODE == 'fr' %}Notifications{% else %}Notifications{% endif %}{% endblock %}
-{% block page_subtitle %}{% if LANGUAGE_CODE == 'fr' %}Centre de notifications{% else %}Centre de notifications{% endif %}{% endblock %}
+{% block page_title %}Notifications{% endblock %}
+{% block page_subtitle %}Centre de notifications{% endblock %}
 
 {% block dashboard_content %}
 <div class="flex items-center justify-between mb-8">
-    <h1 class="text-3xl font-black text-cga-dark">{% if LANGUAGE_CODE == 'fr' %}Notifications{% else %}Notifications{% endif %}</h1>
+    <h1 class="text-3xl font-black text-cga-dark">Notifications</h1>
     <button onclick="markAllAsRead()" class="px-6 py-3 bg-cga-gold hover:bg-cga-gold-dark text-white font-bold rounded-lg transition-colors">
         <i class="fas fa-check-double mr-2"></i>
-        {% if LANGUAGE_CODE == 'fr' %}Tout marquer comme lu{% else %}Tout marquer comme lu{% endif %}
+        Tout marquer comme lu
     </button>
 </div>
 
@@ -29,7 +29,7 @@
                         <h3 class="font-bold text-cga-dark text-lg">{{ notification.title }}</h3>
                         {% if not notification.is_read %}
                         <span class="px-3 py-1 bg-cga-gold text-white rounded-full text-xs font-bold">
-                            {% if LANGUAGE_CODE == 'fr' %}Nouveau{% else %}Nouveau{% endif %}
+                            Nouveau
                         </span>
                         {% endif %}
                     </div>
@@ -47,7 +47,7 @@
                             {% csrf_token %}
                             <button type="submit" class="text-cga-gold hover:text-cga-gold-dark font-semibold text-sm transition-colors">
                                 <i class="fas fa-check mr-1"></i>
-                                {% if LANGUAGE_CODE == 'fr' %}Marquer comme lu{% else %}Marquer comme lu{% endif %}
+                                Marquer comme lu
                             </button>
                         </form>
                         {% endif %}
@@ -56,7 +56,7 @@
                     {% if notification.link %}
                     <div class="mt-3 pt-3 border-t-2 border-gray-100">
                         <a href="{{ notification.link }}" class="text-cga-gold hover:text-cga-gold-dark font-semibold transition-colors">
-                            {% if LANGUAGE_CODE == 'fr' %}Voir les détails{% else %}Voir les détails{% endif %} <i class="fas fa-arrow-right ml-1"></i>
+                            Voir les détails <i class="fas fa-arrow-right ml-1"></i>
                         </a>
                     </div>
                     {% endif %}
@@ -67,8 +67,8 @@
     {% empty %}
     <div class="bg-white rounded-xl shadow-lg p-12 text-center">
         <i class="fas fa-bell-slash text-gray-300 text-6xl mb-4"></i>
-        <h3 class="text-2xl font-black text-gray-700 mb-2">{% if LANGUAGE_CODE == 'fr' %}Aucune notification{% else %}Aucune notification{% endif %}</h3>
-        <p class="text-gray-500">{% if LANGUAGE_CODE == 'fr' %}Vous êtes à jour!{% else %}Vous êtes à jour!{% endif %}</p>
+        <h3 class="text-2xl font-black text-gray-700 mb-2">Aucune notification</h3>
+        <p class="text-gray-500">Vous êtes à jour!</p>
     </div>
     {% endfor %}
 </div>
@@ -83,7 +83,7 @@
         </a>
         {% endif %}
         <span class="px-4 py-2 text-gray-600">
-            {% if LANGUAGE_CODE == 'fr' %}Page{% else %}Page{% endif %} {{ page_obj.number }} {% if LANGUAGE_CODE == 'fr' %}sur{% else %}sur{% endif %} {{ page_obj.paginator.num_pages }}
+            Page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}
         </span>
         {% if page_obj.has_next %}
         <a href="?page={{ page_obj.next_page_number }}" class="px-4 py-2 bg-white border-2 border-gray-200 rounded-lg hover:border-cga-gold transition-colors">
@@ -96,7 +96,7 @@
 
 <script>
 function markAllAsRead() {
-    if (confirm('{% if LANGUAGE_CODE == 'fr' %}Marquer toutes les notifications comme lues?{% else %}Marquer toutes les notifications comme lues?{% endif %}')) {
+    if (confirm('Marquer toutes les notifications comme lues?')) {
         // TODO: Implement mark all as read functionality
         console.log('Mark all as read');
     }

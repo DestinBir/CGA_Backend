@@ -3,13 +3,13 @@
 
 
 {% block page_title %}{{ project.name }}{% endblock %}
-{% block page_subtitle %}{% if LANGUAGE_CODE == 'fr' %}Détails du projet{% else %}Détails du projet{% endif %}{% endblock %}
+{% block page_subtitle %}Détails du projet{% endblock %}
 
 {% block dashboard_content %}
 <!-- Breadcrumb -->
 <nav class="mb-6" aria-label="breadcrumb">
     <ol class="flex items-center space-x-2 text-sm">
-        <li><a href="{% url 'dashboard:project_list' %}" class="text-cga-gold hover:underline">{% if LANGUAGE_CODE == 'fr' %}Projets{% else %}Projets{% endif %}</a></li>
+        <li><a href="{% url 'dashboard:project_list' %}" class="text-cga-gold hover:underline">Projets</a></li>
         <li class="text-gray-400">/</li>
         <li class="text-gray-600">{{ project.name|truncatewords:5 }}</li>
     </ol>
@@ -21,7 +21,7 @@
         <a href="{% url 'dashboard:project_update' project.pk %}" 
            class="bg-cga-dark hover:bg-gray-800 text-white font-bold px-6 py-3 rounded-lg transition-colors">
             <i class="fas fa-edit mr-2"></i>
-            {% if LANGUAGE_CODE == 'fr' %}Modifier{% else %}Modifier{% endif %}
+            Modifier
         </a>
     </div>
 </div>
@@ -34,34 +34,34 @@
             <div class="flex items-center justify-between mb-6">
                 <h2 class="text-2xl font-black text-cga-dark">
                     <i class="fas fa-info-circle mr-2"></i>
-                    {% if LANGUAGE_CODE == 'fr' %}Informations du Projet{% else %}Informations du Projet{% endif %}
+                    Informations du Projet
                 </h2>
                 {% if project.status == 'completed' %}
                     <span class="px-4 py-2 bg-green-100 text-green-800 font-bold rounded-lg">
-                        <i class="fas fa-check-circle mr-1"></i> {% if LANGUAGE_CODE == 'fr' %}Terminé{% else %}Terminé{% endif %}
+                        <i class="fas fa-check-circle mr-1"></i> Terminé
                     </span>
                 {% elif project.status == 'in_progress' %}
                     <span class="px-4 py-2 bg-blue-100 text-blue-800 font-bold rounded-lg">
-                        <i class="fas fa-spinner mr-1"></i> {% if LANGUAGE_CODE == 'fr' %}En cours{% else %}En cours{% endif %}
+                        <i class="fas fa-spinner mr-1"></i> En cours
                     </span>
                 {% elif project.status == 'on_hold' %}
                     <span class="px-4 py-2 bg-yellow-100 text-yellow-800 font-bold rounded-lg">
-                        <i class="fas fa-pause-circle mr-1"></i> {% if LANGUAGE_CODE == 'fr' %}En attente{% else %}En attente{% endif %}
+                        <i class="fas fa-pause-circle mr-1"></i> En attente
                     </span>
                 {% elif project.status == 'cancelled' %}
                     <span class="px-4 py-2 bg-red-100 text-red-800 font-bold rounded-lg">
-                        <i class="fas fa-times-circle mr-1"></i> {% if LANGUAGE_CODE == 'fr' %}Annulé{% else %}Annulé{% endif %}
+                        <i class="fas fa-times-circle mr-1"></i> Annulé
                     </span>
                 {% else %}
                     <span class="px-4 py-2 bg-gray-100 text-gray-800 font-bold rounded-lg">
-                        <i class="fas fa-clipboard mr-1"></i> {% if LANGUAGE_CODE == 'fr' %}Planification{% else %}Planification{% endif %}
+                        <i class="fas fa-clipboard mr-1"></i> Planification
                     </span>
                 {% endif %}
             </div>
             
             <div class="grid md:grid-cols-2 gap-6">
                 <div class="border-l-4 border-cga-gold pl-4">
-                    <label class="text-sm font-semibold text-gray-500 uppercase">{% if LANGUAGE_CODE == 'fr' %}Client{% else %}Client{% endif %}</label>
+                    <label class="text-sm font-semibold text-gray-500 uppercase">Client</label>
                     <p class="text-lg font-semibold text-cga-dark">
                         <a href="{% url 'dashboard:client_detail' project.client.pk %}" class="hover:text-cga-gold">
                             {{ project.client.name }}
@@ -71,37 +71,37 @@
                 
                 {% if project.service %}
                 <div class="border-l-4 border-cga-gold pl-4">
-                    <label class="text-sm font-semibold text-gray-500 uppercase">{% if LANGUAGE_CODE == 'fr' %}Service{% else %}Service{% endif %}</label>
+                    <label class="text-sm font-semibold text-gray-500 uppercase">Service</label>
                     <p class="text-lg font-semibold text-cga-dark">{{ project.service.name_fr }}</p>
                 </div>
                 {% endif %}
                 
                 <div class="border-l-4 border-cga-gold pl-4">
-                    <label class="text-sm font-semibold text-gray-500 uppercase">{% if LANGUAGE_CODE == 'fr' %}Date de début{% else %}Date de début{% endif %}</label>
+                    <label class="text-sm font-semibold text-gray-500 uppercase">Date de début</label>
                     <p class="text-lg font-semibold text-cga-dark">{{ project.start_date|date:"d/m/Y" }}</p>
                 </div>
                 
                 <div class="border-l-4 border-cga-gold pl-4">
-                    <label class="text-sm font-semibold text-gray-500 uppercase">{% if LANGUAGE_CODE == 'fr' %}Date limite{% else %}Date limite{% endif %}</label>
+                    <label class="text-sm font-semibold text-gray-500 uppercase">Date limite</label>
                     <p class="text-lg font-semibold text-cga-dark">{{ project.deadline|date:"d/m/Y"|default:"-" }}</p>
                 </div>
                 
                 {% if project.project_manager %}
                 <div class="border-l-4 border-cga-gold pl-4">
-                    <label class="text-sm font-semibold text-gray-500 uppercase">{% if LANGUAGE_CODE == 'fr' %}Chef de projet{% else %}Chef de projet{% endif %}</label>
+                    <label class="text-sm font-semibold text-gray-500 uppercase">Chef de projet</label>
                     <p class="text-lg font-semibold text-cga-dark">{{ project.project_manager.get_full_name }}</p>
                 </div>
                 {% endif %}
                 
                 <div class="border-l-4 border-cga-gold pl-4">
-                    <label class="text-sm font-semibold text-gray-500 uppercase">{% if LANGUAGE_CODE == 'fr' %}Budget{% else %}Budget{% endif %}</label>
+                    <label class="text-sm font-semibold text-gray-500 uppercase">Budget</label>
                     <p class="text-lg font-semibold text-cga-gold">{{ project.budget|default:"N/A" }} USD</p>
                 </div>
             </div>
             
             {% if project.description %}
             <div class="mt-6 pt-6 border-t-2 border-gray-100">
-                <label class="text-sm font-semibold text-gray-500 uppercase block mb-2">{% if LANGUAGE_CODE == 'fr' %}Description{% else %}Description{% endif %}</label>
+                <label class="text-sm font-semibold text-gray-500 uppercase block mb-2">Description</label>
                 <p class="text-gray-700 leading-relaxed">{{ project.description|linebreaks }}</p>
             </div>
             {% endif %}
@@ -111,10 +111,10 @@
         <div class="bg-white rounded-xl shadow-lg p-8" data-aos="fade-up" data-aos-delay="100">
             <h3 class="text-xl font-black text-cga-dark mb-4">
                 <i class="fas fa-chart-line mr-2"></i>
-                {% if LANGUAGE_CODE == 'fr' %}Progression{% else %}Progression{% endif %}
+                Progression
             </h3>
             <div class="mb-2 flex justify-between text-sm">
-                <span class="font-semibold text-gray-600">{% if LANGUAGE_CODE == 'fr' %}Avancement{% else %}Avancement{% endif %}</span>
+                <span class="font-semibold text-gray-600">Avancement</span>
                 <span class="font-bold text-cga-gold">{{ project.progress|default:0 }}%</span>
             </div>
             <div class="w-full bg-gray-200 rounded-full h-4">
@@ -128,7 +128,7 @@
         <div class="bg-white rounded-xl shadow-lg p-8" data-aos="fade-up" data-aos-delay="200">
             <h3 class="text-xl font-black text-cga-dark mb-6">
                 <i class="fas fa-flag-checkered mr-2"></i>
-                {% if LANGUAGE_CODE == 'fr' %}Jalons{% else %}Jalons{% endif %}
+                Jalons
             </h3>
             <div class="space-y-4">
                 {% for milestone in milestones %}
@@ -155,7 +155,7 @@
         <div class="bg-white rounded-xl shadow-lg p-8" data-aos="fade-up" data-aos-delay="300">
             <h3 class="text-xl font-black text-cga-dark mb-6">
                 <i class="fas fa-file-alt mr-2"></i>
-                {% if LANGUAGE_CODE == 'fr' %}Documents{% else %}Documents{% endif %}
+                Documents
             </h3>
             <div class="space-y-3">
                 {% for document in documents %}
@@ -180,19 +180,19 @@
     <div class="space-y-6">
         <!-- Quick Stats -->
         <div class="bg-gradient-to-br from-cga-gold to-cga-gold-dark rounded-xl shadow-lg p-6 text-white" data-aos="fade-up">
-            <h3 class="text-lg font-black mb-6">{% if LANGUAGE_CODE == 'fr' %}Statistiques{% else %}Statistiques{% endif %}</h3>
+            <h3 class="text-lg font-black mb-6">Statistiques</h3>
             <div class="space-y-4">
                 <div class="text-center p-4 bg-white bg-opacity-20 rounded-lg">
                     <div class="text-3xl font-black">{{ project.progress|default:0 }}%</div>
-                    <div class="text-sm opacity-90">{% if LANGUAGE_CODE == 'fr' %}Progression{% else %}Progression{% endif %}</div>
+                    <div class="text-sm opacity-90">Progression</div>
                 </div>
                 <div class="text-center p-4 bg-white bg-opacity-20 rounded-lg">
                     <div class="text-3xl font-black">{{ milestones.count }}</div>
-                    <div class="text-sm opacity-90">{% if LANGUAGE_CODE == 'fr' %}Jalons{% else %}Jalons{% endif %}</div>
+                    <div class="text-sm opacity-90">Jalons</div>
                 </div>
                 <div class="text-center p-4 bg-white bg-opacity-20 rounded-lg">
                     <div class="text-3xl font-black">{{ documents.count }}</div>
-                    <div class="text-sm opacity-90">{% if LANGUAGE_CODE == 'fr' %}Documents{% else %}Documents{% endif %}</div>
+                    <div class="text-sm opacity-90">Documents</div>
                 </div>
             </div>
         </div>
@@ -201,15 +201,15 @@
         <div class="bg-white rounded-xl shadow-lg p-6" data-aos="fade-up" data-aos-delay="100">
             <h3 class="text-lg font-black text-cga-dark mb-4">
                 <i class="fas fa-clock mr-2"></i>
-                {% if LANGUAGE_CODE == 'fr' %}Chronologie{% else %}Chronologie{% endif %}
+                Chronologie
             </h3>
             <div class="space-y-3 text-sm">
                 <div class="flex justify-between">
-                    <span class="text-gray-600">{% if LANGUAGE_CODE == 'fr' %}Créé le{% else %}Créé le{% endif %}</span>
+                    <span class="text-gray-600">Créé le</span>
                     <span class="font-semibold">{{ project.created_at|date:"d/m/Y" }}</span>
                 </div>
                 <div class="flex justify-between">
-                    <span class="text-gray-600">{% if LANGUAGE_CODE == 'fr' %}Mis à jour le{% else %}Mis à jour le{% endif %}</span>
+                    <span class="text-gray-600">Mis à jour le</span>
                     <span class="font-semibold">{{ project.updated_at|date:"d/m/Y" }}</span>
                 </div>
             </div>

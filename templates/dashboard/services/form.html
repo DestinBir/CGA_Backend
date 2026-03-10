@@ -3,20 +3,20 @@
 
 
 {% block page_title %}
-{% if action == 'create' %}{% if LANGUAGE_CODE == 'fr' %}Nouveau Service{% else %}Nouveau Service{% endif %}{% else %}{% if LANGUAGE_CODE == 'fr' %}Modifier Service{% else %}Modifier Service{% endif %}{% endif %}
+{% if action == 'create' %}Nouveau Service{% else %}Modifier Service{% endif %}
 {% endblock %}
 
 {% block page_subtitle %}
-{% if action == 'create' %}{% if LANGUAGE_CODE == 'fr' %}Ajouter un nouveau service{% else %}Ajouter un nouveau service{% endif %}{% else %}{% if LANGUAGE_CODE == 'fr' %}Modifier les informations du service{% else %}Modifier les informations du service{% endif %}{% endif %}
+{% if action == 'create' %}Ajouter un nouveau service{% else %}Modifier les informations du service{% endif %}
 {% endblock %}
 
 {% block dashboard_content %}
 <nav class="mb-6" aria-label="breadcrumb">
     <ol class="flex items-center space-x-2 text-sm">
-        <li><a href="{% url 'dashboard:service_list' %}" class="text-cga-gold hover:underline">{% if LANGUAGE_CODE == 'fr' %}Services{% else %}Services{% endif %}</a></li>
+        <li><a href="{% url 'dashboard:service_list' %}" class="text-cga-gold hover:underline">Services</a></li>
         <li class="text-gray-400">/</li>
         <li class="text-gray-600">
-            {% if action == 'create' %}{% if LANGUAGE_CODE == 'fr' %}Nouveau{% else %}Nouveau{% endif %}{% else %}{% if LANGUAGE_CODE == 'fr' %}Modifier{% else %}Modifier{% endif %}{% endif %}
+            {% if action == 'create' %}Nouveau{% else %}Modifier{% endif %}
         </li>
     </ol>
 </nav>
@@ -25,9 +25,9 @@
     <div class="bg-white rounded-lg shadow-md p-8">
         <h2 class="text-2xl font-bold text-gray-900 mb-6">
             {% if action == 'create' %}
-                {% if LANGUAGE_CODE == 'fr' %}Nouveau Service{% else %}Nouveau Service{% endif %}
+                Nouveau Service
             {% else %}
-                {% if LANGUAGE_CODE == 'fr' %}Modifier Service{% else %}Modifier Service{% endif %}
+                Modifier Service
             {% endif %}
         </h2>
         
@@ -39,8 +39,8 @@
                 <div class="flex">
                     <i class="fas fa-exclamation-circle text-red-500 text-sm mr-3 mt-0.5"></i>
                     <div>
-                        <p class="font-semibold text-red-800">{% if LANGUAGE_CODE == 'fr' %}Erreur{% else %}Erreur{% endif %}</p>
-                        <p class="text-sm text-red-700">{% if LANGUAGE_CODE == 'fr' %}Veuillez corriger les erreurs ci-dessous.{% else %}Veuillez corriger les erreurs ci-dessous.{% endif %}</p>
+                        <p class="font-semibold text-red-800">Erreur</p>
+                        <p class="text-sm text-red-700">Veuillez corriger les erreurs ci-dessous.</p>
                     </div>
                 </div>
             </div>
@@ -50,7 +50,7 @@
             <div class="grid md:grid-cols-2 gap-6">
                 <div>
                     <label for="{{ form.name_fr.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
-                        {% if LANGUAGE_CODE == 'fr' %}Nom (Français){% else %}Nom (Français){% endif %} <span class="text-red-500">*</span>
+                        Nom (Français) <span class="text-red-500">*</span>
                     </label>
                     {{ form.name_fr }}
                     {% if form.name_fr.errors %}
@@ -60,7 +60,7 @@
                 
                 <div>
                     <label for="{{ form.name_en.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
-                        {% if LANGUAGE_CODE == 'fr' %}Nom (Anglais){% else %}Nom (Anglais){% endif %} <span class="text-red-500">*</span>
+                        Nom (Anglais) <span class="text-red-500">*</span>
                     </label>
                     {{ form.name_en }}
                     {% if form.name_en.errors %}
@@ -72,7 +72,7 @@
             <!-- Descriptions -->
             <div>
                 <label for="{{ form.description_fr.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
-                    {% if LANGUAGE_CODE == 'fr' %}Description (Français){% else %}Description (Français){% endif %} <span class="text-red-500">*</span>
+                    Description (Français) <span class="text-red-500">*</span>
                 </label>
                 {{ form.description_fr }}
                 {% if form.description_fr.errors %}
@@ -82,7 +82,7 @@
             
             <div>
                 <label for="{{ form.description_en.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
-                    {% if LANGUAGE_CODE == 'fr' %}Description (Anglais){% else %}Description (Anglais){% endif %} <span class="text-red-500">*</span>
+                    Description (Anglais) <span class="text-red-500">*</span>
                 </label>
                 {{ form.description_en }}
                 {% if form.description_en.errors %}
@@ -94,7 +94,7 @@
             <div class="grid md:grid-cols-3 gap-6">
                 <div>
                     <label for="{{ form.category.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
-                        {% if LANGUAGE_CODE == 'fr' %}Catégorie{% else %}Catégorie{% endif %} <span class="text-red-500">*</span>
+                        Catégorie <span class="text-red-500">*</span>
                     </label>
                     {{ form.category }}
                     {% if form.category.errors %}
@@ -104,7 +104,7 @@
                 
                 <div>
                     <label for="{{ form.icon.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
-                        {% if LANGUAGE_CODE == 'fr' %}Icône (FontAwesome){% else %}Icône (FontAwesome){% endif %}
+                        Icône (FontAwesome)
                     </label>
                     {{ form.icon }}
                     {% if form.icon.errors %}
@@ -115,7 +115,7 @@
                 
                 <div>
                     <label for="{{ form.base_price.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
-                        {% if LANGUAGE_CODE == 'fr' %}Prix de base{% else %}Prix de base{% endif %} (USD)
+                        Prix de base (USD)
                     </label>
                     {{ form.base_price }}
                     {% if form.base_price.errors %}
@@ -127,7 +127,7 @@
             <!-- Image -->
             <div>
                 <label for="{{ form.image.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
-                    {% if LANGUAGE_CODE == 'fr' %}Image{% else %}Image{% endif %}
+                    Image
                 </label>
                 {{ form.image }}
                 {% if form.image.errors %}
@@ -150,7 +150,7 @@
                 <div class="flex items-end">
                     <label class="flex items-center space-x-2 cursor-pointer">
                         {{ form.is_active }}
-                        <span class="text-sm font-medium text-gray-700">{% if LANGUAGE_CODE == 'fr' %}Service actif{% else %}Service actif{% endif %}</span>
+                        <span class="text-sm font-medium text-gray-700">Service actif</span>
                     </label>
                 </div>
             </div>
@@ -159,11 +159,11 @@
             <div class="flex items-center justify-between pt-6 border-t border-gray-200">
                 <a href="{% url 'dashboard:service_list' %}" 
                    class="px-6 py-2.5 border border-gray-300 text-gray-700 font-medium rounded-lg hover:bg-gray-50 transition-colors">
-                    {% if LANGUAGE_CODE == 'fr' %}Annuler{% else %}Annuler{% endif %}
+                    Annuler
                 </a>
                 <button type="submit" 
                         class="bg-cga-gold hover:bg-yellow-600 text-white font-medium px-8 py-2.5 rounded-lg transition-colors">
-                    {% if LANGUAGE_CODE == 'fr' %}Enregistrer{% else %}Enregistrer{% endif %}
+                    Enregistrer
                 </button>
             </div>
         </form>

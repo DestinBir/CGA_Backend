@@ -17,25 +17,21 @@
             <!-- Content -->
             <div class="text-white" data-aos="fade-right">
                 <h1 class="text-5xl lg:text-7xl font-black leading-tight mb-6">
-                    {% if LANGUAGE_CODE == 'fr' %}
+                    
                         Software <span class="gradient-text">Innovation</span>
-                    {% else %}
-                        Software <span class="gradient-text">Innovation</span>
-                    {% endif %}
+                    
                 </h1>
                 <p class="text-xl lg:text-2xl text-gray-300 mb-8 leading-relaxed">
-                    {% if LANGUAGE_CODE == 'fr' %}
+                    
                         Notre priorité est de concevoir des solutions performantes, intuitives et innovantes qui maximisent l'impact de chaque entreprise.
-                    {% else %}
-                        Our priority is to design powerful, intuitive and innovative solutions that maximize the impact of each business.
-                    {% endif %}
+                    
                 </p>
                 <div class="flex flex-wrap gap-4">
                     <a href="{% url 'website:contact' %}" class="bg-cga-gold text-white px-8 py-4 rounded-lg hover:bg-cga-gold-dark transition-all duration-300 font-bold text-lg shadow-xl hover:shadow-2xl transform hover:-translate-y-1">
-                        {% if LANGUAGE_CODE == 'fr' %}Commençons{% else %}Let's Start{% endif %} <i class="fas fa-arrow-right ml-2"></i>
+                        Commençons <i class="fas fa-arrow-right ml-2"></i>
                     </a>
                     <a href="{% url 'website:services' %}" class="bg-white text-cga-dark px-8 py-4 rounded-lg hover:bg-gray-100 transition-all duration-300 font-bold text-lg shadow-xl hover:shadow-2xl transform hover:-translate-y-1">
-                        {% if LANGUAGE_CODE == 'fr' %}Nos Services{% else %}Our Services{% endif %}
+                        Nos Services
                     </a>
                 </div>
                 
@@ -43,15 +39,15 @@
                 <div class="grid grid-cols-3 gap-6 mt-12" data-aos="fade-up" data-aos-delay="200">
                     <div>
                         <div class="text-4xl font-black text-cga-gold">{{ clients_count|default:500 }}+</div>
-                        <div class="text-gray-400 text-sm mt-1">{% if LANGUAGE_CODE == 'fr' %}Clients Satisfaits{% else %}Happy Clients{% endif %}</div>
+                        <div class="text-gray-400 text-sm mt-1">Clients Satisfaits</div>
                     </div>
                     <div>
                         <div class="text-4xl font-black text-cga-gold">{{ projects_count|default:50 }}+</div>
-                        <div class="text-gray-400 text-sm mt-1">{% if LANGUAGE_CODE == 'fr' %}Projets{% else %}Projects{% endif %}</div>
+                        <div class="text-gray-400 text-sm mt-1">Projets</div>
                     </div>
                     <div>
                         <div class="text-4xl font-black text-cga-gold">{{ team_count|default:15 }}+</div>
-                        <div class="text-gray-400 text-sm mt-1">{% if LANGUAGE_CODE == 'fr' %}Experts{% else %}Experts{% endif %}</div>
+                        <div class="text-gray-400 text-sm mt-1">Experts</div>
                     </div>
                 </div>
             </div>
@@ -81,21 +77,17 @@
     <div class="container mx-auto px-4">
         <div class="max-w-4xl mx-auto text-center mb-16" data-aos="fade-up">
             <h2 class="text-4xl lg:text-5xl font-black mb-6">
-                {% if LANGUAGE_CODE == 'fr' %}L'Entreprise qui <span class="gradient-text">Délivre</span>{% else %}The Company that <span class="gradient-text">Delivers</span>{% endif %}
+                L'Entreprise qui <span class="gradient-text">Délivre</span>
             </h2>
             <p class="text-xl text-gray-600 leading-relaxed mb-4">
-                {% if LANGUAGE_CODE == 'fr' %}
+                
                     <strong>Code, Growth Alive (CGA)</strong> est une entreprise technologique basée à Bukavu, spécialisée dans la fourniture de produits et services numériques de pointe. Nous réunissons des experts qualifiés pour accompagner nos clients dans leur transformation numérique.
-                {% else %}
-                    <strong>Code, Growth Alive (CGA)</strong> is a technology company based in Bukavu, specialized in providing cutting-edge digital products and services. We bring together qualified experts to support our clients in their digital transformation.
-                {% endif %}
+                
             </p>
             <p class="text-lg text-gray-600">
-                {% if LANGUAGE_CODE == 'fr' %}
+                
                     Avec plus de 500 clients satisfaits et 50+ projets livrés, nous concevons des solutions performantes, intuitives et innovantes qui maximisent l'impact de chaque entreprise en RDC et en Afrique.
-                {% else %}
-                    With over 500 satisfied clients and 50+ delivered projects, we design powerful, intuitive and innovative solutions that maximize the impact of each business in DRC and Africa.
-                {% endif %}
+                
             </p>
         </div>
 
@@ -105,7 +97,7 @@
                 <div class="w-16 h-16 bg-cga-gold bg-opacity-10 rounded-xl flex items-center justify-center mb-6">
                     <i class="fas fa-chart-line text-cga-gold text-3xl"></i>
                 </div>
-                <h3 class="text-2xl font-bold mb-4">{% if LANGUAGE_CODE == 'fr' %}Résultats Mesurables{% else %}Measurable Results{% endif %}</h3>
+                <h3 class="text-2xl font-bold mb-4">Résultats Mesurables</h3>
                 <p class="text-gray-600 leading-relaxed">
                     Nos solutions ont permis à nos clients d'augmenter leur productivité de 40% en moyenne et de réduire leurs coûts opérationnels.
                 </p>
@@ -116,9 +108,9 @@
                 <div class="w-16 h-16 bg-cga-gold bg-opacity-10 rounded-xl flex items-center justify-center mb-6">
                     <i class="fas fa-tools text-cga-gold text-3xl"></i>
                 </div>
-                <h3 class="text-2xl font-bold mb-4">{% if LANGUAGE_CODE == 'fr' %}Expertise Technique{% else %}Technical Expertise{% endif %}</h3>
+                <h3 class="text-2xl font-bold mb-4">Expertise Technique</h3>
                 <p class="text-gray-600 leading-relaxed">
-                    {% if LANGUAGE_CODE == 'fr' %}Maîtrise des dernières technologies : IA, Cloud, développement web/mobile, ERP/CRM, cybersécurité.{% else %}Mastery of the latest technologies: AI, Cloud, web/mobile development, ERP/CRM, cybersecurity.{% endif %}
+                    Maîtrise des dernières technologies : IA, Cloud, développement web/mobile, ERP/CRM, cybersécurité.
                 </p>
             </div>
 
@@ -127,9 +119,9 @@
                 <div class="w-16 h-16 bg-cga-gold bg-opacity-10 rounded-xl flex items-center justify-center mb-6">
                     <i class="fas fa-headset text-cga-gold text-3xl"></i>
                 </div>
-                <h3 class="text-2xl font-bold mb-4">{% if LANGUAGE_CODE == 'fr' %}Support & Formation{% else %}Support & Training{% endif %}</h3>
+                <h3 class="text-2xl font-bold mb-4">Support & Formation</h3>
                 <p class="text-gray-600 leading-relaxed">
-                    {% if LANGUAGE_CODE == 'fr' %}Accompagnement complet : formation des équipes, maintenance, assistance technique et évolution continue.{% else %}Complete support: team training, maintenance, technical assistance and continuous evolution.{% endif %}
+                    Accompagnement complet : formation des équipes, maintenance, assistance technique et évolution continue.
                 </p>
             </div>
         </div>
@@ -141,10 +133,10 @@
     <div class="container mx-auto px-4">
         <div class="text-center mb-16" data-aos="fade-up">
             <h2 class="text-4xl lg:text-5xl font-black mb-6">
-                {% if LANGUAGE_CODE == 'fr' %}Ce que nous{% else %}What we{% endif %} <span class="gradient-text">{% if LANGUAGE_CODE == 'fr' %}Offrons{% else %}Offer{% endif %}</span>
+                Ce que nous <span class="gradient-text">Offrons</span>
             </h2>
             <p class="text-xl text-gray-600 max-w-3xl mx-auto">
-                {% if LANGUAGE_CODE == 'fr' %}Des solutions technologiques complètes pour propulser votre entreprise vers le succès{% else %}Complete technological solutions to propel your business to success{% endif %}
+                Des solutions technologiques complètes pour propulser votre entreprise vers le succès
             </p>
         </div>
 
@@ -165,13 +157,13 @@
                 </div>
                 {% endif %}
                 <h3 class="text-2xl font-bold mb-4">
-                    {% if LANGUAGE_CODE == 'fr' %}{{ service.name_fr }}{% else %}{{ service.name_en }}{% endif %}
+                    {{ service.name_fr }}
                 </h3>
                 <p class="text-gray-600 mb-6 leading-relaxed">
-                    {% if LANGUAGE_CODE == 'fr' %}{{ service.description_fr|truncatewords:20 }}{% else %}{{ service.description_en|truncatewords:20 }}{% endif %}
+                    {{ service.description_fr|truncatewords:20 }}
                 </p>
                 <a href="{% url 'website:service_detail' service.slug %}" class="text-cga-gold font-bold hover:underline">
-                    {% if LANGUAGE_CODE == 'fr' %}En savoir plus{% else %}Learn more{% endif %} <i class="fas fa-arrow-right ml-2"></i>
+                    En savoir plus <i class="fas fa-arrow-right ml-2"></i>
                 </a>
             </div>
             {% empty %}
@@ -184,7 +176,7 @@
                 <h3 class="text-2xl font-bold mb-4">{{ service_info.title }}</h3>
                 <p class="text-gray-600 mb-6 leading-relaxed">{{ service_info.description }}</p>
                 <a href="{% url 'website:services' %}" class="text-cga-gold font-bold hover:underline">
-                    {% if LANGUAGE_CODE == 'fr' %}En savoir plus{% else %}Learn more{% endif %} <i class="fas fa-arrow-right ml-2"></i>
+                    En savoir plus <i class="fas fa-arrow-right ml-2"></i>
                 </a>
             </div>
             {% endfor %}
@@ -193,7 +185,7 @@
 
         <div class="text-center mt-12" data-aos="fade-up">
             <a href="{% url 'website:services' %}" class="inline-block bg-cga-gold text-white px-8 py-4 rounded-lg hover:bg-cga-gold-dark transition-all duration-300 font-bold text-lg shadow-xl">
-                {% if LANGUAGE_CODE == 'fr' %}Voir tous les services{% else %}View all services{% endif %} <i class="fas fa-arrow-right ml-2"></i>
+                Voir tous les services <i class="fas fa-arrow-right ml-2"></i>
             </a>
         </div>
     </div>
@@ -204,7 +196,7 @@
     <div class="container mx-auto px-4">
         <div class="text-center mb-16" data-aos="fade-up">
             <h2 class="text-4xl lg:text-5xl font-black mb-6">
-                {% if LANGUAGE_CODE == 'fr' %}Pourquoi travailler{% else %}Why work{% endif %} <span class="gradient-text">{% if LANGUAGE_CODE == 'fr' %}avec nous?{% else %}with us?{% endif %}</span>
+                Pourquoi travailler <span class="gradient-text">avec nous?</span>
             </h2>
         </div>
 
@@ -213,7 +205,7 @@
                 <div class="w-24 h-24 bg-cga-gold bg-opacity-10 rounded-full flex items-center justify-center mx-auto mb-6">
                     <i class="fas fa-rocket text-cga-gold text-4xl"></i>
                 </div>
-                <h3 class="text-xl font-bold mb-3">{% if LANGUAGE_CODE == 'fr' %}Innovation Continue{% else %}Continuous Innovation{% endif %}</h3>
+                <h3 class="text-xl font-bold mb-3">Innovation Continue</h3>
                 <p class="text-gray-600">Nous adoptons les dernières technologies pour vous offrir des solutions d'avant-garde</p>
             </div>
 
@@ -221,24 +213,24 @@
                 <div class="w-24 h-24 bg-cga-gold bg-opacity-10 rounded-full flex items-center justify-center mx-auto mb-6">
                     <i class="fas fa-users text-cga-gold text-4xl"></i>
                 </div>
-                <h3 class="text-xl font-bold mb-3">{% if LANGUAGE_CODE == 'fr' %}Équipe Experte{% else %}Expert Team{% endif %}</h3>
-                <p class="text-gray-600">{% if LANGUAGE_CODE == 'fr' %}Des professionnels qualifiés et passionnés à votre service{% else %}Qualified and passionate professionals at your service{% endif %}</p>
+                <h3 class="text-xl font-bold mb-3">Équipe Experte</h3>
+                <p class="text-gray-600">Des professionnels qualifiés et passionnés à votre service</p>
             </div>
 
             <div class="text-center" data-aos="zoom-in" data-aos-delay="300">
                 <div class="w-24 h-24 bg-cga-gold bg-opacity-10 rounded-full flex items-center justify-center mx-auto mb-6">
                     <i class="fas fa-check-circle text-cga-gold text-4xl"></i>
                 </div>
-                <h3 class="text-xl font-bold mb-3">{% if LANGUAGE_CODE == 'fr' %}Qualité Garantie{% else %}Quality Guaranteed{% endif %}</h3>
-                <p class="text-gray-600">{% if LANGUAGE_CODE == 'fr' %}Nous livrons des projets de haute qualité dans les délais convenus{% else %}We deliver high-quality projects on agreed deadlines{% endif %}</p>
+                <h3 class="text-xl font-bold mb-3">Qualité Garantie</h3>
+                <p class="text-gray-600">Nous livrons des projets de haute qualité dans les délais convenus</p>
             </div>
 
             <div class="text-center" data-aos="zoom-in" data-aos-delay="400">
                 <div class="w-24 h-24 bg-cga-gold bg-opacity-10 rounded-full flex items-center justify-center mx-auto mb-6">
                     <i class="fas fa-headset text-cga-gold text-4xl"></i>
                 </div>
-                <h3 class="text-xl font-bold mb-3">{% if LANGUAGE_CODE == 'fr' %}Support 24/7{% else %}24/7 Support{% endif %}</h3>
-                <p class="text-gray-600">{% if LANGUAGE_CODE == 'fr' %}Une assistance continue pour tous vos besoins{% else %}Une assistance continue pour tous vos besoins{% endif %}</p>
+                <h3 class="text-xl font-bold mb-3">Support 24/7</h3>
+                <p class="text-gray-600">Une assistance continue pour tous vos besoins</p>
             </div>
         </div>
     </div>
@@ -250,10 +242,10 @@
     <div class="container mx-auto px-4">
         <div class="text-center mb-16" data-aos="fade-up">
             <h2 class="text-4xl lg:text-5xl font-black mb-6">
-                {% if LANGUAGE_CODE == 'fr' %}Ils nous font{% else %}Ils nous font{% endif %} <span class="gradient-text">{% if LANGUAGE_CODE == 'fr' %}confiance{% else %}confiance{% endif %}</span>
+                Ils nous font <span class="gradient-text">confiance</span>
             </h2>
             <p class="text-xl text-gray-600 max-w-3xl mx-auto">
-                {% if LANGUAGE_CODE == 'fr' %}Des partenaires de confiance qui témoignent de notre excellence{% else %}Des partenaires de confiance qui témoignent de notre excellence{% endif %}
+                Des partenaires de confiance qui témoignent de notre excellence
             </p>
         </div>
 
@@ -297,17 +289,17 @@
     <div class="container mx-auto px-4 relative z-10">
         <div class="max-w-4xl mx-auto text-center text-white" data-aos="zoom-in">
             <h2 class="text-4xl lg:text-5xl font-black mb-6">
-                {% if LANGUAGE_CODE == 'fr' %}Vous avez un projet en tête?{% else %}Vous avez un projet en tête?{% endif %}
+                Vous avez un projet en tête?
             </h2>
             <p class="text-xl text-gray-300 mb-8">
-                {% if LANGUAGE_CODE == 'fr' %}Faites-nous part de vos besoins, et nous vous accompagnerons avec des solutions sur mesure qui répondent à vos attentes.{% else %}Faites-nous part de vos besoins, et nous vous accompagnerons avec des solutions sur mesure qui répondent à vos attentes.{% endif %}
+                Faites-nous part de vos besoins, et nous vous accompagnerons avec des solutions sur mesure qui répondent à vos attentes.
             </p>
             <div class="flex flex-wrap gap-4 justify-center">
                 <a href="{% url 'website:contact' %}" class="bg-cga-gold text-white px-10 py-5 rounded-lg hover:bg-cga-gold-dark transition-all duration-300 font-bold text-lg shadow-2xl transform hover:-translate-y-1">
-                    {% if LANGUAGE_CODE == 'fr' %}Discutons{% else %}Discutons{% endif %} <i class="fas fa-comments ml-2"></i>
+                    Discutons <i class="fas fa-comments ml-2"></i>
                 </a>
                 <a href="{% url 'website:services' %}" class="bg-white text-cga-dark px-10 py-5 rounded-lg hover:bg-gray-100 transition-all duration-300 font-bold text-lg shadow-2xl transform hover:-translate-y-1">
-                    {% if LANGUAGE_CODE == 'fr' %}Explorer nos services{% else %}Explorer nos services{% endif %}
+                    Explorer nos services
                 </a>
             </div>
         </div>
