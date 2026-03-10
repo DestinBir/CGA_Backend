@@ -59,12 +59,12 @@
                 </div>
                 
                 <div>
-                    <label for="{{ form.name_en.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                    <label for="{{ form.name_fr.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
                         Nom (Anglais) <span class="text-red-500">*</span>
                     </label>
-                    {{ form.name_en }}
-                    {% if form.name_en.errors %}
-                    <p class="text-red-600 text-sm mt-1">{{ form.name_en.errors.0 }}</p>
+                    {{ form.name_fr }}
+                    {% if form.name_fr.errors %}
+                    <p class="text-red-600 text-sm mt-1">{{ form.name_fr.errors.0 }}</p>
                     {% endif %}
                 </div>
             </div>
@@ -81,12 +81,12 @@
             </div>
             
             <div>
-                <label for="{{ form.description_en.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                <label for="{{ form.description_fr.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
                     Description (Anglais) <span class="text-red-500">*</span>
                 </label>
-                {{ form.description_en }}
-                {% if form.description_en.errors %}
-                <p class="text-red-600 text-sm mt-1">{{ form.description_en.errors.0 }}</p>
+                {{ form.description_fr }}
+                {% if form.description_fr.errors %}
+                <p class="text-red-600 text-sm mt-1">{{ form.description_fr.errors.0 }}</p>
                 {% endif %}
             </div>
             
