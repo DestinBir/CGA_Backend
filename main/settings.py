@@ -34,7 +34,6 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
-    'django.middleware.locale.LocaleMiddleware',  # i18n support
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -55,10 +54,8 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
-                'django.template.context_processors.i18n',  # i18n support
                 'django.template.context_processors.media',
                 'django.template.context_processors.static',
-                'main.context_processors.language_context',  # Custom language context
             ],
         },
     },
@@ -104,27 +101,9 @@ LANGUAGE_CODE = 'fr'  # Français par défaut
 
 LANGUAGES = [
     ('fr', 'Français'),
-    ('en', 'English'),
-]
-
-LOCALE_PATHS = [
-    BASE_DIR / 'locale',
-]
-
-# Language Cookie Settings
-LANGUAGE_COOKIE_NAME = 'django_language'
-LANGUAGE_COOKIE_AGE = 365 * 24 * 60 * 60  # 1 an
-LANGUAGE_COOKIE_PATH = '/'
-LANGUAGE_COOKIE_DOMAIN = None
-LANGUAGE_COOKIE_SECURE = False  # Mettre True en production avec HTTPS
-LANGUAGE_COOKIE_HTTPONLY = False
-LANGUAGE_COOKIE_SAMESITE = 'Lax'
-
 TIME_ZONE = 'Africa/Lubumbashi'  # Timezone pour Bukavu, RDC
 
-USE_I18N = True
-
-USE_L10N = True
+USE_I18N = False
 
 USE_TZ = True
 
