@@ -1,19 +1,18 @@
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm, UserChangeForm
-from django.utils.translation import gettext_lazy as _
 from .models import User
 
 class LoginForm(AuthenticationForm):
     username = forms.CharField(
         widget=forms.TextInput(attrs={
             'class': 'form-control',
-            'placeholder': _('Nom d\'utilisateur ou Email')
+            'placeholder': 'Nom d\'utilisateur ou Email'
         })
     )
     password = forms.CharField(
         widget=forms.PasswordInput(attrs={
             'class': 'form-control',
-            'placeholder': _('Mot de passe')
+            'placeholder': 'Mot de passe'
         })
     )
 

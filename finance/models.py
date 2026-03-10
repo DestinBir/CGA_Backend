@@ -1,5 +1,4 @@
 from django.db import models
-from django.utils.translation import gettext_lazy as _
 from django.utils import timezone
 
 class Invoice(models.Model):
@@ -31,8 +30,8 @@ class Invoice(models.Model):
     created_by = models.ForeignKey('accounts.User', on_delete=models.SET_NULL, null=True)
     
     class Meta:
-        verbose_name = _('Facture')
-        verbose_name_plural = _('Factures')
+        verbose_name = 'Facture'
+        verbose_name_plural = 'Factures'
         ordering = ['-issue_date']
     
     def __str__(self):
