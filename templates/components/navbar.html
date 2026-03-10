@@ -1,5 +1,4 @@
 {% load static %}
-{% load i18n %}
 
 <nav class="bg-cga-dark text-white fixed w-full top-0 z-50 shadow-lg">
     <div class="container mx-auto px-4">
@@ -16,47 +15,30 @@
             <!-- Desktop Menu -->
             <div class="hidden lg:flex items-center space-x-8">
                 <a href="{% url 'website:home' %}" class="text-gray-300 hover:text-cga-gold transition-colors duration-300 font-medium">
-                    {% trans "Accueil" %}
+                    Accueil
                 </a>
                 <a href="{% url 'website:services' %}" class="text-gray-300 hover:text-cga-gold transition-colors duration-300 font-medium">
-                    {% trans "Services" %}
+                    Services
                 </a>
                 <a href="{% url 'website:ai' %}" class="text-gray-300 hover:text-cga-gold transition-colors duration-300 font-medium">
-                    {% trans "IA & Data" %}
+                    IA & Data
                 </a>
                 <a href="{% url 'website:about' %}" class="text-gray-300 hover:text-cga-gold transition-colors duration-300 font-medium">
-                    {% trans "À Propos" %}
+                    À Propos
                 </a>
                 <a href="{% url 'website:contact' %}" class="text-gray-300 hover:text-cga-gold transition-colors duration-300 font-medium">
-                    {% trans "Contact" %}
+                    Contact
                 </a>
                 
                 {% if user.is_authenticated %}
                     <a href="{% url 'dashboard:home' %}" class="bg-cga-gold text-white px-6 py-2 rounded-lg hover:bg-cga-gold-dark transition-all duration-300">
-                        {% trans "Dashboard" %}
+                        Dashboard
                     </a>
                 {% else %}
                     <a href="{% url 'accounts:login' %}" class="bg-cga-gold text-white px-6 py-2 rounded-lg hover:bg-cga-gold-dark transition-all duration-300 shadow-lg hover:shadow-xl">
-                        {% trans "Connexion" %}
+                        Connexion
                     </a>
                 {% endif %}
-                
-                <!-- Language Switcher -->
-                <div class="relative group">
-                    <button class="flex items-center space-x-2 text-gray-300 hover:text-white transition-colors">
-                        <i class="fas fa-globe"></i>
-                        <span>{{ LANGUAGE_CODE|upper }}</span>
-                        <i class="fas fa-chevron-down text-xs"></i>
-                    </button>
-                    <div class="absolute right-0 mt-2 w-32 bg-white rounded-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300">
-                        <a href="{% url 'website:change_language' 'fr' %}" class="block px-4 py-2 text-gray-700 hover:bg-cga-gold hover:text-white rounded-t-lg transition-colors">
-                            🇫🇷 Français
-                        </a>
-                        <a href="{% url 'website:change_language' 'en' %}" class="block px-4 py-2 text-gray-700 hover:bg-cga-gold hover:text-white rounded-b-lg transition-colors">
-                            🇬🇧 English
-                        </a>
-                    </div>
-                </div>
             </div>
             
             <!-- Mobile Menu Button -->
@@ -68,15 +50,15 @@
         <!-- Mobile Menu -->
         <div id="mobileMenu" class="lg:hidden hidden pb-4">
             <div class="flex flex-col space-y-4">
-                <a href="{% url 'website:home' %}" class="text-gray-300 hover:text-cga-gold transition-colors">{% trans "Accueil" %}</a>
-                <a href="{% url 'website:services' %}" class="text-gray-300 hover:text-cga-gold transition-colors">{% trans "Services" %}</a>
-                <a href="{% url 'website:ai' %}" class="text-gray-300 hover:text-cga-gold transition-colors">{% trans "IA & Data" %}</a>
-                <a href="{% url 'website:about' %}" class="text-gray-300 hover:text-cga-gold transition-colors">{% trans "À Propos" %}</a>
-                <a href="{% url 'website:contact' %}" class="text-gray-300 hover:text-cga-gold transition-colors">{% trans "Contact" %}</a>
+                <a href="{% url 'website:home' %}" class="text-gray-300 hover:text-cga-gold transition-colors">Accueil</a>
+                <a href="{% url 'website:services' %}" class="text-gray-300 hover:text-cga-gold transition-colors">Services</a>
+                <a href="{% url 'website:ai' %}" class="text-gray-300 hover:text-cga-gold transition-colors">IA & Data</a>
+                <a href="{% url 'website:about' %}" class="text-gray-300 hover:text-cga-gold transition-colors">À Propos</a>
+                <a href="{% url 'website:contact' %}" class="text-gray-300 hover:text-cga-gold transition-colors">Contact</a>
                 {% if user.is_authenticated %}
-                    <a href="{% url 'dashboard:home' %}" class="bg-cga-gold text-white px-4 py-2 rounded-lg text-center">{% trans "Dashboard" %}</a>
+                    <a href="{% url 'dashboard:home' %}" class="bg-cga-gold text-white px-4 py-2 rounded-lg text-center">Dashboard</a>
                 {% else %}
-                    <a href="{% url 'accounts:login' %}" class="bg-cga-gold text-white px-4 py-2 rounded-lg text-center">{% trans "Connexion" %}</a>
+                    <a href="{% url 'accounts:login' %}" class="bg-cga-gold text-white px-4 py-2 rounded-lg text-center">Connexion</a>
                 {% endif %}
             </div>
         </div>
