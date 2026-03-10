@@ -80,6 +80,8 @@ function setLanguage(lang) {
 
 // Switch language function
 function switchLanguage(lang) {
+    console.log('Switching language to:', lang);
+
     // Send request to set language cookie
     fetch('/api/set-language/', {
         method: 'POST',
@@ -90,6 +92,7 @@ function switchLanguage(lang) {
     })
         .then(response => response.json())
         .then(data => {
+            console.log('API response:', data);
             if (data.success) {
                 setLanguage(lang);
 
@@ -114,33 +117,37 @@ function switchLanguage(lang) {
         })
         .catch(error => {
             console.error('Error switching language:', error);
+            showNotification('Erreur lors du changement de langue');
         });
-    // Initialize language on page load
-    document.addEventListener('DOMContentLoaded', function () {
-        const currentLang = getCurrentLanguage();
-        const currentLangEl = document.getElementById('currentLang');
+}
 
-        if (currentLangEl) {
-            currentLangEl.textContent = currentLang.toUpperCase();
-        }
+// Initialize language on page load
+document.addEventListener('DOMContentLoaded', function () {
+    const currentLang = getCurrentLanguage();
+    const currentLangEl = document.getElementById('currentLang');
 
-        document.body.setAttribute('data-language', currentLang);
-    });
-
-    // Show notification helper
-    function showNotification(message) {
-        // Create notification element
-        const notification = document.createElement('div');
-        notification.className = 'fixed top-24 right-4 bg-cga-gold text-white px-6 py-3 rounded-lg shadow-lg z-50 transform transition-all duration-300';
-        notification.textContent = message;
-
-        document.body.appendChild(notification);
-
-        // Fade out and remove
-        setTimeout(() => {
-            notification.style.opacity = '0';
-            setTimeout(() => {
-                notification.remove();
-            }, 300);
-        }, 2500);
+    if (currentLangEl) {
+        currentLangEl.textContent = currentLang.toUpperCase();
     }
+
+    document.body.setAttribute('data-language', currentLang);
+});
+
+// Show notification helper
+function showNotification(message) {
+    // Create notification element
+    const notification = document.createElement('div');
+    notification.className = 'fixed top-24 right-4 bg-cga-gold text-white px-6 py-3 rounded-lg shadow-lg z-50 transform transition-all duration-300';
+    notification.textContent = message;
+
+    document.body.appendChild(notification);
+
+    // Fade out and remove
+    setTimeout(() => {
+        notification.style.opacity = '0';
+        setTimeout(() => {
+            notification.remove();
+        }, 300);
+    }, 2500);
+}
+
