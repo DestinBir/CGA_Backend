@@ -430,7 +430,7 @@
                         <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-70"></div>
                     </div>
                     
-                    <div class="p-6">
+                    <div class="p-6 text-center">
                         <h3 class="text-2xl font-black text-cga-dark mb-2">{{ member.get_full_name }}</h3>
                         <p class="text-cga-gold font-bold mb-3">
                             {{ member.position_fr }}
@@ -443,24 +443,34 @@
                         {% endif %}
                         
                         <!-- Social Links -->
-                        <div class="flex space-x-3 pt-4 border-t border-gray-200">
+                        <div class="flex flex-wrap justify-center gap-2 pt-4 border-t border-gray-200">
                             {% if member.email %}
                             <a href="mailto:{{ member.email }}" class="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center hover:bg-cga-gold hover:text-white transition-colors" title="Email">
                                 <i class="fas fa-envelope"></i>
                             </a>
                             {% endif %}
                             {% if member.linkedin %}
-                            <a href="{{ member.linkedin }}" target="_blank" class="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center hover:bg-blue-600 hover:text-white transition-colors" title="LinkedIn">
+                            <a href="{{ member.linkedin }}" target="_blank" rel="noopener noreferrer" class="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center hover:bg-blue-600 hover:text-white transition-colors" title="LinkedIn">
                                 <i class="fab fa-linkedin-in"></i>
                             </a>
                             {% endif %}
+                            {% if member.instagram %}
+                            <a href="{{ member.instagram }}" target="_blank" rel="noopener noreferrer" class="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center hover:bg-pink-500 hover:text-white transition-colors" title="Instagram">
+                                <i class="fab fa-instagram"></i>
+                            </a>
+                            {% endif %}
+                            {% if member.facebook %}
+                            <a href="{{ member.facebook }}" target="_blank" rel="noopener noreferrer" class="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center hover:bg-blue-700 hover:text-white transition-colors" title="Facebook">
+                                <i class="fab fa-facebook-f"></i>
+                            </a>
+                            {% endif %}
                             {% if member.github %}
-                            <a href="{{ member.github }}" target="_blank" class="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center hover:bg-gray-800 hover:text-white transition-colors" title="GitHub">
+                            <a href="{{ member.github }}" target="_blank" rel="noopener noreferrer" class="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center hover:bg-gray-800 hover:text-white transition-colors" title="GitHub">
                                 <i class="fab fa-github"></i>
                             </a>
                             {% endif %}
                             {% if member.twitter %}
-                            <a href="{{ member.twitter }}" target="_blank" class="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center hover:bg-blue-400 hover:text-white transition-colors" title="Twitter">
+                            <a href="{{ member.twitter }}" target="_blank" rel="noopener noreferrer" class="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center hover:bg-blue-400 hover:text-white transition-colors" title="Twitter">
                                 <i class="fab fa-twitter"></i>
                             </a>
                             {% endif %}
