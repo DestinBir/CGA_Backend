@@ -20,6 +20,9 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     
+    # Main app (for custom template tags and management commands)
+    'main',
+    
     # CGA apps (Full-stack)
     'accounts',
     'website',
