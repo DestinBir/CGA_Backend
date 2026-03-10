@@ -1,5 +1,4 @@
 from django import forms
-from django.utils.translation import gettext_lazy as _
 from website.models import NewsletterSubscription, Contact, Quote
 from clients.models import Client
 
@@ -34,11 +33,11 @@ class ContactForm(forms.ModelForm):
             }),
         }
         labels = {
-            'name': _('Nom complet'),
-            'email': _('Adresse email'),
-            'phone': _('Téléphone'),
-            'subject': _('Sujet'),
-            'message': _('Message'),
+            'name': 'Nom complet',
+            'email': 'Adresse email',
+            'phone': 'Téléphone',
+            'subject': 'Sujet',
+            'message': 'Message',
         }
 
 
@@ -100,17 +99,17 @@ class QuoteForm(forms.ModelForm):
             }),
         }
         labels = {
-            'company_name': _('Nom de l\'entreprise'),
-            'contact_name': _('Nom du contact'),
-            'email': _('Email'),
-            'phone': _('Téléphone'),
-            'service': _('Service souhaité'),
-            'project_title': _('Titre du projet'),
-            'project_description': _('Description du projet'),
-            'budget_range': _('Budget estimé'),
-            'deadline': _('Date limite souhaitée'),
-            'requirements': _('Exigences spécifiques'),
-            'attachments': _('Documents joints (optionnel)'),
+            'company_name': 'Nom de l\'entreprise',
+            'contact_name': 'Nom du contact',
+            'email': 'Email',
+            'phone': 'Téléphone',
+            'service': 'Service souhaité',
+            'project_title': 'Titre du projet',
+            'project_description': 'Description du projet',
+            'budget_range': 'Budget estimé',
+            'deadline': 'Date limite souhaitée',
+            'requirements': 'Exigences spécifiques',
+            'attachments': 'Documents joints (optionnel)',
         }
 
 class NewsletterForm(forms.ModelForm):
@@ -118,6 +117,6 @@ class NewsletterForm(forms.ModelForm):
         model = NewsletterSubscription
         fields = ['email', 'name']
         widgets = {
-            'email': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': _('Votre email')}),
-            'name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('Votre nom (optionnel)')})
+            'email': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Votre email'}),
+            'name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Votre nom (optionnel)'})
         }

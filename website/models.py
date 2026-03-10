@@ -1,5 +1,4 @@
 from django.db import models
-from django.utils.translation import gettext_lazy as _
 from django.conf import settings
 
 class HomePage(models.Model):
@@ -21,8 +20,8 @@ class HomePage(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     
     class Meta:
-        verbose_name = _('Page d\'accueil')
-        verbose_name_plural = _('Pages d\'accueil')
+        verbose_name = 'Page d\'accueil'
+        verbose_name_plural = 'Pages d\'accueil'
     
     def __str__(self):
         return "Page d'accueil CGA"
