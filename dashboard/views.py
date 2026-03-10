@@ -30,7 +30,7 @@ class DashboardHomeView(DashboardAccessMixin, TemplateView):
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['page_title'] = _('Tableau de Bord')
+        context['page_title'] = 'Tableau de Bord'
         
         # Statistiques générales
         context['total_clients'] = Client.objects.filter(status='active').count()
@@ -96,7 +96,7 @@ class ClientListView(DashboardAccessMixin, ListView):
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['page_title'] = _('Clients')
+        context['page_title'] = 'Clients'
         return context
 
 
@@ -122,12 +122,12 @@ class ClientCreateView(DashboardAccessMixin, CreateView):
     
     def form_valid(self, form):
         form.instance.created_by = self.request.user
-        messages.success(self.request, _('Client créé avec succès.'))
+        messages.success(self.request, 'Client créé avec succès.')
         return super().form_valid(form)
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['page_title'] = _('Nouveau Client')
+        context['page_title'] = 'Nouveau Client'
         context['action'] = 'create'
         return context
 
@@ -139,12 +139,12 @@ class ClientUpdateView(DashboardAccessMixin, UpdateView):
     success_url = reverse_lazy('dashboard:client_list')
     
     def form_valid(self, form):
-        messages.success(self.request, _('Client modifié avec succès.'))
+        messages.success(self.request, 'Client modifié avec succès.')
         return super().form_valid(form)
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['page_title'] = _('Modifier Client')
+        context['page_title'] = 'Modifier Client'
         context['action'] = 'update'
         return context
 
@@ -154,7 +154,7 @@ class ClientDeleteView(DashboardAccessMixin, DeleteView):
     success_url = reverse_lazy('dashboard:client_list')
     
     def post(self, request, *args, **kwargs):
-        messages.success(request, _('Client supprimé avec succès.'))
+        messages.success(request, 'Client supprimé avec succès.')
         return super().post(request, *args, **kwargs)
 
 
@@ -175,7 +175,7 @@ class ProjectListView(DashboardAccessMixin, ListView):
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['page_title'] = _('Projets')
+        context['page_title'] = 'Projets'
         return context
 
 
@@ -199,12 +199,12 @@ class ProjectCreateView(DashboardAccessMixin, CreateView):
     success_url = reverse_lazy('dashboard:project_list')
     
     def form_valid(self, form):
-        messages.success(self.request, _('Projet créé avec succès.'))
+        messages.success(self.request, 'Projet créé avec succès.')
         return super().form_valid(form)
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['page_title'] = _('Nouveau Projet')
+        context['page_title'] = 'Nouveau Projet'
         context['action'] = 'create'
         return context
 
@@ -216,12 +216,12 @@ class ProjectUpdateView(DashboardAccessMixin, UpdateView):
     success_url = reverse_lazy('dashboard:project_list')
     
     def form_valid(self, form):
-        messages.success(self.request, _('Projet modifié avec succès.'))
+        messages.success(self.request, 'Projet modifié avec succès.')
         return super().form_valid(form)
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['page_title'] = _('Modifier Projet')
+        context['page_title'] = 'Modifier Projet'
         context['action'] = 'update'
         return context
 
@@ -231,7 +231,7 @@ class ProjectDeleteView(DashboardAccessMixin, DeleteView):
     success_url = reverse_lazy('dashboard:project_list')
     
     def post(self, request, *args, **kwargs):
-        messages.success(request, _('Projet supprimé avec succès.'))
+        messages.success(request, 'Projet supprimé avec succès.')
         return super().post(request, *args, **kwargs)
 
 
@@ -242,7 +242,7 @@ class FinanceOverviewView(DashboardAccessMixin, TemplateView):
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['page_title'] = _('Finance')
+        context['page_title'] = 'Finance'
         
         # Résumé financier
         context['total_revenue'] = Payment.objects.aggregate(Sum('amount'))['amount__sum'] or 0
@@ -270,7 +270,7 @@ class InvoiceListView(DashboardAccessMixin, ListView):
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['page_title'] = _('Factures')
+        context['page_title'] = 'Factures'
         return context
 
 
@@ -293,12 +293,12 @@ class InvoiceCreateView(DashboardAccessMixin, CreateView):
     
     def form_valid(self, form):
         form.instance.created_by = self.request.user
-        messages.success(self.request, _('Facture créée avec succès.'))
+        messages.success(self.request, 'Facture créée avec succès.')
         return super().form_valid(form)
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['page_title'] = _('Nouvelle Facture')
+        context['page_title'] = 'Nouvelle Facture'
         return context
 
 
@@ -307,7 +307,7 @@ class InvoicePDFView(DashboardAccessMixin, View):
     def get(self, request, pk):
         invoice = get_object_or_404(Invoice, pk=pk)
         # TODO: Implémenter la génération PDF
-        messages.info(request, _('Génération PDF - À implémenter'))
+        messages.info(request, 'Génération PDF - À implémenter')
         return redirect('dashboard:invoice_detail', pk=pk)
 
 
@@ -319,7 +319,7 @@ class PaymentListView(DashboardAccessMixin, ListView):
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['page_title'] = _('Paiements')
+        context['page_title'] = 'Paiements'
         return context
 
 
@@ -331,12 +331,12 @@ class PaymentCreateView(DashboardAccessMixin, CreateView):
     
     def form_valid(self, form):
         form.instance.recorded_by = self.request.user
-        messages.success(self.request, _('Paiement enregistré avec succès.'))
+        messages.success(self.request, 'Paiement enregistré avec succès.')
         return super().form_valid(form)
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['page_title'] = _('Nouveau Paiement')
+        context['page_title'] = 'Nouveau Paiement'
         return context
 
 
@@ -348,7 +348,7 @@ class ExpenseListView(DashboardAccessMixin, ListView):
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['page_title'] = _('Dépenses')
+        context['page_title'] = 'Dépenses'
         return context
 
 
@@ -360,12 +360,12 @@ class ExpenseCreateView(DashboardAccessMixin, CreateView):
     
     def form_valid(self, form):
         form.instance.recorded_by = self.request.user
-        messages.success(self.request, _('Dépense enregistrée avec succès.'))
+        messages.success(self.request, 'Dépense enregistrée avec succès.')
         return super().form_valid(form)
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['page_title'] = _('Nouvelle Dépense')
+        context['page_title'] = 'Nouvelle Dépense'
         return context
 
 
@@ -377,7 +377,7 @@ class FinancialReportListView(DashboardAccessMixin, ListView):
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['page_title'] = _('Rapports Financiers')
+        context['page_title'] = 'Rapports Financiers'
         return context
 
 
@@ -385,7 +385,7 @@ class GenerateReportView(DashboardAccessMixin, View):
     """Génération de rapport financier mensuel"""
     def post(self, request):
         # TODO: Implémenter la génération automatique de rapport
-        messages.info(request, _('Génération de rapport - À implémenter'))
+        messages.info(request, 'Génération de rapport - À implémenter')
         return redirect('dashboard:report_list')
 
 
@@ -398,7 +398,7 @@ class ServiceListView(DashboardAccessMixin, ListView):
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['page_title'] = _('Services')
+        context['page_title'] = 'Services'
         return context
 
 
@@ -409,12 +409,12 @@ class ServiceCreateView(DashboardAccessMixin, CreateView):
     success_url = reverse_lazy('dashboard:service_list')
     
     def form_valid(self, form):
-        messages.success(self.request, _('Service créé avec succès.'))
+        messages.success(self.request, 'Service créé avec succès.')
         return super().form_valid(form)
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['page_title'] = _('Nouveau Service')
+        context['page_title'] = 'Nouveau Service'
         return context
 
 
@@ -425,12 +425,12 @@ class ServiceUpdateView(DashboardAccessMixin, UpdateView):
     success_url = reverse_lazy('dashboard:service_list')
     
     def form_valid(self, form):
-        messages.success(self.request, _('Service modifié avec succès.'))
+        messages.success(self.request, 'Service modifié avec succès.')
         return super().form_valid(form)
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['page_title'] = _('Modifier Service')
+        context['page_title'] = 'Modifier Service'
         return context
 
 
@@ -441,7 +441,7 @@ class ServiceDetailView(DashboardAccessMixin, DetailView):
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['page_title'] = _('Détails du Service')
+        context['page_title'] = 'Détails du Service'
         # Récupérer les projets liés à ce service
         context['related_projects'] = Project.objects.filter(
             service=self.object
@@ -457,12 +457,12 @@ class ServiceDeleteView(DashboardAccessMixin, DeleteView):
     success_url = reverse_lazy('dashboard:service_list')
     
     def delete(self, request, *args, **kwargs):
-        messages.success(self.request, _('Service supprimé avec succès.'))
+        messages.success(self.request, 'Service supprimé avec succès.')
         return super().delete(request, *args, **kwargs)
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['page_title'] = _('Supprimer Service')
+        context['page_title'] = 'Supprimer Service'
         # Vérifier si le service est utilisé dans des projets
         context['projects_count'] = Project.objects.filter(service=self.object).count()
         return context
@@ -475,7 +475,7 @@ class AIAnalyticsView(DashboardAccessMixin, TemplateView):
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['page_title'] = _('Analytics IA')
+        context['page_title'] = 'Analytics IA'
         context['risk_alerts'] = RiskAlert.objects.filter(is_resolved=False)
         return context
 
@@ -488,7 +488,7 @@ class RiskAlertListView(DashboardAccessMixin, ListView):
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['page_title'] = _('Alertes de Risque')
+        context['page_title'] = 'Alertes de Risque'
         return context
 
 
@@ -526,7 +526,7 @@ class ContactListView(DashboardAccessMixin, ListView):
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['page_title'] = _('Messages')
+        context['page_title'] = 'Messages'
         context['total_contacts'] = Contact.objects.count()
         context['new_contacts'] = Contact.objects.filter(status='new').count()
         context['in_progress_contacts'] = Contact.objects.filter(status='in_progress').count()
@@ -540,7 +540,7 @@ class ContactDetailView(DashboardAccessMixin, DetailView):
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['page_title'] = _('Message de') + f' {self.object.name}'
+        context['page_title'] = 'Message de' + f' {self.object.name}'
         # Get all staff users for assignment dropdown
         from django.contrib.auth import get_user_model
         User = get_user_model()
@@ -554,17 +554,17 @@ class ContactDetailView(DashboardAccessMixin, DetailView):
         if 'status' in request.POST:
             contact.status = request.POST.get('status')
             contact.save()
-            messages.success(request, _('Statut mis à jour.'))
+            messages.success(request, 'Statut mis à jour.')
         
         if 'priority' in request.POST:
             contact.priority = request.POST.get('priority')
             contact.save()
-            messages.success(request, _('Priorité mise à jour.'))
+            messages.success(request, 'Priorité mise à jour.')
         
         if 'notes' in request.POST:
             contact.notes = request.POST.get('notes')
             contact.save()
-            messages.success(request, _('Notes enregistrées.'))
+            messages.success(request, 'Notes enregistrées.')
         
         if 'assigned_to' in request.POST:
             from django.contrib.auth import get_user_model
@@ -575,7 +575,7 @@ class ContactDetailView(DashboardAccessMixin, DetailView):
             else:
                 contact.assigned_to = None
             contact.save()
-            messages.success(request, _('Attribution mise à jour.'))
+            messages.success(request, 'Attribution mise à jour.')
         
         return redirect('dashboard:contact_detail', pk=pk)
 
@@ -612,7 +612,7 @@ class QuoteListView(DashboardAccessMixin, ListView):
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['page_title'] = _('Demandes de Devis')
+        context['page_title'] = 'Demandes de Devis'
         context['total_quotes'] = Quote.objects.count()
         context['pending_quotes'] = Quote.objects.filter(status='pending').count()
         context['sent_quotes'] = Quote.objects.filter(status='sent').count()
@@ -627,7 +627,7 @@ class QuoteDetailView(DashboardAccessMixin, DetailView):
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['page_title'] = _('Devis:') + f' {self.object.project_title}'
+        context['page_title'] = 'Devis:' + f' {self.object.project_title}'
         # Get all staff users for assignment dropdown
         from django.contrib.auth import get_user_model
         User = get_user_model()
@@ -641,15 +641,15 @@ class QuoteDetailView(DashboardAccessMixin, DetailView):
         if 'status' in request.POST:
             quote.status = request.POST.get('status')
             quote.save()
-            messages.success(request, _('Statut mis à jour.'))
+            messages.success(request, 'Statut mis à jour.')
         
         if 'estimated_price' in request.POST:
             try:
                 quote.estimated_price = float(request.POST.get('estimated_price'))
                 quote.save()
-                messages.success(request, _('Prix estimé enregistré.'))
+                messages.success(request, 'Prix estimé enregistré.')
             except ValueError:
-                messages.error(request, _('Prix invalide.'))
+                messages.error(request, 'Prix invalide.')
         
         if 'assigned_to' in request.POST:
             from django.contrib.auth import get_user_model
@@ -660,7 +660,7 @@ class QuoteDetailView(DashboardAccessMixin, DetailView):
             else:
                 quote.assigned_to = None
             quote.save()
-            messages.success(request, _('Attribution mise à jour.'))
+            messages.success(request, 'Attribution mise à jour.')
         
         return redirect('dashboard:quote_detail', pk=pk)
 
@@ -678,7 +678,7 @@ class NotificationListView(DashboardAccessMixin, ListView):
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['page_title'] = _('Notifications')
+        context['page_title'] = 'Notifications'
         return context
 
 
@@ -714,12 +714,12 @@ class SiteSettingsView(DashboardAccessMixin, UpdateView):
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['page_title'] = _('Paramètres du Site')
+        context['page_title'] = 'Paramètres du Site'
         return context
     
     def form_valid(self, form):
         form.instance.updated_by = self.request.user
-        messages.success(self.request, _('Les paramètres du site ont été mis à jour avec succès.'))
+        messages.success(self.request, 'Les paramètres du site ont été mis à jour avec succès.')
         return super().form_valid(form)
 
 
@@ -744,7 +744,7 @@ class PartnerListView(DashboardAccessMixin, ListView):
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['page_title'] = _('Partenaires')
+        context['page_title'] = 'Partenaires'
         return context
 
 
@@ -756,11 +756,11 @@ class PartnerCreateView(DashboardAccessMixin, CreateView):
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['page_title'] = _('Nouveau Partenaire')
+        context['page_title'] = 'Nouveau Partenaire'
         return context
     
     def form_valid(self, form):
-        messages.success(self.request, _('Partenaire créé avec succès.'))
+        messages.success(self.request, 'Partenaire créé avec succès.')
         return super().form_valid(form)
 
 
@@ -772,11 +772,11 @@ class PartnerUpdateView(DashboardAccessMixin, UpdateView):
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['page_title'] = _('Modifier Partenaire')
+        context['page_title'] = 'Modifier Partenaire'
         return context
     
     def form_valid(self, form):
-        messages.success(self.request, _('Partenaire modifié avec succès.'))
+        messages.success(self.request, 'Partenaire modifié avec succès.')
         return super().form_valid(form)
 
 
@@ -786,7 +786,7 @@ class PartnerDeleteView(DashboardAccessMixin, DeleteView):
     success_url = reverse_lazy('dashboard:partner_list')
     
     def delete(self, request, *args, **kwargs):
-        messages.success(request, _('Partenaire supprimé avec succès.'))
+        messages.success(request, 'Partenaire supprimé avec succès.')
         return super().delete(request, *args, **kwargs)
 
 
@@ -804,11 +804,11 @@ class ProfileView(DashboardAccessMixin, UpdateView):
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['page_title'] = _('Mon Profil')
+        context['page_title'] = 'Mon Profil'
         return context
     
     def form_valid(self, form):
-        messages.success(self.request, _('Votre profil a été mis à jour avec succès.'))
+        messages.success(self.request, 'Votre profil a été mis à jour avec succès.')
         return super().form_valid(form)
 
 
@@ -847,7 +847,7 @@ class UserListView(DashboardAccessMixin, ListView):
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['page_title'] = _('Gestion des Utilisateurs')
+        context['page_title'] = 'Gestion des Utilisateurs'
         context['total_users'] = User.objects.count()
         context['active_users'] = User.objects.filter(is_active=True).count()
         context['staff_users'] = User.objects.filter(is_staff=True).count()
@@ -878,12 +878,12 @@ class UserCreateView(DashboardAccessMixin, CreateView):
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['page_title'] = _('Nouvel Utilisateur')
+        context['page_title'] = 'Nouvel Utilisateur'
         context['action'] = 'create'
         return context
     
     def form_valid(self, form):
-        messages.success(self.request, _('Utilisateur créé avec succès.'))
+        messages.success(self.request, 'Utilisateur créé avec succès.')
         return super().form_valid(form)
 
 
@@ -896,12 +896,12 @@ class UserUpdateView(DashboardAccessMixin, UpdateView):
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['page_title'] = _('Modifier Utilisateur')
+        context['page_title'] = 'Modifier Utilisateur'
         context['action'] = 'update'
         return context
     
     def form_valid(self, form):
-        messages.success(self.request, _('Utilisateur modifié avec succès.'))
+        messages.success(self.request, 'Utilisateur modifié avec succès.')
         return super().form_valid(form)
 
 
@@ -912,5 +912,5 @@ class UserDeleteView(DashboardAccessMixin, DeleteView):
     success_url = reverse_lazy('dashboard:user_list')
     
     def delete(self, request, *args, **kwargs):
-        messages.success(request, _('Utilisateur supprimé avec succès.'))
+        messages.success(request, 'Utilisateur supprimé avec succès.')
         return super().delete(request, *args, **kwargs)
