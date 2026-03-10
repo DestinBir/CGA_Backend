@@ -59,7 +59,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'django.template.context_processors.media',
                 'django.template.context_processors.static',
-                'main.context_processors.language_context',  # Custom context
+                'main.context_processors.global_context',  # Custom context
             ],
         },
     },
