@@ -12,6 +12,5 @@ urlpatterns = [
     path('contact/', views.ContactView.as_view(), name='contact'),
     path('quote/', views.QuoteView.as_view(), name='quote'),
     path('newsletter/subscribe/', views.NewsletterSubscribeView.as_view(), name='newsletter_subscribe'),
-    path('language/<str:language>/', views.ChangeLanguageView.as_view(), name='change_language'),
     path('legal/<slug:slug>/', views.LegalPageView.as_view(), name='legal_page'),
 ]
