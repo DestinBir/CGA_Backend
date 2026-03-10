@@ -47,8 +47,8 @@ class AIAnalysis(models.Model):
     analyzed_by = models.ForeignKey('accounts.User', on_delete=models.SET_NULL, null=True)
     
     class Meta:
-        verbose_name = _('Analyse IA')
-        verbose_name_plural = _('Analyses IA')
+        verbose_name = 'Analyse IA'
+        verbose_name_plural = 'Analyses IA'
         ordering = ['-created_at']
     
     def __str__(self):
@@ -90,8 +90,8 @@ class RiskAlert(models.Model):
     detected_by_model = models.ForeignKey(PredictionModel, on_delete=models.SET_NULL, null=True)
     
     class Meta:
-        verbose_name = _('Alerte de risque')
-        verbose_name_plural = _('Alertes de risque')
+        verbose_name = 'Alerte de risque'
+        verbose_name_plural = 'Alertes de risque'
         ordering = ['-created_at']
     
     def __str__(self):

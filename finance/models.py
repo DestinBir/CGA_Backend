@@ -75,8 +75,8 @@ class Payment(models.Model):
     recorded_by = models.ForeignKey('accounts.User', on_delete=models.SET_NULL, null=True)
     
     class Meta:
-        verbose_name = _('Paiement')
-        verbose_name_plural = _('Paiements')
+        verbose_name = 'Paiement'
+        verbose_name_plural = 'Paiements'
         ordering = ['-payment_date']
     
     def __str__(self):
@@ -111,8 +111,8 @@ class Expense(models.Model):
     recorded_by = models.ForeignKey('accounts.User', on_delete=models.SET_NULL, null=True)
     
     class Meta:
-        verbose_name = _('Dépense')
-        verbose_name_plural = _('Dépenses')
+        verbose_name = 'Dépense'
+        verbose_name_plural = 'Dépenses'
         ordering = ['-expense_date']
     
     def __str__(self):
@@ -135,8 +135,8 @@ class FinancialReport(models.Model):
     generated_by = models.ForeignKey('accounts.User', on_delete=models.SET_NULL, null=True)
     
     class Meta:
-        verbose_name = _('Rapport Financier')
-        verbose_name_plural = _('Rapports Financiers')
+        verbose_name = 'Rapport Financier'
+        verbose_name_plural = 'Rapports Financiers'
         ordering = ['-month']
         unique_together = ['month']
     
