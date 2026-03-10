@@ -1,12 +1,10 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.generic import TemplateView, DetailView, FormView
 from django.contrib import messages
-from django.utils.translation import gettext_lazy as _, activate
 from django.urls import reverse_lazy
 from django.core.mail import send_mail
 from django.conf import settings
 from django.conf import settings as django_settings
-from django.utils import translation
 from services.models import Service
 from projects.models import Project
 from website.models import HomePage, Testimonial, TeamMember, Contact, Quote, SiteSettings, Partner, LegalPage
@@ -39,7 +37,7 @@ class AboutView(TemplateView):
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['page_title'] = _('À Propos')
+        context['page_title'] = 'À Propos'
         context['team_members'] = TeamMember.objects.filter(is_active=True)
         context['core_team'] = User.objects.filter(is_core_team=True, is_active=True).order_by('display_order', 'first_name')
         context['partners'] = Partner.objects.filter(is_featured=True).order_by('order')
@@ -58,7 +56,7 @@ class ServicesView(TemplateView):
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['page_title'] = _('Nos Services')
+        context['page_title'] = 'Nos Services'
         context['services'] = Service.objects.filter(is_active=True).order_by('order', 'name_fr')
         context['testimonials'] = Testimonial.objects.filter(is_featured=True)[:2]
         context['partners'] = Partner.objects.filter(is_featured=True).order_by('order')
@@ -79,7 +77,7 @@ class AIView(TemplateView):
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['page_title'] = _('Intelligence Artificielle & Data Science')
+        context['page_title'] = 'Intelligence Artificielle & Data Science'
         return context
 
 class ContactView(FormView):
@@ -89,14 +87,14 @@ class ContactView(FormView):
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['page_title'] = _('Contact')
+        context['page_title'] = 'Contact'
         return context
     
     def form_valid(self, form):
         # Sauvegarder le contact dans le système interne
         contact = form.save()
         
-        messages.success(self.request, _('Votre message a été enregistré avec succès. Notre équipe vous contactera bientôt.'))
+        messages.success(self.request, 'Votre message a été enregistré avec succès. Notre équipe vous contactera bientôt.')
         return super().form_valid(form)
 
 
@@ -107,7 +105,7 @@ class QuoteView(FormView):
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['page_title'] = _('Demande de Devis')
+        context['page_title'] = 'Demande de Devis'
         context['services'] = Service.objects.filter(is_active=True)
         return context
     
@@ -117,7 +115,7 @@ class QuoteView(FormView):
         
         messages.success(
             self.request, 
-            _('Votre demande de devis a été enregistrée avec succès. Nous vous contacterons dans les plus brefs délais.')
+            'Votre demande de devis a été enregistrée avec succès. Nous vous contacterons dans les plus brefs délais.'
         )
         return super().form_valid(form)
 
@@ -127,41 +125,11 @@ class NewsletterSubscribeView(FormView):
     
     def form_valid(self, form):
         form.save()
-        messages.success(self.request, _('Merci de vous être abonné à notre newsletter!'))
+        messages.success(self.request, 'Merci de vous être abonné à notre newsletter!')
         return super().form_valid(form)
 
-class ChangeLanguageView(TemplateView):
-    def get(self, request, *args, **kwargs):
-        language = kwargs.get('language', 'fr')
-        
-        # Vérifier que la langue est supportée
-        supported_languages = [lang[0] for lang in django_settings.LANGUAGES]
-        if language not in supported_languages:
-            language = django_settings.LANGUAGE_CODE
-        
-        # Activer la langue
-        translation.activate(language)
-        
-        # Sauvegarder dans la session
-        request.session['_language'] = language
-        
-        # Créer la réponse de redirection
-        next_url = request.META.get('HTTP_REFERER', '/')
-        response = redirect(next_url)
-        
-        # Définir le cookie de langue
-        response.set_cookie(
-            django_settings.LANGUAGE_COOKIE_NAME,
-            language,
-            max_age=django_settings.LANGUAGE_COOKIE_AGE,
-            path=django_settings.LANGUAGE_COOKIE_PATH,
-            domain=django_settings.LANGUAGE_COOKIE_DOMAIN,
-            secure=django_settings.LANGUAGE_COOKIE_SECURE,
-            httponly=django_settings.LANGUAGE_COOKIE_HTTPONLY,
-            samesite=django_settings.LANGUAGE_COOKIE_SAMESITE,
-        )
-        
-        return response
+# Remove the ChangeLanguageView - no longer needed
+# class ChangeLanguageView removed...
 
 
 class LegalPageView(DetailView):
@@ -180,9 +148,6 @@ class LegalPageView(DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         page = self.get_object()
-        if self.request.LANGUAGE_CODE == 'fr':
-            context['page_title'] = page.title_fr
-        else:
-            context['page_title'] = page.title_en
+        context['page_title'] = page.title_fr
         return context
 
