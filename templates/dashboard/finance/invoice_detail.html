@@ -1,6 +1,6 @@
 {% extends 'dashboard_base.html' %}
 {% load static %}
-{% load translation_helpers %}
+
 
 {% block page_title %}{% if LANGUAGE_CODE == 'fr' %}Facture{% else %}Facture{% endif %} #{{ invoice.invoice_number }}{% endblock %}
 {% block page_subtitle %}{% if LANGUAGE_CODE == 'fr' %}Détails de la facture{% else %}Détails de la facture{% endif %}{% endblock %}

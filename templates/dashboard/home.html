@@ -1,6 +1,6 @@
 {% extends 'dashboard_base.html' %}
 {% load static %}
-{% load translation_helpers %}
+
 
 {% block page_title %}{% if LANGUAGE_CODE == 'fr' %}Tableau de bord{% else %}Tableau de bord{% endif %}{% endblock %}
 {% block page_subtitle %}{% if LANGUAGE_CODE == 'fr' %}Bienvenue{% else %}Bienvenue{% endif %} {{ user.get_full_name|default:user.username }}{% endblock %}

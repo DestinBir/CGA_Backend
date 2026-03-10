@@ -1,6 +1,6 @@
 {% extends 'dashboard_base.html' %}
 {% load static %}
-{% load translation_helpers %}
+
 
 {% block page_title %}
 {% if action == 'create' %}{% if LANGUAGE_CODE == 'fr' %}Nouveau Service{% else %}Nouveau Service{% endif %}{% else %}{% if LANGUAGE_CODE == 'fr' %}Modifier Service{% else %}Modifier Service{% endif %}{% endif %}
