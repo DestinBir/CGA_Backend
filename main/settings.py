@@ -101,6 +101,9 @@ LANGUAGE_CODE = 'fr'  # Français par défaut
 
 LANGUAGES = [
     ('fr', 'Français'),
+    ('en', 'English'),
+]
+
 TIME_ZONE = 'Africa/Lubumbashi'  # Timezone pour Bukavu, RDC
 
 USE_I18N = False
