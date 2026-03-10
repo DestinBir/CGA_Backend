@@ -68,71 +68,6 @@ console.log('CGA - Code, Growth Alive - System Ready ✓');
 // Language Switcher
 // ===========================
 
-// Get current language from localStorage or default to 'fr'
-function getCurrentLanguage() {
-    return localStorage.getItem('siteLanguage') || 'fr';
-}
-
-// Set language
-function setLanguage(lang) {
-    localStorage.setItem('siteLanguage', lang);
-}
-
-// Switch language function
-function switchLanguage(lang) {
-    console.log('Switching language to:', lang);
-
-    // Send request to set language cookie
-    fetch('/api/set-language/', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ language: lang })
-    })
-        .then(response => response.json())
-        .then(data => {
-            console.log('API response:', data);
-            if (data.success) {
-                setLanguage(lang);
-
-                // Update the language display
-                const currentLangEl = document.getElementById('currentLang');
-                if (currentLangEl) {
-                    currentLangEl.textContent = lang.toUpperCase();
-                }
-
-                // Update LANGUAGE_CODE for templates
-                document.body.setAttribute('data-language', lang);
-
-                // Show success message
-                const message = lang === 'fr' ? 'Langue changée en Français' : 'Language changed to English';
-                showNotification(message);
-
-                // Reload page to apply language changes
-                setTimeout(() => {
-                    location.reload();
-                }, 500);
-            }
-        })
-        .catch(error => {
-            console.error('Error switching language:', error);
-            showNotification('Erreur lors du changement de langue');
-        });
-}
-
-// Initialize language on page load
-document.addEventListener('DOMContentLoaded', function () {
-    const currentLang = getCurrentLanguage();
-    const currentLangEl = document.getElementById('currentLang');
-
-    if (currentLangEl) {
-        currentLangEl.textContent = currentLang.toUpperCase();
-    }
-
-    document.body.setAttribute('data-language', currentLang);
-});
-
 // Show notification helper
 function showNotification(message) {
     // Create notification element
@@ -150,4 +85,7 @@ function showNotification(message) {
         }, 300);
     }, 2500);
 }
+
+// Note: Language switching functionality is now handled by translate.js
+// Use: switchLanguage('fr') or switchLanguage('en')
 
