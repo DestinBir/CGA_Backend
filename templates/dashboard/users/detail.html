@@ -135,23 +135,35 @@
                         {% endif %}
                     </div>
                     
-                    {% if user_detail.linkedin or user_detail.twitter or user_detail.github %}
+                    {% if user_detail.linkedin or user_detail.instagram or user_detail.facebook or user_detail.twitter or user_detail.github %}
                     <h3 class="text-lg font-bold text-gray-900 mb-4 mt-6">Réseaux sociaux</h3>
-                    <div class="flex space-x-3">
+                    <div class="flex flex-wrap gap-3">
                         {% if user_detail.linkedin %}
-                        <a href="{{ user_detail.linkedin }}" target="_blank" class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center text-white hover:bg-blue-700">
+                        <a href="{{ user_detail.linkedin }}" target="_blank" rel="noopener noreferrer" class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center text-white hover:bg-blue-700 transition-colors" title="LinkedIn">
                             <i class="fab fa-linkedin text-sm"></i>
                         </a>
                         {% endif %}
                         
+                        {% if user_detail.instagram %}
+                        <a href="{{ user_detail.instagram }}" target="_blank" rel="noopener noreferrer" class="w-10 h-10 bg-pink-500 rounded-lg flex items-center justify-center text-white hover:bg-pink-600 transition-colors" title="Instagram">
+                            <i class="fab fa-instagram text-sm"></i>
+                        </a>
+                        {% endif %}
+                        
+                        {% if user_detail.facebook %}
+                        <a href="{{ user_detail.facebook }}" target="_blank" rel="noopener noreferrer" class="w-10 h-10 bg-blue-700 rounded-lg flex items-center justify-center text-white hover:bg-blue-800 transition-colors" title="Facebook">
+                            <i class="fab fa-facebook-f text-sm"></i>
+                        </a>
+                        {% endif %}
+                        
                         {% if user_detail.twitter %}
-                        <a href="{{ user_detail.twitter }}" target="_blank" class="w-10 h-10 bg-sky-500 rounded-lg flex items-center justify-center text-white hover:bg-sky-600">
+                        <a href="{{ user_detail.twitter }}" target="_blank" rel="noopener noreferrer" class="w-10 h-10 bg-sky-500 rounded-lg flex items-center justify-center text-white hover:bg-sky-600 transition-colors" title="Twitter">
                             <i class="fab fa-twitter text-sm"></i>
                         </a>
                         {% endif %}
                         
                         {% if user_detail.github %}
-                        <a href="{{ user_detail.github }}" target="_blank" class="w-10 h-10 bg-gray-800 rounded-lg flex items-center justify-center text-white hover:bg-gray-900">
+                        <a href="{{ user_detail.github }}" target="_blank" rel="noopener noreferrer" class="w-10 h-10 bg-gray-800 rounded-lg flex items-center justify-center text-white hover:bg-gray-900 transition-colors" title="GitHub">
                             <i class="fab fa-github text-sm"></i>
                         </a>
                         {% endif %}
