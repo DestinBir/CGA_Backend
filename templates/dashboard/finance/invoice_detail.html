@@ -64,11 +64,11 @@
     <!-- Dates -->
     <div class="grid md:grid-cols-3 gap-6 mb-8 p-6 bg-gray-50 rounded-lg">
         <div>
-            <p class="text-sm font-semibold text-gray-600 mb-1">{% trans "Date d'émission" %}</p>
+            <p class="text-sm font-semibold text-gray-600 mb-1">Date d'émission</p>
             <p class="font-bold text-cga-dark">{{ invoice.issue_date|date:"d/m/Y" }}</p>
         </div>
         <div>
-            <p class="text-sm font-semibold text-gray-600 mb-1">{% trans "Date d'échéance" %}</p>
+            <p class="text-sm font-semibold text-gray-600 mb-1">Date d'échéance</p>
             <p class="font-bold text-cga-dark">{{ invoice.due_date|date:"d/m/Y" }}</p>
         </div>
         {% if invoice.project %}

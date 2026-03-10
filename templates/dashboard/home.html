@@ -12,7 +12,7 @@
     <div class="flex items-center justify-between">
         <div>
             <h2 class="text-3xl font-bold mb-2">{% if LANGUAGE_CODE == 'fr' %}Bienvenue,{% else %}Bienvenue,{% endif %} {{ user.get_full_name|default:user.username }}</h2>
-            <p class="text-gray-300">{% trans "Voici un aperçu de votre activité aujourd'hui" %}</p>
+            <p class="text-gray-300">Voici un aperçu de votre activité aujourd'hui</p>
         </div>
     </div>
 </div>

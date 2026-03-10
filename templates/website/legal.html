@@ -24,9 +24,9 @@
                 {% if page.page_type == 'statuts' %}
                     {% if LANGUAGE_CODE == 'fr' %}Statuts officiels de la société{% else %}Statuts officiels de la société{% endif %}
                 {% elif page.page_type == 'legal' %}
-                    {% trans "Informations légales de l'entreprise" %}
+                    Informations légales de l'entreprise
                 {% elif page.page_type == 'terms' %}
-                    {% trans "Conditions générales d'utilisation" %}
+                    Conditions générales d'utilisation
                 {% elif page.page_type == 'privacy' %}
                     {% if LANGUAGE_CODE == 'fr' %}Protection de vos données personnelles{% else %}Protection de vos données personnelles{% endif %}
                 {% endif %}
@@ -63,7 +63,7 @@
                     
                     {% if page.registration_number %}
                     <div>
-                        <p class="text-cga-gold font-bold mb-1">{% trans "Numéro d'Enregistrement" %}</p>
+                        <p class="text-cga-gold font-bold mb-1">Numéro d'Enregistrement</p>
                         <p class="text-gray-200">{{ page.registration_number }}</p>
                     </div>
                     {% endif %}
@@ -114,7 +114,7 @@
             <!-- Back to Home -->
             <div class="text-center mt-8" data-aos="fade-up" data-aos-delay="300">
                 <a href="{% url 'website:home' %}" class="inline-block bg-cga-gold text-white px-8 py-4 rounded-lg hover:bg-cga-gold-dark transition-all duration-300 font-bold shadow-xl">
-                    <i class="fas fa-home mr-2"></i>{% trans "Retour à l'accueil" %}
+                    <i class="fas fa-home mr-2"></i>Retour à l'accueil
                 </a>
             </div>
         </div>

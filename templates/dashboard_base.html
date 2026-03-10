@@ -56,7 +56,7 @@
             
             <a href="{% url 'dashboard:finance_overview' %}" class="flex items-center space-x-3 px-4 py-2.5 rounded-lg hover:bg-gray-700 transition-colors">
                 <span class="w-5 text-center"><i class="fas fa-chart-pie text-sm"></i></span>
-                <span class="text-sm">{% trans "Vue d'ensemble" %}</span>
+                <span class="text-sm">Vue d'ensemble</span>
             </a>
             
             <a href="{% url 'dashboard:invoice_list' %}" class="flex items-center space-x-3 px-4 py-2.5 rounded-lg hover:bg-gray-700 transition-colors">
@@ -133,7 +133,7 @@
             <div class="px-8 py-4 flex items-center justify-between">
                 <div>
                     <h1 class="text-2xl font-bold text-gray-900">{% block page_title %}{% if LANGUAGE_CODE == 'fr' %}Tableau de bord{% else %}Tableau de bord{% endif %}{% endblock %}</h1>
-                    <p class="text-sm text-gray-500 mt-0.5">{% block page_subtitle %}{% trans "Vue d'ensemble de votre activité" %}{% endblock %}</p>
+                    <p class="text-sm text-gray-500 mt-0.5">{% block page_subtitle %}Vue d'ensemble de votre activité{% endblock %}</p>
                 </div>
                 
                 <div class="flex items-center space-x-4">

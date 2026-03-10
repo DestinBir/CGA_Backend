@@ -2,7 +2,7 @@
 
 
 {% block page_title %}{{ user_detail.get_full_name|default:user_detail.username }}{% endblock %}
-{% block page_subtitle %}{% trans "Détails de l'utilisateur" %}{% endblock %}
+{% block page_subtitle %}Détails de l'utilisateur{% endblock %}
 
 {% block dashboard_content %}
 <div class="space-y-6">
@@ -118,7 +118,7 @@
                     <h3 class="text-lg font-bold text-gray-900 mb-4">{% if LANGUAGE_CODE == 'fr' %}Informations système{% else %}Informations système{% endif %}</h3>
                     <div class="space-y-3">
                         <div class="flex items-center justify-between py-2 border-b border-gray-100">
-                            <span class="text-sm text-gray-600">{% trans "Date d'inscription" %}</span>
+                            <span class="text-sm text-gray-600">Date d'inscription</span>
                             <span class="text-sm font-medium text-gray-900">{{ user_detail.date_joined|date:"d/m/Y H:i" }}</span>
                         </div>
                         
@@ -206,7 +206,7 @@
         <div class="bg-white rounded-lg shadow-md p-6 border border-gray-200">
             <h3 class="text-lg font-bold text-gray-900 mb-4">
                 <i class="fas fa-users text-sm mr-2 text-green-600"></i>
-                {% trans "Membre de l'équipe" %}
+                Membre de l'équipe
             </h3>
             {% if projects_member %}
             <div class="space-y-3">
@@ -229,7 +229,7 @@
                 {% endfor %}
             </div>
             {% else %}
-            <p class="text-gray-500 text-center py-4">{% trans "Membre d'aucun projet" %}</p>
+            <p class="text-gray-500 text-center py-4">Membre d'aucun projet</p>
             {% endif %}
         </div>
     </div>

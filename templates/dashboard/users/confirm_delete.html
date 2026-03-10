@@ -1,7 +1,7 @@
 {% extends 'dashboard_base.html' %}
 
 
-{% block page_title %}{% trans "Supprimer l'utilisateur" %}{% endblock %}
+{% block page_title %}Supprimer l'utilisateur{% endblock %}
 {% block page_subtitle %}{% if LANGUAGE_CODE == 'fr' %}Confirmation de suppression{% else %}Confirmation de suppression{% endif %}{% endblock %}
 
 {% block dashboard_content %}
@@ -73,7 +73,7 @@
                     </h4>
                     <ul class="list-disc list-inside text-sm text-yellow-800 space-y-1">
                         <li>{% if LANGUAGE_CODE == 'fr' %}Le compte utilisateur sera définitivement supprimé{% else %}Le compte utilisateur sera définitivement supprimé{% endif %}</li>
-                        <li>{% trans "L'utilisateur ne pourra plus se connecter" %}</li>
+                        <li>L'utilisateur ne pourra plus se connecter</li>
                         <li>{% if LANGUAGE_CODE == 'fr' %}Les projets associés seront conservés mais sans gestionnaire{% else %}Les projets associés seront conservés mais sans gestionnaire{% endif %}</li>
                         <li>{% if LANGUAGE_CODE == 'fr' %}Cette action ne peut pas être annulée{% else %}Cette action ne peut pas être annulée{% endif %}</li>
                     </ul>
