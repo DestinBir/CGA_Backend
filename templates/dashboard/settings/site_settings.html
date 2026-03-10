@@ -1,16 +1,16 @@
 {% extends 'dashboard_base.html' %}
 {% load static %}
-{% load i18n %}
+{% load translation_helpers %}
 
-{% block page_title %}{% trans "Paramètres du Site" %}{% endblock %}
-{% block page_subtitle %}{% trans "Gérer les statistiques et informations du site web" %}{% endblock %}
+{% block page_title %}{% if LANGUAGE_CODE == 'fr' %}Paramètres du Site{% else %}Paramètres du Site{% endif %}{% endblock %}
+{% block page_subtitle %}{% if LANGUAGE_CODE == 'fr' %}Gérer les statistiques et informations du site web{% else %}Gérer les statistiques et informations du site web{% endif %}{% endblock %}
 
 {% block dashboard_content %}
 <div class="max-w-7xl mx-auto">
     <div class="flex items-center justify-between mb-8">
         <div>
-            <h1 class="text-3xl font-black text-cga-dark">{% trans "Paramètres du Site Web" %}</h1>
-            <p class="text-gray-600 mt-2">{% trans "Modifiez les statistiques et informations affichées sur le site public" %}</p>
+            <h1 class="text-3xl font-black text-cga-dark">{% if LANGUAGE_CODE == 'fr' %}Paramètres du Site Web{% else %}Paramètres du Site Web{% endif %}</h1>
+            <p class="text-gray-600 mt-2">{% if LANGUAGE_CODE == 'fr' %}Modifiez les statistiques et informations affichées sur le site public{% else %}Modifiez les statistiques et informations affichées sur le site public{% endif %}</p>
         </div>
     </div>
 
@@ -24,7 +24,7 @@
                     <i class="fas fa-chart-line text-white text-xl"></i>
                 </div>
                 <div>
-                    <h2 class="text-2xl font-bold text-cga-dark">{% trans "Statistiques" %}</h2>
+                    <h2 class="text-2xl font-bold text-cga-dark">{% if LANGUAGE_CODE == 'fr' %}Statistiques{% else %}Statistiques{% endif %}</h2>
                     <p class="text-gray-600 text-sm">{% trans "Chiffres affichés sur la page d'accueil et à propos" %}</p>
                 </div>
             </div>
@@ -32,7 +32,7 @@
             <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                 <div>
                     <label class="block text-sm font-bold text-gray-700 mb-2">
-                        <i class="fas fa-users text-cga-gold mr-2"></i>{% trans "Nombre de clients" %}
+                        <i class="fas fa-users text-cga-gold mr-2"></i>{% if LANGUAGE_CODE == 'fr' %}Nombre de clients{% else %}Nombre de clients{% endif %}
                     </label>
                     <input type="number" name="clients_count" value="{{ form.clients_count.value|default:form.instance.clients_count }}" 
                            class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none text-lg font-bold">
@@ -40,7 +40,7 @@
 
                 <div>
                     <label class="block text-sm font-bold text-gray-700 mb-2">
-                        <i class="fas fa-project-diagram text-cga-gold mr-2"></i>{% trans "Projets complétés" %}
+                        <i class="fas fa-project-diagram text-cga-gold mr-2"></i>{% if LANGUAGE_CODE == 'fr' %}Projets complétés{% else %}Projets complétés{% endif %}
                     </label>
                     <input type="number" name="projects_completed" value="{{ form.projects_completed.value|default:form.instance.projects_completed }}" 
                            class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none text-lg font-bold">
@@ -64,7 +64,7 @@
 
                 <div>
                     <label class="block text-sm font-bold text-gray-700 mb-2">
-                        <i class="fas fa-cogs text-cga-gold mr-2"></i>{% trans "Services offerts" %}
+                        <i class="fas fa-cogs text-cga-gold mr-2"></i>{% if LANGUAGE_CODE == 'fr' %}Services offerts{% else %}Services offerts{% endif %}
                     </label>
                     <input type="number" name="services_count" value="{{ form.services_count.value|default:form.instance.services_count }}" 
                            class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none text-lg font-bold">
@@ -79,15 +79,15 @@
                     <i class="fas fa-address-book text-white text-xl"></i>
                 </div>
                 <div>
-                    <h2 class="text-2xl font-bold text-cga-dark">{% trans "Informations de Contact" %}</h2>
-                    <p class="text-gray-600 text-sm">{% trans "Coordonnées affichées sur le site" %}</p>
+                    <h2 class="text-2xl font-bold text-cga-dark">{% if LANGUAGE_CODE == 'fr' %}Informations de Contact{% else %}Informations de Contact{% endif %}</h2>
+                    <p class="text-gray-600 text-sm">{% if LANGUAGE_CODE == 'fr' %}Coordonnées affichées sur le site{% else %}Coordonnées affichées sur le site{% endif %}</p>
                 </div>
             </div>
 
             <div class="grid md:grid-cols-2 gap-6">
                 <div>
                     <label class="block text-sm font-bold text-gray-700 mb-2">
-                        <i class="fas fa-phone text-blue-500 mr-2"></i>{% trans "Téléphone" %}
+                        <i class="fas fa-phone text-blue-500 mr-2"></i>{% if LANGUAGE_CODE == 'fr' %}Téléphone{% else %}Téléphone{% endif %}
                     </label>
                     <input type="text" name="phone_number" value="{{ form.phone_number.value|default:form.instance.phone_number }}" 
                            class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none">
@@ -95,7 +95,7 @@
 
                 <div>
                     <label class="block text-sm font-bold text-gray-700 mb-2">
-                        <i class="fas fa-envelope text-blue-500 mr-2"></i>{% trans "Email" %}
+                        <i class="fas fa-envelope text-blue-500 mr-2"></i>{% if LANGUAGE_CODE == 'fr' %}Email{% else %}Email{% endif %}
                     </label>
                     <input type="email" name="email_address" value="{{ form.email_address.value|default:form.instance.email_address }}" 
                            class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none">
@@ -103,7 +103,7 @@
 
                 <div>
                     <label class="block text-sm font-bold text-gray-700 mb-2">
-                        <i class="fas fa-map-marker-alt text-blue-500 mr-2"></i>{% trans "Adresse (Français)" %}
+                        <i class="fas fa-map-marker-alt text-blue-500 mr-2"></i>{% if LANGUAGE_CODE == 'fr' %}Adresse (Français){% else %}Adresse (Français){% endif %}
                     </label>
                     <textarea name="address_fr" rows="3" 
                               class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none">{{ form.address_fr.value|default:form.instance.address_fr }}</textarea>
@@ -111,7 +111,7 @@
 
                 <div>
                     <label class="block text-sm font-bold text-gray-700 mb-2">
-                        <i class="fas fa-map-marker-alt text-blue-500 mr-2"></i>{% trans "Adresse (English)" %}
+                        <i class="fas fa-map-marker-alt text-blue-500 mr-2"></i>{% if LANGUAGE_CODE == 'fr' %}Adresse (English){% else %}Adresse (English){% endif %}
                     </label>
                     <textarea name="address_en" rows="3" 
                               class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none">{{ form.address_en.value|default:form.instance.address_en }}</textarea>
@@ -119,7 +119,7 @@
 
                 <div>
                     <label class="block text-sm font-bold text-gray-700 mb-2">
-                        <i class="fas fa-clock text-blue-500 mr-2"></i>{% trans "Heures de travail (Français)" %}
+                        <i class="fas fa-clock text-blue-500 mr-2"></i>{% if LANGUAGE_CODE == 'fr' %}Heures de travail (Français){% else %}Heures de travail (Français){% endif %}
                     </label>
                     <textarea name="working_hours_fr" rows="3" 
                               class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none">{{ form.working_hours_fr.value|default:form.instance.working_hours_fr }}</textarea>
@@ -127,7 +127,7 @@
 
                 <div>
                     <label class="block text-sm font-bold text-gray-700 mb-2">
-                        <i class="fas fa-clock text-blue-500 mr-2"></i>{% trans "Heures de travail (English)" %}
+                        <i class="fas fa-clock text-blue-500 mr-2"></i>{% if LANGUAGE_CODE == 'fr' %}Heures de travail (English){% else %}Heures de travail (English){% endif %}
                     </label>
                     <textarea name="working_hours_en" rows="3" 
                               class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:outline-none border-cga-gold">{{ form.working_hours_en.value|default:form.instance.working_hours_en }}</textarea>
@@ -142,15 +142,15 @@
                     <i class="fas fa-share-alt text-white text-xl"></i>
                 </div>
                 <div>
-                    <h2 class="text-2xl font-bold text-cga-dark">{% trans "Réseaux Sociaux" %}</h2>
-                    <p class="text-gray-600 text-sm">{% trans "Liens vers vos profils sociaux" %}</p>
+                    <h2 class="text-2xl font-bold text-cga-dark">{% if LANGUAGE_CODE == 'fr' %}Réseaux Sociaux{% else %}Réseaux Sociaux{% endif %}</h2>
+                    <p class="text-gray-600 text-sm">{% if LANGUAGE_CODE == 'fr' %}Liens vers vos profils sociaux{% else %}Liens vers vos profils sociaux{% endif %}</p>
                 </div>
             </div>
 
             <div class="grid md:grid-cols-2 gap-6">
                 <div>
                     <label class="block text-sm font-bold text-gray-700 mb-2">
-                        <i class="fab fa-facebook text-blue-600 mr-2"></i>{% trans "Facebook" %}
+                        <i class="fab fa-facebook text-blue-600 mr-2"></i>{% if LANGUAGE_CODE == 'fr' %}Facebook{% else %}Facebook{% endif %}
                     </label>
                     <input type="url" name="facebook_url" value="{{ form.facebook_url.value|default:form.instance.facebook_url }}" 
                            placeholder="https://facebook.com/votreentreprise"
@@ -159,7 +159,7 @@
 
                 <div>
                     <label class="block text-sm font-bold text-gray-700 mb-2">
-                        <i class="fab fa-twitter text-blue-400 mr-2"></i>{% trans "Twitter" %}
+                        <i class="fab fa-twitter text-blue-400 mr-2"></i>{% if LANGUAGE_CODE == 'fr' %}Twitter{% else %}Twitter{% endif %}
                     </label>
                     <input type="url" name="twitter_url" value="{{ form.twitter_url.value|default:form.instance.twitter_url }}" 
                            placeholder="https://twitter.com/votreentreprise"
@@ -168,7 +168,7 @@
 
                 <div>
                     <label class="block text-sm font-bold text-gray-700 mb-2">
-                        <i class="fab fa-linkedin text-blue-700 mr-2"></i>{% trans "LinkedIn" %}
+                        <i class="fab fa-linkedin text-blue-700 mr-2"></i>{% if LANGUAGE_CODE == 'fr' %}LinkedIn{% else %}LinkedIn{% endif %}
                     </label>
                     <input type="url" name="linkedin_url" value="{{ form.linkedin_url.value|default:form.instance.linkedin_url }}" 
                            placeholder="https://linkedin.com/company/votreentreprise"
@@ -177,7 +177,7 @@
 
                 <div>
                     <label class="block text-sm font-bold text-gray-700 mb-2">
-                        <i class="fab fa-instagram text-pink-600 mr-2"></i>{% trans "Instagram" %}
+                        <i class="fab fa-instagram text-pink-600 mr-2"></i>{% if LANGUAGE_CODE == 'fr' %}Instagram{% else %}Instagram{% endif %}
                     </label>
                     <input type="url" name="instagram_url" value="{{ form.instagram_url.value|default:form.instance.instagram_url }}" 
                            placeholder="https://instagram.com/votreentreprise"
@@ -186,7 +186,7 @@
 
                 <div>
                     <label class="block text-sm font-bold text-gray-700 mb-2">
-                        <i class="fab fa-youtube text-red-600 mr-2"></i>{% trans "YouTube" %}
+                        <i class="fab fa-youtube text-red-600 mr-2"></i>{% if LANGUAGE_CODE == 'fr' %}YouTube{% else %}YouTube{% endif %}
                     </label>
                     <input type="url" name="youtube_url" value="{{ form.youtube_url.value|default:form.instance.youtube_url }}" 
                            placeholder="https://youtube.com/@votreentreprise"
@@ -195,7 +195,7 @@
 
                 <div>
                     <label class="block text-sm font-bold text-gray-700 mb-2">
-                        <i class="fab fa-github text-gray-800 mr-2"></i>{% trans "GitHub" %}
+                        <i class="fab fa-github text-gray-800 mr-2"></i>{% if LANGUAGE_CODE == 'fr' %}GitHub{% else %}GitHub{% endif %}
                     </label>
                     <input type="url" name="github_url" value="{{ form.github_url.value|default:form.instance.github_url }}" 
                            placeholder="https://github.com/votreentreprise"
@@ -211,7 +211,7 @@
                     <i class="fas fa-newspaper text-white text-xl"></i>
                 </div>
                 <div>
-                    <h2 class="text-2xl font-bold text-cga-dark">{% trans "Newsletter" %}</h2>
+                    <h2 class="text-2xl font-bold text-cga-dark">{% if LANGUAGE_CODE == 'fr' %}Newsletter{% else %}Newsletter{% endif %}</h2>
                     <p class="text-gray-600 text-sm">{% trans "Description pour l'inscription newsletter" %}</p>
                 </div>
             </div>
@@ -219,7 +219,7 @@
             <div class="grid md:grid-cols-2 gap-6">
                 <div>
                     <label class="block text-sm font-bold text-gray-700 mb-2">
-                        {% trans "Description (Français)" %}
+                        {% if LANGUAGE_CODE == 'fr' %}Description (Français){% else %}Description (Français){% endif %}
                     </label>
                     <textarea name="newsletter_description_fr" rows="3" 
                               class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none">{{ form.newsletter_description_fr.value|default:form.instance.newsletter_description_fr }}</textarea>
@@ -227,7 +227,7 @@
 
                 <div>
                     <label class="block text-sm font-bold text-gray-700 mb-2">
-                        {% trans "Description (English)" %}
+                        {% if LANGUAGE_CODE == 'fr' %}Description (English){% else %}Description (English){% endif %}
                     </label>
                     <textarea name="newsletter_description_en" rows="3" 
                               class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none">{{ form.newsletter_description_en.value|default:form.instance.newsletter_description_en }}</textarea>
@@ -242,40 +242,40 @@
                     <i class="fas fa-search text-white text-xl"></i>
                 </div>
                 <div>
-                    <h2 class="text-2xl font-bold text-cga-dark">{% trans "SEO" %}</h2>
-                    <p class="text-gray-600 text-sm">{% trans "Optimisation pour les moteurs de recherche" %}</p>
+                    <h2 class="text-2xl font-bold text-cga-dark">{% if LANGUAGE_CODE == 'fr' %}SEO{% else %}SEO{% endif %}</h2>
+                    <p class="text-gray-600 text-sm">{% if LANGUAGE_CODE == 'fr' %}Optimisation pour les moteurs de recherche{% else %}Optimisation pour les moteurs de recherche{% endif %}</p>
                 </div>
             </div>
 
             <div class="space-y-6">
                 <div>
                     <label class="block text-sm font-bold text-gray-700 mb-2">
-                        {% trans "Meta Description (Français)" %}
+                        {% if LANGUAGE_CODE == 'fr' %}Meta Description (Français){% else %}Meta Description (Français){% endif %}
                     </label>
                     <textarea name="meta_description_fr" rows="3" 
                               class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none"
                               maxlength="160">{{ form.meta_description_fr.value|default:form.instance.meta_description_fr }}</textarea>
-                    <p class="text-xs text-gray-500 mt-1">{% trans "Maximum 160 caractères" %}</p>
+                    <p class="text-xs text-gray-500 mt-1">{% if LANGUAGE_CODE == 'fr' %}Maximum 160 caractères{% else %}Maximum 160 caractères{% endif %}</p>
                 </div>
 
                 <div>
                     <label class="block text-sm font-bold text-gray-700 mb-2">
-                        {% trans "Meta Description (English)" %}
+                        {% if LANGUAGE_CODE == 'fr' %}Meta Description (English){% else %}Meta Description (English){% endif %}
                     </label>
                     <textarea name="meta_description_en" rows="3" 
                               class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none"
                               maxlength="160">{{ form.meta_description_en.value|default:form.instance.meta_description_en }}</textarea>
-                    <p class="text-xs text-gray-500 mt-1">{% trans "Maximum 160 caractères" %}</p>
+                    <p class="text-xs text-gray-500 mt-1">{% if LANGUAGE_CODE == 'fr' %}Maximum 160 caractères{% else %}Maximum 160 caractères{% endif %}</p>
                 </div>
 
                 <div>
                     <label class="block text-sm font-bold text-gray-700 mb-2">
-                        {% trans "Mots-clés SEO" %}
+                        {% if LANGUAGE_CODE == 'fr' %}Mots-clés SEO{% else %}Mots-clés SEO{% endif %}
                     </label>
                     <input type="text" name="meta_keywords" value="{{ form.meta_keywords.value|default:form.instance.meta_keywords }}" 
                            placeholder="développement, web, software, Congo, Bukavu"
                            class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none">
-                    <p class="text-xs text-gray-500 mt-1">{% trans "Séparez les mots-clés par des virgules" %}</p>
+                    <p class="text-xs text-gray-500 mt-1">{% if LANGUAGE_CODE == 'fr' %}Séparez les mots-clés par des virgules{% else %}Séparez les mots-clés par des virgules{% endif %}</p>
                 </div>
             </div>
         </div>
@@ -284,10 +284,10 @@
         <div class="flex items-center justify-between bg-white rounded-xl shadow-md p-6">
             <div class="text-sm text-gray-600">
                 <i class="fas fa-info-circle mr-2"></i>
-                {% trans "Les modifications seront visibles immédiatement sur le site web" %}
+                {% if LANGUAGE_CODE == 'fr' %}Les modifications seront visibles immédiatement sur le site web{% else %}Les modifications seront visibles immédiatement sur le site web{% endif %}
             </div>
             <button type="submit" class="bg-cga-gold hover:bg-cga-gold-dark text-white font-bold px-8 py-4 rounded-lg transition-colors shadow-lg">
-                <i class="fas fa-save mr-2"></i>{% trans "Enregistrer les modifications" %}
+                <i class="fas fa-save mr-2"></i>{% if LANGUAGE_CODE == 'fr' %}Enregistrer les modifications{% else %}Enregistrer les modifications{% endif %}
             </button>
         </div>
     </form>

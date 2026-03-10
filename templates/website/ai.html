@@ -1,6 +1,6 @@
 {% extends 'website_base.html' %}
 {% load static %}
-{% load i18n %}
+{% load translation_helpers %}
 
 {% block website_content %}
 
@@ -39,7 +39,7 @@
     <div class="container mx-auto px-4">
         <div class="text-center mb-16" data-aos="fade-up">
             <h2 class="text-4xl lg:text-5xl font-black mb-6">
-                {% trans "Nos Solutions" %} <span class="gradient-text">IA</span>
+                {% if LANGUAGE_CODE == 'fr' %}Nos Solutions{% else %}Nos Solutions{% endif %} <span class="gradient-text">IA</span>
             </h2>
             <p class="text-xl text-gray-600 max-w-3xl mx-auto">
                 {% trans "Des solutions d'intelligence artificielle adaptées à vos besoins spécifiques" %}
@@ -223,7 +223,7 @@
     <div class="container mx-auto px-4">
         <div class="text-center mb-16" data-aos="fade-up">
             <h2 class="text-4xl lg:text-5xl font-black mb-6">
-                {% trans "Cas d'" %}<span class="gradient-text">{% trans "Usage" %}</span>
+                {% trans "Cas d'" %}<span class="gradient-text">{% if LANGUAGE_CODE == 'fr' %}Usage{% else %}Usage{% endif %}</span>
             </h2>
             <p class="text-xl text-gray-600 max-w-3xl mx-auto">
                 {% trans "L'IA au service de différents secteurs d'activité" %}
@@ -238,8 +238,8 @@
                         <i class="fas fa-shopping-cart text-cga-gold text-2xl"></i>
                     </div>
                     <div>
-                        <h3 class="text-xl font-black mb-3 text-cga-dark">{% trans "Commerce de Détail" %}</h3>
-                        <p class="text-gray-600">{% trans "Prédiction de la demande, recommandations personnalisées, optimisation des stocks et détection de fraude." %}</p>
+                        <h3 class="text-xl font-black mb-3 text-cga-dark">{% if LANGUAGE_CODE == 'fr' %}Commerce de Détail{% else %}Commerce de Détail{% endif %}</h3>
+                        <p class="text-gray-600">{% if LANGUAGE_CODE == 'fr' %}Prédiction de la demande, recommandations personnalisées, optimisation des stocks et détection de fraude.{% else %}Prédiction de la demande, recommandations personnalisées, optimisation des stocks et détection de fraude.{% endif %}</p>
                     </div>
                 </div>
             </div>
@@ -251,7 +251,7 @@
                         <i class="fas fa-heartbeat text-cga-gold text-2xl"></i>
                     </div>
                     <div>
-                        <h3 class="text-xl font-black mb-3 text-cga-dark">{% trans "Santé" %}</h3>
+                        <h3 class="text-xl font-black mb-3 text-cga-dark">{% if LANGUAGE_CODE == 'fr' %}Santé{% else %}Santé{% endif %}</h3>
                         <p class="text-gray-600">{% trans "Diagnostic assisté par IA, analyse d'imagerie médicale, prédiction de maladies et gestion de dossiers." %}</p>
                     </div>
                 </div>
@@ -264,8 +264,8 @@
                         <i class="fas fa-dollar-sign text-cga-gold text-2xl"></i>
                     </div>
                     <div>
-                        <h3 class="text-xl font-black mb-3 text-cga-dark">{% trans "Finance" %}</h3>
-                        <p class="text-gray-600">{% trans "Détection de fraude, scoring de crédit, trading algorithmique et analyse de risques." %}</p>
+                        <h3 class="text-xl font-black mb-3 text-cga-dark">{% if LANGUAGE_CODE == 'fr' %}Finance{% else %}Finance{% endif %}</h3>
+                        <p class="text-gray-600">{% if LANGUAGE_CODE == 'fr' %}Détection de fraude, scoring de crédit, trading algorithmique et analyse de risques.{% else %}Détection de fraude, scoring de crédit, trading algorithmique et analyse de risques.{% endif %}</p>
                     </div>
                 </div>
             </div>
@@ -277,8 +277,8 @@
                         <i class="fas fa-industry text-cga-gold text-2xl"></i>
                     </div>
                     <div>
-                        <h3 class="text-xl font-black mb-3 text-cga-dark">{% trans "Industrie" %}</h3>
-                        <p class="text-gray-600">{% trans "Maintenance prédictive, contrôle qualité automatisé, optimisation de production et robotique." %}</p>
+                        <h3 class="text-xl font-black mb-3 text-cga-dark">{% if LANGUAGE_CODE == 'fr' %}Industrie{% else %}Industrie{% endif %}</h3>
+                        <p class="text-gray-600">{% if LANGUAGE_CODE == 'fr' %}Maintenance prédictive, contrôle qualité automatisé, optimisation de production et robotique.{% else %}Maintenance prédictive, contrôle qualité automatisé, optimisation de production et robotique.{% endif %}</p>
                     </div>
                 </div>
             </div>
@@ -291,7 +291,7 @@
     <div class="container mx-auto px-4">
         <div class="text-center mb-16" data-aos="fade-up">
             <h2 class="text-4xl lg:text-5xl font-black mb-6">
-                {% trans "Technologies & " %}<span class="gradient-text">{% trans "Frameworks" %}</span>
+                {% if LANGUAGE_CODE == 'fr' %}Technologies & {% else %}Technologies & {% endif %}<span class="gradient-text">{% if LANGUAGE_CODE == 'fr' %}Frameworks{% else %}Frameworks{% endif %}</span>
             </h2>
         </div>
 
@@ -334,10 +334,10 @@
             </p>
             <div class="flex flex-wrap gap-4 justify-center">
                 <a href="{% url 'website:contact' %}" class="bg-cga-gold text-white px-10 py-5 rounded-lg hover:bg-cga-gold-dark transition-all duration-300 font-bold text-lg shadow-2xl transform hover:-translate-y-1">
-                    {% trans "Demander une consultation" %} <i class="fas fa-calendar-alt ml-2"></i>
+                    {% if LANGUAGE_CODE == 'fr' %}Demander une consultation{% else %}Demander une consultation{% endif %} <i class="fas fa-calendar-alt ml-2"></i>
                 </a>
                 <a href="{% url 'website:services' %}" class="bg-white text-cga-dark px-10 py-5 rounded-lg hover:bg-gray-100 transition-all duration-300 font-bold text-lg shadow-2xl transform hover:-translate-y-1">
-                    {% trans "Voir tous nos services" %}
+                    {% if LANGUAGE_CODE == 'fr' %}Voir tous nos services{% else %}Voir tous nos services{% endif %}
                 </a>
             </div>
         </div>

@@ -1,9 +1,9 @@
 {% extends 'dashboard_base.html' %}
 {% load static %}
-{% load i18n %}
+{% load translation_helpers %}
 
 {% block page_title %}{{ service.name_fr }}{% endblock %}
-{% block page_subtitle %}{% trans "Détails du service" %}{% endblock %}
+{% block page_subtitle %}{% if LANGUAGE_CODE == 'fr' %}Détails du service{% else %}Détails du service{% endif %}{% endblock %}
 
 {% block dashboard_content %}
 <!-- En-tête -->
@@ -21,12 +21,12 @@
         <a href="{% url 'dashboard:service_update' service.pk %}" 
            class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold px-6 py-3 rounded-lg transition-colors">
             <i class="fas fa-edit mr-2"></i>
-            {% trans "Modifier" %}
+            {% if LANGUAGE_CODE == 'fr' %}Modifier{% else %}Modifier{% endif %}
         </a>
         <a href="{% url 'dashboard:service_delete' service.pk %}" 
            class="bg-red-100 hover:bg-red-200 text-red-700 font-bold px-6 py-3 rounded-lg transition-colors">
             <i class="fas fa-trash mr-2"></i>
-            {% trans "Supprimer" %}
+            {% if LANGUAGE_CODE == 'fr' %}Supprimer{% else %}Supprimer{% endif %}
         </a>
     </div>
 </div>
@@ -53,7 +53,7 @@
         <div class="bg-white rounded-xl shadow-lg p-8" data-aos="fade-up" data-aos-delay="100">
             <h2 class="text-2xl font-black text-cga-dark mb-6 flex items-center">
                 <i class="fas fa-info-circle text-cga-gold mr-3"></i>
-                {% trans "Description" %}
+                {% if LANGUAGE_CODE == 'fr' %}Description{% else %}Description{% endif %}
             </h2>
             
             <div class="space-y-6">
@@ -61,7 +61,7 @@
                 <div>
                     <h3 class="font-bold text-lg text-gray-800 mb-2">
                         <i class="fas fa-language mr-2 text-cga-gold"></i>
-                        {% trans "Version Française" %}
+                        {% if LANGUAGE_CODE == 'fr' %}Version Française{% else %}Version Française{% endif %}
                     </h3>
                     <p class="text-gray-700 leading-relaxed whitespace-pre-line">{{ service.description_fr }}</p>
                 </div>
@@ -70,7 +70,7 @@
                 <div class="pt-4 border-t-2 border-gray-100">
                     <h3 class="font-bold text-lg text-gray-800 mb-2">
                         <i class="fas fa-language mr-2 text-cga-gold"></i>
-                        {% trans "Version Anglaise" %}
+                        {% if LANGUAGE_CODE == 'fr' %}Version Anglaise{% else %}Version Anglaise{% endif %}
                     </h3>
                     <p class="text-gray-700 leading-relaxed whitespace-pre-line">{{ service.description_en }}</p>
                 </div>
@@ -83,9 +83,9 @@
             <h2 class="text-2xl font-black text-cga-dark mb-6 flex items-center justify-between">
                 <span>
                     <i class="fas fa-project-diagram text-cga-gold mr-3"></i>
-                    {% trans "Projets Récents" %}
+                    {% if LANGUAGE_CODE == 'fr' %}Projets Récents{% else %}Projets Récents{% endif %}
                 </span>
-                <span class="text-sm font-normal text-gray-600">{{ projects_count }} {% trans "projet(s) au total" %}</span>
+                <span class="text-sm font-normal text-gray-600">{{ projects_count }} {% if LANGUAGE_CODE == 'fr' %}projet(s) au total{% else %}projet(s) au total{% endif %}</span>
             </h2>
             
             <div class="space-y-4">
@@ -102,15 +102,15 @@
                         <div class="flex items-center space-x-4">
                             {% if project.status == 'in_progress' %}
                                 <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-bold">
-                                    {% trans "En cours" %}
+                                    {% if LANGUAGE_CODE == 'fr' %}En cours{% else %}En cours{% endif %}
                                 </span>
                             {% elif project.status == 'completed' %}
                                 <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-xs font-bold">
-                                    {% trans "Terminé" %}
+                                    {% if LANGUAGE_CODE == 'fr' %}Terminé{% else %}Terminé{% endif %}
                                 </span>
                             {% elif project.status == 'on_hold' %}
                                 <span class="px-3 py-1 bg-yellow-100 text-yellow-800 rounded-full text-xs font-bold">
-                                    {% trans "En pause" %}
+                                    {% if LANGUAGE_CODE == 'fr' %}En pause{% else %}En pause{% endif %}
                                 </span>
                             {% else %}
                                 <span class="px-3 py-1 bg-gray-100 text-gray-800 rounded-full text-xs font-bold">
@@ -128,7 +128,7 @@
             <div class="mt-6 text-center">
                 <a href="{% url 'dashboard:project_list' %}?service={{ service.pk }}" 
                    class="text-cga-gold hover:text-cga-gold-dark font-bold">
-                    {% trans "Voir tous les projets" %} <i class="fas fa-arrow-right ml-2"></i>
+                    {% if LANGUAGE_CODE == 'fr' %}Voir tous les projets{% else %}Voir tous les projets{% endif %} <i class="fas fa-arrow-right ml-2"></i>
                 </a>
             </div>
             {% endif %}
@@ -142,21 +142,21 @@
         <div class="bg-white rounded-xl shadow-lg p-6" data-aos="fade-up">
             <h3 class="font-bold text-lg text-gray-800 mb-4 flex items-center">
                 <i class="fas fa-toggle-on text-cga-gold mr-2"></i>
-                {% trans "Statut" %}
+                {% if LANGUAGE_CODE == 'fr' %}Statut{% else %}Statut{% endif %}
             </h3>
             <div class="text-center py-4">
                 {% if service.is_active %}
                     <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
                         <i class="fas fa-check-circle text-green-600 text-3xl"></i>
                     </div>
-                    <p class="font-bold text-green-600 text-lg">{% trans "Actif" %}</p>
-                    <p class="text-sm text-gray-600">{% trans "Service disponible sur le site" %}</p>
+                    <p class="font-bold text-green-600 text-lg">{% if LANGUAGE_CODE == 'fr' %}Actif{% else %}Actif{% endif %}</p>
+                    <p class="text-sm text-gray-600">{% if LANGUAGE_CODE == 'fr' %}Service disponible sur le site{% else %}Service disponible sur le site{% endif %}</p>
                 {% else %}
                     <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-3">
                         <i class="fas fa-pause-circle text-gray-600 text-3xl"></i>
                     </div>
-                    <p class="font-bold text-gray-600 text-lg">{% trans "Inactif" %}</p>
-                    <p class="text-sm text-gray-600">{% trans "Service caché du site" %}</p>
+                    <p class="font-bold text-gray-600 text-lg">{% if LANGUAGE_CODE == 'fr' %}Inactif{% else %}Inactif{% endif %}</p>
+                    <p class="text-sm text-gray-600">{% if LANGUAGE_CODE == 'fr' %}Service caché du site{% else %}Service caché du site{% endif %}</p>
                 {% endif %}
             </div>
         </div>
@@ -165,12 +165,12 @@
         <div class="bg-white rounded-xl shadow-lg p-6" data-aos="fade-up" data-aos-delay="100">
             <h3 class="font-bold text-lg text-gray-800 mb-4 flex items-center">
                 <i class="fas fa-info-circle text-cga-gold mr-2"></i>
-                {% trans "Informations" %}
+                {% if LANGUAGE_CODE == 'fr' %}Informations{% else %}Informations{% endif %}
             </h3>
             
             <div class="space-y-4">
                 <div>
-                    <p class="text-sm text-gray-600 mb-1">{% trans "Catégorie" %}</p>
+                    <p class="text-sm text-gray-600 mb-1">{% if LANGUAGE_CODE == 'fr' %}Catégorie{% else %}Catégorie{% endif %}</p>
                     <p class="font-bold text-gray-800">
                         <i class="fas fa-tag mr-2 text-cga-gold"></i>
                         {{ service.get_category_display }}
@@ -178,15 +178,15 @@
                 </div>
                 
                 <div class="pt-4 border-t-2 border-gray-100">
-                    <p class="text-sm text-gray-600 mb-1">{% trans "Slug" %}</p>
+                    <p class="text-sm text-gray-600 mb-1">{% if LANGUAGE_CODE == 'fr' %}Slug{% else %}Slug{% endif %}</p>
                     <p class="font-mono text-sm text-gray-800 bg-gray-50 px-3 py-2 rounded">{{ service.slug }}</p>
                 </div>
                 
                 {% if service.base_price %}
                 <div class="pt-4 border-t-2 border-gray-100">
-                    <p class="text-sm text-gray-600 mb-1">{% trans "Prix indicatif" %}</p>
+                    <p class="text-sm text-gray-600 mb-1">{% if LANGUAGE_CODE == 'fr' %}Prix indicatif{% else %}Prix indicatif{% endif %}</p>
                     <p class="font-black text-2xl text-cga-gold">{{ service.base_price }} USD</p>
-                    <p class="text-xs text-gray-500">{% trans "À partir de" %}</p>
+                    <p class="text-xs text-gray-500">{% if LANGUAGE_CODE == 'fr' %}À partir de{% else %}À partir de{% endif %}</p>
                 </div>
                 {% endif %}
                 
@@ -200,7 +200,7 @@
 
                 {% if service.icon %}
                 <div class="pt-4 border-t-2 border-gray-100">
-                    <p class="text-sm text-gray-600 mb-1">{% trans "Icône" %}</p>
+                    <p class="text-sm text-gray-600 mb-1">{% if LANGUAGE_CODE == 'fr' %}Icône{% else %}Icône{% endif %}</p>
                     <div class="flex items-center space-x-3">
                         <div class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
                             <i class="{{ service.icon }} text-cga-gold text-2xl"></i>
@@ -216,12 +216,12 @@
         <div class="bg-gradient-to-br from-cga-gold to-yellow-500 rounded-xl shadow-lg p-6 text-white" data-aos="fade-up" data-aos-delay="200">
             <h3 class="font-bold text-lg mb-4 flex items-center">
                 <i class="fas fa-chart-bar mr-2"></i>
-                {% trans "Statistiques" %}
+                {% if LANGUAGE_CODE == 'fr' %}Statistiques{% else %}Statistiques{% endif %}
             </h3>
             
             <div class="space-y-4">
                 <div class="flex items-center justify-between">
-                    <span class="text-white text-opacity-90">{% trans "Projets" %}</span>
+                    <span class="text-white text-opacity-90">{% if LANGUAGE_CODE == 'fr' %}Projets{% else %}Projets{% endif %}</span>
                     <span class="font-black text-2xl">{{ projects_count }}</span>
                 </div>
             </div>
@@ -231,16 +231,16 @@
         <div class="bg-white rounded-xl shadow-lg p-6" data-aos="fade-up" data-aos-delay="300">
             <h3 class="font-bold text-lg text-gray-800 mb-4 flex items-center">
                 <i class="fas fa-calendar text-cga-gold mr-2"></i>
-                {% trans "Dates" %}
+                {% if LANGUAGE_CODE == 'fr' %}Dates{% else %}Dates{% endif %}
             </h3>
             
             <div class="space-y-3">
                 <div>
-                    <p class="text-sm text-gray-600">{% trans "Créé le" %}</p>
+                    <p class="text-sm text-gray-600">{% if LANGUAGE_CODE == 'fr' %}Créé le{% else %}Créé le{% endif %}</p>
                     <p class="font-bold text-gray-800">{{ service.created_at|date:"d/m/Y à H:i" }}</p>
                 </div>
                 <div class="pt-3 border-t-2 border-gray-100">
-                    <p class="text-sm text-gray-600">{% trans "Modifié le" %}</p>
+                    <p class="text-sm text-gray-600">{% if LANGUAGE_CODE == 'fr' %}Modifié le{% else %}Modifié le{% endif %}</p>
                     <p class="font-bold text-gray-800">{{ service.updated_at|date:"d/m/Y à H:i" }}</p>
                 </div>
             </div>

@@ -1,16 +1,16 @@
 {% extends 'dashboard_base.html' %}
 {% load static %}
-{% load i18n %}
+{% load translation_helpers %}
 
-{% block page_title %}{% trans "Paiements" %}{% endblock %}
-{% block page_subtitle %}{% trans "Historique des paiements" %}{% endblock %}
+{% block page_title %}{% if LANGUAGE_CODE == 'fr' %}Paiements{% else %}Paiements{% endif %}{% endblock %}
+{% block page_subtitle %}{% if LANGUAGE_CODE == 'fr' %}Historique des paiements{% else %}Historique des paiements{% endif %}{% endblock %}
 
 {% block dashboard_content %}
 <div class="flex items-center justify-between mb-8">
-    <h1 class="text-3xl font-black text-cga-dark">{% trans "Paiements" %}</h1>
+    <h1 class="text-3xl font-black text-cga-dark">{% if LANGUAGE_CODE == 'fr' %}Paiements{% else %}Paiements{% endif %}</h1>
     <a href="{% url 'dashboard:payment_create' %}" class="bg-cga-gold hover:bg-cga-gold-dark text-white font-bold px-6 py-3 rounded-lg transition-colors">
         <i class="fas fa-plus mr-2"></i>
-        {% trans "Nouveau Paiement" %}
+        {% if LANGUAGE_CODE == 'fr' %}Nouveau Paiement{% else %}Nouveau Paiement{% endif %}
     </a>
 </div>
 
@@ -18,11 +18,11 @@
     <table class="w-full">
         <thead class="bg-gray-50 border-b-2 border-gray-200">
             <tr>
-                <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase">{% trans "Date" %}</th>
-                <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase">{% trans "Client" %}</th>
-                <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase">{% trans "Montant" %}</th>
-                <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase">{% trans "Méthode" %}</th>
-                <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase">{% trans "Référence" %}</th>
+                <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase">{% if LANGUAGE_CODE == 'fr' %}Date{% else %}Date{% endif %}</th>
+                <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase">{% if LANGUAGE_CODE == 'fr' %}Client{% else %}Client{% endif %}</th>
+                <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase">{% if LANGUAGE_CODE == 'fr' %}Montant{% else %}Montant{% endif %}</th>
+                <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase">{% if LANGUAGE_CODE == 'fr' %}Méthode{% else %}Méthode{% endif %}</th>
+                <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase">{% if LANGUAGE_CODE == 'fr' %}Référence{% else %}Référence{% endif %}</th>
             </tr>
         </thead>
         <tbody class="divide-y divide-gray-200">
@@ -48,10 +48,10 @@
             <tr>
                 <td colspan="5" class="px-6 py-12 text-center">
                     <i class="fas fa-hand-holding-usd text-gray-300 text-5xl mb-4"></i>
-                    <p class="text-gray-500 mb-4">{% trans "Aucun paiement enregistré" %}</p>
+                    <p class="text-gray-500 mb-4">{% if LANGUAGE_CODE == 'fr' %}Aucun paiement enregistré{% else %}Aucun paiement enregistré{% endif %}</p>
                     <a href="{% url 'dashboard:payment_create' %}" class="inline-block bg-cga-gold hover:bg-cga-gold-dark text-white font-bold px-6 py-3 rounded-lg transition-colors">
                         <i class="fas fa-plus mr-2"></i>
-                        {% trans "Enregistrer le premier paiement" %}
+                        {% if LANGUAGE_CODE == 'fr' %}Enregistrer le premier paiement{% else %}Enregistrer le premier paiement{% endif %}
                     </a>
                 </td>
             </tr>
@@ -63,7 +63,7 @@
     <div class="bg-gray-50 px-6 py-4 border-t-2 border-gray-200">
         <nav class="flex items-center justify-between">
             <div class="text-sm text-gray-600">
-                {% trans "Page" %} {{ page_obj.number }} {% trans "sur" %} {{ page_obj.paginator.num_pages }}
+                {% if LANGUAGE_CODE == 'fr' %}Page{% else %}Page{% endif %} {{ page_obj.number }} {% if LANGUAGE_CODE == 'fr' %}sur{% else %}sur{% endif %} {{ page_obj.paginator.num_pages }}
             </div>
             <div class="flex space-x-2">
                 {% if page_obj.has_previous %}

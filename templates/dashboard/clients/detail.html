@@ -1,13 +1,13 @@
 {% extends 'dashboard_base.html' %}
 {% load static %}
-{% load i18n %}
+{% load translation_helpers %}
 
 {% block dashboard_content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="{% url 'dashboard:client_list' %}">{% trans "Clients" %}</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'dashboard:client_list' %}">{% if LANGUAGE_CODE == 'fr' %}Clients{% else %}Clients{% endif %}</a></li>
                 <li class="breadcrumb-item active">{{ client.name }}</li>
             </ol>
         </nav>
@@ -15,7 +15,7 @@
     </div>
     <div>
         <a href="{% url 'dashboard:client_update' client.pk %}" class="btn btn-dark">
-            <i class="fas fa-edit"></i> {% trans "Modifier" %}
+            <i class="fas fa-edit"></i> {% if LANGUAGE_CODE == 'fr' %}Modifier{% else %}Modifier{% endif %}
         </a>
     </div>
 </div>
@@ -25,49 +25,49 @@
     <div class="col-md-8">
         <div class="card mb-4">
             <div class="card-header bg-dark text-white">
-                <h5 class="mb-0"><i class="fas fa-info-circle"></i> {% trans "Informations Générales" %}</h5>
+                <h5 class="mb-0"><i class="fas fa-info-circle"></i> {% if LANGUAGE_CODE == 'fr' %}Informations Générales{% else %}Informations Générales{% endif %}</h5>
             </div>
             <div class="card-body">
                 <div class="row">
                     <div class="col-md-6 mb-3">
-                        <strong>{% trans "Nom complet" %}:</strong><br>
+                        <strong>{% if LANGUAGE_CODE == 'fr' %}Nom complet{% else %}Nom complet{% endif %}:</strong><br>
                         {{ client.name }}
                     </div>
                     <div class="col-md-6 mb-3">
-                        <strong>{% trans "Email" %}:</strong><br>
+                        <strong>{% if LANGUAGE_CODE == 'fr' %}Email{% else %}Email{% endif %}:</strong><br>
                         <a href="mailto:{{ client.email }}">{{ client.email }}</a>
                     </div>
                     <div class="col-md-6 mb-3">
-                        <strong>{% trans "Téléphone" %}:</strong><br>
+                        <strong>{% if LANGUAGE_CODE == 'fr' %}Téléphone{% else %}Téléphone{% endif %}:</strong><br>
                         {{ client.phone|default:"-" }}
                     </div>
                     <div class="col-md-6 mb-3">
-                        <strong>{% trans "Société" %}:</strong><br>
+                        <strong>{% if LANGUAGE_CODE == 'fr' %}Société{% else %}Société{% endif %}:</strong><br>
                         {{ client.company|default:"-" }}
                     </div>
                     <div class="col-md-6 mb-3">
-                        <strong>{% trans "Statut" %}:</strong><br>
+                        <strong>{% if LANGUAGE_CODE == 'fr' %}Statut{% else %}Statut{% endif %}:</strong><br>
                         {% if client.status == 'active' %}
-                            <span class="badge bg-success">{% trans "Actif" %}</span>
+                            <span class="badge bg-success">{% if LANGUAGE_CODE == 'fr' %}Actif{% else %}Actif{% endif %}</span>
                         {% elif client.status == 'inactive' %}
-                            <span class="badge bg-secondary">{% trans "Inactif" %}</span>
+                            <span class="badge bg-secondary">{% if LANGUAGE_CODE == 'fr' %}Inactif{% else %}Inactif{% endif %}</span>
                         {% else %}
-                            <span class="badge bg-warning">{% trans "En attente" %}</span>
+                            <span class="badge bg-warning">{% if LANGUAGE_CODE == 'fr' %}En attente{% else %}En attente{% endif %}</span>
                         {% endif %}
                     </div>
                     <div class="col-md-6 mb-3">
-                        <strong>{% trans "Client depuis" %}:</strong><br>
+                        <strong>{% if LANGUAGE_CODE == 'fr' %}Client depuis{% else %}Client depuis{% endif %}:</strong><br>
                         {{ client.created_at|date:"d/m/Y" }}
                     </div>
                     {% if client.address %}
                     <div class="col-12 mb-3">
-                        <strong>{% trans "Adresse" %}:</strong><br>
+                        <strong>{% if LANGUAGE_CODE == 'fr' %}Adresse{% else %}Adresse{% endif %}:</strong><br>
                         {{ client.address }}
                     </div>
                     {% endif %}
                     {% if client.notes %}
                     <div class="col-12">
-                        <strong>{% trans "Notes" %}:</strong><br>
+                        <strong>{% if LANGUAGE_CODE == 'fr' %}Notes{% else %}Notes{% endif %}:</strong><br>
                         {{ client.notes|linebreaks }}
                     </div>
                     {% endif %}
@@ -79,20 +79,20 @@
     <div class="col-md-4">
         <div class="card mb-4">
             <div class="card-header bg-danger text-white">
-                <h5 class="mb-0"><i class="fas fa-chart-bar"></i> {% trans "Statistiques" %}</h5>
+                <h5 class="mb-0"><i class="fas fa-chart-bar"></i> {% if LANGUAGE_CODE == 'fr' %}Statistiques{% else %}Statistiques{% endif %}</h5>
             </div>
             <div class="card-body">
                 <div class="mb-3 text-center">
                     <h3 class="text-danger mb-0">{{ projects.count }}</h3>
-                    <small class="text-muted">{% trans "Projets" %}</small>
+                    <small class="text-muted">{% if LANGUAGE_CODE == 'fr' %}Projets{% else %}Projets{% endif %}</small>
                 </div>
                 <div class="mb-3 text-center">
                     <h3 class="text-primary mb-0">{{ invoices.count }}</h3>
-                    <small class="text-muted">{% trans "Factures" %}</small>
+                    <small class="text-muted">{% if LANGUAGE_CODE == 'fr' %}Factures{% else %}Factures{% endif %}</small>
                 </div>
                 <div class="text-center">
                     <h3 class="text-success mb-0">{{ payments.count }}</h3>
-                    <small class="text-muted">{% trans "Paiements" %}</small>
+                    <small class="text-muted">{% if LANGUAGE_CODE == 'fr' %}Paiements{% else %}Paiements{% endif %}</small>
                 </div>
             </div>
         </div>
@@ -102,9 +102,9 @@
 <!-- Projets du client -->
 <div class="card mb-4">
     <div class="card-header d-flex justify-content-between align-items-center">
-        <h5 class="mb-0"><i class="fas fa-project-diagram"></i> {% trans "Projets" %}</h5>
+        <h5 class="mb-0"><i class="fas fa-project-diagram"></i> {% if LANGUAGE_CODE == 'fr' %}Projets{% else %}Projets{% endif %}</h5>
         <a href="{% url 'dashboard:project_create' %}?client={{ client.pk }}" class="btn btn-sm btn-danger">
-            <i class="fas fa-plus"></i> {% trans "Nouveau Projet" %}
+            <i class="fas fa-plus"></i> {% if LANGUAGE_CODE == 'fr' %}Nouveau Projet{% else %}Nouveau Projet{% endif %}
         </a>
     </div>
     <div class="card-body">
@@ -113,12 +113,12 @@
             <table class="table table-hover">
                 <thead>
                     <tr>
-                        <th>{% trans "Nom" %}</th>
-                        <th>{% trans "Statut" %}</th>
-                        <th>{% trans "Budget" %}</th>
-                        <th>{% trans "Début" %}</th>
-                        <th>{% trans "Échéance" %}</th>
-                        <th>{% trans "Actions" %}</th>
+                        <th>{% if LANGUAGE_CODE == 'fr' %}Nom{% else %}Nom{% endif %}</th>
+                        <th>{% if LANGUAGE_CODE == 'fr' %}Statut{% else %}Statut{% endif %}</th>
+                        <th>{% if LANGUAGE_CODE == 'fr' %}Budget{% else %}Budget{% endif %}</th>
+                        <th>{% if LANGUAGE_CODE == 'fr' %}Début{% else %}Début{% endif %}</th>
+                        <th>{% if LANGUAGE_CODE == 'fr' %}Échéance{% else %}Échéance{% endif %}</th>
+                        <th>{% if LANGUAGE_CODE == 'fr' %}Actions{% else %}Actions{% endif %}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -127,11 +127,11 @@
                         <td><a href="{% url 'dashboard:project_detail' project.pk %}">{{ project.name }}</a></td>
                         <td>
                             {% if project.status == 'completed' %}
-                                <span class="badge bg-success">{% trans "Terminé" %}</span>
+                                <span class="badge bg-success">{% if LANGUAGE_CODE == 'fr' %}Terminé{% else %}Terminé{% endif %}</span>
                             {% elif project.status == 'in_progress' %}
-                                <span class="badge bg-primary">{% trans "En cours" %}</span>
+                                <span class="badge bg-primary">{% if LANGUAGE_CODE == 'fr' %}En cours{% else %}En cours{% endif %}</span>
                             {% else %}
-                                <span class="badge bg-secondary">{% trans "En attente" %}</span>
+                                <span class="badge bg-secondary">{% if LANGUAGE_CODE == 'fr' %}En attente{% else %}En attente{% endif %}</span>
                             {% endif %}
                         </td>
                         <td>{{ project.budget|default:"-" }} USD</td>
@@ -148,7 +148,7 @@
             </table>
         </div>
         {% else %}
-        <p class="text-muted text-center">{% trans "Aucun projet pour ce client" %}</p>
+        <p class="text-muted text-center">{% if LANGUAGE_CODE == 'fr' %}Aucun projet pour ce client{% else %}Aucun projet pour ce client{% endif %}</p>
         {% endif %}
     </div>
 </div>
@@ -158,7 +158,7 @@
     <div class="col-md-6">
         <div class="card">
             <div class="card-header">
-                <h5 class="mb-0"><i class="fas fa-file-invoice"></i> {% trans "Factures Récentes" %}</h5>
+                <h5 class="mb-0"><i class="fas fa-file-invoice"></i> {% if LANGUAGE_CODE == 'fr' %}Factures Récentes{% else %}Factures Récentes{% endif %}</h5>
             </div>
             <div class="card-body">
                 {% if invoices %}
@@ -173,11 +173,11 @@
                             <div class="text-end">
                                 <strong class="text-primary">{{ invoice.total_amount }} USD</strong><br>
                                 {% if invoice.status == 'paid' %}
-                                    <span class="badge bg-success">{% trans "Payée" %}</span>
+                                    <span class="badge bg-success">{% if LANGUAGE_CODE == 'fr' %}Payée{% else %}Payée{% endif %}</span>
                                 {% elif invoice.status == 'pending' %}
-                                    <span class="badge bg-warning">{% trans "En attente" %}</span>
+                                    <span class="badge bg-warning">{% if LANGUAGE_CODE == 'fr' %}En attente{% else %}En attente{% endif %}</span>
                                 {% else %}
-                                    <span class="badge bg-danger">{% trans "En retard" %}</span>
+                                    <span class="badge bg-danger">{% if LANGUAGE_CODE == 'fr' %}En retard{% else %}En retard{% endif %}</span>
                                 {% endif %}
                             </div>
                         </div>
@@ -185,7 +185,7 @@
                     {% endfor %}
                 </div>
                 {% else %}
-                <p class="text-muted text-center">{% trans "Aucune facture" %}</p>
+                <p class="text-muted text-center">{% if LANGUAGE_CODE == 'fr' %}Aucune facture{% else %}Aucune facture{% endif %}</p>
                 {% endif %}
             </div>
         </div>
@@ -194,7 +194,7 @@
     <div class="col-md-6">
         <div class="card">
             <div class="card-header">
-                <h5 class="mb-0"><i class="fas fa-money-bill-wave"></i> {% trans "Paiements Récents" %}</h5>
+                <h5 class="mb-0"><i class="fas fa-money-bill-wave"></i> {% if LANGUAGE_CODE == 'fr' %}Paiements Récents{% else %}Paiements Récents{% endif %}</h5>
             </div>
             <div class="card-body">
                 {% if payments %}
@@ -214,7 +214,7 @@
                     {% endfor %}
                 </div>
                 {% else %}
-                <p class="text-muted text-center">{% trans "Aucun paiement" %}</p>
+                <p class="text-muted text-center">{% if LANGUAGE_CODE == 'fr' %}Aucun paiement{% else %}Aucun paiement{% endif %}</p>
                 {% endif %}
             </div>
         </div>

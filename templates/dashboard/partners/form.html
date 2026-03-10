@@ -1,13 +1,13 @@
 {% extends 'dashboard_base.html' %}
 {% load static %}
-{% load i18n %}
+{% load translation_helpers %}
 
 {% block page_title %}{{ page_title }}{% endblock %}
 
 {% block dashboard_content %}
 <nav class="mb-6" aria-label="breadcrumb">
     <ol class="flex items-center space-x-2 text-sm">
-        <li><a href="{% url 'dashboard:partner_list' %}" class="text-cga-gold hover:underline">{% trans "Partenaires" %}</a></li>
+        <li><a href="{% url 'dashboard:partner_list' %}" class="text-cga-gold hover:underline">{% if LANGUAGE_CODE == 'fr' %}Partenaires{% else %}Partenaires{% endif %}</a></li>
         <li class="text-gray-400">/</li>
         <li class="text-gray-600">{{ page_title }}</li>
     </ol>
@@ -22,7 +22,7 @@
             <!-- Name -->
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-2">
-                    {% trans "Nom du partenaire" %} <span class="text-red-500">*</span>
+                    {% if LANGUAGE_CODE == 'fr' %}Nom du partenaire{% else %}Nom du partenaire{% endif %} <span class="text-red-500">*</span>
                 </label>
                 {{ form.name }}
                 {% if form.name.errors %}
@@ -33,7 +33,7 @@
             <!-- Logo -->
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-2">
-                    {% trans "Logo" %} <span class="text-red-500">*</span>
+                    {% if LANGUAGE_CODE == 'fr' %}Logo{% else %}Logo{% endif %} <span class="text-red-500">*</span>
                 </label>
                 {% if form.instance.logo %}
                     <div class="mb-3">
@@ -41,7 +41,7 @@
                     </div>
                 {% endif %}
                 {{ form.logo }}
-                <p class="text-xs text-gray-500 mt-1">{% trans "Format recommandé: PNG avec fond transparent" %}</p>
+                <p class="text-xs text-gray-500 mt-1">{% if LANGUAGE_CODE == 'fr' %}Format recommandé: PNG avec fond transparent{% else %}Format recommandé: PNG avec fond transparent{% endif %}</p>
                 {% if form.logo.errors %}
                     <p class="text-red-600 text-sm mt-1">{{ form.logo.errors.0 }}</p>
                 {% endif %}
@@ -50,7 +50,7 @@
             <!-- Website URL -->
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-2">
-                    {% trans "Site web" %}
+                    {% if LANGUAGE_CODE == 'fr' %}Site web{% else %}Site web{% endif %}
                 </label>
                 {{ form.website_url }}
                 {% if form.website_url.errors %}
@@ -61,7 +61,7 @@
             <!-- Description FR -->
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-2">
-                    {% trans "Description (Français)" %}
+                    {% if LANGUAGE_CODE == 'fr' %}Description (Français){% else %}Description (Français){% endif %}
                 </label>
                 {{ form.description_fr }}
                 {% if form.description_fr.errors %}
@@ -72,7 +72,7 @@
             <!-- Description EN -->
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-2">
-                    {% trans "Description (English)" %}
+                    {% if LANGUAGE_CODE == 'fr' %}Description (English){% else %}Description (English){% endif %}
                 </label>
                 {{ form.description_en }}
                 {% if form.description_en.errors %}
@@ -86,7 +86,7 @@
                     {% trans "Ordre d'affichage" %}
                 </label>
                 {{ form.order }}
-                <p class="text-xs text-gray-500 mt-1">{% trans "Les nombres plus petits apparaissent en premier" %}</p>
+                <p class="text-xs text-gray-500 mt-1">{% if LANGUAGE_CODE == 'fr' %}Les nombres plus petits apparaissent en premier{% else %}Les nombres plus petits apparaissent en premier{% endif %}</p>
                 {% if form.order.errors %}
                     <p class="text-red-600 text-sm mt-1">{{ form.order.errors.0 }}</p>
                 {% endif %}
@@ -96,16 +96,16 @@
             <div class="flex items-center space-x-2">
                 {{ form.is_featured }}
                 <label class="text-sm font-medium text-gray-700">
-                    {% trans "Afficher sur le site web" %}
+                    {% if LANGUAGE_CODE == 'fr' %}Afficher sur le site web{% else %}Afficher sur le site web{% endif %}
                 </label>
             </div>
 
             <div class="flex items-center justify-between pt-6 border-t border-gray-200">
                 <a href="{% url 'dashboard:partner_list' %}" class="px-6 py-2.5 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium">
-                    {% trans "Annuler" %}
+                    {% if LANGUAGE_CODE == 'fr' %}Annuler{% else %}Annuler{% endif %}
                 </a>
                 <button type="submit" class="bg-cga-gold hover:bg-yellow-600 text-white font-medium px-8 py-2.5 rounded-lg transition-colors">
-                    {% trans "Enregistrer" %}
+                    {% if LANGUAGE_CODE == 'fr' %}Enregistrer{% else %}Enregistrer{% endif %}
                 </button>
             </div>
         </form>

@@ -1,17 +1,17 @@
 {% extends 'dashboard_base.html' %}
-{% load i18n %}
+{% load translation_helpers %}
 
 {% block page_title %}
     {% if action == 'create' %}
-        {% trans "Nouvel Utilisateur" %}
+        {% if LANGUAGE_CODE == 'fr' %}Nouvel Utilisateur{% else %}Nouvel Utilisateur{% endif %}
     {% else %}
-        {% trans "Modifier Utilisateur" %}
+        {% if LANGUAGE_CODE == 'fr' %}Modifier Utilisateur{% else %}Modifier Utilisateur{% endif %}
     {% endif %}
 {% endblock %}
 
 {% block page_subtitle %}
     {% if action == 'create' %}
-        {% trans "Créer un nouveau compte utilisateur" %}
+        {% if LANGUAGE_CODE == 'fr' %}Créer un nouveau compte utilisateur{% else %}Créer un nouveau compte utilisateur{% endif %}
     {% else %}
         {% trans "Modifier les informations de l'utilisateur" %}
     {% endif %}
@@ -21,10 +21,10 @@
 <div class="max-w-4xl">
     <!-- Breadcrumb -->
     <nav class="flex text-sm text-gray-600 mb-6">
-        <a href="{% url 'dashboard:user_list' %}" class="hover:text-gray-900">{% trans "Utilisateurs" %}</a>
+        <a href="{% url 'dashboard:user_list' %}" class="hover:text-gray-900">{% if LANGUAGE_CODE == 'fr' %}Utilisateurs{% else %}Utilisateurs{% endif %}</a>
         <span class="mx-2">/</span>
         <span class="text-gray-900">
-            {% if action == 'create' %}{% trans "Nouveau" %}{% else %}{% trans "Modifier" %}{% endif %}
+            {% if action == 'create' %}{% if LANGUAGE_CODE == 'fr' %}Nouveau{% else %}Nouveau{% endif %}{% else %}{% if LANGUAGE_CODE == 'fr' %}Modifier{% else %}Modifier{% endif %}{% endif %}
         </span>
     </nav>
 
@@ -39,7 +39,7 @@
                     <i class="fas fa-exclamation-circle text-red-500"></i>
                 </div>
                 <div class="ml-3">
-                    <h3 class="text-sm font-medium text-red-800">{% trans "Erreurs dans le formulaire" %}</h3>
+                    <h3 class="text-sm font-medium text-red-800">{% if LANGUAGE_CODE == 'fr' %}Erreurs dans le formulaire{% else %}Erreurs dans le formulaire{% endif %}</h3>
                     <div class="mt-2 text-sm text-red-700">
                         <ul class="list-disc list-inside space-y-1">
                             {% for field in form %}
@@ -62,7 +62,7 @@
             <div class="bg-gray-50 px-6 py-4 border-b border-gray-200">
                 <h3 class="text-lg font-bold text-gray-900">
                     <i class="fas fa-user-lock text-sm mr-2"></i>
-                    {% trans "Informations de connexion" %}
+                    {% if LANGUAGE_CODE == 'fr' %}Informations de connexion{% else %}Informations de connexion{% endif %}
                 </h3>
             </div>
             <div class="p-6 space-y-4">
@@ -76,7 +76,7 @@
                     
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">
-                            {% trans "Email" %} <span class="text-red-500">*</span>
+                            {% if LANGUAGE_CODE == 'fr' %}Email{% else %}Email{% endif %} <span class="text-red-500">*</span>
                         </label>
                         {{ form.email }}
                     </div>
@@ -86,15 +86,15 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">
-                            {% trans "Mot de passe" %} <span class="text-red-500">*</span>
+                            {% if LANGUAGE_CODE == 'fr' %}Mot de passe{% else %}Mot de passe{% endif %} <span class="text-red-500">*</span>
                         </label>
                         {{ form.password1 }}
-                        <p class="mt-1 text-xs text-gray-500">{% trans "Minimum 8 caractères" %}</p>
+                        <p class="mt-1 text-xs text-gray-500">{% if LANGUAGE_CODE == 'fr' %}Minimum 8 caractères{% else %}Minimum 8 caractères{% endif %}</p>
                     </div>
                     
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">
-                            {% trans "Confirmer le mot de passe" %} <span class="text-red-500">*</span>
+                            {% if LANGUAGE_CODE == 'fr' %}Confirmer le mot de passe{% else %}Confirmer le mot de passe{% endif %} <span class="text-red-500">*</span>
                         </label>
                         {{ form.password2 }}
                     </div>
@@ -108,21 +108,21 @@
             <div class="bg-gray-50 px-6 py-4 border-b border-gray-200">
                 <h3 class="text-lg font-bold text-gray-900">
                     <i class="fas fa-id-card text-sm mr-2"></i>
-                    {% trans "Informations personnelles" %}
+                    {% if LANGUAGE_CODE == 'fr' %}Informations personnelles{% else %}Informations personnelles{% endif %}
                 </h3>
             </div>
             <div class="p-6 space-y-4">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">
-                            {% trans "Prénom" %}
+                            {% if LANGUAGE_CODE == 'fr' %}Prénom{% else %}Prénom{% endif %}
                         </label>
                         {{ form.first_name }}
                     </div>
                     
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">
-                            {% trans "Nom" %}
+                            {% if LANGUAGE_CODE == 'fr' %}Nom{% else %}Nom{% endif %}
                         </label>
                         {{ form.last_name }}
                     </div>
@@ -131,14 +131,14 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">
-                            {% trans "Téléphone" %}
+                            {% if LANGUAGE_CODE == 'fr' %}Téléphone{% else %}Téléphone{% endif %}
                         </label>
                         {{ form.phone }}
                     </div>
                     
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">
-                            {% trans "Photo de profil" %}
+                            {% if LANGUAGE_CODE == 'fr' %}Photo de profil{% else %}Photo de profil{% endif %}
                         </label>
                         {{ form.avatar }}
                     </div>
@@ -151,14 +151,14 @@
             <div class="bg-gray-50 px-6 py-4 border-b border-gray-200">
                 <h3 class="text-lg font-bold text-gray-900">
                     <i class="fas fa-user-shield text-sm mr-2"></i>
-                    {% trans "Rôle et Permissions" %}
+                    {% if LANGUAGE_CODE == 'fr' %}Rôle et Permissions{% else %}Rôle et Permissions{% endif %}
                 </h3>
             </div>
             <div class="p-6 space-y-4">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">
-                            {% trans "Rôle" %} <span class="text-red-500">*</span>
+                            {% if LANGUAGE_CODE == 'fr' %}Rôle{% else %}Rôle{% endif %} <span class="text-red-500">*</span>
                         </label>
                         {{ form.role }}
                     </div>
@@ -167,14 +167,14 @@
                         <div class="flex items-center">
                             {{ form.is_active }}
                             <label class="ml-2 text-sm font-medium text-gray-700">
-                                {% trans "Actif" %}
+                                {% if LANGUAGE_CODE == 'fr' %}Actif{% else %}Actif{% endif %}
                             </label>
                         </div>
                         
                         <div class="flex items-center">
                             {{ form.is_staff }}
                             <label class="ml-2 text-sm font-medium text-gray-700">
-                                {% trans "Staff" %}
+                                {% if LANGUAGE_CODE == 'fr' %}Staff{% else %}Staff{% endif %}
                             </label>
                         </div>
                     </div>
@@ -188,7 +188,7 @@
             <div class="bg-gray-50 px-6 py-4 border-b border-gray-200">
                 <h3 class="text-lg font-bold text-gray-900">
                     <i class="fas fa-star text-sm mr-2"></i>
-                    {% trans "Équipe principale et Profil public" %}
+                    {% if LANGUAGE_CODE == 'fr' %}Équipe principale et Profil public{% else %}Équipe principale et Profil public{% endif %}
                 </h3>
             </div>
             <div class="p-6 space-y-4">
@@ -202,14 +202,14 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">
-                            {% trans "Poste (FR)" %}
+                            {% if LANGUAGE_CODE == 'fr' %}Poste (FR){% else %}Poste (FR){% endif %}
                         </label>
                         {{ form.position_fr }}
                     </div>
                     
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">
-                            {% trans "Poste (EN)" %}
+                            {% if LANGUAGE_CODE == 'fr' %}Poste (EN){% else %}Poste (EN){% endif %}
                         </label>
                         {{ form.position_en }}
                     </div>
@@ -218,14 +218,14 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">
-                            {% trans "Biographie (FR)" %}
+                            {% if LANGUAGE_CODE == 'fr' %}Biographie (FR){% else %}Biographie (FR){% endif %}
                         </label>
                         {{ form.bio_fr }}
                     </div>
                     
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">
-                            {% trans "Biographie (EN)" %}
+                            {% if LANGUAGE_CODE == 'fr' %}Biographie (EN){% else %}Biographie (EN){% endif %}
                         </label>
                         {{ form.bio_en }}
                     </div>
@@ -235,7 +235,7 @@
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">
                             <i class="fab fa-linkedin text-blue-600 text-sm mr-1"></i>
-                            {% trans "LinkedIn" %}
+                            {% if LANGUAGE_CODE == 'fr' %}LinkedIn{% else %}LinkedIn{% endif %}
                         </label>
                         {{ form.linkedin }}
                     </div>
@@ -243,7 +243,7 @@
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">
                             <i class="fab fa-twitter text-sky-500 text-sm mr-1"></i>
-                            {% trans "Twitter" %}
+                            {% if LANGUAGE_CODE == 'fr' %}Twitter{% else %}Twitter{% endif %}
                         </label>
                         {{ form.twitter }}
                     </div>
@@ -251,7 +251,7 @@
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">
                             <i class="fab fa-github text-gray-800 text-sm mr-1"></i>
-                            {% trans "GitHub" %}
+                            {% if LANGUAGE_CODE == 'fr' %}GitHub{% else %}GitHub{% endif %}
                         </label>
                         {{ form.github }}
                     </div>
@@ -262,7 +262,7 @@
                         {% trans "Ordre d'affichage" %}
                     </label>
                     {{ form.display_order }}
-                    <p class="mt-1 text-xs text-gray-500">{% trans "Plus petit en premier" %}</p>
+                    <p class="mt-1 text-xs text-gray-500">{% if LANGUAGE_CODE == 'fr' %}Plus petit en premier{% else %}Plus petit en premier{% endif %}</p>
                 </div>
             </div>
         </div>
@@ -272,7 +272,7 @@
         <div class="flex items-center justify-between">
             <a href="{% url 'dashboard:user_list' %}" 
                class="px-6 py-2.5 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
-                <i class="fas fa-arrow-left text-sm mr-2"></i>{% trans "Annuler" %}
+                <i class="fas fa-arrow-left text-sm mr-2"></i>{% if LANGUAGE_CODE == 'fr' %}Annuler{% else %}Annuler{% endif %}
             </a>
             
             <button type="submit" 
@@ -281,7 +281,7 @@
                 {% if action == 'create' %}
                     {% trans "Créer l'utilisateur" %}
                 {% else %}
-                    {% trans "Enregistrer les modifications" %}
+                    {% if LANGUAGE_CODE == 'fr' %}Enregistrer les modifications{% else %}Enregistrer les modifications{% endif %}
                 {% endif %}
             </button>
         </div>

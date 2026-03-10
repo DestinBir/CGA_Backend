@@ -1,5 +1,5 @@
 {% load static %}
-{% load i18n %}
+{% load translation_helpers %}
 
 <header class="dashboard-topbar bg-white border-bottom px-4 py-3">
     <div class="d-flex justify-content-between align-items-center">
@@ -18,9 +18,9 @@
                     {% endif %}
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end">
-                    <li><h6 class="dropdown-header">{% trans "Notifications" %}</h6></li>
+                    <li><h6 class="dropdown-header">{% if LANGUAGE_CODE == 'fr' %}Notifications{% else %}Notifications{% endif %}</h6></li>
                     <li><hr class="dropdown-divider"></li>
-                    <li><a class="dropdown-item" href="{% url 'dashboard:notifications' %}">{% trans "Voir toutes" %}</a></li>
+                    <li><a class="dropdown-item" href="{% url 'dashboard:notifications' %}">{% if LANGUAGE_CODE == 'fr' %}Voir toutes{% else %}Voir toutes{% endif %}</a></li>
                 </ul>
             </div>
             
@@ -38,15 +38,15 @@
                     <i class="fas fa-chevron-down ms-2"></i>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end">
-                    <li><a class="dropdown-item" href="{% url 'accounts:profile' %}"><i class="fas fa-user me-2"></i> {% trans "Mon Profil" %}</a></li>
-                    <li><a class="dropdown-item" href="{% url 'accounts:profile_edit' %}"><i class="fas fa-cog me-2"></i> {% trans "Paramètres" %}</a></li>
+                    <li><a class="dropdown-item" href="{% url 'accounts:profile' %}"><i class="fas fa-user me-2"></i> {% if LANGUAGE_CODE == 'fr' %}Mon Profil{% else %}Mon Profil{% endif %}</a></li>
+                    <li><a class="dropdown-item" href="{% url 'accounts:profile_edit' %}"><i class="fas fa-cog me-2"></i> {% if LANGUAGE_CODE == 'fr' %}Paramètres{% else %}Paramètres{% endif %}</a></li>
                     <li><hr class="dropdown-divider"></li>
-                    <li><a class="dropdown-item" href="{% url 'website:home' %}"><i class="fas fa-globe me-2"></i> {% trans "Site Public" %}</a></li>
+                    <li><a class="dropdown-item" href="{% url 'website:home' %}"><i class="fas fa-globe me-2"></i> {% if LANGUAGE_CODE == 'fr' %}Site Public{% else %}Site Public{% endif %}</a></li>
                     <li><hr class="dropdown-divider"></li>
                     <li>
                         <form method="post" action="{% url 'accounts:logout' %}">
                             {% csrf_token %}
-                            <button type="submit" class="dropdown-item text-danger"><i class="fas fa-sign-out-alt me-2"></i> {% trans "Déconnexion" %}</button>
+                            <button type="submit" class="dropdown-item text-danger"><i class="fas fa-sign-out-alt me-2"></i> {% if LANGUAGE_CODE == 'fr' %}Déconnexion{% else %}Déconnexion{% endif %}</button>
                         </form>
                     </li>
                 </ul>

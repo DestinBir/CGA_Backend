@@ -1,16 +1,16 @@
 {% extends 'dashboard_base.html' %}
 {% load static %}
-{% load i18n %}
+{% load translation_helpers %}
 
-{% block page_title %}{% trans "Factures" %}{% endblock %}
-{% block page_subtitle %}{% trans "Gestion des factures" %}{% endblock %}
+{% block page_title %}{% if LANGUAGE_CODE == 'fr' %}Factures{% else %}Factures{% endif %}{% endblock %}
+{% block page_subtitle %}{% if LANGUAGE_CODE == 'fr' %}Gestion des factures{% else %}Gestion des factures{% endif %}{% endblock %}
 
 {% block dashboard_content %}
 <div class="flex items-center justify-between mb-8">
-    <h1 class="text-3xl font-black text-cga-dark">{% trans "Factures" %}</h1>
+    <h1 class="text-3xl font-black text-cga-dark">{% if LANGUAGE_CODE == 'fr' %}Factures{% else %}Factures{% endif %}</h1>
     <a href="{% url 'dashboard:invoice_create' %}" class="bg-cga-gold hover:bg-cga-gold-dark text-white font-bold px-6 py-3 rounded-lg transition-colors">
         <i class="fas fa-plus mr-2"></i>
-        {% trans "Nouvelle Facture" %}
+        {% if LANGUAGE_CODE == 'fr' %}Nouvelle Facture{% else %}Nouvelle Facture{% endif %}
     </a>
 </div>
 
@@ -19,13 +19,13 @@
     <table class="w-full">
         <thead class="bg-gray-50 border-b-2 border-gray-200">
             <tr>
-                <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase tracking-wider">{% trans "Numéro" %}</th>
-                <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase tracking-wider">{% trans "Client" %}</th>
-                <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase tracking-wider">{% trans "Montant" %}</th>
-                <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase tracking-wider">{% trans "Date" %}</th>
-                <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase tracking-wider">{% trans "Échéance" %}</th>
-                <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase tracking-wider">{% trans "Statut" %}</th>
-                <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase tracking-wider">{% trans "Actions" %}</th>
+                <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase tracking-wider">{% if LANGUAGE_CODE == 'fr' %}Numéro{% else %}Numéro{% endif %}</th>
+                <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase tracking-wider">{% if LANGUAGE_CODE == 'fr' %}Client{% else %}Client{% endif %}</th>
+                <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase tracking-wider">{% if LANGUAGE_CODE == 'fr' %}Montant{% else %}Montant{% endif %}</th>
+                <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase tracking-wider">{% if LANGUAGE_CODE == 'fr' %}Date{% else %}Date{% endif %}</th>
+                <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase tracking-wider">{% if LANGUAGE_CODE == 'fr' %}Échéance{% else %}Échéance{% endif %}</th>
+                <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase tracking-wider">{% if LANGUAGE_CODE == 'fr' %}Statut{% else %}Statut{% endif %}</th>
+                <th class="px-6 py-4 text-left text-xs font-black text-gray-700 uppercase tracking-wider">{% if LANGUAGE_CODE == 'fr' %}Actions{% else %}Actions{% endif %}</th>
             </tr>
         </thead>
         <tbody class="divide-y divide-gray-200">
@@ -47,19 +47,19 @@
                 <td class="px-6 py-4">
                     {% if invoice.status == 'paid' %}
                         <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-xs font-bold">
-                            <i class="fas fa-check-circle"></i> {% trans "Payée" %}
+                            <i class="fas fa-check-circle"></i> {% if LANGUAGE_CODE == 'fr' %}Payée{% else %}Payée{% endif %}
                         </span>
                     {% elif invoice.status == 'sent' %}
                         <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-bold">
-                            <i class="fas fa-paper-plane"></i> {% trans "Envoyée" %}
+                            <i class="fas fa-paper-plane"></i> {% if LANGUAGE_CODE == 'fr' %}Envoyée{% else %}Envoyée{% endif %}
                         </span>
                     {% elif invoice.status == 'overdue' %}
                         <span class="px-3 py-1 bg-red-100 text-red-800 rounded-full text-xs font-bold">
-                            <i class="fas fa-exclamation-circle"></i> {% trans "En retard" %}
+                            <i class="fas fa-exclamation-circle"></i> {% if LANGUAGE_CODE == 'fr' %}En retard{% else %}En retard{% endif %}
                         </span>
                     {% else %}
                         <span class="px-3 py-1 bg-gray-100 text-gray-800 rounded-full text-xs font-bold">
-                            {% trans "Brouillon" %}
+                            {% if LANGUAGE_CODE == 'fr' %}Brouillon{% else %}Brouillon{% endif %}
                         </span>
                     {% endif %}
                 </td>
@@ -67,12 +67,12 @@
                     <div class="flex space-x-2">
                         <a href="{% url 'dashboard:invoice_detail' invoice.pk %}" 
                            class="p-2 bg-blue-100 text-blue-600 rounded-lg hover:bg-blue-200 transition-colors" 
-                           title="{% trans 'Voir' %}">
+                           title="{% if LANGUAGE_CODE == 'fr' %}Voir{% else %}Voir{% endif %}">
                             <i class="fas fa-eye"></i>
                         </a>
                         <a href="{% url 'dashboard:invoice_pdf' invoice.pk %}" 
                            class="p-2 bg-green-100 text-green-600 rounded-lg hover:bg-green-200 transition-colors" 
-                           title="{% trans 'PDF' %}">
+                           title="{% if LANGUAGE_CODE == 'fr' %}PDF{% else %}PDF{% endif %}">
                             <i class="fas fa-file-pdf"></i>
                         </a>
                     </div>
@@ -82,10 +82,10 @@
             <tr>
                 <td colspan="7" class="px-6 py-12 text-center">
                     <i class="fas fa-file-invoice text-gray-300 text-5xl mb-4"></i>
-                    <p class="text-gray-500 mb-4">{% trans "Aucune facture trouvée" %}</p>
+                    <p class="text-gray-500 mb-4">{% if LANGUAGE_CODE == 'fr' %}Aucune facture trouvée{% else %}Aucune facture trouvée{% endif %}</p>
                     <a href="{% url 'dashboard:invoice_create' %}" class="inline-block bg-cga-gold hover:bg-cga-gold-dark text-white font-bold px-6 py-3 rounded-lg transition-colors">
                         <i class="fas fa-plus mr-2"></i>
-                        {% trans "Créer la première facture" %}
+                        {% if LANGUAGE_CODE == 'fr' %}Créer la première facture{% else %}Créer la première facture{% endif %}
                     </a>
                 </td>
             </tr>
@@ -98,7 +98,7 @@
     <div class="bg-gray-50 px-6 py-4 border-t-2 border-gray-200">
         <nav class="flex items-center justify-between">
             <div class="text-sm text-gray-600">
-                {% trans "Page" %} {{ page_obj.number }} {% trans "sur" %} {{ page_obj.paginator.num_pages }}
+                {% if LANGUAGE_CODE == 'fr' %}Page{% else %}Page{% endif %} {{ page_obj.number }} {% if LANGUAGE_CODE == 'fr' %}sur{% else %}sur{% endif %} {{ page_obj.paginator.num_pages }}
             </div>
             <div class="flex space-x-2">
                 {% if page_obj.has_previous %}

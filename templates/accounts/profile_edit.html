@@ -1,18 +1,18 @@
 {% extends 'dashboard_base.html' %}
 {% load static %}
-{% load i18n %}
+{% load translation_helpers %}
 
-{% block page_title %}{% trans "Modifier le Profil" %}{% endblock %}
-{% block page_subtitle %}{% trans "Mettez à jour vos informations" %}{% endblock %}
+{% block page_title %}{% if LANGUAGE_CODE == 'fr' %}Modifier le Profil{% else %}Modifier le Profil{% endif %}{% endblock %}
+{% block page_subtitle %}{% if LANGUAGE_CODE == 'fr' %}Mettez à jour vos informations{% else %}Mettez à jour vos informations{% endif %}{% endblock %}
 
 {% block dashboard_content %}
 <div class="max-w-3xl">
     <!-- Breadcrumb -->
     <nav class="mb-6" aria-label="breadcrumb">
         <ol class="flex items-center space-x-2 text-sm">
-            <li><a href="{% url 'accounts:profile' %}" class="text-cga-gold hover:underline">{% trans "Profil" %}</a></li>
+            <li><a href="{% url 'accounts:profile' %}" class="text-cga-gold hover:underline">{% if LANGUAGE_CODE == 'fr' %}Profil{% else %}Profil{% endif %}</a></li>
             <li class="text-gray-400">/</li>
-            <li class="text-gray-600">{% trans "Modifier" %}</li>
+            <li class="text-gray-600">{% if LANGUAGE_CODE == 'fr' %}Modifier{% else %}Modifier{% endif %}</li>
         </ol>
     </nav>
     
@@ -20,7 +20,7 @@
     <div class="bg-white rounded-xl shadow-lg p-8" data-aos="fade-up">
         <h2 class="text-2xl font-black text-cga-dark mb-6">
             <i class="fas fa-user-edit mr-2"></i>
-            {% trans "Modifier vos informations" %}
+            {% if LANGUAGE_CODE == 'fr' %}Modifier vos informations{% else %}Modifier vos informations{% endif %}
         </h2>
         
         <form method="post" class="space-y-6">
@@ -31,8 +31,8 @@
                 <div class="flex">
                     <i class="fas fa-exclamation-circle text-red-500 text-xl mr-3"></i>
                     <div>
-                        <p class="font-semibold text-red-800">{% trans "Erreur!" %}</p>
-                        <p class="text-sm text-red-700">{% trans "Veuillez corriger les erreurs ci-dessous." %}</p>
+                        <p class="font-semibold text-red-800">{% if LANGUAGE_CODE == 'fr' %}Erreur!{% else %}Erreur!{% endif %}</p>
+                        <p class="text-sm text-red-700">{% if LANGUAGE_CODE == 'fr' %}Veuillez corriger les erreurs ci-dessous.{% else %}Veuillez corriger les erreurs ci-dessous.{% endif %}</p>
                     </div>
                 </div>
             </div>
@@ -42,12 +42,12 @@
                 <!-- First Name -->
                 <div>
                     <label for="{{ form.first_name.id_for_label }}" class="block text-sm font-semibold text-gray-700 mb-2">
-                        {% trans "Prénom" %}
+                        {% if LANGUAGE_CODE == 'fr' %}Prénom{% else %}Prénom{% endif %}
                     </label>
                     <input type="text" name="first_name" id="{{ form.first_name.id_for_label }}" 
                            value="{{ form.first_name.value|default:'' }}"
                            class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none transition-colors"
-                           placeholder="{% trans 'Votre prénom' %}">
+                           placeholder="{% if LANGUAGE_CODE == 'fr' %}Votre prénom{% else %}Votre prénom{% endif %}">
                     {% if form.first_name.errors %}
                     <p class="text-red-600 text-sm mt-1">{{ form.first_name.errors.0 }}</p>
                     {% endif %}
@@ -56,12 +56,12 @@
                 <!-- Last Name -->
                 <div>
                     <label for="{{ form.last_name.id_for_label }}" class="block text-sm font-semibold text-gray-700 mb-2">
-                        {% trans "Nom" %}
+                        {% if LANGUAGE_CODE == 'fr' %}Nom{% else %}Nom{% endif %}
                     </label>
                     <input type="text" name="last_name" id="{{ form.last_name.id_for_label }}" 
                            value="{{ form.last_name.value|default:'' }}"
                            class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none transition-colors"
-                           placeholder="{% trans 'Votre nom' %}">
+                           placeholder="{% if LANGUAGE_CODE == 'fr' %}Votre nom{% else %}Votre nom{% endif %}">
                     {% if form.last_name.errors %}
                     <p class="text-red-600 text-sm mt-1">{{ form.last_name.errors.0 }}</p>
                     {% endif %}
@@ -71,12 +71,12 @@
             <!-- Email -->
             <div>
                 <label for="{{ form.email.id_for_label }}" class="block text-sm font-semibold text-gray-700 mb-2">
-                    {% trans "Email" %} <span class="text-red-500">*</span>
+                    {% if LANGUAGE_CODE == 'fr' %}Email{% else %}Email{% endif %} <span class="text-red-500">*</span>
                 </label>
                 <input type="email" name="email" id="{{ form.email.id_for_label }}" 
                        value="{{ form.email.value|default:'' }}"
                        class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none transition-colors"
-                       placeholder="{% trans 'votre@email.com' %}" required>
+                       placeholder="{% if LANGUAGE_CODE == 'fr' %}votre@email.com{% else %}votre@email.com{% endif %}" required>
                 {% if form.email.errors %}
                 <p class="text-red-600 text-sm mt-1">{{ form.email.errors.0 }}</p>
                 {% endif %}
@@ -89,7 +89,7 @@
                 </label>
                 <input type="text" value="{{ user.username }}" readonly
                        class="w-full px-4 py-3 border-2 border-gray-100 rounded-lg bg-gray-50 text-gray-600 cursor-not-allowed"
-                       placeholder="{% trans 'Nom d utilisateur' %}">
+                       placeholder="{% if LANGUAGE_CODE == 'fr' %}Nom d utilisateur{% else %}Nom d utilisateur{% endif %}">
                 <p class="text-sm text-gray-500 mt-1">{% trans "Le nom d'utilisateur ne peut pas être modifié" %}</p>
             </div>
             
@@ -98,12 +98,12 @@
                 <a href="{% url 'accounts:profile' %}" 
                    class="px-6 py-3 border-2 border-gray-300 text-gray-700 font-semibold rounded-lg hover:bg-gray-50 transition-colors">
                     <i class="fas fa-times mr-2"></i>
-                    {% trans "Annuler" %}
+                    {% if LANGUAGE_CODE == 'fr' %}Annuler{% else %}Annuler{% endif %}
                 </a>
                 <button type="submit" 
                         class="bg-cga-gold hover:bg-cga-gold-dark text-white font-bold px-8 py-3 rounded-lg transition-colors">
                     <i class="fas fa-save mr-2"></i>
-                    {% trans "Enregistrer" %}
+                    {% if LANGUAGE_CODE == 'fr' %}Enregistrer{% else %}Enregistrer{% endif %}
                 </button>
             </div>
         </form>

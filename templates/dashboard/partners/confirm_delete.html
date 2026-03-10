@@ -1,8 +1,8 @@
 {% extends 'dashboard_base.html' %}
 {% load static %}
-{% load i18n %}
+{% load translation_helpers %}
 
-{% block page_title %}{% trans "Supprimer Partenaire" %}{% endblock %}
+{% block page_title %}{% if LANGUAGE_CODE == 'fr' %}Supprimer Partenaire{% else %}Supprimer Partenaire{% endif %}{% endblock %}
 
 {% block dashboard_content %}
 <div class="max-w-2xl mx-auto">
@@ -11,12 +11,12 @@
             <div class="w-20 h-20 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
                 <i class="fas fa-exclamation-triangle text-red-600 text-4xl"></i>
             </div>
-            <h1 class="text-3xl font-black text-gray-900 mb-2">{% trans "Confirmer la suppression" %}</h1>
-            <p class="text-gray-600">{% trans "Cette action est irréversible" %}</p>
+            <h1 class="text-3xl font-black text-gray-900 mb-2">{% if LANGUAGE_CODE == 'fr' %}Confirmer la suppression{% else %}Confirmer la suppression{% endif %}</h1>
+            <p class="text-gray-600">{% if LANGUAGE_CODE == 'fr' %}Cette action est irréversible{% else %}Cette action est irréversible{% endif %}</p>
         </div>
 
         <div class="bg-gray-50 rounded-lg p-6 mb-6">
-            <h3 class="font-bold text-gray-900 mb-2">{% trans "Partenaire à supprimer:" %}</h3>
+            <h3 class="font-bold text-gray-900 mb-2">{% if LANGUAGE_CODE == 'fr' %}Partenaire à supprimer:{% else %}Partenaire à supprimer:{% endif %}</h3>
             <div class="flex items-center space-x-4">
                 {% if object.logo %}
                 <img src="{{ object.logo.url }}" alt="{{ object.name }}" class="h-16 w-16 object-contain bg-white rounded-lg p-2">
@@ -33,7 +33,7 @@
         <div class="bg-red-50 border-l-4 border-red-500 p-4 mb-6">
             <p class="text-red-800">
                 <i class="fas fa-info-circle mr-2"></i>
-                {% trans "Le logo et toutes les informations associées seront définitivement supprimés." %}
+                {% if LANGUAGE_CODE == 'fr' %}Le logo et toutes les informations associées seront définitivement supprimés.{% else %}Le logo et toutes les informations associées seront définitivement supprimés.{% endif %}
             </p>
         </div>
 
@@ -41,10 +41,10 @@
             {% csrf_token %}
             <div class="flex justify-end space-x-4">
                 <a href="{% url 'dashboard:partner_list' %}" class="px-6 py-3 border-2 border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-bold">
-                    {% trans "Annuler" %}
+                    {% if LANGUAGE_CODE == 'fr' %}Annuler{% else %}Annuler{% endif %}
                 </a>
                 <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold px-8 py-3 rounded-lg transition-colors">
-                    <i class="fas fa-trash mr-2"></i>{% trans "Supprimer définitivement" %}
+                    <i class="fas fa-trash mr-2"></i>{% if LANGUAGE_CODE == 'fr' %}Supprimer définitivement{% else %}Supprimer définitivement{% endif %}
                 </button>
             </div>
         </form>

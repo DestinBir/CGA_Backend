@@ -1,10 +1,10 @@
 {% extends 'dashboard_base.html' %}
 {% load static %}
-{% load i18n %}
+{% load translation_helpers %}
 
 {% block dashboard_content %}
 <div class="mb-4">
-    <h2><i class="fas fa-chart-line"></i> {% trans "Gestion Financière" %}</h2>
+    <h2><i class="fas fa-chart-line"></i> {% if LANGUAGE_CODE == 'fr' %}Gestion Financière{% else %}Gestion Financière{% endif %}</h2>
 </div>
 
 <!-- Cartes de statistiques -->
@@ -14,7 +14,7 @@
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <h6 class="text-white-50 mb-1">{% trans "Revenus Mensuels" %}</h6>
+                        <h6 class="text-white-50 mb-1">{% if LANGUAGE_CODE == 'fr' %}Revenus Mensuels{% else %}Revenus Mensuels{% endif %}</h6>
                         <h3 class="mb-0">{{ monthly_revenue|default:0 }} USD</h3>
                     </div>
                     <div class="display-4 opacity-50">
@@ -30,7 +30,7 @@
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <h6 class="text-white-50 mb-1">{% trans "Dépenses Mensuelles" %}</h6>
+                        <h6 class="text-white-50 mb-1">{% if LANGUAGE_CODE == 'fr' %}Dépenses Mensuelles{% else %}Dépenses Mensuelles{% endif %}</h6>
                         <h3 class="mb-0">{{ monthly_expenses|default:0 }} USD</h3>
                     </div>
                     <div class="display-4 opacity-50">
@@ -46,7 +46,7 @@
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <h6 class="text-white-50 mb-1">{% trans "Bénéfice Net" %}</h6>
+                        <h6 class="text-white-50 mb-1">{% if LANGUAGE_CODE == 'fr' %}Bénéfice Net{% else %}Bénéfice Net{% endif %}</h6>
                         <h3 class="mb-0">{{ net_profit|default:0 }} USD</h3>
                     </div>
                     <div class="display-4 opacity-50">
@@ -62,7 +62,7 @@
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <h6 class="text-white-50 mb-1">{% trans "Factures En attente" %}</h6>
+                        <h6 class="text-white-50 mb-1">{% if LANGUAGE_CODE == 'fr' %}Factures En attente{% else %}Factures En attente{% endif %}</h6>
                         <h3 class="mb-0">{{ pending_invoices|default:0 }}</h3>
                     </div>
                     <div class="display-4 opacity-50">
@@ -78,22 +78,22 @@
 <ul class="nav nav-tabs mb-4" id="financeTabs" role="tablist">
     <li class="nav-item" role="presentation">
         <button class="nav-link active" id="invoices-tab" data-bs-toggle="tab" data-bs-target="#invoices" type="button">
-            <i class="fas fa-file-invoice"></i> {% trans "Factures" %}
+            <i class="fas fa-file-invoice"></i> {% if LANGUAGE_CODE == 'fr' %}Factures{% else %}Factures{% endif %}
         </button>
     </li>
     <li class="nav-item" role="presentation">
         <button class="nav-link" id="payments-tab" data-bs-toggle="tab" data-bs-target="#payments" type="button">
-            <i class="fas fa-money-bill-wave"></i> {% trans "Paiements" %}
+            <i class="fas fa-money-bill-wave"></i> {% if LANGUAGE_CODE == 'fr' %}Paiements{% else %}Paiements{% endif %}
         </button>
     </li>
     <li class="nav-item" role="presentation">
         <button class="nav-link" id="expenses-tab" data-bs-toggle="tab" data-bs-target="#expenses" type="button">
-            <i class="fas fa-receipt"></i> {% trans "Dépenses" %}
+            <i class="fas fa-receipt"></i> {% if LANGUAGE_CODE == 'fr' %}Dépenses{% else %}Dépenses{% endif %}
         </button>
     </li>
     <li class="nav-item" role="presentation">
         <button class="nav-link" id="reports-tab" data-bs-toggle="tab" data-bs-target="#reports" type="button">
-            <i class="fas fa-chart-pie"></i> {% trans "Rapports" %}
+            <i class="fas fa-chart-pie"></i> {% if LANGUAGE_CODE == 'fr' %}Rapports{% else %}Rapports{% endif %}
         </button>
     </li>
 </ul>
@@ -103,9 +103,9 @@
     <div class="tab-pane fade show active" id="invoices" role="tabpanel">
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <h5 class="mb-0">{% trans "Liste des Factures" %}</h5>
+                <h5 class="mb-0">{% if LANGUAGE_CODE == 'fr' %}Liste des Factures{% else %}Liste des Factures{% endif %}</h5>
                 <a href="{% url 'dashboard:invoice_create' %}" class="btn btn-sm btn-danger">
-                    <i class="fas fa-plus"></i> {% trans "Nouvelle Facture" %}
+                    <i class="fas fa-plus"></i> {% if LANGUAGE_CODE == 'fr' %}Nouvelle Facture{% else %}Nouvelle Facture{% endif %}
                 </a>
             </div>
             <div class="card-body">
@@ -113,13 +113,13 @@
                     <table class="table table-hover">
                         <thead>
                             <tr>
-                                <th>{% trans "N° Facture" %}</th>
-                                <th>{% trans "Client" %}</th>
-                                <th>{% trans "Date" %}</th>
-                                <th>{% trans "Échéance" %}</th>
-                                <th>{% trans "Montant" %}</th>
-                                <th>{% trans "Statut" %}</th>
-                                <th>{% trans "Actions" %}</th>
+                                <th>{% if LANGUAGE_CODE == 'fr' %}N° Facture{% else %}N° Facture{% endif %}</th>
+                                <th>{% if LANGUAGE_CODE == 'fr' %}Client{% else %}Client{% endif %}</th>
+                                <th>{% if LANGUAGE_CODE == 'fr' %}Date{% else %}Date{% endif %}</th>
+                                <th>{% if LANGUAGE_CODE == 'fr' %}Échéance{% else %}Échéance{% endif %}</th>
+                                <th>{% if LANGUAGE_CODE == 'fr' %}Montant{% else %}Montant{% endif %}</th>
+                                <th>{% if LANGUAGE_CODE == 'fr' %}Statut{% else %}Statut{% endif %}</th>
+                                <th>{% if LANGUAGE_CODE == 'fr' %}Actions{% else %}Actions{% endif %}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -132,13 +132,13 @@
                                 <td><strong>{{ invoice.total_amount }} USD</strong></td>
                                 <td>
                                     {% if invoice.status == 'paid' %}
-                                        <span class="badge bg-success">{% trans "Payée" %}</span>
+                                        <span class="badge bg-success">{% if LANGUAGE_CODE == 'fr' %}Payée{% else %}Payée{% endif %}</span>
                                     {% elif invoice.status == 'pending' %}
-                                        <span class="badge bg-warning">{% trans "En attente" %}</span>
+                                        <span class="badge bg-warning">{% if LANGUAGE_CODE == 'fr' %}En attente{% else %}En attente{% endif %}</span>
                                     {% elif invoice.status == 'overdue' %}
-                                        <span class="badge bg-danger">{% trans "En retard" %}</span>
+                                        <span class="badge bg-danger">{% if LANGUAGE_CODE == 'fr' %}En retard{% else %}En retard{% endif %}</span>
                                     {% else %}
-                                        <span class="badge bg-secondary">{% trans "Brouillon" %}</span>
+                                        <span class="badge bg-secondary">{% if LANGUAGE_CODE == 'fr' %}Brouillon{% else %}Brouillon{% endif %}</span>
                                     {% endif %}
                                 </td>
                                 <td>
@@ -150,7 +150,7 @@
                             {% empty %}
                             <tr>
                                 <td colspan="7" class="text-center text-muted py-4">
-                                    {% trans "Aucune facture trouvée" %}
+                                    {% if LANGUAGE_CODE == 'fr' %}Aucune facture trouvée{% else %}Aucune facture trouvée{% endif %}
                                 </td>
                             </tr>
                             {% endfor %}
@@ -165,9 +165,9 @@
     <div class="tab-pane fade" id="payments" role="tabpanel">
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <h5 class="mb-0">{% trans "Liste des Paiements" %}</h5>
+                <h5 class="mb-0">{% if LANGUAGE_CODE == 'fr' %}Liste des Paiements{% else %}Liste des Paiements{% endif %}</h5>
                 <a href="{% url 'dashboard:payment_create' %}" class="btn btn-sm btn-success">
-                    <i class="fas fa-plus"></i> {% trans "Enregistrer un Paiement" %}
+                    <i class="fas fa-plus"></i> {% if LANGUAGE_CODE == 'fr' %}Enregistrer un Paiement{% else %}Enregistrer un Paiement{% endif %}
                 </a>
             </div>
             <div class="card-body">
@@ -175,12 +175,12 @@
                     <table class="table table-hover">
                         <thead>
                             <tr>
-                                <th>{% trans "Date" %}</th>
-                                <th>{% trans "Client" %}</th>
-                                <th>{% trans "Facture" %}</th>
-                                <th>{% trans "Méthode" %}</th>
-                                <th>{% trans "Montant" %}</th>
-                                <th>{% trans "Actions" %}</th>
+                                <th>{% if LANGUAGE_CODE == 'fr' %}Date{% else %}Date{% endif %}</th>
+                                <th>{% if LANGUAGE_CODE == 'fr' %}Client{% else %}Client{% endif %}</th>
+                                <th>{% if LANGUAGE_CODE == 'fr' %}Facture{% else %}Facture{% endif %}</th>
+                                <th>{% if LANGUAGE_CODE == 'fr' %}Méthode{% else %}Méthode{% endif %}</th>
+                                <th>{% if LANGUAGE_CODE == 'fr' %}Montant{% else %}Montant{% endif %}</th>
+                                <th>{% if LANGUAGE_CODE == 'fr' %}Actions{% else %}Actions{% endif %}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -200,7 +200,7 @@
                             {% empty %}
                             <tr>
                                 <td colspan="6" class="text-center text-muted py-4">
-                                    {% trans "Aucun paiement enregistré" %}
+                                    {% if LANGUAGE_CODE == 'fr' %}Aucun paiement enregistré{% else %}Aucun paiement enregistré{% endif %}
                                 </td>
                             </tr>
                             {% endfor %}
@@ -215,9 +215,9 @@
     <div class="tab-pane fade" id="expenses" role="tabpanel">
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <h5 class="mb-0">{% trans "Liste des Dépenses" %}</h5>
+                <h5 class="mb-0">{% if LANGUAGE_CODE == 'fr' %}Liste des Dépenses{% else %}Liste des Dépenses{% endif %}</h5>
                 <a href="{% url 'dashboard:expense_create' %}" class="btn btn-sm btn-danger">
-                    <i class="fas fa-plus"></i> {% trans "Nouvelle Dépense" %}
+                    <i class="fas fa-plus"></i> {% if LANGUAGE_CODE == 'fr' %}Nouvelle Dépense{% else %}Nouvelle Dépense{% endif %}
                 </a>
             </div>
             <div class="card-body">
@@ -225,11 +225,11 @@
                     <table class="table table-hover">
                         <thead>
                             <tr>
-                                <th>{% trans "Date" %}</th>
-                                <th>{% trans "Catégorie" %}</th>
-                                <th>{% trans "Description" %}</th>
-                                <th>{% trans "Montant" %}</th>
-                                <th>{% trans "Actions" %}</th>
+                                <th>{% if LANGUAGE_CODE == 'fr' %}Date{% else %}Date{% endif %}</th>
+                                <th>{% if LANGUAGE_CODE == 'fr' %}Catégorie{% else %}Catégorie{% endif %}</th>
+                                <th>{% if LANGUAGE_CODE == 'fr' %}Description{% else %}Description{% endif %}</th>
+                                <th>{% if LANGUAGE_CODE == 'fr' %}Montant{% else %}Montant{% endif %}</th>
+                                <th>{% if LANGUAGE_CODE == 'fr' %}Actions{% else %}Actions{% endif %}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -248,7 +248,7 @@
                             {% empty %}
                             <tr>
                                 <td colspan="5" class="text-center text-muted py-4">
-                                    {% trans "Aucune dépense enregistrée" %}
+                                    {% if LANGUAGE_CODE == 'fr' %}Aucune dépense enregistrée{% else %}Aucune dépense enregistrée{% endif %}
                                 </td>
                             </tr>
                             {% endfor %}
@@ -263,14 +263,14 @@
     <div class="tab-pane fade" id="reports" role="tabpanel">
         <div class="card">
             <div class="card-header">
-                <h5 class="mb-0">{% trans "Rapports Financiers" %}</h5>
+                <h5 class="mb-0">{% if LANGUAGE_CODE == 'fr' %}Rapports Financiers{% else %}Rapports Financiers{% endif %}</h5>
             </div>
             <div class="card-body">
                 <div class="row g-4">
                     <div class="col-md-6">
                         <div class="card border-primary">
                             <div class="card-header bg-primary text-white">
-                                <h6 class="mb-0">{% trans "Rapport Mensuel" %}</h6>
+                                <h6 class="mb-0">{% if LANGUAGE_CODE == 'fr' %}Rapport Mensuel{% else %}Rapport Mensuel{% endif %}</h6>
                             </div>
                             <div class="card-body">
                                 <canvas id="monthlyChart" height="200"></canvas>
@@ -280,7 +280,7 @@
                     <div class="col-md-6">
                         <div class="card border-danger">
                             <div class="card-header bg-danger text-white">
-                                <h6 class="mb-0">{% trans "Répartition des Dépenses" %}</h6>
+                                <h6 class="mb-0">{% if LANGUAGE_CODE == 'fr' %}Répartition des Dépenses{% else %}Répartition des Dépenses{% endif %}</h6>
                             </div>
                             <div class="card-body">
                                 <canvas id="expensesChart" height="200"></canvas>
@@ -290,7 +290,7 @@
                 </div>
 
                 <div class="text-center mt-4">
-                    <p class="text-muted">{% trans "Les graphiques nécessitent des données pour être affichés" %}</p>
+                    <p class="text-muted">{% if LANGUAGE_CODE == 'fr' %}Les graphiques nécessitent des données pour être affichés{% else %}Les graphiques nécessitent des données pour être affichés{% endif %}</p>
                 </div>
             </div>
         </div>

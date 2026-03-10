@@ -1,7 +1,7 @@
 {% extends 'dashboard_base.html' %}
 {% load i18n static %}
 
-{% block title %}{{ contact.name }} - {% trans "Message" %} - {{ block.super }}{% endblock %}
+{% block title %}{{ contact.name }} - {% if LANGUAGE_CODE == 'fr' %}Message{% else %}Message{% endif %} - {{ block.super }}{% endblock %}
 
 {% block content %}
 <div class="p-8">
@@ -9,7 +9,7 @@
     <div class="mb-6">
         <a href="{% url 'dashboard:contact_list' %}" class="text-cga-gold hover:text-cga-gold-dark font-semibold">
             <i class="fas fa-arrow-left mr-2"></i>
-            {% trans "Retour aux messages" %}
+            {% if LANGUAGE_CODE == 'fr' %}Retour aux messages{% else %}Retour aux messages{% endif %}
         </a>
     </div>
     
@@ -29,21 +29,21 @@
             
             <div class="flex space-x-3">
                 {% if contact.status == 'new' %}
-                <span class="px-4 py-2 text-sm font-bold bg-blue-100 text-blue-800 rounded-lg">{% trans "Nouveau" %}</span>
+                <span class="px-4 py-2 text-sm font-bold bg-blue-100 text-blue-800 rounded-lg">{% if LANGUAGE_CODE == 'fr' %}Nouveau{% else %}Nouveau{% endif %}</span>
                 {% elif contact.status == 'in_progress' %}
-                <span class="px-4 py-2 text-sm font-bold bg-yellow-100 text-yellow-800 rounded-lg">{% trans "En cours" %}</span>
+                <span class="px-4 py-2 text-sm font-bold bg-yellow-100 text-yellow-800 rounded-lg">{% if LANGUAGE_CODE == 'fr' %}En cours{% else %}En cours{% endif %}</span>
                 {% elif contact.status == 'resolved' %}
-                <span class="px-4 py-2 text-sm font-bold bg-green-100 text-green-800 rounded-lg">{% trans "Résolu" %}</span>
+                <span class="px-4 py-2 text-sm font-bold bg-green-100 text-green-800 rounded-lg">{% if LANGUAGE_CODE == 'fr' %}Résolu{% else %}Résolu{% endif %}</span>
                 {% elif contact.status == 'closed' %}
-                <span class="px-4 py-2 text-sm font-bold bg-gray-100 text-gray-800 rounded-lg">{% trans "Fermé" %}</span>
+                <span class="px-4 py-2 text-sm font-bold bg-gray-100 text-gray-800 rounded-lg">{% if LANGUAGE_CODE == 'fr' %}Fermé{% else %}Fermé{% endif %}</span>
                 {% endif %}
                 
                 {% if contact.priority == 'low' %}
-                <span class="px-4 py-2 text-sm font-bold bg-gray-100 text-gray-700 rounded-lg">{% trans "Priorité Basse" %}</span>
+                <span class="px-4 py-2 text-sm font-bold bg-gray-100 text-gray-700 rounded-lg">{% if LANGUAGE_CODE == 'fr' %}Priorité Basse{% else %}Priorité Basse{% endif %}</span>
                 {% elif contact.priority == 'medium' %}
-                <span class="px-4 py-2 text-sm font-bold bg-orange-100 text-orange-700 rounded-lg">{% trans "Priorité Moyenne" %}</span>
+                <span class="px-4 py-2 text-sm font-bold bg-orange-100 text-orange-700 rounded-lg">{% if LANGUAGE_CODE == 'fr' %}Priorité Moyenne{% else %}Priorité Moyenne{% endif %}</span>
                 {% elif contact.priority == 'high' %}
-                <span class="px-4 py-2 text-sm font-bold bg-red-100 text-red-700 rounded-lg">{% trans "Priorité Haute" %}</span>
+                <span class="px-4 py-2 text-sm font-bold bg-red-100 text-red-700 rounded-lg">{% if LANGUAGE_CODE == 'fr' %}Priorité Haute{% else %}Priorité Haute{% endif %}</span>
                 {% endif %}
             </div>
         </div>
@@ -54,13 +54,13 @@
         <div class="lg:col-span-2 space-y-6">
             <!-- Subject -->
             <div class="bg-white rounded-xl shadow-md p-6">
-                <h2 class="text-xl font-black text-cga-dark mb-4">{% trans "Sujet" %}</h2>
+                <h2 class="text-xl font-black text-cga-dark mb-4">{% if LANGUAGE_CODE == 'fr' %}Sujet{% else %}Sujet{% endif %}</h2>
                 <p class="text-lg text-gray-700">{{ contact.subject }}</p>
             </div>
             
             <!-- Message -->
             <div class="bg-white rounded-xl shadow-md p-6">
-                <h2 class="text-xl font-black text-cga-dark mb-4">{% trans "Message" %}</h2>
+                <h2 class="text-xl font-black text-cga-dark mb-4">{% if LANGUAGE_CODE == 'fr' %}Message{% else %}Message{% endif %}</h2>
                 <div class="prose max-w-none">
                     {{ contact.message|linebreaks }}
                 </div>
@@ -68,15 +68,15 @@
             
             <!-- Notes -->
             <div class="bg-white rounded-xl shadow-md p-6">
-                <h2 class="text-xl font-black text-cga-dark mb-4">{% trans "Notes internes" %}</h2>
+                <h2 class="text-xl font-black text-cga-dark mb-4">{% if LANGUAGE_CODE == 'fr' %}Notes internes{% else %}Notes internes{% endif %}</h2>
                 <form method="post">
                     {% csrf_token %}
                     <textarea name="notes" rows="6" 
                               class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none"
-                              placeholder="{% trans 'Ajoutez vos notes ici...' %}">{{ contact.notes }}</textarea>
+                              placeholder="{% if LANGUAGE_CODE == 'fr' %}Ajoutez vos notes ici...{% else %}Ajoutez vos notes ici...{% endif %}">{{ contact.notes }}</textarea>
                     <button type="submit" class="mt-4 bg-cga-gold hover:bg-cga-gold-dark text-white font-bold py-3 px-6 rounded-lg transition-colors">
                         <i class="fas fa-save mr-2"></i>
-                        {% trans "Enregistrer les notes" %}
+                        {% if LANGUAGE_CODE == 'fr' %}Enregistrer les notes{% else %}Enregistrer les notes{% endif %}
                     </button>
                 </form>
             </div>
@@ -86,72 +86,72 @@
         <div class="space-y-6">
             <!-- Update Status -->
             <div class="bg-white rounded-xl shadow-md p-6">
-                <h3 class="text-lg font-black text-cga-dark mb-4">{% trans "Modifier le statut" %}</h3>
+                <h3 class="text-lg font-black text-cga-dark mb-4">{% if LANGUAGE_CODE == 'fr' %}Modifier le statut{% else %}Modifier le statut{% endif %}</h3>
                 <form method="post">
                     {% csrf_token %}
                     <select name="status" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none mb-4">
-                        <option value="new" {% if contact.status == 'new' %}selected{% endif %}>{% trans "Nouveau" %}</option>
-                        <option value="in_progress" {% if contact.status == 'in_progress' %}selected{% endif %}>{% trans "En cours" %}</option>
-                        <option value="resolved" {% if contact.status == 'resolved' %}selected{% endif %}>{% trans "Résolu" %}</option>
-                        <option value="closed" {% if contact.status == 'closed' %}selected{% endif %}>{% trans "Fermé" %}</option>
+                        <option value="new" {% if contact.status == 'new' %}selected{% endif %}>{% if LANGUAGE_CODE == 'fr' %}Nouveau{% else %}Nouveau{% endif %}</option>
+                        <option value="in_progress" {% if contact.status == 'in_progress' %}selected{% endif %}>{% if LANGUAGE_CODE == 'fr' %}En cours{% else %}En cours{% endif %}</option>
+                        <option value="resolved" {% if contact.status == 'resolved' %}selected{% endif %}>{% if LANGUAGE_CODE == 'fr' %}Résolu{% else %}Résolu{% endif %}</option>
+                        <option value="closed" {% if contact.status == 'closed' %}selected{% endif %}>{% if LANGUAGE_CODE == 'fr' %}Fermé{% else %}Fermé{% endif %}</option>
                     </select>
                     <button type="submit" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-6 rounded-lg transition-colors">
                         <i class="fas fa-check mr-2"></i>
-                        {% trans "Mettre à jour" %}
+                        {% if LANGUAGE_CODE == 'fr' %}Mettre à jour{% else %}Mettre à jour{% endif %}
                     </button>
                 </form>
             </div>
             
             <!-- Update Priority -->
             <div class="bg-white rounded-xl shadow-md p-6">
-                <h3 class="text-lg font-black text-cga-dark mb-4">{% trans "Modifier la priorité" %}</h3>
+                <h3 class="text-lg font-black text-cga-dark mb-4">{% if LANGUAGE_CODE == 'fr' %}Modifier la priorité{% else %}Modifier la priorité{% endif %}</h3>
                 <form method="post">
                     {% csrf_token %}
                     <select name="priority" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none mb-4">
-                        <option value="low" {% if contact.priority == 'low' %}selected{% endif %}>{% trans "Basse" %}</option>
-                        <option value="medium" {% if contact.priority == 'medium' %}selected{% endif %}>{% trans "Moyenne" %}</option>
-                        <option value="high" {% if contact.priority == 'high' %}selected{% endif %}>{% trans "Haute" %}</option>
+                        <option value="low" {% if contact.priority == 'low' %}selected{% endif %}>{% if LANGUAGE_CODE == 'fr' %}Basse{% else %}Basse{% endif %}</option>
+                        <option value="medium" {% if contact.priority == 'medium' %}selected{% endif %}>{% if LANGUAGE_CODE == 'fr' %}Moyenne{% else %}Moyenne{% endif %}</option>
+                        <option value="high" {% if contact.priority == 'high' %}selected{% endif %}>{% if LANGUAGE_CODE == 'fr' %}Haute{% else %}Haute{% endif %}</option>
                     </select>
                     <button type="submit" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 px-6 rounded-lg transition-colors">
                         <i class="fas fa-flag mr-2"></i>
-                        {% trans "Mettre à jour" %}
+                        {% if LANGUAGE_CODE == 'fr' %}Mettre à jour{% else %}Mettre à jour{% endif %}
                     </button>
                 </form>
             </div>
             
             <!-- Assign To -->
             <div class="bg-white rounded-xl shadow-md p-6">
-                <h3 class="text-lg font-black text-cga-dark mb-4">{% trans "Attribuer à" %}</h3>
+                <h3 class="text-lg font-black text-cga-dark mb-4">{% if LANGUAGE_CODE == 'fr' %}Attribuer à{% else %}Attribuer à{% endif %}</h3>
                 <form method="post">
                     {% csrf_token %}
                     <select name="assigned_to" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none mb-4">
-                        <option value="">{% trans "Non attribué" %}</option>
+                        <option value="">{% if LANGUAGE_CODE == 'fr' %}Non attribué{% else %}Non attribué{% endif %}</option>
                         {% for staff_user in staff_users %}
                         <option value="{{ staff_user.id }}" {% if contact.assigned_to == staff_user %}selected{% endif %}>{{ staff_user.get_full_name|default:staff_user.username }}</option>
                         {% endfor %}
                     </select>
                     <button type="submit" class="w-full bg-purple-500 hover:bg-purple-600 text-white font-bold py-3 px-6 rounded-lg transition-colors">
                         <i class="fas fa-user-tag mr-2"></i>
-                        {% trans "Attribuer" %}
+                        {% if LANGUAGE_CODE == 'fr' %}Attribuer{% else %}Attribuer{% endif %}
                     </button>
                 </form>
             </div>
             
             <!-- Info -->
             <div class="bg-gray-50 rounded-xl p-6">
-                <h3 class="text-lg font-black text-cga-dark mb-4">{% trans "Informations" %}</h3>
+                <h3 class="text-lg font-black text-cga-dark mb-4">{% if LANGUAGE_CODE == 'fr' %}Informations{% else %}Informations{% endif %}</h3>
                 <div class="space-y-3 text-sm">
                     <div>
-                        <span class="font-semibold text-gray-700">{% trans "Créé le" %}:</span>
+                        <span class="font-semibold text-gray-700">{% if LANGUAGE_CODE == 'fr' %}Créé le{% else %}Créé le{% endif %}:</span>
                         <span class="text-gray-600">{{ contact.created_at|date:"d/m/Y à H:i" }}</span>
                     </div>
                     <div>
-                        <span class="font-semibold text-gray-700">{% trans "Modifié le" %}:</span>
+                        <span class="font-semibold text-gray-700">{% if LANGUAGE_CODE == 'fr' %}Modifié le{% else %}Modifié le{% endif %}:</span>
                         <span class="text-gray-600">{{ contact.updated_at|date:"d/m/Y à H:i" }}</span>
                     </div>
                     {% if contact.assigned_to %}
                     <div>
-                        <span class="font-semibold text-gray-700">{% trans "Attribué à" %}:</span>
+                        <span class="font-semibold text-gray-700">{% if LANGUAGE_CODE == 'fr' %}Attribué à{% else %}Attribué à{% endif %}:</span>
                         <span class="text-gray-600">{{ contact.assigned_to.get_full_name|default:contact.assigned_to.username }}</span>
                     </div>
                     {% endif %}

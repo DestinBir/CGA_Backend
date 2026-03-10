@@ -1,20 +1,20 @@
 {% extends 'dashboard_base.html' %}
 {% load static %}
-{% load i18n %}
+{% load translation_helpers %}
 
 {% block page_title %}
 {% if form.instance.pk %}
-    {% trans "Modifier" %} {{ object_name|default:"l'élément" }}
+    {% if LANGUAGE_CODE == 'fr' %}Modifier{% else %}Modifier{% endif %} {{ object_name|default:"l'élément" }}
 {% else %}
-    {% trans "Nouveau" %} {{ object_name|default:"élément" }}
+    {% if LANGUAGE_CODE == 'fr' %}Nouveau{% else %}Nouveau{% endif %} {{ object_name|default:"élément" }}
 {% endif %}
 {% endblock %}
 
 {% block page_subtitle %}
 {% if form.instance.pk %}
-    {% trans "Modifier les informations" %}
+    {% if LANGUAGE_CODE == 'fr' %}Modifier les informations{% else %}Modifier les informations{% endif %}
 {% else %}
-    {% trans "Créer un nouveau" %} {{ object_name|lower|default:"élément" }}
+    {% if LANGUAGE_CODE == 'fr' %}Créer un nouveau{% else %}Créer un nouveau{% endif %} {{ object_name|lower|default:"élément" }}
 {% endif %}
 {% endblock %}
 
@@ -25,7 +25,7 @@
         <li><a href="{{ list_url }}" class="text-cga-gold hover:underline">{{ list_title }}</a></li>
         <li class="text-gray-400">/</li>
         <li class="text-gray-600">
-            {% if form.instance.pk %}{% trans "Modifier" %}{% else %}{% trans "Nouveau" %}{% endif %}
+            {% if form.instance.pk %}{% if LANGUAGE_CODE == 'fr' %}Modifier{% else %}Modifier{% endif %}{% else %}{% if LANGUAGE_CODE == 'fr' %}Nouveau{% else %}Nouveau{% endif %}{% endif %}
         </li>
     </ol>
 </nav>
@@ -35,9 +35,9 @@
         <div class="mb-6">
             <h2 class="text-2xl font-bold text-gray-900">
                 {% if form.instance.pk %}
-                    {% trans "Modifier" %} {{ object_name|default:"l'élément" }}
+                    {% if LANGUAGE_CODE == 'fr' %}Modifier{% else %}Modifier{% endif %} {{ object_name|default:"l'élément" }}
                 {% else %}
-                    {% trans "Nouveau" %} {{ object_name|default:"élément" }}
+                    {% if LANGUAGE_CODE == 'fr' %}Nouveau{% else %}Nouveau{% endif %} {{ object_name|default:"élément" }}
                 {% endif %}
             </h2>
         </div>
@@ -50,8 +50,8 @@
                 <div class="flex">
                     <i class="fas fa-exclamation-circle text-red-500 mr-3 mt-0.5"></i>
                     <div>
-                        <p class="font-semibold text-red-800">{% trans "Erreur" %}</p>
-                        <p class="text-sm text-red-700">{% trans "Veuillez corriger les erreurs ci-dessous." %}</p>
+                        <p class="font-semibold text-red-800">{% if LANGUAGE_CODE == 'fr' %}Erreur{% else %}Erreur{% endif %}</p>
+                        <p class="text-sm text-red-700">{% if LANGUAGE_CODE == 'fr' %}Veuillez corriger les erreurs ci-dessous.{% else %}Veuillez corriger les erreurs ci-dessous.{% endif %}</p>
                     </div>
                 </div>
             </div>
@@ -64,13 +64,13 @@
             <!-- Actions -->
             <div class="flex items-center justify-between pt-6 border-t border-gray-200">
                 <a href="{{ list_url }}" class="px-6 py-2.5 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium">
-                    {% trans "Annuler" %}
+                    {% if LANGUAGE_CODE == 'fr' %}Annuler{% else %}Annuler{% endif %}
                 </a>
                 <button type="submit" class="px-8 py-2.5 bg-cga-gold text-white rounded-lg hover:bg-yellow-600 transition-colors font-medium">
                     {% if form.instance.pk %}
-                        {% trans "Mettre à jour" %}
+                        {% if LANGUAGE_CODE == 'fr' %}Mettre à jour{% else %}Mettre à jour{% endif %}
                     {% else %}
-                        {% trans "Créer" %}
+                        {% if LANGUAGE_CODE == 'fr' %}Créer{% else %}Créer{% endif %}
                     {% endif %}
                 </button>
             </div>
