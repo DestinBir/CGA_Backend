@@ -12,7 +12,7 @@ class UserAdmin(BaseUserAdmin):
             'fields': ('is_core_team', 'display_order', 'position_fr', 'position_en', 'bio_fr', 'bio_en'),
             'description': 'Cochez "Membre de l\'équipe principale" pour afficher cet utilisateur sur la page À Propos du site web'
         }),
-        ('Réseaux Sociaux', {'fields': ('linkedin', 'twitter', 'github')}),
+        ('Réseaux Sociaux', {'fields': ('linkedin', 'instagram', 'facebook', 'twitter', 'github')}),
     )
     add_fieldsets = BaseUserAdmin.add_fieldsets + (
         ('Informations CGA', {'fields': ('role', 'phone')}),
