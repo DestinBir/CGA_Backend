@@ -86,6 +86,3 @@ function showNotification(message) {
     }, 2500);
 }
 
-// Note: Language switching functionality is now handled by translate.js
-// Use: switchLanguage('fr') or switchLanguage('en')
-
