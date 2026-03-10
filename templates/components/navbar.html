@@ -39,6 +39,23 @@
                         Connexion
                     </a>
                 {% endif %}
+                
+                <!-- Language Switcher -->
+                <div class="relative group">
+                    <button id="langSwitcher" class="flex items-center space-x-2 text-gray-300 hover:text-white transition-colors">
+                        <i class="fas fa-globe"></i>
+                        <span id="currentLang">FR</span>
+                        <i class="fas fa-chevron-down text-xs"></i>
+                    </button>
+                    <div class="absolute right-0 mt-2 w-32 bg-white rounded-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50">
+                        <button onclick="switchLanguage('fr')" class="block w-full text-left px-4 py-2 text-gray-700 hover:bg-cga-gold hover:text-white rounded-t-lg transition-colors">
+                            🇫🇷 Français
+                        </button>
+                        <button onclick="switchLanguage('en')" class="block w-full text-left px-4 py-2 text-gray-700 hover:bg-cga-gold hover:text-white rounded-b-lg transition-colors">
+                            🇬🇧 English
+                        </button>
+                    </div>
+                </div>
             </div>
             
             <!-- Mobile Menu Button -->
