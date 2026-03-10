@@ -1,5 +1,4 @@
 from django.db import models
-from django.utils.translation import gettext_lazy as _
 from django.utils import timezone
 import json
 
@@ -24,8 +23,8 @@ class PredictionModel(models.Model):
     last_trained = models.DateTimeField(null=True, blank=True)
     
     class Meta:
-        verbose_name = _('Modèle de prédiction')
-        verbose_name_plural = _('Modèles de prédiction')
+        verbose_name = 'Modèle de prédiction'
+        verbose_name_plural = 'Modèles de prédiction'
         ordering = ['-created_at']
     
     def __str__(self):

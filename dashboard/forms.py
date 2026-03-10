@@ -1,5 +1,4 @@
 from django import forms
-from django.utils.translation import gettext_lazy as _
 from django.contrib.auth.forms import UserCreationForm, UserChangeForm
 from clients.models import Client, ClientDocument
 from projects.models import Project, ProjectMilestone

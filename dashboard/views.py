@@ -3,7 +3,6 @@ from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.views.generic import TemplateView, ListView, DetailView, CreateView, UpdateView, DeleteView, View
 from django.urls import reverse_lazy
 from django.contrib import messages
-from django.utils.translation import gettext_lazy as _
 from django.db.models import Sum, Count, Q
 from django.utils import timezone
 from datetime import timedelta
