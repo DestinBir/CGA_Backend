@@ -49,6 +49,39 @@
                     </div>
                 </div>
 
+                {% if user.linkedin or user.instagram or user.facebook or user.twitter or user.github %}
+                <div class="mt-6 pt-6 border-t border-gray-200">
+                    <h4 class="text-sm font-bold text-gray-900 mb-3">Réseaux sociaux</h4>
+                    <div class="flex flex-wrap gap-2">
+                        {% if user.linkedin %}
+                        <a href="{{ user.linkedin }}" target="_blank" rel="noopener noreferrer" class="w-9 h-9 bg-blue-600 rounded-lg flex items-center justify-center text-white hover:bg-blue-700 transition-colors" title="LinkedIn">
+                            <i class="fab fa-linkedin text-xs"></i>
+                        </a>
+                        {% endif %}
+                        {% if user.instagram %}
+                        <a href="{{ user.instagram }}" target="_blank" rel="noopener noreferrer" class="w-9 h-9 bg-pink-500 rounded-lg flex items-center justify-center text-white hover:bg-pink-600 transition-colors" title="Instagram">
+                            <i class="fab fa-instagram text-xs"></i>
+                        </a>
+                        {% endif %}
+                        {% if user.facebook %}
+                        <a href="{{ user.facebook }}" target="_blank" rel="noopener noreferrer" class="w-9 h-9 bg-blue-700 rounded-lg flex items-center justify-center text-white hover:bg-blue-800 transition-colors" title="Facebook">
+                            <i class="fab fa-facebook-f text-xs"></i>
+                        </a>
+                        {% endif %}
+                        {% if user.twitter %}
+                        <a href="{{ user.twitter }}" target="_blank" rel="noopener noreferrer" class="w-9 h-9 bg-sky-500 rounded-lg flex items-center justify-center text-white hover:bg-sky-600 transition-colors" title="Twitter">
+                            <i class="fab fa-twitter text-xs"></i>
+                        </a>
+                        {% endif %}
+                        {% if user.github %}
+                        <a href="{{ user.github }}" target="_blank" rel="noopener noreferrer" class="w-9 h-9 bg-gray-800 rounded-lg flex items-center justify-center text-white hover:bg-gray-900 transition-colors" title="GitHub">
+                            <i class="fab fa-github text-xs"></i>
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+
                 {% if user.is_core_team %}
                 <div class="mt-6 p-4 bg-gold-50 rounded-lg border-2 border-cga-gold">
                     <div class="flex items-center">
