@@ -39,23 +39,6 @@
                         Connexion
                     </a>
                 {% endif %}
-                
-                <!-- Language Switcher -->
-                <div class="relative group">
-                    <button id="langSwitcher" class="flex items-center space-x-2 text-gray-300 hover:text-white transition-colors">
-                        <i class="fas fa-globe"></i>
-                        <span id="currentLang">FR</span>
-                        <i class="fas fa-chevron-down text-xs"></i>
-                    </button>
-                    <div class="absolute right-0 mt-2 w-32 bg-white rounded-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50">
-                        <button onclick="switchLanguage('fr')" class="block w-full text-left px-4 py-2 text-gray-700 hover:bg-cga-gold hover:text-white rounded-t-lg transition-colors">
-                            🇫🇷 Français
-                        </button>
-                        <button onclick="switchLanguage('en')" class="block w-full text-left px-4 py-2 text-gray-700 hover:bg-cga-gold hover:text-white rounded-b-lg transition-colors">
-                            🇬🇧 English
-                        </button>
-                    </div>
-                </div>
             </div>
             
             <!-- Mobile Menu Button -->
@@ -77,18 +60,6 @@
                 {% else %}
                     <a href="{% url 'accounts:login' %}" class="bg-cga-gold text-white px-4 py-2 rounded-lg text-center">Connexion</a>
                 {% endif %}
-                
-                <!-- Mobile Language Switcher -->
-                <div class="flex items-center justify-center space-x-2 pt-4 border-t border-gray-700">
-                    <button onclick="switchLanguage('fr')" class="flex items-center space-x-1 px-4 py-2 rounded-lg bg-gray-700 hover:bg-cga-gold transition-colors">
-                        <span>🇫🇷</span>
-                        <span class="text-sm">FR</span>
-                    </button>
-                    <button onclick="switchLanguage('en')" class="flex items-center space-x-1 px-4 py-2 rounded-lg bg-gray-700 hover:bg-cga-gold transition-colors">
-                        <span>🇬🇧</span>
-                        <span class="text-sm">EN</span>
-                    </button>
-                </div>
             </div>
         </div>
     </div>
