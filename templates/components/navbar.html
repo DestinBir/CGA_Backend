@@ -1,60 +1,92 @@
 {% load static %}
 
-<nav class="bg-cga-dark text-white fixed top-0 left-0 right-0 z-50 shadow-lg">
-    <div class="container mx-auto px-4">
-        <div class="flex justify-between items-center h-20">
+<nav id="main-nav" class="fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-in-out" style="background: transparent;">
+    <div class="container mx-auto px-4 sm:px-6">
+        <div class="flex justify-between items-center h-[72px]">
+
             <!-- Logo -->
             <a href="{% url 'website:home' %}" class="flex items-center space-x-3 group">
-                <img src="{% static 'images/logo.png' %}" alt="CGA Logo" class="h-12 w-auto transition-transform group-hover:scale-110">
+                <img src="{% static 'images/logo.png' %}" alt="CGA Logo"
+                     class="h-10 w-auto transition-transform duration-300 group-hover:scale-105">
             </a>
-            
+
             <!-- Desktop Menu -->
-            <div class="hidden lg:flex items-center space-x-8">
-                <a href="{% url 'website:home' %}" class="text-gray-300 hover:text-cga-gold transition-colors duration-300 font-medium">
+            <div class="hidden lg:flex items-center space-x-1">
+                <a href="{% url 'website:home' %}"
+                   class="nav-link-item text-gray-300 hover:text-white px-4 py-2 rounded-lg text-sm font-medium transition-all duration-250 hover:bg-white/5 link-underline">
                     Accueil
                 </a>
-                <a href="{% url 'website:services' %}" class="text-gray-300 hover:text-cga-gold transition-colors duration-300 font-medium">
+                <a href="{% url 'website:services' %}"
+                   class="nav-link-item text-gray-300 hover:text-white px-4 py-2 rounded-lg text-sm font-medium transition-all duration-250 hover:bg-white/5 link-underline">
                     Services
                 </a>
-                <a href="{% url 'website:ai' %}" class="text-gray-300 hover:text-cga-gold transition-colors duration-300 font-medium">
-                    IA & Data
+                <a href="{% url 'website:ai' %}"
+                   class="nav-link-item text-gray-300 hover:text-white px-4 py-2 rounded-lg text-sm font-medium transition-all duration-250 hover:bg-white/5 link-underline">
+                    IA &amp; Data
                 </a>
-                <a href="{% url 'website:about' %}" class="text-gray-300 hover:text-cga-gold transition-colors duration-300 font-medium">
+                <a href="{% url 'website:about' %}"
+                   class="nav-link-item text-gray-300 hover:text-white px-4 py-2 rounded-lg text-sm font-medium transition-all duration-250 hover:bg-white/5 link-underline">
                     À Propos
                 </a>
-                <a href="{% url 'website:contact' %}" class="text-gray-300 hover:text-cga-gold transition-colors duration-300 font-medium">
+                <a href="{% url 'website:contact' %}"
+                   class="nav-link-item text-gray-300 hover:text-white px-4 py-2 rounded-lg text-sm font-medium transition-all duration-250 hover:bg-white/5 link-underline">
                     Contact
                 </a>
-                
-                {% if user.is_authenticated %}
-                    <a href="{% url 'dashboard:home' %}" class="bg-cga-gold text-white px-6 py-2 rounded-lg hover:bg-cga-gold-dark transition-all duration-300">
-                        Dashboard
-                    </a>
-                {% else %}
-                    <a href="{% url 'accounts:login' %}" class="bg-cga-gold text-white px-6 py-2 rounded-lg hover:bg-cga-gold-dark transition-all duration-300 shadow-lg hover:shadow-xl">
-                        Connexion
-                    </a>
-                {% endif %}
+
+                <div class="ml-4 pl-4 border-l border-white/10">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'dashboard:home' %}"
+                           class="btn-shimmer inline-flex items-center gap-2 bg-cga-gold text-white px-5 py-2.5 rounded-full text-sm font-semibold hover:bg-cga-gold-dark transition-all duration-300 shadow-lg shadow-yellow-900/20">
+                            <i class="fas fa-th-large text-xs"></i> Dashboard
+                        </a>
+                    {% else %}
+                        <a href="{% url 'accounts:login' %}"
+                           class="btn-shimmer inline-flex items-center gap-2 bg-cga-gold text-white px-5 py-2.5 rounded-full text-sm font-semibold hover:bg-cga-gold-dark transition-all duration-300 shadow-lg shadow-yellow-900/20">
+                            <i class="fas fa-sign-in-alt text-xs"></i> Connexion
+                        </a>
+                    {% endif %}
+                </div>
             </div>
-            
+
             <!-- Mobile Menu Button -->
-            <button id="mobileMenuBtn" class="lg:hidden text-white text-2xl focus:outline-none">
-                <i class="fas fa-bars"></i>
+            <button id="mobileMenuBtn" aria-label="Menu" aria-expanded="false"
+                    class="lg:hidden flex flex-col justify-center items-center w-10 h-10 gap-[5px] focus:outline-none group">
+                <span class="hamburger-line w-6 h-0.5 bg-white rounded transition-all duration-300"></span>
+                <span class="hamburger-line w-6 h-0.5 bg-white rounded transition-all duration-300"></span>
+                <span class="hamburger-line w-4 h-0.5 bg-white rounded transition-all duration-300 group-hover:w-6"></span>
             </button>
         </div>
-        
-        <!-- Mobile Menu -->
-        <div id="mobileMenu" class="lg:hidden hidden pb-4">
-            <div class="flex flex-col space-y-4">
-                <a href="{% url 'website:home' %}" class="text-gray-300 hover:text-cga-gold transition-colors">Accueil</a>
-                <a href="{% url 'website:services' %}" class="text-gray-300 hover:text-cga-gold transition-colors">Services</a>
-                <a href="{% url 'website:ai' %}" class="text-gray-300 hover:text-cga-gold transition-colors">IA & Data</a>
-                <a href="{% url 'website:about' %}" class="text-gray-300 hover:text-cga-gold transition-colors">À Propos</a>
-                <a href="{% url 'website:contact' %}" class="text-gray-300 hover:text-cga-gold transition-colors">Contact</a>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu"
+         class="lg:hidden overflow-hidden max-h-0 transition-all duration-500 ease-in-out"
+         style="background: rgba(15,23,42,0.97); backdrop-filter: blur(20px);">
+        <div class="container mx-auto px-4 py-6 flex flex-col space-y-2">
+            <a href="{% url 'website:home' %}" class="text-gray-300 hover:text-cga-gold px-4 py-3 rounded-lg hover:bg-white/5 transition-all text-sm font-medium">
+                <i class="fas fa-home w-5 mr-2 text-gray-500"></i> Accueil
+            </a>
+            <a href="{% url 'website:services' %}" class="text-gray-300 hover:text-cga-gold px-4 py-3 rounded-lg hover:bg-white/5 transition-all text-sm font-medium">
+                <i class="fas fa-laptop-code w-5 mr-2 text-gray-500"></i> Services
+            </a>
+            <a href="{% url 'website:ai' %}" class="text-gray-300 hover:text-cga-gold px-4 py-3 rounded-lg hover:bg-white/5 transition-all text-sm font-medium">
+                <i class="fas fa-brain w-5 mr-2 text-gray-500"></i> IA &amp; Data
+            </a>
+            <a href="{% url 'website:about' %}" class="text-gray-300 hover:text-cga-gold px-4 py-3 rounded-lg hover:bg-white/5 transition-all text-sm font-medium">
+                <i class="fas fa-info-circle w-5 mr-2 text-gray-500"></i> À Propos
+            </a>
+            <a href="{% url 'website:contact' %}" class="text-gray-300 hover:text-cga-gold px-4 py-3 rounded-lg hover:bg-white/5 transition-all text-sm font-medium">
+                <i class="fas fa-envelope w-5 mr-2 text-gray-500"></i> Contact
+            </a>
+            <div class="pt-4 border-t border-white/10">
                 {% if user.is_authenticated %}
-                    <a href="{% url 'dashboard:home' %}" class="bg-cga-gold text-white px-4 py-2 rounded-lg text-center">Dashboard</a>
+                    <a href="{% url 'dashboard:home' %}" class="btn-shimmer flex justify-center bg-cga-gold text-white px-6 py-3 rounded-full text-sm font-semibold">
+                        <i class="fas fa-th-large mr-2"></i> Dashboard
+                    </a>
                 {% else %}
-                    <a href="{% url 'accounts:login' %}" class="bg-cga-gold text-white px-4 py-2 rounded-lg text-center">Connexion</a>
+                    <a href="{% url 'accounts:login' %}" class="btn-shimmer flex justify-center bg-cga-gold text-white px-6 py-3 rounded-full text-sm font-semibold">
+                        <i class="fas fa-sign-in-alt mr-2"></i> Connexion
+                    </a>
                 {% endif %}
             </div>
         </div>
@@ -62,8 +94,60 @@
 </nav>
 
 <script>
-    document.getElementById('mobileMenuBtn').addEventListener('click', function() {
-        document.getElementById('mobileMenu').classList.toggle('hidden');
+(function () {
+    const nav = document.getElementById('main-nav');
+    const mobileBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    const lines = mobileBtn.querySelectorAll('.hamburger-line');
+
+    // ── Scroll glassmorphism effect ──
+    function onScroll() {
+        if (window.scrollY > 40) {
+            nav.style.background = 'rgba(10,16,30,0.85)';
+            nav.style.backdropFilter = 'blur(20px)';
+            nav.style.webkitBackdropFilter = 'blur(20px)';
+            nav.style.borderBottom = '1px solid rgba(220,175,38,0.08)';
+            nav.style.boxShadow = '0 4px 30px rgba(0,0,0,0.3)';
+        } else {
+            nav.style.background = 'transparent';
+            nav.style.backdropFilter = 'none';
+            nav.style.webkitBackdropFilter = 'none';
+            nav.style.borderBottom = 'none';
+            nav.style.boxShadow = 'none';
+        }
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    // ── Mobile menu toggle ──
+    let open = false;
+    mobileBtn.addEventListener('click', () => {
+        open = !open;
+        mobileBtn.setAttribute('aria-expanded', open);
+        if (open) {
+            mobileMenu.style.maxHeight = mobileMenu.scrollHeight + 'px';
+            // Animate to X
+            lines[0].style.transform = 'translateY(7px) rotate(45deg)';
+            lines[1].style.transform = 'rotate(-45deg)';
+            lines[2].style.opacity = '0';
+            lines[2].style.transform = 'scaleX(0)';
+        } else {
+            mobileMenu.style.maxHeight = '0';
+            lines[0].style.transform = '';
+            lines[1].style.transform = '';
+            lines[2].style.opacity = '1';
+            lines[2].style.transform = '';
+        }
     });
+
+    // ── Active link highlight ──
+    const path = window.location.pathname;
+    document.querySelectorAll('.nav-link-item').forEach(a => {
+        const href = a.getAttribute('href');
+        if (href && path === href) {
+            a.classList.remove('text-gray-300');
+            a.classList.add('text-cga-gold');
+        }
+    });
+})();
 </script>
-</nav>
