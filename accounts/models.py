@@ -1,5 +1,6 @@
 from django.contrib.auth.models import AbstractUser
 from django.db import models
+from django.utils.text import slugify
 
 class User(AbstractUser):
     """
@@ -20,10 +21,16 @@ class User(AbstractUser):
     
     # Core Team Fields
     is_core_team = models.BooleanField(default=False, verbose_name='Membre de l\'équipe principale')
+    slug = models.SlugField(unique=True, blank=True, verbose_name='Slug URL portfolio')
     position_fr = models.CharField(max_length=200, blank=True, verbose_name='Poste (FR)')
     position_en = models.CharField(max_length=200, blank=True, verbose_name='Poste (EN)')
-    bio_fr = models.TextField(blank=True, verbose_name='Biographie (FR)')
-    bio_en = models.TextField(blank=True, verbose_name='Biographie (EN)')
+    bio_fr = models.TextField(blank=True, verbose_name='Biographie courte (FR)')
+    bio_en = models.TextField(blank=True, verbose_name='Biographie courte (EN)')
+    portfolio_bio_fr = models.TextField(blank=True, verbose_name='Biographie longue portfolio (FR)')
+    portfolio_bio_en = models.TextField(blank=True, verbose_name='Biographie longue portfolio (EN)')
+    skills = models.TextField(blank=True, verbose_name='Compétences',
+                              help_text='Séparer par des virgules, ex: Python, Django, React')
+    website_url = models.URLField(blank=True, verbose_name='Site web personnel')
     linkedin = models.URLField(blank=True, verbose_name='LinkedIn')
     twitter = models.URLField(blank=True, verbose_name='Twitter')
     github = models.URLField(blank=True, verbose_name='GitHub')
@@ -41,7 +48,23 @@ class User(AbstractUser):
     
     def __str__(self):
         return f"{self.get_full_name() or self.username} ({self.get_role_display()})"
-    
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            base = slugify(self.get_full_name() or self.username)
+            self.slug = base
+            counter = 1
+            while User.objects.filter(slug=self.slug).exclude(pk=self.pk).exists():
+                self.slug = f"{base}-{counter}"
+                counter += 1
+        super().save(*args, **kwargs)
+
+    def get_skills_list(self):
+        """Retourne les compétences sous forme de liste"""
+        if self.skills:
+            return [s.strip() for s in self.skills.split(',') if s.strip()]
+        return []
+
     @property
     def is_admin_or_direction(self):
         return self.role in ['admin', 'direction']
