@@ -3,472 +3,627 @@
 
 {% block extra_css %}
 <style>
-  /* ── Infinite marquee ── */
-  .marquee-track { display: flex; width: max-content; animation: marquee-scroll 35s linear infinite; }
-  .marquee-track-reverse { animation-direction: reverse; animation-duration: 40s; }
-  .marquee-wrapper { overflow: hidden; position: relative; }
-  .marquee-wrapper::before,
-  .marquee-wrapper::after {
-    content: '';
-    position: absolute;
-    top: 0; bottom: 0;
-    width: 120px;
-    z-index: 2;
-    pointer-events: none;
-  }
-  .marquee-wrapper::before { left: 0; background: linear-gradient(to right, white, transparent); }
-  .marquee-wrapper::after  { right: 0; background: linear-gradient(to left, white, transparent); }
-  .marquee-wrapper.dark-fade::before { background: linear-gradient(to right, #f7f8fc, transparent); }
-  .marquee-wrapper.dark-fade::after  { background: linear-gradient(to left, #f7f8fc, transparent); }
-  @keyframes marquee-scroll {
-    0%   { transform: translateX(0); }
-    100% { transform: translateX(-50%); }
-  }
-  .marquee-wrapper:hover .marquee-track { animation-play-state: paused; }
+/* ─── Stripe-style hero blob ─────────────────────────────────── */
+.stripe-hero {
+  background-color: #0a2540;
+  position: relative;
+  overflow: hidden;
+}
+.stripe-hero__blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(100px);
+  pointer-events: none;
+}
+.blob-1 { width: 700px; height: 700px; top: -200px; right: -100px;
+  background: radial-gradient(circle, rgba(220,175,38,0.25) 0%, transparent 70%); }
+.blob-2 { width: 500px; height: 500px; bottom: -100px; left: -150px;
+  background: radial-gradient(circle, rgba(99,102,241,0.2) 0%, transparent 70%); }
+.blob-3 { width: 400px; height: 400px; top: 30%; left: 40%;
+  background: radial-gradient(circle, rgba(20,184,166,0.12) 0%, transparent 70%); }
 
-  /* Logo card base */
-  .logo-card {
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    width: 140px; min-height: 110px;
-    background: #fff;
-    border: 1px solid #e5e7eb;
-    border-radius: 16px;
-    padding: 20px 16px 14px;
-    margin: 0 8px;
-    flex-shrink: 0;
-    transition: all 0.3s ease;
-    cursor: default;
-  }
-  .logo-card:hover {
-    border-color: #DCAF26;
-    box-shadow: 0 8px 30px rgba(220,175,38,0.15);
-    transform: translateY(-4px);
-  }
-  .logo-card img, .logo-card .fa-icon-wrap {
-    width: 48px; height: 48px;
-    object-fit: contain;
-    filter: grayscale(100%) opacity(0.55);
-    transition: filter 0.3s ease;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .logo-card:hover img, .logo-card:hover .fa-icon-wrap { filter: grayscale(0%) opacity(1); }
-  .logo-card .fa-icon-wrap i { font-size: 2rem; }
-  .logo-card span {
-    margin-top: 10px;
-    font-size: 0.72rem;
-    font-weight: 700;
-    color: #9ca3af;
-    text-align: center;
-    letter-spacing: 0.02em;
-    transition: color 0.3s;
-  }
-  .logo-card:hover span { color: #1a1a2e; }
+/* ─── Hero grid lines ───────────────────────────────────────── */
+.hero-grid {
+  background-image:
+    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
 
-  /* ── Hero logo card hover ── */
-  .hero-logo-card {
-    transition: transform 0.4s cubic-bezier(.34,1.56,.64,1), box-shadow 0.4s ease;
-    cursor: pointer;
-  }
-  .hero-logo-card:hover {
-    transform: scale(1.06) translateY(-6px);
-    box-shadow: 0 32px 100px rgba(220,175,38,0.45), 0 0 0 1px rgba(220,175,38,0.2);
-  }
-  .hero-logo-card:hover .hero-logo-img {
-    filter: drop-shadow(0 0 24px rgba(220,175,38,0.6)) drop-shadow(0 0 8px rgba(220,175,38,0.4));
-  }
-  .hero-logo-img {
-    transition: filter 0.4s ease;
-  }
-  @keyframes logo-pulse {
-    0%, 100% { opacity: 0.5; transform: scale(1); }
-    50%       { opacity: 1;   transform: scale(1.12); }
-  }
-  .hero-logo-card:hover .ring-1-anim { animation: logo-pulse 1.5s ease-in-out infinite; }
-  .hero-logo-card:hover .ring-2-anim { animation: logo-pulse 1.5s ease-in-out infinite 0.3s; }
+/* ─── Stripe feature section ───────────────────────────────── */
+.feature-row { display: grid; align-items: center; gap: 3rem; }
+@media (min-width: 1024px) { .feature-row { grid-template-columns: 1fr 1fr; } }
+.feature-visual {
+  background: linear-gradient(135deg, #f0f4ff 0%, #fafbfe 100%);
+  border: 1px solid #e5e9f5;
+  border-radius: 24px;
+  overflow: hidden;
+  aspect-ratio: 4/3;
+  display: flex; align-items: center; justify-content: center;
+}
+.feature-icon-big {
+  width: 80px; height: 80px; border-radius: 20px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 1.25rem;
+}
 
-  /* ── Expertise pole cards ── */
-  .pole-card {
-    position: relative;
-    border-radius: 20px;
-    overflow: hidden;
-    cursor: default;
-    transition: transform 0.4s cubic-bezier(.34,1.3,.64,1), box-shadow 0.4s ease;
-    min-height: 340px;
-    display: flex;
-    align-items: flex-end;
-  }
-  .pole-card:hover { transform: translateY(-8px) scale(1.02); box-shadow: 0 24px 60px rgba(0,0,0,0.22), 0 0 0 1px rgba(220,175,38,0.2); }
-  .pole-card__bg {
-    position: absolute;
-    inset: 0;
-    background-size: cover;
-    background-position: center;
-    transition: transform 0.6s ease, filter 0.4s ease;
-    filter: brightness(0.55);
-  }
-  .pole-card:hover .pole-card__bg { transform: scale(1.08); filter: brightness(0.35); }
-  .pole-card__icon {
-    position: absolute;
-    top: 20px; left: 20px;
-    width: 48px; height: 48px;
-    border-radius: 14px;
-    background: rgba(220,175,38,0.85);
-    display: flex; align-items: center; justify-content: center;
-    transition: transform 0.3s ease, background 0.3s ease;
-    z-index: 2;
-  }
-  .pole-card:hover .pole-card__icon { transform: scale(1.1); background: #DCAF26; }
-  .pole-card__body {
-    position: relative;
-    z-index: 2;
-    padding: 24px;
-    width: 100%;
-    transform: translateY(8px);
-    transition: transform 0.4s ease;
-  }
-  .pole-card:hover .pole-card__body { transform: translateY(0); }
-  .pole-card__desc {
-    max-height: 0;
-    overflow: hidden;
-    opacity: 0;
-    transition: max-height 0.4s ease, opacity 0.3s ease 0.1s;
-  }
-  .pole-card:hover .pole-card__desc { max-height: 80px; opacity: 1; }
-  .pole-card__link {
-    opacity: 0;
-    transform: translateY(4px);
-    transition: opacity 0.3s ease 0.15s, transform 0.3s ease 0.15s;
-  }
-  .pole-card:hover .pole-card__link { opacity: 1; transform: translateY(0); }
+/* ─── Stripe bento box ─────────────────────────────────────── */
+.bento-grid { display: grid; gap: 1rem; }
+@media (min-width: 768px) {
+  .bento-grid { grid-template-columns: repeat(3, 1fr); }
+}
+.bento-card {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 20px;
+  padding: 1.75rem;
+  transition: background 0.3s, border-color 0.3s, transform 0.3s;
+  cursor: default;
+  backdrop-filter: blur(4px);
+}
+.bento-card:hover {
+  background: rgba(255,255,255,0.07);
+  border-color: rgba(220,175,38,0.3);
+  transform: translateY(-3px);
+}
+
+/* ─── Stats row ─────────────────────────────────────────────── */
+.stats-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: #e5e7eb; }
+@media (min-width: 768px) { .stats-row { grid-template-columns: repeat(4, 1fr); } }
+.stat-cell { background: white; padding: 2rem 1.5rem; text-align: center; }
+
+/* ─── Testimonial cards ─────────────────────────────────────── */
+.testi-card {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 20px;
+  padding: 2rem;
+  transition: box-shadow 0.3s, border-color 0.3s;
+}
+.testi-card:hover { box-shadow: 0 12px 40px rgba(0,0,0,0.08); border-color: rgba(220,175,38,0.3); }
+
+/* ─── Infinite marquee ──────────────────────────────────────── */
+.marquee-track { display: flex; width: max-content; animation: marquee-scroll 35s linear infinite; }
+.marquee-track-reverse { animation-direction: reverse; animation-duration: 40s; }
+.marquee-wrapper { overflow: hidden; position: relative; }
+.marquee-wrapper::before, .marquee-wrapper::after {
+  content: ''; position: absolute; top: 0; bottom: 0; width: 120px; z-index: 2; pointer-events: none;
+}
+.marquee-wrapper::before { left: 0; background: linear-gradient(to right, white, transparent); }
+.marquee-wrapper::after  { right: 0; background: linear-gradient(to left, white, transparent); }
+.marquee-wrapper.dark-fade::before { background: linear-gradient(to right, #f8f9fb, transparent); }
+.marquee-wrapper.dark-fade::after  { background: linear-gradient(to left, #f8f9fb, transparent); }
+@keyframes marquee-scroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+.marquee-wrapper:hover .marquee-track { animation-play-state: paused; }
+
+.logo-card {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  width: 140px; min-height: 100px; background: #fff; border: 1px solid #e5e7eb;
+  border-radius: 14px; padding: 16px 14px 12px; margin: 0 8px; flex-shrink: 0;
+  transition: all 0.25s ease;
+}
+.logo-card:hover { border-color: #DCAF26; box-shadow: 0 4px 20px rgba(220,175,38,0.12); transform: translateY(-3px); }
+.logo-card img, .logo-card .fa-icon-wrap {
+  width: 44px; height: 44px; object-fit: contain;
+  filter: grayscale(100%) opacity(0.5); transition: filter 0.25s;
+  display: flex; align-items: center; justify-content: center;
+}
+.logo-card:hover img, .logo-card:hover .fa-icon-wrap { filter: grayscale(0%) opacity(1); }
+.logo-card .fa-icon-wrap i { font-size: 1.8rem; }
+.logo-card span { margin-top: 8px; font-size: 0.68rem; font-weight: 700; color: #9ca3af; text-align: center; transition: color 0.25s; }
+.logo-card:hover span { color: #1a1a2e; }
+
+/* ─── Pole cards ──────────────────────────────────────────────── */
+.pole-card {
+  position: relative; border-radius: 16px; overflow: hidden; cursor: default;
+  transition: transform 0.35s cubic-bezier(.34,1.3,.64,1), box-shadow 0.35s;
+  min-height: 300px; display: flex; align-items: flex-end;
+}
+.pole-card:hover { transform: translateY(-6px) scale(1.01); box-shadow: 0 20px 50px rgba(0,0,0,0.2); }
+.pole-card__bg {
+  position: absolute; inset: 0; background-size: cover; background-position: center;
+  transition: transform 0.6s ease, filter 0.4s ease; filter: brightness(0.5);
+}
+.pole-card:hover .pole-card__bg { transform: scale(1.06); filter: brightness(0.3); }
+.pole-card__icon {
+  position: absolute; top: 18px; left: 18px; width: 44px; height: 44px;
+  border-radius: 12px; background: rgba(220,175,38,0.85);
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 0.3s; z-index: 2;
+}
+.pole-card:hover .pole-card__icon { transform: scale(1.1); background: #DCAF26; }
+.pole-card__body { position: relative; z-index: 2; padding: 20px; width: 100%; transform: translateY(6px); transition: transform 0.35s; }
+.pole-card:hover .pole-card__body { transform: translateY(0); }
+.pole-card__desc { max-height: 0; overflow: hidden; opacity: 0; transition: max-height 0.4s, opacity 0.3s 0.08s; }
+.pole-card:hover .pole-card__desc { max-height: 80px; opacity: 1; }
+.pole-card__link { opacity: 0; transform: translateY(4px); transition: opacity 0.3s 0.12s, transform 0.3s 0.12s; }
+.pole-card:hover .pole-card__link { opacity: 1; transform: translateY(0); }
+
+/* ─── Stripe-style btn ───────────────────────────────────────── */
+.btn-stripe-primary {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  background: #DCAF26; color: white; padding: 0.875rem 1.75rem;
+  border-radius: 9999px; font-weight: 700; font-size: 0.875rem;
+  box-shadow: 0 4px 24px rgba(220,175,38,0.3);
+  transition: background 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+.btn-stripe-primary:hover { background: #c49b15; box-shadow: 0 8px 36px rgba(220,175,38,0.4); transform: translateY(-2px); }
+.btn-stripe-ghost {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  background: rgba(255,255,255,0.06); color: white; padding: 0.875rem 1.75rem;
+  border-radius: 9999px; font-weight: 600; font-size: 0.875rem;
+  border: 1px solid rgba(255,255,255,0.12);
+  transition: background 0.2s, transform 0.2s;
+}
+.btn-stripe-ghost:hover { background: rgba(255,255,255,0.12); transform: translateY(-2px); }
 </style>
 {% endblock %}
-
 
 {% block website_content %}
 {% static 'images/pattern.png' as pattern_url %}
 
-<!-- ══════════════════════════════════════
-     HERO SECTION
-══════════════════════════════════════ -->
-<section class="mesh-bg min-h-screen flex items-center relative overflow-hidden pt-[72px]">
+<!-- ═══════════════════════════════════════════════════
+     HERO — Stripe style
+═══════════════════════════════════════════════════ -->
+<section class="stripe-hero hero-grid min-h-screen flex flex-col justify-center pt-[72px] pb-20">
+    <!-- Animated blobs -->
+    <div class="stripe-hero__blob blob-1 orb-float-slow"></div>
+    <div class="stripe-hero__blob blob-2 orb-float-mid"></div>
+    <div class="stripe-hero__blob blob-3 orb-float-slow"></div>
+    <!-- Bottom fade to next section -->
+    <div class="absolute bottom-0 left-0 right-0 h-32 pointer-events-none" style="background: linear-gradient(to bottom, transparent, #0a2540);"></div>
 
-    <div class="absolute inset-0 pointer-events-none overflow-hidden">
-        <div class="orb-float-slow absolute top-0 right-0 w-[900px] h-[900px] rounded-full"
-             style="background: radial-gradient(circle at 70% 20%, rgba(220,175,38,0.11) 0%, transparent 60%);"></div>
-        <div class="orb-float-mid absolute bottom-0 left-0 w-[600px] h-[600px] rounded-full"
-             style="background: radial-gradient(circle at 30% 80%, rgba(220,175,38,0.06) 0%, transparent 60%);"></div>
-        <div class="absolute inset-0" style="background-image:linear-gradient(rgba(220,175,38,0.035) 1px,transparent 1px),linear-gradient(90deg,rgba(220,175,38,0.035) 1px,transparent 1px);background-size:70px 70px;"></div>
-        <div class="absolute bottom-0 left-0 right-0 h-40" style="background:linear-gradient(to bottom,transparent,#0f172a);"></div>
-    </div>
+    <div class="container mx-auto px-4 sm:px-6 relative z-10 py-16 lg:py-28">
+        <div class="max-w-4xl mx-auto text-center lg:text-left lg:max-w-none lg:grid lg:grid-cols-[1.1fr_1fr] lg:gap-20 lg:items-center">
 
-    <div class="container mx-auto px-4 sm:px-6 relative z-10 py-20">
-        <div class="grid lg:grid-cols-[1.05fr_1fr] gap-14 xl:gap-24 items-center">
+            <!-- Copy -->
+            <div>
+                <!-- Pill -->
+                <a href="{% url 'website:about' %}"
+                   class="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest px-3.5 py-1.5 rounded-full mb-10 hover:opacity-90 transition-opacity"
+                   style="background:rgba(220,175,38,0.12);border:1px solid rgba(220,175,38,0.22);color:#DCAF26;">
+                    <span class="w-1.5 h-1.5 rounded-full bg-cga-gold animate-pulse"></span>
+                    Bukavu · RDC · Afrique <i class="fas fa-arrow-right text-[8px] ml-1"></i>
+                </a>
 
-            <!-- Left: Copy -->
-            <div class="text-white">
-                <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full text-[11px] font-bold uppercase tracking-widest mb-8 animate-fade-in-up"
-                     style="background:rgba(220,175,38,0.10);border:1px solid rgba(220,175,38,0.25);color:#DCAF26;">
-                    <span class="w-1.5 h-1.5 rounded-full bg-cga-gold animate-pulse inline-block"></span>
-                    Bukavu &middot; RDC &middot; Afrique
-                </div>
-
-                <h1 class="text-5xl sm:text-6xl lg:text-7xl xl:text-[5.5rem] font-black leading-[0.93] tracking-[-0.03em] mb-7 animate-fade-in-up delay-100">
-                    Bâtir le<br>
-                    <span class="gradient-text">Futur</span><br>
-                    <span class="text-white/60 font-black">Numérique</span>
+                <h1 class="text-[clamp(2.6rem,6vw,5.5rem)] font-black text-white leading-[0.96] tracking-[-0.04em] mb-7">
+                    Des solutions<br>
+                    numériques qui<br>
+                    <span style="background:linear-gradient(90deg,#DCAF26,#f5d672,#DCAF26);background-size:200%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;" class="animate-gradient-x">
+                        font avancer l'Afrique
+                    </span>
                 </h1>
 
-                <p class="text-base lg:text-lg text-gray-400 mb-10 leading-relaxed max-w-md animate-fade-in-up delay-200">
-                    Code, Growth Alive conçoit des logiciels, apps mobiles et systèmes IA qui transforment les organisations &mdash; startups aux grandes entreprises de la RDC &amp; d'Afrique.
+                <p class="text-[1.0625rem] text-slate-300/80 leading-relaxed mb-10 max-w-lg mx-auto lg:mx-0">
+                    Code, Growth Alive conçoit des logiciels, apps mobiles et systèmes IA qui permettent aux organisations — startups comme grandes entreprises — de prospérer dans l'ère numérique.
                 </p>
 
-                <div class="flex flex-wrap gap-4 mb-12 animate-fade-in-up delay-300">
-                    <a href="{% url 'website:contact' %}"
-                       class="btn-shimmer inline-flex items-center gap-3 bg-cga-gold text-white px-8 py-4 rounded-full font-bold text-sm shadow-[0_8px_32px_rgba(220,175,38,0.35)] hover:shadow-[0_16px_48px_rgba(220,175,38,0.4)] hover:bg-cga-gold-dark transition-all duration-300 transform hover:-translate-y-1">
+                <div class="flex flex-wrap gap-3 justify-center lg:justify-start mb-14">
+                    <a href="{% url 'website:contact' %}" class="btn-stripe-primary">
                         Démarrer un projet <i class="fas fa-arrow-right text-xs"></i>
                     </a>
-                    <a href="#expertise"
-                       class="inline-flex items-center gap-3 text-gray-300 font-semibold text-sm hover:text-cga-gold transition-colors group">
-                        <span class="w-11 h-11 rounded-full border border-white/15 flex items-center justify-center group-hover:border-cga-gold transition-colors">
-                            <i class="fas fa-arrow-down text-xs"></i>
-                        </span>
-                        Nos expertises
+                    <a href="{% url 'website:services' %}" class="btn-stripe-ghost">
+                        Voir nos services
                     </a>
                 </div>
 
-                <!-- Stats -->
-                <div class="grid grid-cols-3 divide-x divide-white/8 border border-white/8 rounded-2xl overflow-hidden animate-fade-in-up delay-400">
-                    <div class="p-5 text-center">
-                        <div class="text-3xl font-black text-cga-gold tabular-nums" data-counter data-target="{{ clients_count|default:500 }}">0</div>
-                        <div class="text-gray-500 text-[10px] mt-1 font-semibold uppercase tracking-wider">Clients</div>
+                <!-- Compact stats -->
+                <div class="flex flex-wrap items-center gap-6 justify-center lg:justify-start">
+                    <div>
+                        <div class="text-3xl font-black text-white tabular-nums" data-counter data-target="{{ clients_count|default:500 }}">0</div>
+                        <div class="text-slate-400 text-xs font-medium mt-0.5">clients accompagnés</div>
                     </div>
-                    <div class="p-5 text-center">
-                        <div class="text-3xl font-black text-cga-gold tabular-nums" data-counter data-target="{{ projects_count|default:50 }}">0</div>
-                        <div class="text-gray-500 text-[10px] mt-1 font-semibold uppercase tracking-wider">Projets</div>
+                    <div class="w-px h-10 bg-white/10 hidden sm:block"></div>
+                    <div>
+                        <div class="text-3xl font-black text-white tabular-nums" data-counter data-target="{{ projects_count|default:50 }}">0</div>
+                        <div class="text-slate-400 text-xs font-medium mt-0.5">projets livrés</div>
                     </div>
-                    <div class="p-5 text-center">
-                        <div class="text-3xl font-black text-cga-gold tabular-nums" data-counter data-target="{{ team_count|default:15 }}">0</div>
-                        <div class="text-gray-500 text-[10px] mt-1 font-semibold uppercase tracking-wider">Experts</div>
+                    <div class="w-px h-10 bg-white/10 hidden sm:block"></div>
+                    <div>
+                        <div class="text-3xl font-black text-white tabular-nums" data-counter data-target="{{ team_count|default:15 }}">0</div>
+                        <div class="text-slate-400 text-xs font-medium mt-0.5">experts tech</div>
                     </div>
                 </div>
             </div>
 
-            <!-- Right: Visual -->
-            <div class="relative flex items-center justify-center min-h-[520px]" data-aos="fade-left" data-aos-delay="200">
-                <!-- Glow core -->
+            <!-- Visual -->
+            <div class="hidden lg:flex items-center justify-center relative" data-aos="fade-left" data-aos-delay="150">
+                <!-- Outer glow -->
                 <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
-                    <div class="w-72 h-72 rounded-full" style="background:radial-gradient(circle,rgba(220,175,38,0.22) 0%,transparent 70%);filter:blur(48px);"></div>
+                    <div class="w-80 h-80 rounded-full" style="background:radial-gradient(circle,rgba(220,175,38,0.2) 0%,transparent 70%);filter:blur(60px);"></div>
                 </div>
-
-                <!-- Rings -->
-                <div class="ring-1-anim absolute w-[480px] h-[480px] rounded-full border border-cga-gold/8 animate-spin pointer-events-none" style="animation-duration:28s;"></div>
-                <div class="ring-2-anim absolute w-[370px] h-[370px] rounded-full border border-cga-gold/12 animate-spin pointer-events-none" style="animation-duration:20s;animation-direction:reverse;"></div>
-                <div class="absolute w-[270px] h-[270px] rounded-full border border-cga-gold/6 animate-spin pointer-events-none" style="animation-duration:14s;"></div>
-
-                <!-- Logo card -->
-                <div class="hero-logo-card relative z-10 glass rounded-[2.5rem] p-10 lg:p-12
-                            shadow-[0_32px_100px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)]">
-                    <img src="{% static 'images/cga_home.png' %}" alt="CGA"
-                         class="hero-logo-img w-72 lg:w-80 xl:w-[350px] object-contain mx-auto">
-                </div>
-
-                <!-- Floating chips -->
-                <div class="absolute top-6 -right-2 xl:right-4 glass-dark rounded-2xl px-4 py-3 shadow-2xl border border-white/8 animate-fade-in-up delay-500">
-                    <div class="flex items-center gap-3">
-                        <div class="w-8 h-8 rounded-xl bg-green-500/20 flex items-center justify-center flex-shrink-0">
-                            <i class="fas fa-check-circle text-green-400 text-xs"></i>
+                <!-- Dashboard card -->
+                <div class="relative w-full max-w-md"
+                     style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.10);border-radius:24px;padding:2rem;backdrop-filter:blur(16px);box-shadow:0 40px 100px rgba(0,0,0,0.5);">
+                    <!-- Card header -->
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center gap-3">
+                            <img src="{% static 'images/cga_home.png' %}" alt="CGA" class="h-8 w-auto object-contain">
+                        </div>
+                        <span class="text-xs text-green-400 font-bold flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse"></span>
+                            Disponible 24/7
+                        </span>
+                    </div>
+                    <!-- Fake metric bars -->
+                    <div class="space-y-4 mb-6">
+                        {% for row in "123" %}
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                {% if forloop.counter == 1 %}<span class="text-slate-300 font-medium">Développement Web</span><span class="text-cga-gold font-bold">98%</span>
+                                {% elif forloop.counter == 2 %}<span class="text-slate-300 font-medium">Intelligence Artificielle</span><span class="text-cga-gold font-bold">94%</span>
+                                {% else %}<span class="text-slate-300 font-medium">Infrastructure Cloud</span><span class="text-cga-gold font-bold">91%</span>{% endif %}
+                            </div>
+                            <div class="h-1.5 rounded-full" style="background:rgba(255,255,255,0.06);">
+                                <div class="h-full rounded-full" style="width:{% if forloop.counter == 1 %}98{% elif forloop.counter == 2 %}94{% else %}91{% endif %}%;background:linear-gradient(90deg,#DCAF26,#f5d672);"></div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <!-- Delivery chip -->
+                    <div class="flex items-center gap-3 rounded-xl p-3" style="background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.15);">
+                        <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:rgba(34,197,94,0.12);">
+                            <i class="fas fa-check text-green-400 text-xs"></i>
                         </div>
                         <div>
                             <div class="text-white text-xs font-bold">Projet livré</div>
-                            <div class="text-gray-500 text-[10px]">il y a 2h</div>
+                            <div class="text-slate-500 text-[10px]">ERP Bukavu — il y a 2h</div>
                         </div>
+                        <span class="ml-auto text-green-400 text-[10px] font-bold">✓ Done</span>
+                    </div>
+                    <!-- Rating -->
+                    <div class="flex items-center gap-2 mt-4 justify-center">
+                        <div class="flex">{% for i in "12345" %}<i class="fas fa-star text-cga-gold text-xs"></i>{% endfor %}</div>
+                        <span class="text-slate-400 text-xs">5.0 / 5 · Excellence client</span>
                     </div>
                 </div>
-
-                <div class="absolute bottom-10 -left-2 xl:left-4 glass-dark rounded-2xl px-4 py-3 shadow-2xl border border-white/8 animate-fade-in-up delay-500">
-                    <div class="flex items-center gap-3">
-                        <div class="w-8 h-8 rounded-xl bg-cga-gold/20 flex items-center justify-center flex-shrink-0">
-                            <i class="fas fa-star text-cga-gold text-xs"></i>
-                        </div>
-                        <div>
-                            <div class="text-white text-xs font-bold">5.0 / 5 &mdash; Excellence</div>
-                            <div class="text-gray-500 text-[10px]">Satisfaction clients</div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="absolute top-[42%] -right-2 xl:right-2 glass-dark rounded-2xl px-3 py-2.5 shadow-2xl border border-white/8 animate-fade-in-up delay-600">
-                    <div class="flex items-center gap-2">
-                        <i class="fas fa-bolt text-cga-gold text-xs"></i>
-                        <span class="text-white text-xs font-bold">Support 24/7</span>
-                    </div>
+                <!-- Floating chip -->
+                <div class="absolute -top-3 -right-3 rounded-2xl px-3.5 py-2 shadow-xl z-10 text-xs font-bold text-white flex items-center gap-2"
+                     style="background:#1e293b;border:1px solid rgba(255,255,255,0.08);">
+                    <i class="fas fa-bolt text-cga-gold text-xs"></i> Support 24/7
                 </div>
             </div>
+
         </div>
     </div>
+</section>
 
-    <a href="#about" class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1.5 text-gray-600 hover:text-cga-gold transition-colors group animate-bounce">
-        <span class="text-[9px] uppercase tracking-[0.2em]">Scroll</span>
-        <i class="fas fa-chevron-down text-xs"></i>
-    </a>
+<!-- Dark→white transition band -->
+<div style="height:80px;background:linear-gradient(to bottom,#0a2540,white);"></div>
+
+
+<!-- ═══════════════════════════════════════════════════
+     TRUSTED BY — Stripe-style logo row
+═══════════════════════════════════════════════════ -->
+<section class="py-16 bg-white border-b border-gray-100">
+    <div class="container mx-auto px-4 sm:px-6 text-center">
+        <p class="text-xs font-bold uppercase tracking-[0.2em] text-gray-400 mb-10" data-aos="fade-up">
+            Ils nous font confiance
+        </p>
+        {% if partners %}
+        <div class="marquee-wrapper" data-aos="fade-up" data-aos-delay="100">
+            <div class="marquee-track">
+                {% for partner in partners %}
+                <div class="logo-card">
+                    {% if partner.logo %}<img src="{{ partner.logo.url }}" alt="{{ partner.name }}">{% else %}<div class="fa-icon-wrap"><i class="fas fa-building" style="color:#9ca3af;"></i></div>{% endif %}
+                    <span>{{ partner.name }}</span>
+                </div>
+                {% endfor %}
+                {% for partner in partners %}
+                <div class="logo-card">
+                    {% if partner.logo %}<img src="{{ partner.logo.url }}" alt="{{ partner.name }}">{% else %}<div class="fa-icon-wrap"><i class="fas fa-building" style="color:#9ca3af;"></i></div>{% endif %}
+                    <span>{{ partner.name }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% else %}
+        <div class="flex flex-wrap justify-center gap-8 opacity-40" data-aos="fade-up" data-aos-delay="100">
+            {% for label, icon, color in "Startup,fas fa-rocket,#DCAF26|ONG,fas fa-hands-helping,#6366f1|PME,fas fa-store,#14b8a6|Entreprise,fas fa-building,#f59e0b"|split:"|" %}{% endfor %}
+            <div class="flex items-center gap-2 text-gray-400 font-bold text-sm"><i class="fas fa-rocket text-lg"></i> StartupXYZ</div>
+            <div class="flex items-center gap-2 text-gray-400 font-bold text-sm"><i class="fas fa-building text-lg"></i> MegaCorp</div>
+            <div class="flex items-center gap-2 text-gray-400 font-bold text-sm"><i class="fas fa-hands-helping text-lg"></i> ONG Connect</div>
+            <div class="flex items-center gap-2 text-gray-400 font-bold text-sm"><i class="fas fa-university text-lg"></i> BanqueX</div>
+            <div class="flex items-center gap-2 text-gray-400 font-bold text-sm"><i class="fas fa-heartbeat text-lg"></i> HealthTech</div>
+        </div>
+        <p class="text-gray-300 text-xs mt-8">Vos logos apparaîtront ici → Ajoutez des partenaires depuis l'admin.</p>
+        {% endif %}
+    </div>
 </section>
 
 
-<!-- ══════════════════════════════════════
-     ABOUT SECTION
-══════════════════════════════════════ -->
-<section class="py-24 bg-white pattern-bg" id="about">
+<!-- ═══════════════════════════════════════════════════
+     WHAT WE DO — Stripe alternating feature rows
+═══════════════════════════════════════════════════ -->
+<section class="py-28 bg-white" id="about">
     <div class="container mx-auto px-4 sm:px-6">
-        <div class="max-w-3xl mx-auto text-center mb-16" data-aos="fade-up">
-            <div class="section-line"></div>
-            <span class="badge-gold" style="background: rgba(220,175,38,0.10); color: #B8911F;">Notre ADN</span>
-            <h2 class="text-4xl lg:text-5xl font-black mt-4 mb-6">
-                L'Entreprise qui <span class="gradient-text">Délivre</span>
+
+        <div class="max-w-2xl mb-20" data-aos="fade-up">
+            <span class="text-cga-gold text-sm font-bold uppercase tracking-widest">Ce que nous faisons</span>
+            <h2 class="text-4xl lg:text-5xl font-black mt-3 mb-5 leading-tight tracking-tight">
+                Des solutions conçues<br>pour votre croissance
             </h2>
-            <p class="text-lg text-gray-600 leading-relaxed">
-                <strong>Code, Growth Alive (CGA)</strong> est une entreprise technologique basée à Bukavu, spécialisée dans la fourniture de produits et services numériques de pointe. Nous réunissons des experts qualifiés pour accompagner nos clients dans leur transformation numérique.
+            <p class="text-gray-500 text-lg leading-relaxed">
+                Une approche 360° : de la stratégie à la livraison, nous construisons des produits numériques qui fonctionnent vraiment.
             </p>
         </div>
 
-        <div class="grid md:grid-cols-3 gap-8">
-            <!-- Card -->
-            <div class="bg-white p-8 rounded-2xl shadow-lg hover-lift border-glow" data-aos="fade-up" data-aos-delay="100">
-                <div class="w-14 h-14 rounded-2xl flex items-center justify-center mb-6" style="background: linear-gradient(135deg, rgba(220,175,38,0.12), rgba(220,175,38,0.04));">
-                    <i class="fas fa-chart-line text-cga-gold text-2xl"></i>
+        <div class="space-y-24">
+
+            <!-- Row 1 -->
+            <div class="feature-row" data-aos="fade-up">
+                <div>
+                    <div class="feature-icon-big" style="background:linear-gradient(135deg,rgba(220,175,38,0.12),rgba(220,175,38,0.04));">
+                        <i class="fas fa-chart-line text-cga-gold text-3xl"></i>
+                    </div>
+                    <span class="text-cga-gold text-xs font-bold uppercase tracking-widest">Résultats mesurables</span>
+                    <h3 class="text-3xl font-black mt-2 mb-4 leading-tight">+40% de productivité en moyenne</h3>
+                    <p class="text-gray-500 leading-relaxed mb-6">Nos solutions ont permis à nos clients de réduire leurs coûts opérationnels, d'automatiser les tâches répétitives et de se concentrer sur leur cœur de métier.</p>
+                    <a href="{% url 'website:portfolio' %}" class="inline-flex items-center gap-2 text-cga-gold font-bold text-sm hover:gap-3 transition-all">
+                        Voir nos réalisations <i class="fas fa-arrow-right text-xs"></i>
+                    </a>
                 </div>
-                <h3 class="text-xl font-bold mb-3">Résultats Mesurables</h3>
-                <p class="text-gray-500 leading-relaxed text-sm">
-                    Nos solutions ont permis à nos clients d'augmenter leur productivité de 40% en moyenne et de réduire leurs coûts opérationnels.
-                </p>
+                <div class="feature-visual" data-aos="fade-left" data-aos-delay="100">
+                    <div class="p-8 w-full">
+                        <div class="text-xs text-gray-400 font-bold uppercase tracking-widest mb-4">Productivité client — mois</div>
+                        <div class="flex items-end gap-2 h-32">
+                            {% for h in "30,45,50,60,55,70,80,90,78,95,98,100"|split:"," %}<div class="flex-1 rounded-t-sm" style="height:{{h}}%;background:linear-gradient(to top,#DCAF26,#f5d672);opacity:0.7;transition:opacity 0.2s;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.7"></div>{% empty %}
+                            <div class="flex-1 h-8 rounded-sm" style="background:#f5d672;opacity:0.5;"></div>
+                            <div class="flex-1 h-16 rounded-sm" style="background:#f5d672;opacity:0.6;"></div>
+                            <div class="flex-1 h-24 rounded-sm" style="background:#DCAF26;opacity:0.7;"></div>
+                            <div class="flex-1 h-28 rounded-sm" style="background:#DCAF26;opacity:0.8;"></div>
+                            <div class="flex-1 h-32 rounded-sm" style="background:#DCAF26;"></div>
+                            {% endfor %}
+                        </div>
+                        <div class="mt-3 flex items-center gap-2">
+                            <i class="fas fa-arrow-up text-green-500 text-xs"></i>
+                            <span class="text-xs text-gray-500 font-medium">Tendance positive sur 12 mois</span>
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            <div class="bg-white p-8 rounded-2xl shadow-lg hover-lift border-glow" data-aos="fade-up" data-aos-delay="200">
-                <div class="w-14 h-14 rounded-2xl flex items-center justify-center mb-6" style="background: linear-gradient(135deg, rgba(220,175,38,0.12), rgba(220,175,38,0.04));">
-                    <i class="fas fa-tools text-cga-gold text-2xl"></i>
+            <!-- Row 2 -->
+            <div class="feature-row" data-aos="fade-up">
+                <div class="lg:order-2">
+                    <div class="feature-icon-big" style="background:linear-gradient(135deg,rgba(99,102,241,0.10),rgba(99,102,241,0.03));">
+                        <i class="fas fa-brain text-indigo-500 text-3xl"></i>
+                    </div>
+                    <span class="text-indigo-500 text-xs font-bold uppercase tracking-widest">Expertise technique</span>
+                    <h3 class="text-3xl font-black mt-2 mb-4 leading-tight">IA, Cloud, Mobile &amp; ERP — tout en one house</h3>
+                    <p class="text-gray-500 leading-relaxed mb-6">Nos ingénieurs maîtrisent les dernières technologies. Du prototype au système de production, nous livrons des solutions fiables, sécurisées et scalables.</p>
+                    <a href="{% url 'website:services' %}" class="inline-flex items-center gap-2 text-indigo-500 font-bold text-sm hover:gap-3 transition-all">
+                        Explorer nos services <i class="fas fa-arrow-right text-xs"></i>
+                    </a>
                 </div>
-                <h3 class="text-xl font-bold mb-3">Expertise Technique</h3>
-                <p class="text-gray-500 leading-relaxed text-sm">
-                    Maîtrise des dernières technologies : IA, Cloud, développement web/mobile, ERP/CRM, cybersécurité.
-                </p>
+                <div class="feature-visual lg:order-1" data-aos="fade-right" data-aos-delay="100">
+                    <div class="p-8 w-full space-y-3">
+                        {% for svc in "fas fa-code,Développement Web & Mobile,#DCAF26|fas fa-brain,IA & Machine Learning,#6366f1|fas fa-cloud,Infrastructure Cloud,#14b8a6|fas fa-shield-alt,Cybersécurité,#ef4444"|split:"|" %}{% endfor %}
+                        <div class="flex items-center gap-3 p-3 rounded-xl" style="background:#f8fafc;border:1px solid #e9ecef;">
+                            <div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background:rgba(220,175,38,0.10);"><i class="fas fa-code text-cga-gold text-sm"></i></div>
+                            <span class="text-gray-700 text-sm font-semibold">Développement Web &amp; Mobile</span>
+                            <span class="ml-auto text-xs text-green-500 font-bold">✓</span>
+                        </div>
+                        <div class="flex items-center gap-3 p-3 rounded-xl" style="background:#f8fafc;border:1px solid #e9ecef;">
+                            <div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background:rgba(99,102,241,0.08);"><i class="fas fa-brain text-indigo-400 text-sm"></i></div>
+                            <span class="text-gray-700 text-sm font-semibold">Intelligence Artificielle &amp; Data</span>
+                            <span class="ml-auto text-xs text-green-500 font-bold">✓</span>
+                        </div>
+                        <div class="flex items-center gap-3 p-3 rounded-xl" style="background:#f8fafc;border:1px solid #e9ecef;">
+                            <div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background:rgba(20,184,166,0.08);"><i class="fas fa-cloud text-teal-400 text-sm"></i></div>
+                            <span class="text-gray-700 text-sm font-semibold">Infrastructure &amp; Cloud DevOps</span>
+                            <span class="ml-auto text-xs text-green-500 font-bold">✓</span>
+                        </div>
+                        <div class="flex items-center gap-3 p-3 rounded-xl" style="background:#f8fafc;border:1px solid #e9ecef;">
+                            <div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background:rgba(239,68,68,0.06);"><i class="fas fa-shield-alt text-red-400 text-sm"></i></div>
+                            <span class="text-gray-700 text-sm font-semibold">Cybersécurité &amp; Conformité</span>
+                            <span class="ml-auto text-xs text-green-500 font-bold">✓</span>
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            <div class="bg-white p-8 rounded-2xl shadow-lg hover-lift border-glow" data-aos="fade-up" data-aos-delay="300">
-                <div class="w-14 h-14 rounded-2xl flex items-center justify-center mb-6" style="background: linear-gradient(135deg, rgba(220,175,38,0.12), rgba(220,175,38,0.04));">
-                    <i class="fas fa-headset text-cga-gold text-2xl"></i>
+            <!-- Row 3 -->
+            <div class="feature-row" data-aos="fade-up">
+                <div>
+                    <div class="feature-icon-big" style="background:linear-gradient(135deg,rgba(20,184,166,0.10),rgba(20,184,166,0.03));">
+                        <i class="fas fa-headset text-teal-500 text-3xl"></i>
+                    </div>
+                    <span class="text-teal-500 text-xs font-bold uppercase tracking-widest">Partenariat long terme</span>
+                    <h3 class="text-3xl font-black mt-2 mb-4 leading-tight">Support 24/7 &amp; accompagnement continu</h3>
+                    <p class="text-gray-500 leading-relaxed mb-6">Nous ne livrons pas juste un projet — nous construisons une relation. Formation des équipes, maintenance, montée en version, et évolution continue de votre système.</p>
+                    <a href="{% url 'website:contact' %}" class="inline-flex items-center gap-2 text-teal-500 font-bold text-sm hover:gap-3 transition-all">
+                        Nous contacter <i class="fas fa-arrow-right text-xs"></i>
+                    </a>
                 </div>
-                <h3 class="text-xl font-bold mb-3">Support &amp; Formation</h3>
-                <p class="text-gray-500 leading-relaxed text-sm">
-                    Accompagnement complet : formation des équipes, maintenance, assistance technique et évolution continue.
-                </p>
+                <div class="feature-visual" data-aos="fade-left" data-aos-delay="100">
+                    <div class="p-8 w-full text-center">
+                        <div class="relative w-28 h-28 mx-auto mb-4">
+                            <svg class="w-28 h-28 -rotate-90" viewBox="0 0 36 36">
+                                <path d="M18 2.0845 a15.9155 15.9155 0 0 1 0 31.831 a15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#e5e7eb" stroke-width="2.5"/>
+                                <path d="M18 2.0845 a15.9155 15.9155 0 0 1 0 31.831 a15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#DCAF26" stroke-width="2.5" stroke-dasharray="99.9, 100" stroke-linecap="round"/>
+                            </svg>
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <div><div class="text-2xl font-black text-gray-900">99.9%</div><div class="text-[10px] text-gray-400 font-semibold">uptime</div></div>
+                            </div>
+                        </div>
+                        <p class="text-sm text-gray-500 font-medium">Disponibilité garantie de nos systèmes</p>
+                        <div class="flex justify-center gap-4 mt-4">
+                            <div class="text-center"><div class="text-lg font-black text-gray-900">&lt;2h</div><div class="text-[10px] text-gray-400">temps de réponse</div></div>
+                            <div class="w-px bg-gray-200"></div>
+                            <div class="text-center"><div class="text-lg font-black text-gray-900">24/7</div><div class="text-[10px] text-gray-400">disponibilité</div></div>
+                            <div class="w-px bg-gray-200"></div>
+                            <div class="text-center"><div class="text-lg font-black text-gray-900">SLA</div><div class="text-[10px] text-gray-400">garanti</div></div>
+                        </div>
+                    </div>
+                </div>
             </div>
+
         </div>
     </div>
 </section>
 
 
-<!-- ══════════════════════════════════════
-     NOS DOMAINES D’EXPERTISE
-══════════════════════════════════════ -->
+<!-- ═══════════════════════════════════════════════════
+     DOMAINES D'EXPERTISE — Bento dark
+═══════════════════════════════════════════════════ -->
 <section class="py-28 mesh-bg" id="expertise">
     <div class="container mx-auto px-4 sm:px-6">
-        <div class="text-center mb-16" data-aos="fade-up">
-            <div class="section-line"></div>
-            <span class="badge-gold mt-2" style="background:rgba(220,175,38,0.10);color:#B8911F;">Notre savoir-faire</span>
-            <h2 class="text-4xl lg:text-5xl font-black text-white mt-4 mb-4">
-                Nos Domaines <span class="gradient-text">d’Expertise</span>
+        <div class="max-w-2xl mb-14" data-aos="fade-up">
+            <span class="text-cga-gold text-sm font-bold uppercase tracking-widest">Notre savoir-faire</span>
+            <h2 class="text-4xl lg:text-5xl font-black text-white mt-3 mb-5 leading-tight tracking-tight">
+                6 expertises,<br>1 équipe dédiée
             </h2>
-            <p class="text-lg text-gray-400 max-w-2xl mx-auto">
-                Une approche 360° pour répondre à tous vos besoins numériques
-            </p>
+            <p class="text-slate-400 text-base leading-relaxed">De la conception à la livraison, en passant par le déploiement et le support — une approche complète.</p>
         </div>
 
-        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
 
-            <!-- 1. Développement Web & Mobile -->
-            <div class="pole-card" data-aos="fade-up" data-aos-delay="0">
-                <div class="pole-card__bg" style="background-image:url('https://images.unsplash.com/photo-1547658719-da2b51169166?w=700&q=80')"></div>
-                <div class="pole-card__icon"><i class="fas fa-code text-white text-xl"></i></div>
-                <div class="pole-card__body">
-                    <h3 class="text-white text-lg font-black mb-1">Développement Web &amp; Mobile</h3>
-                    <p class="pole-card__desc text-gray-300 text-sm leading-relaxed">Applications web performantes, PWA et apps mobiles iOS &amp; Android sur mesure.</p>
-                    <a href="{% url 'website:service_detail' 'developpement-web-mobile' %}" class="pole-card__link inline-flex items-center gap-2 text-cga-gold font-semibold text-sm mt-3">
-                        Découvrir <i class="fas fa-arrow-right text-xs"></i>
-                    </a>
+            <a href="{% url 'website:service_detail' 'developpement-web-mobile' %}" class="bento-card group" data-aos="fade-up" data-aos-delay="0">
+                <div class="w-11 h-11 rounded-xl flex items-center justify-center mb-5" style="background:rgba(220,175,38,0.15);">
+                    <i class="fas fa-code text-cga-gold text-lg"></i>
                 </div>
-            </div>
-
-            <!-- 2. Intelligence Artificielle & Data -->
-            <div class="pole-card" data-aos="fade-up" data-aos-delay="80">
-                <div class="pole-card__bg" style="background-image:url('https://images.unsplash.com/photo-1677442135703-1787eea5ce01?w=700&q=80')"></div>
-                <div class="pole-card__icon"><i class="fas fa-brain text-white text-xl"></i></div>
-                <div class="pole-card__body">
-                    <h3 class="text-white text-lg font-black mb-1">Intelligence Artificielle &amp; Data</h3>
-                    <p class="pole-card__desc text-gray-300 text-sm leading-relaxed">Automatisation, machine learning, tableaux de bord analytiques et traitement de données massives.</p>
-                    <a href="{% url 'website:service_detail' 'intelligence-artificielle-data' %}" class="pole-card__link inline-flex items-center gap-2 text-cga-gold font-semibold text-sm mt-3">
-                        Découvrir <i class="fas fa-arrow-right text-xs"></i>
-                    </a>
+                <h3 class="text-white font-black text-base mb-2">Développement Web &amp; Mobile</h3>
+                <p class="text-slate-400 text-sm leading-relaxed">Apps web performantes, PWA et apps iOS &amp; Android sur mesure.</p>
+                <div class="mt-4 inline-flex items-center gap-1.5 text-cga-gold text-xs font-bold group-hover:gap-2.5 transition-all">
+                    En savoir plus <i class="fas fa-arrow-right text-[9px]"></i>
                 </div>
-            </div>
+            </a>
 
-            <!-- 3. ERP / CRM -->
-            <div class="pole-card" data-aos="fade-up" data-aos-delay="160">
-                <div class="pole-card__bg" style="background-image:url('https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=700&q=80')"></div>
-                <div class="pole-card__icon"><i class="fas fa-briefcase text-white text-xl"></i></div>
-                <div class="pole-card__body">
-                    <h3 class="text-white text-lg font-black mb-1">ERP / CRM &amp; Business</h3>
-                    <p class="pole-card__desc text-gray-300 text-sm leading-relaxed">Systèmes de gestion intégrés, CRM, facturation et digitalisation des processus métier.</p>
-                    <a href="{% url 'website:service_detail' 'erp-crm-business' %}" class="pole-card__link inline-flex items-center gap-2 text-cga-gold font-semibold text-sm mt-3">
-                        Découvrir <i class="fas fa-arrow-right text-xs"></i>
-                    </a>
+            <a href="{% url 'website:service_detail' 'intelligence-artificielle-data' %}" class="bento-card group" data-aos="fade-up" data-aos-delay="60">
+                <div class="w-11 h-11 rounded-xl flex items-center justify-center mb-5" style="background:rgba(99,102,241,0.15);">
+                    <i class="fas fa-brain text-indigo-400 text-lg"></i>
                 </div>
-            </div>
-
-            <!-- 4. Infrastructure & Cloud -->
-            <div class="pole-card" data-aos="fade-up" data-aos-delay="240">
-                <div class="pole-card__bg" style="background-image:url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=700&q=80')"></div>
-                <div class="pole-card__icon"><i class="fas fa-cloud text-white text-xl"></i></div>
-                <div class="pole-card__body">
-                    <h3 class="text-white text-lg font-black mb-1">Infrastructure &amp; Cloud</h3>
-                    <p class="pole-card__desc text-gray-300 text-sm leading-relaxed">Déploiement cloud, DevOps, CI/CD, conteneurisation Docker &amp; Kubernetes.</p>
-                    <a href="{% url 'website:service_detail' 'infrastructure-cloud' %}" class="pole-card__link inline-flex items-center gap-2 text-cga-gold font-semibold text-sm mt-3">
-                        Découvrir <i class="fas fa-arrow-right text-xs"></i>
-                    </a>
+                <h3 class="text-white font-black text-base mb-2">Intelligence Artificielle &amp; Data</h3>
+                <p class="text-slate-400 text-sm leading-relaxed">ML, automatisation, dashboards analytiques et traitement de données massives.</p>
+                <div class="mt-4 inline-flex items-center gap-1.5 text-cga-gold text-xs font-bold group-hover:gap-2.5 transition-all">
+                    En savoir plus <i class="fas fa-arrow-right text-[9px]"></i>
                 </div>
-            </div>
+            </a>
 
-            <!-- 5. Cybersécurité -->
-            <div class="pole-card" data-aos="fade-up" data-aos-delay="320">
-                <div class="pole-card__bg" style="background-image:url('https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=700&q=80')"></div>
-                <div class="pole-card__icon"><i class="fas fa-shield-alt text-white text-xl"></i></div>
-                <div class="pole-card__body">
-                    <h3 class="text-white text-lg font-black mb-1">Cybersécurité</h3>
-                    <p class="pole-card__desc text-gray-300 text-sm leading-relaxed">Audit de sécurité, protection des données, tests de pénétration et conformité RGPD.</p>
-                    <a href="{% url 'website:service_detail' 'cybersecurite' %}" class="pole-card__link inline-flex items-center gap-2 text-cga-gold font-semibold text-sm mt-3">
-                        Découvrir <i class="fas fa-arrow-right text-xs"></i>
-                    </a>
+            <a href="{% url 'website:service_detail' 'erp-crm-business' %}" class="bento-card group" data-aos="fade-up" data-aos-delay="120">
+                <div class="w-11 h-11 rounded-xl flex items-center justify-center mb-5" style="background:rgba(245,158,11,0.12);">
+                    <i class="fas fa-briefcase text-amber-400 text-lg"></i>
                 </div>
-            </div>
-
-            <!-- 6. Design & UX -->
-            <div class="pole-card" data-aos="fade-up" data-aos-delay="400">
-                <div class="pole-card__bg" style="background-image:url('https://images.unsplash.com/photo-1561070791-2526d30994b5?w=700&q=80')"></div>
-                <div class="pole-card__icon"><i class="fas fa-palette text-white text-xl"></i></div>
-                <div class="pole-card__body">
-                    <h3 class="text-white text-lg font-black mb-1">Design &amp; Expérience Utilisateur</h3>
-                    <p class="pole-card__desc text-gray-300 text-sm leading-relaxed">UI/UX sur mesure, identité visuelle, prototypage Figma et design systems.</p>
-                    <a href="{% url 'website:service_detail' 'design-experience-utilisateur' %}" class="pole-card__link inline-flex items-center gap-2 text-cga-gold font-semibold text-sm mt-3">
-                        Découvrir <i class="fas fa-arrow-right text-xs"></i>
-                    </a>
+                <h3 class="text-white font-black text-base mb-2">ERP / CRM &amp; Business</h3>
+                <p class="text-slate-400 text-sm leading-relaxed">Systèmes de gestion intégrés, CRM, facturation et digitalisation des processus.</p>
+                <div class="mt-4 inline-flex items-center gap-1.5 text-cga-gold text-xs font-bold group-hover:gap-2.5 transition-all">
+                    En savoir plus <i class="fas fa-arrow-right text-[9px]"></i>
                 </div>
-            </div>
+            </a>
 
+            <a href="{% url 'website:service_detail' 'infrastructure-cloud' %}" class="bento-card group" data-aos="fade-up" data-aos-delay="180">
+                <div class="w-11 h-11 rounded-xl flex items-center justify-center mb-5" style="background:rgba(20,184,166,0.12);">
+                    <i class="fas fa-cloud text-teal-400 text-lg"></i>
+                </div>
+                <h3 class="text-white font-black text-base mb-2">Infrastructure &amp; Cloud</h3>
+                <p class="text-slate-400 text-sm leading-relaxed">DevOps, CI/CD, conteneurisation Docker &amp; Kubernetes, déploiement cloud.</p>
+                <div class="mt-4 inline-flex items-center gap-1.5 text-cga-gold text-xs font-bold group-hover:gap-2.5 transition-all">
+                    En savoir plus <i class="fas fa-arrow-right text-[9px]"></i>
+                </div>
+            </a>
+
+            <a href="{% url 'website:service_detail' 'cybersecurite' %}" class="bento-card group" data-aos="fade-up" data-aos-delay="240">
+                <div class="w-11 h-11 rounded-xl flex items-center justify-center mb-5" style="background:rgba(239,68,68,0.10);">
+                    <i class="fas fa-shield-alt text-red-400 text-lg"></i>
+                </div>
+                <h3 class="text-white font-black text-base mb-2">Cybersécurité</h3>
+                <p class="text-slate-400 text-sm leading-relaxed">Audit sécurité, protection des données, pen-testing et conformité RGPD.</p>
+                <div class="mt-4 inline-flex items-center gap-1.5 text-cga-gold text-xs font-bold group-hover:gap-2.5 transition-all">
+                    En savoir plus <i class="fas fa-arrow-right text-[9px]"></i>
+                </div>
+            </a>
+
+            <a href="{% url 'website:service_detail' 'design-experience-utilisateur' %}" class="bento-card group" data-aos="fade-up" data-aos-delay="300">
+                <div class="w-11 h-11 rounded-xl flex items-center justify-center mb-5" style="background:rgba(168,85,247,0.12);">
+                    <i class="fas fa-palette text-purple-400 text-lg"></i>
+                </div>
+                <h3 class="text-white font-black text-base mb-2">Design &amp; Expérience Utilisateur</h3>
+                <p class="text-slate-400 text-sm leading-relaxed">UI/UX premium, identité visuelle, prototypage Figma et design systems.</p>
+                <div class="mt-4 inline-flex items-center gap-1.5 text-cga-gold text-xs font-bold group-hover:gap-2.5 transition-all">
+                    En savoir plus <i class="fas fa-arrow-right text-[9px]"></i>
+                </div>
+            </a>
+
+        </div>
+
+        <div class="mt-10 text-center" data-aos="fade-up">
+            <a href="{% url 'website:services' %}" class="btn-stripe-primary inline-flex">
+                Tous nos services <i class="fas fa-arrow-right text-xs"></i>
+            </a>
         </div>
     </div>
 </section>
 
 
-<!-- ══════════════════════════════════════
+<!-- ═══════════════════════════════════════════════════
+     STATS ROW — Stripe style
+═══════════════════════════════════════════════════ -->
+<section class="bg-white border-t border-b border-gray-100 overflow-hidden" data-aos="fade-up">
+    <div class="stats-row">
+        <div class="stat-cell">
+            <div class="text-4xl font-black text-cga-gold tabular-nums" data-counter data-target="{{ clients_count|default:500 }}">0</div>
+            <div class="text-gray-400 text-xs font-semibold uppercase tracking-widest mt-2">Clients</div>
+        </div>
+        <div class="stat-cell">
+            <div class="text-4xl font-black text-cga-gold tabular-nums" data-counter data-target="{{ projects_count|default:50 }}">0</div>
+            <div class="text-gray-400 text-xs font-semibold uppercase tracking-widest mt-2">Projets livrés</div>
+        </div>
+        <div class="stat-cell">
+            <div class="text-4xl font-black text-cga-gold">99.9<span class="text-2xl">%</span></div>
+            <div class="text-gray-400 text-xs font-semibold uppercase tracking-widest mt-2">Uptime</div>
+        </div>
+        <div class="stat-cell">
+            <div class="text-4xl font-black text-cga-gold tabular-nums" data-counter data-target="{{ team_count|default:15 }}">0</div>
+            <div class="text-gray-400 text-xs font-semibold uppercase tracking-widest mt-2">Experts</div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════
      PROJETS RÉCENTS
-══════════════════════════════════════ -->
-<section class="py-24 pattern-bg" style="background:#f7f8fc;">
+═══════════════════════════════════════════════════ -->
+<section class="py-28 bg-white">
     <div class="container mx-auto px-4 sm:px-6">
-        <div class="text-center mb-14" data-aos="fade-up">
-            <div class="section-line"></div>
-            <span class="badge-gold mt-2" style="background:rgba(220,175,38,0.10);color:#B8911F;">Portfolio</span>
-            <h2 class="text-4xl lg:text-5xl font-black mt-4 mb-4">
-                Réalisations <span class="gradient-text">récentes</span>
-            </h2>
-            <p class="text-gray-500 max-w-xl mx-auto text-sm">Quelques exemples concrets de ce que nous avons livré pour nos clients.</p>
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-14" data-aos="fade-up">
+            <div>
+                <span class="text-cga-gold text-sm font-bold uppercase tracking-widest">Portfolio</span>
+                <h2 class="text-4xl lg:text-5xl font-black mt-3 leading-tight tracking-tight">
+                    Réalisations récentes
+                </h2>
+            </div>
+            <a href="{% url 'website:portfolio' %}" class="inline-flex items-center gap-2 text-gray-500 font-semibold text-sm hover:text-cga-gold transition-colors shrink-0">
+                Tout voir <i class="fas fa-arrow-right text-xs"></i>
+            </a>
         </div>
 
         {% if featured_portfolio %}
-        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-5 mb-12">
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-5">
             {% for project in featured_portfolio|slice:":4" %}
             <a href="{% url 'website:portfolio_detail' project.slug %}"
-               class="group block bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-2xl border border-gray-100 hover:border-cga-gold/30 transition-all duration-400 hover:-translate-y-2"
+               class="group block bg-white rounded-2xl overflow-hidden border border-gray-100 hover:border-cga-gold/30 hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
                data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}0">
-                <div class="relative h-52 overflow-hidden">
+                <div class="relative h-48 overflow-hidden bg-gray-50">
                     <img src="{{ project.image.url }}" alt="{{ project.title_fr }}"
-                         class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10"></div>
+                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent"></div>
                     <div class="absolute top-3 left-3">
-                        <span class="glass-dark text-cga-gold text-[10px] font-bold px-2.5 py-1 rounded-lg">{{ project.get_category_display }}</span>
+                        <span class="text-[10px] font-bold text-cga-gold px-2.5 py-1 rounded-lg" style="background:rgba(0,0,0,0.5);backdrop-filter:blur(4px);">{{ project.get_category_display }}</span>
                     </div>
                     <div class="absolute bottom-3 left-3 right-3">
-                        <h4 class="text-white font-black text-sm leading-tight line-clamp-2">{{ project.title_fr }}</h4>
+                        <h4 class="text-white font-black text-sm leading-snug line-clamp-2">{{ project.title_fr }}</h4>
                     </div>
                 </div>
                 <div class="p-4">
-                    <div class="flex items-center justify-between mb-3">
-                        {% if project.client_name %}
-                        <span class="text-xs text-gray-400 flex items-center gap-1"><i class="fas fa-building text-cga-gold/60"></i> {{ project.client_name }}</span>
-                        {% endif %}
-                        <span class="text-xs text-gray-400 ml-auto">{{ project.year }}</span>
+                    <div class="flex items-center justify-between text-xs text-gray-400 mb-3">
+                        {% if project.client_name %}<span class="flex items-center gap-1"><i class="fas fa-building text-cga-gold/60"></i> {{ project.client_name }}</span>{% else %}<span></span>{% endif %}
+                        <span>{{ project.year }}</span>
                     </div>
                     {% if project.technologies.all %}
                     <div class="flex flex-wrap gap-1">
                         {% for tech in project.technologies.all|slice:":3" %}
-                        <span class="px-2 py-0.5 bg-gray-100 rounded text-[10px] text-gray-600 font-medium">{{ tech.name }}</span>
+                        <span class="px-2 py-0.5 bg-gray-50 border border-gray-100 rounded text-[10px] text-gray-500 font-medium">{{ tech.name }}</span>
                         {% endfor %}
                     </div>
                     {% endif %}
@@ -477,140 +632,35 @@
             {% endfor %}
         </div>
         {% else %}
-        <!-- Placeholder grid when no projects yet -->
-        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-5">
             {% for i in "1234" %}
-            <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100" data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}0">
-                <div class="h-52 flex items-center justify-center" style="background:linear-gradient(135deg,#f8f9fa,#f1f3f4);">
-                    <i class="fas fa-image text-3xl text-gray-300"></i>
-                </div>
-                <div class="p-4">
-                    <div class="h-3 bg-gray-100 rounded-full w-3/4 mb-2.5"></div>
-                    <div class="h-2.5 bg-gray-100 rounded-full w-1/2"></div>
-                </div>
+            <div class="bg-gray-50 border border-dashed border-gray-200 rounded-2xl overflow-hidden" data-aos="fade-up">
+                <div class="h-48 flex items-center justify-center"><i class="fas fa-image text-3xl text-gray-200"></i></div>
+                <div class="p-4 space-y-2"><div class="h-3 bg-gray-200 rounded-full w-3/4 animate-pulse"></div><div class="h-2.5 bg-gray-200 rounded-full w-1/2 animate-pulse"></div></div>
             </div>
             {% endfor %}
         </div>
-        <p class="text-center text-gray-400 text-xs">Ajoutez des projets depuis l'admin &rarr; Portfolio Projects avec <code class="bg-gray-100 px-1.5 py-0.5 rounded">is_featured = True</code></p>
+        <p class="text-center text-gray-300 text-xs mt-6">Ajoutez des projets depuis l'admin → Portfolio Projects avec <code class="bg-gray-100 px-1.5 py-0.5 rounded">is_featured = True</code></p>
         {% endif %}
-
-        <div class="text-center mt-12" data-aos="fade-up">
-            <a href="{% url 'website:portfolio' %}"
-               class="btn-shimmer inline-flex items-center gap-3 bg-cga-gold text-white px-8 py-4 rounded-full font-bold shadow-[0_8px_32px_rgba(220,175,38,0.25)] hover:bg-cga-gold-dark transition-all duration-300 transform hover:-translate-y-1">
-                Voir tout le portfolio <i class="fas fa-arrow-right text-sm"></i>
-            </a>
-        </div>
     </div>
 </section>
 
 
-<!-- ══════════════════════════════════════
-     WHY CGA
-══════════════════════════════════════ -->
-<section class="py-24 bg-white">
+<!-- ═══════════════════════════════════════════════════
+     TECHNOLOGIES marquee
+═══════════════════════════════════════════════════ -->
+<section class="py-20 border-t border-b border-gray-100 overflow-hidden bg-white">
     <div class="container mx-auto px-4 sm:px-6">
-        <div class="text-center mb-16" data-aos="fade-up">
-            <div class="section-line"></div>
-            <h2 class="text-4xl lg:text-5xl font-black mt-4 mb-4">
-                Pourquoi travailler <span class="gradient-text">avec nous?</span>
-            </h2>
-        </div>
-
-        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {% for item in why_items|default:'' %}
-            {% empty %}
-            <div class="group text-center" data-aos="fade-up" data-aos-delay="100">
-                <div class="w-20 h-20 rounded-2xl flex items-center justify-center mx-auto mb-6 transition-all duration-300 group-hover:shadow-[0_8px_24px_rgba(220,175,38,0.25)]"
-                     style="background: linear-gradient(135deg, rgba(220,175,38,0.10), rgba(220,175,38,0.03));">
-                    <i class="fas fa-rocket text-cga-gold text-3xl group-hover:scale-110 transition-transform duration-300"></i>
-                </div>
-                <h3 class="text-base font-bold mb-2">Innovation Continue</h3>
-                <p class="text-gray-500 text-sm leading-relaxed">Nous adoptons les dernières technologies pour vous offrir des solutions d'avant-garde</p>
-            </div>
-            <div class="group text-center" data-aos="fade-up" data-aos-delay="200">
-                <div class="w-20 h-20 rounded-2xl flex items-center justify-center mx-auto mb-6 transition-all duration-300 group-hover:shadow-[0_8px_24px_rgba(220,175,38,0.25)]"
-                     style="background: linear-gradient(135deg, rgba(220,175,38,0.10), rgba(220,175,38,0.03));">
-                    <i class="fas fa-users text-cga-gold text-3xl group-hover:scale-110 transition-transform duration-300"></i>
-                </div>
-                <h3 class="text-base font-bold mb-2">Équipe Experte</h3>
-                <p class="text-gray-500 text-sm leading-relaxed">Des professionnels qualifiés et passionnés à votre service</p>
-            </div>
-            <div class="group text-center" data-aos="fade-up" data-aos-delay="300">
-                <div class="w-20 h-20 rounded-2xl flex items-center justify-center mx-auto mb-6 transition-all duration-300 group-hover:shadow-[0_8px_24px_rgba(220,175,38,0.25)]"
-                     style="background: linear-gradient(135deg, rgba(220,175,38,0.10), rgba(220,175,38,0.03));">
-                    <i class="fas fa-check-circle text-cga-gold text-3xl group-hover:scale-110 transition-transform duration-300"></i>
-                </div>
-                <h3 class="text-base font-bold mb-2">Qualité Garantie</h3>
-                <p class="text-gray-500 text-sm leading-relaxed">Nous livrons des projets de haute qualité dans les délais convenus</p>
-            </div>
-            <div class="group text-center" data-aos="fade-up" data-aos-delay="400">
-                <div class="w-20 h-20 rounded-2xl flex items-center justify-center mx-auto mb-6 transition-all duration-300 group-hover:shadow-[0_8px_24px_rgba(220,175,38,0.25)]"
-                     style="background: linear-gradient(135deg, rgba(220,175,38,0.10), rgba(220,175,38,0.03));">
-                    <i class="fas fa-headset text-cga-gold text-3xl group-hover:scale-110 transition-transform duration-300"></i>
-                </div>
-                <h3 class="text-base font-bold mb-2">Support 24/7</h3>
-                <p class="text-gray-500 text-sm leading-relaxed">Une assistance continue pour tous vos besoins</p>
-            </div>
-            {% endfor %}
+        <div class="text-center mb-12" data-aos="fade-up">
+            <span class="text-gray-400 text-xs font-bold uppercase tracking-[0.2em]">Stack technique maîtrisé</span>
+            <h2 class="text-3xl font-black mt-3 mb-2">Technologies que nous utilisons</h2>
         </div>
     </div>
-</section>
-
-
-<!-- ══════════════════════════════════════
-     TECHNOLOGIES — géré depuis l'admin
-══════════════════════════════════════ -->
-<section class="py-20 bg-white border-y border-gray-100 overflow-hidden pattern-bg">
-    <div class="container mx-auto px-4 sm:px-6">
-        <div class="text-center mb-14" data-aos="fade-up">
-            <div class="section-line"></div>
-            <span class="badge-gold mt-2" style="background:rgba(220,175,38,0.10);color:#B8911F;">Stack technique</span>
-            <h2 class="text-3xl lg:text-4xl font-black mt-4 mb-3">
-                Technologies que nous <span class="gradient-text">maîtrisons</span>
-            </h2>
-            <p class="text-gray-500 max-w-xl mx-auto text-sm">Nos experts travaillent avec les outils les plus performants du marché.</p>
-        </div>
-    </div>
-
-    <!-- Row 1 — forward scroll -->
-    <div class="marquee-wrapper mb-4" data-aos="fade-up" data-aos-delay="100">
+    <div class="marquee-wrapper mb-3" data-aos="fade-up" data-aos-delay="80">
         <div class="marquee-track">
             {% for tech in technologies %}
             <div class="logo-card">
-                {% if tech.logo %}
-                <img src="{{ tech.logo.url }}" alt="{{ tech.name }}">
-                {% else %}
-                <div class="fa-icon-wrap" style="color:{{ tech.color|default:'#9ca3af' }};">
-                    <i class="{{ tech.icon_class|default:'fas fa-code' }}"></i>
-                </div>
-                {% endif %}
-                <span>{{ tech.name }}</span>
-            </div>
-            {% empty %}
-            <!-- Static fallback -->
-            <div class="logo-card"><div class="fa-icon-wrap" style="color:#3776AB"><i class="fab fa-python"></i></div><span>Python</span></div>
-            <div class="logo-card"><div class="fa-icon-wrap" style="color:#092E20"><i class="fab fa-python"></i></div><span>Django</span></div>
-            <div class="logo-card"><div class="fa-icon-wrap" style="color:#61DAFB"><i class="fab fa-react"></i></div><span>React</span></div>
-            <div class="logo-card"><div class="fa-icon-wrap" style="color:#4FC08D"><i class="fab fa-vuejs"></i></div><span>Vue.js</span></div>
-            <div class="logo-card"><div class="fa-icon-wrap" style="color:#339933"><i class="fab fa-node-js"></i></div><span>Node.js</span></div>
-            <div class="logo-card"><div class="fa-icon-wrap" style="color:#54C5F8"><i class="fas fa-mobile-alt"></i></div><span>Flutter</span></div>
-            <div class="logo-card"><div class="fa-icon-wrap" style="color:#2496ED"><i class="fab fa-docker"></i></div><span>Docker</span></div>
-            <div class="logo-card"><div class="fa-icon-wrap" style="color:#FF9900"><i class="fab fa-aws"></i></div><span>AWS</span></div>
-            <div class="logo-card"><div class="fa-icon-wrap" style="color:#336791"><i class="fas fa-database"></i></div><span>PostgreSQL</span></div>
-            <div class="logo-card"><div class="fa-icon-wrap" style="color:#FFA000"><i class="fas fa-fire"></i></div><span>Firebase</span></div>
-            <div class="logo-card"><div class="fa-icon-wrap" style="color:#FF6F00"><i class="fas fa-brain"></i></div><span>TensorFlow</span></div>
-            <div class="logo-card"><div class="fa-icon-wrap" style="color:#E74430"><i class="fab fa-laravel"></i></div><span>Laravel</span></div>
-            {% endfor %}
-            <!-- Duplicate for seamless loop -->
-            {% for tech in technologies %}
-            <div class="logo-card">
-                {% if tech.logo %}
-                <img src="{{ tech.logo.url }}" alt="{{ tech.name }}">
-                {% else %}
-                <div class="fa-icon-wrap" style="color:{{ tech.color|default:'#9ca3af' }};">
-                    <i class="{{ tech.icon_class|default:'fas fa-code' }}"></i>
-                </div>
-                {% endif %}
+                {% if tech.logo %}<img src="{{ tech.logo.url }}" alt="{{ tech.name }}">{% else %}<div class="fa-icon-wrap" style="color:{{ tech.color|default:'#9ca3af' }};"><i class="{{ tech.icon_class|default:'fas fa-code' }}"></i></div>{% endif %}
                 <span>{{ tech.name }}</span>
             </div>
             {% empty %}
@@ -627,228 +677,139 @@
             <div class="logo-card"><div class="fa-icon-wrap" style="color:#FF6F00"><i class="fas fa-brain"></i></div><span>TensorFlow</span></div>
             <div class="logo-card"><div class="fa-icon-wrap" style="color:#E74430"><i class="fab fa-laravel"></i></div><span>Laravel</span></div>
             {% endfor %}
-        </div>
-    </div>
-
-    <!-- Row 2 — reversed scroll (extra depth) -->
-    <div class="marquee-wrapper" data-aos="fade-up" data-aos-delay="150">
-        <div class="marquee-track marquee-track-reverse">
             {% for tech in technologies %}
             <div class="logo-card">
-                {% if tech.logo %}
-                <img src="{{ tech.logo.url }}" alt="{{ tech.name }}">
-                {% else %}
-                <div class="fa-icon-wrap" style="color:{{ tech.color|default:'#9ca3af' }};">
-                    <i class="{{ tech.icon_class|default:'fas fa-code' }}"></i>
-                </div>
-                {% endif %}
+                {% if tech.logo %}<img src="{{ tech.logo.url }}" alt="{{ tech.name }}">{% else %}<div class="fa-icon-wrap" style="color:{{ tech.color|default:'#9ca3af' }};"><i class="{{ tech.icon_class|default:'fas fa-code' }}"></i></div>{% endif %}
                 <span>{{ tech.name }}</span>
             </div>
             {% empty %}
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#3776AB"><i class="fab fa-python"></i></div><span>Python</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#61DAFB"><i class="fab fa-react"></i></div><span>React</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#4FC08D"><i class="fab fa-vuejs"></i></div><span>Vue.js</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#339933"><i class="fab fa-node-js"></i></div><span>Node.js</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#2496ED"><i class="fab fa-docker"></i></div><span>Docker</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#FF9900"><i class="fab fa-aws"></i></div><span>AWS</span></div>
             <div class="logo-card"><div class="fa-icon-wrap" style="color:#A259FF"><i class="fab fa-figma"></i></div><span>Figma</span></div>
-            <div class="logo-card"><div class="fa-icon-wrap" style="color:#007396"><i class="fab fa-java"></i></div><span>Kotlin</span></div>
-            <div class="logo-card"><div class="fa-icon-wrap" style="color:#FA7343"><i class="fab fa-swift"></i></div><span>Swift</span></div>
             <div class="logo-card"><div class="fa-icon-wrap" style="color:#F7DF1E"><i class="fab fa-js"></i></div><span>JavaScript</span></div>
-            <div class="logo-card"><div class="fa-icon-wrap" style="color:#3178C6"><i class="fab fa-js"></i></div><span>TypeScript</span></div>
-            <div class="logo-card"><div class="fa-icon-wrap" style="color:#181717"><i class="fab fa-github"></i></div><span>GitHub</span></div>
-            <div class="logo-card"><div class="fa-icon-wrap" style="color:#FC6D26"><i class="fab fa-gitlab"></i></div><span>GitLab</span></div>
-            <div class="logo-card"><div class="fa-icon-wrap" style="color:#0052CC"><i class="fab fa-jira"></i></div><span>Jira</span></div>
             <div class="logo-card"><div class="fa-icon-wrap" style="color:#47A248"><i class="fas fa-leaf"></i></div><span>MongoDB</span></div>
-            <div class="logo-card"><div class="fa-icon-wrap" style="color:#CC342D"><i class="fas fa-gem"></i></div><span>Ruby</span></div>
-            <div class="logo-card"><div class="fa-icon-wrap" style="color:#FF2D20"><i class="fab fa-laravel"></i></div><span>iOS</span></div>
             <div class="logo-card"><div class="fa-icon-wrap" style="color:#0db7ed"><i class="fab fa-docker"></i></div><span>Kubernetes</span></div>
-            {% endfor %}
-            <!-- Duplicate -->
-            {% for tech in technologies %}
-            <div class="logo-card">
-                {% if tech.logo %}
-                <img src="{{ tech.logo.url }}" alt="{{ tech.name }}">
-                {% else %}
-                <div class="fa-icon-wrap" style="color:{{ tech.color|default:'#9ca3af' }};">
-                    <i class="{{ tech.icon_class|default:'fas fa-code' }}"></i>
-                </div>
-                {% endif %}
-                <span>{{ tech.name }}</span>
-            </div>
-            {% empty %}
-            <div class="logo-card"><div class="fa-icon-wrap" style="color:#A259FF"><i class="fab fa-figma"></i></div><span>Figma</span></div>
-            <div class="logo-card"><div class="fa-icon-wrap" style="color:#007396"><i class="fab fa-java"></i></div><span>Kotlin</span></div>
-            <div class="logo-card"><div class="fa-icon-wrap" style="color:#FA7343"><i class="fab fa-swift"></i></div><span>Swift</span></div>
-            <div class="logo-card"><div class="fa-icon-wrap" style="color:#F7DF1E"><i class="fab fa-js"></i></div><span>JavaScript</span></div>
-            <div class="logo-card"><div class="fa-icon-wrap" style="color:#3178C6"><i class="fab fa-js"></i></div><span>TypeScript</span></div>
             <div class="logo-card"><div class="fa-icon-wrap" style="color:#181717"><i class="fab fa-github"></i></div><span>GitHub</span></div>
-            <div class="logo-card"><div class="fa-icon-wrap" style="color:#FC6D26"><i class="fab fa-gitlab"></i></div><span>GitLab</span></div>
-            <div class="logo-card"><div class="fa-icon-wrap" style="color:#0052CC"><i class="fab fa-jira"></i></div><span>Jira</span></div>
-            <div class="logo-card"><div class="fa-icon-wrap" style="color:#47A248"><i class="fas fa-leaf"></i></div><span>MongoDB</span></div>
-            <div class="logo-card"><div class="fa-icon-wrap" style="color:#CC342D"><i class="fas fa-gem"></i></div><span>Ruby</span></div>
-            <div class="logo-card"><div class="fa-icon-wrap" style="color:#FF2D20"><i class="fab fa-laravel"></i></div><span>iOS</span></div>
-            <div class="logo-card"><div class="fa-icon-wrap" style="color:#0db7ed"><i class="fab fa-docker"></i></div><span>Kubernetes</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#E74430"><i class="fab fa-laravel"></i></div><span>Laravel</span></div>
             {% endfor %}
         </div>
     </div>
 </section>
 
 
-<!-- ══════════════════════════════════════
-     FEATURED PORTFOLIO
-══════════════════════════════════════ -->
-{% if featured_portfolio %}
-<section class="py-24" style="background:#f7f8fc;">
+<!-- ═══════════════════════════════════════════════════
+     WHY CGA — Stripe clean grid
+═══════════════════════════════════════════════════ -->
+<section class="py-28 bg-white">
     <div class="container mx-auto px-4 sm:px-6">
-        <div class="text-center mb-14" data-aos="fade-up">
-            <div class="section-line"></div>
-            <span class="badge-gold mt-2" style="background:rgba(220,175,38,0.10);color:#B8911F;">Nos réalisations</span>
-            <h2 class="text-4xl lg:text-5xl font-black mt-4 mb-4">
-                Projets <span class="gradient-text">phares</span>
+        <div class="text-center max-w-2xl mx-auto mb-16" data-aos="fade-up">
+            <span class="text-cga-gold text-sm font-bold uppercase tracking-widest">Pourquoi CGA</span>
+            <h2 class="text-4xl lg:text-5xl font-black mt-3 leading-tight tracking-tight">
+                Ce qui nous distingue
             </h2>
-            <p class="text-gray-500 max-w-2xl mx-auto">Des exemples concrets de ce que nous avons accompli pour nos clients.</p>
         </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div class="group" data-aos="fade-up" data-aos-delay="0">
+                <div class="w-12 h-12 rounded-2xl flex items-center justify-center mb-5 transition-all group-hover:shadow-[0_6px_20px_rgba(220,175,38,0.2)]" style="background:rgba(220,175,38,0.08);">
+                    <i class="fas fa-rocket text-cga-gold text-xl"></i>
+                </div>
+                <h3 class="font-black text-gray-900 mb-2">Innovation Continue</h3>
+                <p class="text-gray-500 text-sm leading-relaxed">Nous adoptons les dernières technologies pour vous offrir des solutions d'avant-garde.</p>
+            </div>
+            <div class="group" data-aos="fade-up" data-aos-delay="80">
+                <div class="w-12 h-12 rounded-2xl flex items-center justify-center mb-5 transition-all group-hover:shadow-[0_6px_20px_rgba(220,175,38,0.2)]" style="background:rgba(220,175,38,0.08);">
+                    <i class="fas fa-users text-cga-gold text-xl"></i>
+                </div>
+                <h3 class="font-black text-gray-900 mb-2">Équipe Experte</h3>
+                <p class="text-gray-500 text-sm leading-relaxed">Des professionnels qualifiés et passionnés, constamment en formation.</p>
+            </div>
+            <div class="group" data-aos="fade-up" data-aos-delay="160">
+                <div class="w-12 h-12 rounded-2xl flex items-center justify-center mb-5 transition-all group-hover:shadow-[0_6px_20px_rgba(220,175,38,0.2)]" style="background:rgba(220,175,38,0.08);">
+                    <i class="fas fa-check-circle text-cga-gold text-xl"></i>
+                </div>
+                <h3 class="font-black text-gray-900 mb-2">Qualité Garantie</h3>
+                <p class="text-gray-500 text-sm leading-relaxed">Nous livrons des projets de haute qualité dans les délais convenus.</p>
+            </div>
+            <div class="group" data-aos="fade-up" data-aos-delay="240">
+                <div class="w-12 h-12 rounded-2xl flex items-center justify-center mb-5 transition-all group-hover:shadow-[0_6px_20px_rgba(220,175,38,0.2)]" style="background:rgba(220,175,38,0.08);">
+                    <i class="fas fa-headset text-cga-gold text-xl"></i>
+                </div>
+                <h3 class="font-black text-gray-900 mb-2">Support 24/7</h3>
+                <p class="text-gray-500 text-sm leading-relaxed">Une assistance continue, disponible pour tous vos besoins après livraison.</p>
+            </div>
+        </div>
+    </div>
+</section>
 
+
+<!-- ═══════════════════════════════════════════════════
+     TESTIMONIALS — Stripe card style
+═══════════════════════════════════════════════════ -->
+{% if testimonials %}
+<section class="py-24" style="background:#f8f9fb;">
+    <div class="container mx-auto px-4 sm:px-6">
+        <div class="text-center max-w-xl mx-auto mb-14" data-aos="fade-up">
+            <span class="text-cga-gold text-sm font-bold uppercase tracking-widest">Témoignages</span>
+            <h2 class="text-4xl font-black mt-3 tracking-tight">Ce que disent nos clients</h2>
+        </div>
         <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {% for project in featured_portfolio %}
-            <a href="{% url 'website:portfolio_detail' project.slug %}"
-               class="group block bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl border border-gray-100 hover:border-cga-gold/30 transition-all duration-400 hover:-translate-y-1"
-               data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}00">
-                <div class="relative h-48 overflow-hidden">
-                    <img src="{{ project.image.url }}" alt="{{ project.title_fr }}"
-                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-600">
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
-                    <div class="absolute top-3 left-3 glass-dark rounded-lg px-2.5 py-1">
-                        <span class="text-xs font-bold text-cga-gold">{{ project.get_category_display }}</span>
-                    </div>
-                    <div class="absolute bottom-3 right-3 glass-dark rounded-lg px-2.5 py-1">
-                        <span class="text-xs font-bold text-white">{{ project.year }}</span>
+            {% for testimonial in testimonials|slice:":3" %}
+            <div class="testi-card" data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}00">
+                <div class="flex mb-4">{% for i in "12345" %}<i class="fas fa-star text-cga-gold text-sm"></i>{% endfor %}</div>
+                <p class="text-gray-600 text-sm leading-relaxed mb-5">&ldquo;{{ testimonial.text_fr }}&rdquo;</p>
+                <div class="flex items-center gap-3">
+                    {% if testimonial.avatar %}<img src="{{ testimonial.avatar.url }}" class="w-9 h-9 rounded-full object-cover">{% else %}<div class="w-9 h-9 rounded-full flex items-center justify-center text-xs font-black text-white" style="background:#DCAF26;">{{ testimonial.author|first }}</div>{% endif %}
+                    <div>
+                        <div class="text-sm font-bold text-gray-900">{{ testimonial.author }}</div>
+                        {% if testimonial.position %}<div class="text-xs text-gray-400">{{ testimonial.position }}</div>{% endif %}
                     </div>
                 </div>
-                <div class="p-5">
-                    <h4 class="font-black text-gray-900 text-sm mb-1 group-hover:text-cga-dark line-clamp-2">{{ project.title_fr }}</h4>
-                    {% if project.client_name %}
-                    <p class="text-xs text-gray-400 mb-2 flex items-center gap-1"><i class="fas fa-building"></i> {{ project.client_name }}</p>
-                    {% endif %}
-                    {% if project.technologies.all %}
-                    <div class="flex flex-wrap gap-1">
-                        {% for tech in project.technologies.all|slice:":3" %}
-                        <span class="px-2 py-0.5 bg-gray-100 rounded text-xs text-gray-600 font-medium">{{ tech.name }}</span>
-                        {% endfor %}
-                    </div>
-                    {% endif %}
-                </div>
-            </a>
+            </div>
             {% endfor %}
-        </div>
-
-        <div class="text-center mt-10" data-aos="fade-up">
-            <a href="{% url 'website:portfolio' %}"
-               class="inline-flex items-center gap-3 border-2 border-cga-gold text-cga-gold px-8 py-4 rounded-xl font-bold hover:bg-cga-gold hover:text-white transition-all duration-300">
-                Voir tout le portfolio <i class="fas fa-arrow-right text-sm"></i>
-            </a>
         </div>
     </div>
 </section>
 {% endif %}
 
 
-<!-- ══════════════════════════════════════
-     PARTENAIRES — géré depuis l'admin
-══════════════════════════════════════ -->
-<section class="py-20 overflow-hidden" style="background:#f7f8fc;">
-    <div class="container mx-auto px-4 sm:px-6">
-        <div class="text-center mb-14" data-aos="fade-up">
-            <div class="section-line"></div>
-            <span class="badge-gold mt-2" style="background:rgba(220,175,38,0.10);color:#B8911F;">+50 projets livrés</span>
-            <h2 class="text-4xl lg:text-5xl font-black mt-4 mb-4">
-                Ils nous font <span class="gradient-text">confiance</span>
-            </h2>
-            <p class="text-lg text-gray-500 max-w-2xl mx-auto">Des organisations et entreprises qui ont choisi CGA pour leur transformation numérique</p>
-        </div>
-    </div>
+<!-- ═══════════════════════════════════════════════════
+     BOTTOM CTA — Stripe dark
+═══════════════════════════════════════════════════ -->
+<section class="stripe-hero hero-grid py-32 relative overflow-hidden">
+    <div class="stripe-hero__blob blob-1 orb-float-slow opacity-60"></div>
+    <div class="stripe-hero__blob blob-2 orb-float-mid opacity-50"></div>
 
-    {% if partners %}
-    <!-- Scrolling ticker -->
-    <div class="marquee-wrapper dark-fade" data-aos="fade-up" data-aos-delay="100">
-        <div class="marquee-track">
-            {% for partner in partners %}
-            <div class="logo-card" style="width:160px; background:#fff;">
-                {% if partner.website_url %}<a href="{{ partner.website_url }}" target="_blank" rel="noopener" class="flex flex-col items-center w-full h-full">{% endif %}
-                {% if partner.logo %}
-                <img src="{{ partner.logo.url }}" alt="{{ partner.name }}" style="width:64px;height:48px;object-fit:contain;">
-                {% else %}
-                <div class="fa-icon-wrap"><i class="fas fa-building" style="color:#9ca3af;"></i></div>
-                {% endif %}
-                <span>{{ partner.name }}</span>
-                {% if partner.website_url %}</a>{% endif %}
-            </div>
-            {% endfor %}
-            <!-- Duplicate for seamless loop -->
-            {% for partner in partners %}
-            <div class="logo-card" style="width:160px; background:#fff;">
-                {% if partner.website_url %}<a href="{{ partner.website_url }}" target="_blank" rel="noopener" class="flex flex-col items-center w-full h-full">{% endif %}
-                {% if partner.logo %}
-                <img src="{{ partner.logo.url }}" alt="{{ partner.name }}" style="width:64px;height:48px;object-fit:contain;">
-                {% else %}
-                <div class="fa-icon-wrap"><i class="fas fa-building" style="color:#9ca3af;"></i></div>
-                {% endif %}
-                <span>{{ partner.name }}</span>
-                {% if partner.website_url %}</a>{% endif %}
-            </div>
-            {% endfor %}
-        </div>
-    </div>
-    {% else %}
-    <!-- Empty state -->
-    <div class="container mx-auto px-4 sm:px-6">
-        <div class="text-center py-10" data-aos="fade-up">
-            <i class="fas fa-handshake text-5xl text-gray-200 mb-4"></i>
-            <p class="text-gray-400 text-sm">Nos partenaires seront affichés ici.</p>
-            <a href="{% url 'website:contact' %}" class="inline-flex items-center gap-2 mt-4 text-cga-gold font-bold text-sm hover:underline">
-                <i class="fas fa-plus-circle"></i> Devenir partenaire
+    <div class="container mx-auto px-4 sm:px-6 relative z-10 text-center" data-aos="fade-up">
+        <p class="text-cga-gold text-xs font-bold uppercase tracking-[0.2em] mb-5">Démarrons ensemble</p>
+        <h2 class="text-4xl lg:text-6xl font-black text-white mb-6 leading-tight tracking-[-0.03em]">
+            Vous avez un projet<br>en tête ?
+        </h2>
+        <p class="text-slate-300/70 text-lg mb-10 max-w-lg mx-auto leading-relaxed">
+            Partagez votre idée — nous vous répondons en moins de 24h avec une proposition adaptée.
+        </p>
+        <div class="flex flex-wrap gap-4 justify-center">
+            <a href="{% url 'website:contact' %}" class="btn-stripe-primary text-base px-8 py-4">
+                Démarrer maintenant <i class="fas fa-arrow-right"></i>
+            </a>
+            <a href="{% url 'website:services' %}" class="btn-stripe-ghost text-base px-8 py-4">
+                Explorer nos services
             </a>
         </div>
     </div>
-    {% endif %}
-
-    <div class="flex items-center justify-center gap-4 mt-10" data-aos="fade-up">
-        <div class="h-px flex-1 max-w-24 bg-gradient-to-r from-transparent to-gray-300"></div>
-        <p class="text-gray-400 text-xs font-semibold uppercase tracking-widest">Nos partenaires de confiance</p>
-        <div class="h-px flex-1 max-w-24 bg-gradient-to-l from-transparent to-gray-300"></div>
-    </div>
 </section>
 
-
-<!-- ══════════════════════════════════════
-     CTA SECTION
-══════════════════════════════════════ -->
-<section class="py-28 mesh-bg relative overflow-hidden">
-    <div class="absolute inset-0 pointer-events-none">
-        <div class="absolute top-0 right-0 w-[500px] h-[500px] rounded-full opacity-10"
-             style="background: radial-gradient(circle, #DCAF26 0%, transparent 70%);"></div>
-        <div class="absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full opacity-5"
-             style="background: radial-gradient(circle, #fff 0%, transparent 70%);"></div>
-        <div class="absolute inset-0" style="background-image: linear-gradient(rgba(220,175,38,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(220,175,38,0.04) 1px, transparent 1px); background-size: 60px 60px;"></div>
-    </div>
-
-    <div class="container mx-auto px-4 sm:px-6 relative z-10">
-        <div class="max-w-3xl mx-auto text-center text-white" data-aos="zoom-in">
-            <div class="badge-gold mb-6">Prêt à démarrer?</div>
-            <h2 class="text-4xl lg:text-6xl font-black mb-6 leading-tight">
-                Vous avez un projet<br><span class="gradient-text">en tête?</span>
-            </h2>
-            <p class="text-lg text-gray-300 mb-10 leading-relaxed">
-                Faites-nous part de vos besoins, et nous vous accompagnerons avec des solutions sur mesure qui répondent à vos attentes.
-            </p>
-            <div class="flex flex-wrap gap-4 justify-center">
-                <a href="{% url 'website:contact' %}"
-                   class="btn-shimmer inline-flex items-center gap-3 bg-cga-gold text-white px-10 py-5 rounded-xl font-bold text-lg shadow-[0_12px_40px_rgba(220,175,38,0.3)] hover:bg-cga-gold-dark transition-all duration-300 transform hover:-translate-y-1">
-                    Discutons <i class="fas fa-comments"></i>
-                </a>
-                <a href="{% url 'website:services' %}"
-                   class="inline-flex items-center gap-3 bg-white/8 text-white border border-white/15 px-10 py-5 rounded-xl font-bold text-lg hover:bg-white/15 transition-all duration-300 transform hover:-translate-y-1 backdrop-blur-sm">
-                    Explorer nos services
-                </a>
-            </div>
-        </div>
-    </div>
-</section>
+{% block extra_js %}
+<style>
+@keyframes gradient-x {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+.animate-gradient-x { animation: gradient-x 4s ease infinite; }
+</style>
+{% endblock %}
 
 {% endblock %}
-<!-- END OF TEMPLATE -->
