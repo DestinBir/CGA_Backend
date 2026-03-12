@@ -144,8 +144,8 @@
 
                 <!-- Logo glow card -->
                 <div class="relative z-10 glass rounded-3xl p-10 shadow-[0_24px_80px_rgba(0,0,0,0.5)]">
-                    <img src="{% static 'images/logo.png' %}" alt="CGA Logo"
-                         class="w-48 lg:w-64 mx-auto drop-shadow-2xl">
+                    <img src="{% static 'images/cga_home.png' %}" alt="CGA Logo"
+                         class="w-48 lg:w-64 mx-auto drop-shadow-2xl object-contain">
                 </div>
 
                 <!-- Floating badges -->
@@ -176,7 +176,7 @@
 <!-- ══════════════════════════════════════
      ABOUT SECTION
 ══════════════════════════════════════ -->
-<section class="py-24 bg-white" id="about">
+<section class="py-24 bg-white relative" id="about" style="background-image: url('{% static \"images/pattern.png\" %}'); background-repeat: repeat; background-size: 320px auto; background-blend-mode: multiply;">
     <div class="container mx-auto px-4 sm:px-6">
         <div class="max-w-3xl mx-auto text-center mb-16" data-aos="fade-up">
             <div class="section-line"></div>
@@ -351,7 +351,7 @@
 <!-- ══════════════════════════════════════
      TECHNOLOGIES — géré depuis l'admin
 ══════════════════════════════════════ -->
-<section class="py-20 bg-white border-y border-gray-100 overflow-hidden">
+<section class="py-20 border-y border-gray-100 overflow-hidden" style="background-color:#fff; background-image: url('{% static \"images/pattern.png\" %}'); background-repeat: repeat; background-size: 320px auto; background-blend-mode: multiply;">
     <div class="container mx-auto px-4 sm:px-6">
         <div class="text-center mb-14" data-aos="fade-up">
             <div class="section-line"></div>
