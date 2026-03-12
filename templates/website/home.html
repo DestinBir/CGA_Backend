@@ -308,14 +308,21 @@
                 <span class="text-sm font-semibold text-gray-600 group-hover:text-cga-gold transition-colors">{{ tech.name }}</span>
             </div>
             {% empty %}
-            {% for name, icon in "Python,fab fa-python|Django,fab fa-python|React,fab fa-react|Vue.js,fab fa-vuejs|Node.js,fab fa-node-js|Flutter,fas fa-mobile-alt|Docker,fab fa-docker|AWS,fab fa-aws|Laravel,fab fa-laravel|GitHub,fab fa-github"|split:"|" %}
-            {% endfor %}
             <!-- Static fallback when no technologies in DB -->
-            {% for item in "Python|Django|React|Vue.js|Node.js|Flutter|Docker|AWS|PostgreSQL|Firebase|TensorFlow|Kotlin"|split:"|" %}
-            <div class="flex items-center gap-2 px-5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl hover:border-cga-gold hover:bg-amber-50 transition-all duration-200 cursor-default">
-                <span class="text-sm font-semibold text-gray-600">{{ item }}</span>
-            </div>
-            {% endfor %}
+            <span class="px-5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold text-gray-600 hover:border-cga-gold hover:text-cga-gold hover:bg-amber-50 transition-all cursor-default">Python</span>
+            <span class="px-5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold text-gray-600 hover:border-cga-gold hover:text-cga-gold hover:bg-amber-50 transition-all cursor-default">Django</span>
+            <span class="px-5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold text-gray-600 hover:border-cga-gold hover:text-cga-gold hover:bg-amber-50 transition-all cursor-default">React</span>
+            <span class="px-5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold text-gray-600 hover:border-cga-gold hover:text-cga-gold hover:bg-amber-50 transition-all cursor-default">Vue.js</span>
+            <span class="px-5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold text-gray-600 hover:border-cga-gold hover:text-cga-gold hover:bg-amber-50 transition-all cursor-default">Node.js</span>
+            <span class="px-5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold text-gray-600 hover:border-cga-gold hover:text-cga-gold hover:bg-amber-50 transition-all cursor-default">Flutter</span>
+            <span class="px-5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold text-gray-600 hover:border-cga-gold hover:text-cga-gold hover:bg-amber-50 transition-all cursor-default">Docker</span>
+            <span class="px-5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold text-gray-600 hover:border-cga-gold hover:text-cga-gold hover:bg-amber-50 transition-all cursor-default">AWS</span>
+            <span class="px-5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold text-gray-600 hover:border-cga-gold hover:text-cga-gold hover:bg-amber-50 transition-all cursor-default">PostgreSQL</span>
+            <span class="px-5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold text-gray-600 hover:border-cga-gold hover:text-cga-gold hover:bg-amber-50 transition-all cursor-default">Firebase</span>
+            <span class="px-5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold text-gray-600 hover:border-cga-gold hover:text-cga-gold hover:bg-amber-50 transition-all cursor-default">TensorFlow</span>
+            <span class="px-5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold text-gray-600 hover:border-cga-gold hover:text-cga-gold hover:bg-amber-50 transition-all cursor-default">Kotlin</span>
+            <span class="px-5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold text-gray-600 hover:border-cga-gold hover:text-cga-gold hover:bg-amber-50 transition-all cursor-default">Laravel</span>
+            <span class="px-5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold text-gray-600 hover:border-cga-gold hover:text-cga-gold hover:bg-amber-50 transition-all cursor-default">Figma</span>
             {% endfor %}
         </div>
     </div>
