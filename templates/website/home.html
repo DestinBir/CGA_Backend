@@ -63,6 +63,42 @@
     transition: color 0.3s;
   }
   .logo-card:hover span { color: #1a1a2e; }
+
+  /* ── Pattern background (low opacity via ::before) ── */
+  .pattern-bg { position: relative; isolation: isolate; }
+  .pattern-bg::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url('{% static "images/pattern.png" %}');
+    background-repeat: repeat;
+    background-size: 300px auto;
+    opacity: 0.06;
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  /* ── Hero logo card hover ── */
+  .hero-logo-card {
+    transition: transform 0.4s cubic-bezier(.34,1.56,.64,1), box-shadow 0.4s ease;
+    cursor: pointer;
+  }
+  .hero-logo-card:hover {
+    transform: scale(1.06) translateY(-6px);
+    box-shadow: 0 32px 100px rgba(220,175,38,0.45), 0 0 0 1px rgba(220,175,38,0.2);
+  }
+  .hero-logo-card:hover .hero-logo-img {
+    filter: drop-shadow(0 0 24px rgba(220,175,38,0.6)) drop-shadow(0 0 8px rgba(220,175,38,0.4));
+  }
+  .hero-logo-img {
+    transition: filter 0.4s ease;
+  }
+  @keyframes logo-pulse {
+    0%, 100% { opacity: 0.5; transform: scale(1); }
+    50%       { opacity: 1;   transform: scale(1.12); }
+  }
+  .hero-logo-card:hover .ring-1-anim { animation: logo-pulse 1.5s ease-in-out infinite; }
+  .hero-logo-card:hover .ring-2-anim { animation: logo-pulse 1.5s ease-in-out infinite 0.3s; }
 </style>
 {% endblock %}
 
@@ -137,16 +173,16 @@
 
             <!-- Right: Visual -->
             <div class="relative flex items-center justify-center" data-aos="fade-left" data-aos-delay="200">
-                <!-- Spinning ring -->
-                <div class="absolute w-[420px] h-[420px] rounded-full border border-cga-gold/10 animate-spin"
+                <!-- Spinning rings (pulse on card hover via JS-free sibling trick, always animate) -->
+                <div class="ring-1-anim absolute w-[480px] h-[480px] rounded-full border border-cga-gold/10 animate-spin pointer-events-none"
                      style="animation-duration: 20s;"></div>
-                <div class="absolute w-[340px] h-[340px] rounded-full border border-cga-gold/15 animate-spin"
+                <div class="ring-2-anim absolute w-[380px] h-[380px] rounded-full border border-cga-gold/15 animate-spin pointer-events-none"
                      style="animation-duration: 15s; animation-direction: reverse;"></div>
 
                 <!-- Logo glow card -->
-                <div class="relative z-10 glass rounded-3xl p-10 shadow-[0_24px_80px_rgba(0,0,0,0.5)]">
+                <div class="hero-logo-card relative z-10 glass rounded-3xl p-8 lg:p-12 shadow-[0_24px_80px_rgba(0,0,0,0.5)]">
                     <img src="{% static 'images/cga_home.png' %}" alt="CGA Logo"
-                         class="w-48 lg:w-64 mx-auto drop-shadow-2xl object-contain">
+                         class="hero-logo-img w-64 lg:w-80 xl:w-96 mx-auto object-contain">
                 </div>
 
                 <!-- Floating badges -->
@@ -177,7 +213,7 @@
 <!-- ══════════════════════════════════════
      ABOUT SECTION
 ══════════════════════════════════════ -->
-<section class="py-24 bg-white relative" id="about" style="background-image: url('{{ pattern_url }}'); background-repeat: repeat; background-size: 320px auto; background-blend-mode: multiply;">
+<section class="py-24 bg-white pattern-bg" id="about">
     <div class="container mx-auto px-4 sm:px-6">
         <div class="max-w-3xl mx-auto text-center mb-16" data-aos="fade-up">
             <div class="section-line"></div>
@@ -352,7 +388,7 @@
 <!-- ══════════════════════════════════════
      TECHNOLOGIES — géré depuis l'admin
 ══════════════════════════════════════ -->
-<section class="py-20 border-y border-gray-100 overflow-hidden" style="background-color:#fff; background-image: url('{{ pattern_url }}'); background-repeat: repeat; background-size: 320px auto; background-blend-mode: multiply;">
+<section class="py-20 bg-white border-y border-gray-100 overflow-hidden pattern-bg">
     <div class="container mx-auto px-4 sm:px-6">
         <div class="text-center mb-14" data-aos="fade-up">
             <div class="section-line"></div>
