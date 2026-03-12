@@ -256,6 +256,84 @@ class Partner(models.Model):
         return self.name
 
 
+class Technology(models.Model):
+    """
+    Technologies maîtrisées par CGA — affichées sur la page d'accueil (section Technos)
+    """
+    CATEGORY_CHOICES = [
+        ('language', 'Langage'),
+        ('framework', 'Framework'),
+        ('database', 'Base de données'),
+        ('cloud', 'Cloud & DevOps'),
+        ('mobile', 'Mobile'),
+        ('tool', 'Outil'),
+    ]
+
+    name = models.CharField(max_length=100, verbose_name='Nom')
+    icon_class = models.CharField(max_length=150, blank=True, verbose_name='Icône FontAwesome',
+                                   help_text='Ex: fab fa-python, fab fa-react')
+    logo = models.ImageField(upload_to='technologies/', blank=True, null=True, verbose_name='Logo')
+    category = models.CharField(max_length=30, choices=CATEGORY_CHOICES, default='tool', verbose_name='Catégorie')
+    color = models.CharField(max_length=20, blank=True, verbose_name='Couleur', help_text='Code hex ex: #3776AB')
+    order = models.IntegerField(default=0, verbose_name='Ordre d\'affichage')
+    is_active = models.BooleanField(default=True, verbose_name='Actif')
+
+    class Meta:
+        ordering = ['category', 'order', 'name']
+        verbose_name = 'Technologie'
+        verbose_name_plural = 'Technologies'
+
+    def __str__(self):
+        return self.name
+
+
+class PortfolioProject(models.Model):
+    """
+    Projets réalisés par CGA – visibles sur le site public (page Portfolio)
+    """
+    CATEGORY_CHOICES = [
+        ('web', 'Web'),
+        ('mobile', 'Mobile'),
+        ('erp', 'ERP / CRM'),
+        ('ai', 'IA & Data'),
+        ('design', 'Design & Multimédia'),
+        ('infra', 'Infrastructure & Réseaux'),
+        ('other', 'Autre'),
+    ]
+
+    title_fr = models.CharField(max_length=300, verbose_name='Titre (FR)')
+    title_en = models.CharField(max_length=300, verbose_name='Titre (EN)', blank=True)
+    slug = models.SlugField(unique=True, verbose_name='Slug URL')
+    category = models.CharField(max_length=20, choices=CATEGORY_CHOICES, verbose_name='Catégorie')
+    description_fr = models.TextField(verbose_name='Description (FR)')
+    description_en = models.TextField(blank=True, verbose_name='Description (EN)')
+    image = models.ImageField(upload_to='portfolio/', verbose_name='Image principale')
+    client_name = models.CharField(max_length=200, blank=True, verbose_name='Nom du client')
+    year = models.IntegerField(verbose_name='Année de réalisation')
+    url = models.URLField(blank=True, verbose_name='Lien du projet')
+    service = models.ForeignKey('services.Service', on_delete=models.SET_NULL, null=True, blank=True,
+                                related_name='portfolio_projects', verbose_name='Service associé')
+    technologies = models.ManyToManyField(Technology, blank=True, verbose_name='Technologies utilisées')
+    team_members = models.ManyToManyField(settings.AUTH_USER_MODEL, blank=True,
+                                          limit_choices_to={'is_core_team': True},
+                                          related_name='portfolio_projects', verbose_name='Membres de l\'équipe')
+    is_featured = models.BooleanField(default=False, verbose_name='Mis en avant')
+    order = models.IntegerField(default=0, verbose_name='Ordre d\'affichage')
+    is_active = models.BooleanField(default=True, verbose_name='Actif')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-is_featured', 'order', '-year']
+        verbose_name = 'Projet Portfolio'
+        verbose_name_plural = 'Projets Portfolio'
+
+    def __str__(self):
+        return self.title_fr
+
+    def get_category_display_fr(self):
+        return dict(self.CATEGORY_CHOICES).get(self.category, self.category)
+
+
 class LegalPage(models.Model):
     """
     Pages légales et statutaires (Mentions légales, CGU, Politique de confidentialité, Statuts, etc.)
