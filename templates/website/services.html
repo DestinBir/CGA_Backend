@@ -1,195 +1,137 @@
 {% extends 'website_base.html' %}
 {% load static %}
 
-
 {% block website_content %}
 
 <!-- ══════════════════════════════════════
      HERO
 ══════════════════════════════════════ -->
-<section class="mesh-bg pt-[110px] pb-24 relative overflow-hidden">
-    <div class="absolute inset-0 pointer-events-none overflow-hidden">
-        <div class="orb-float-slow absolute -top-24 -right-24 w-[500px] h-[500px] rounded-full"
-             style="background:radial-gradient(circle,rgba(220,175,38,0.10) 0%,transparent 70%);"></div>
-        <div class="absolute inset-0" style="background-image:linear-gradient(rgba(220,175,38,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(220,175,38,0.04) 1px,transparent 1px);background-size:60px 60px;"></div>
+<section class="mesh-bg pt-[110px] pb-20 relative overflow-hidden">
+    <div class="absolute inset-0 pointer-events-none">
+        <div class="orb-float-slow absolute -top-32 right-0 w-[700px] h-[700px] rounded-full"
+             style="background:radial-gradient(circle,rgba(220,175,38,0.08) 0%,transparent 70%);"></div>
+        <div class="absolute inset-0" style="background-image:linear-gradient(rgba(220,175,38,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(220,175,38,0.03) 1px,transparent 1px);background-size:60px 60px;"></div>
     </div>
-    <div class="container mx-auto px-4 sm:px-6 relative z-10 text-center text-white">
-        <div class="badge-gold mb-6 animate-fade-in-up"><i class="fas fa-laptop-code mr-1"></i> Ce que nous créons</div>
-        <h1 class="text-5xl lg:text-7xl font-black leading-tight mb-6 animate-fade-in-up delay-100">
-            Nos <span class="gradient-text">Services</span>
-        </h1>
-        <p class="text-lg lg:text-xl text-gray-300 max-w-2xl mx-auto animate-fade-in-up delay-200">
-            Des solutions technologiques complètes et sur mesure pour propulser votre entreprise vers le succès
-        </p>
-        <div class="flex flex-wrap justify-center gap-3 mt-8 animate-fade-in-up delay-300">
-            <span class="glass px-4 py-2 rounded-full text-sm font-medium text-gray-300">Développement Web &amp; Mobile</span>
-            <span class="glass px-4 py-2 rounded-full text-sm font-medium text-gray-300">IA &amp; Data</span>
-            <span class="glass px-4 py-2 rounded-full text-sm font-medium text-gray-300">ERP / CRM</span>
-            <span class="glass px-4 py-2 rounded-full text-sm font-medium text-gray-300">Cloud &amp; Infra</span>
-            <span class="glass px-4 py-2 rounded-full text-sm font-medium text-gray-300">Cybersécurité</span>
-            <span class="glass px-4 py-2 rounded-full text-sm font-medium text-gray-300">Design &amp; Multimédia</span>
+    <div class="container mx-auto px-4 sm:px-6 relative z-10">
+        <div class="max-w-3xl mx-auto text-center text-white">
+            <div class="badge-gold mb-5 animate-fade-in-up"><i class="fas fa-th-large mr-2"></i>Services &amp; Solutions</div>
+            <h1 class="text-5xl lg:text-7xl font-black leading-tight mb-6 animate-fade-in-up delay-100">
+                Tout ce dont vous<br><span class="gradient-text">avez besoin</span>
+            </h1>
+            <p class="text-lg text-gray-300 max-w-xl mx-auto mb-10 animate-fade-in-up delay-200">
+                De la conception à la mise en production — des solutions technologiques complètes pour chaque besoin de votre entreprise.
+            </p>
+            <div class="flex flex-wrap justify-center gap-3 animate-fade-in-up delay-300">
+                <a href="{% url 'website:quote' %}"
+                   class="btn-shimmer inline-flex items-center gap-2 bg-cga-gold text-white px-7 py-3.5 rounded-xl font-bold shadow-[0_8px_24px_rgba(220,175,38,0.3)] hover:bg-cga-gold-dark transition-all duration-300">
+                    Demander un devis <i class="fas fa-arrow-right text-sm"></i>
+                </a>
+                <a href="{% url 'website:portfolio' %}"
+                   class="inline-flex items-center gap-2 glass text-white px-7 py-3.5 rounded-xl font-bold hover:bg-white/15 transition-all duration-300">
+                    Voir nos réalisations <i class="fas fa-images text-sm"></i>
+                </a>
+            </div>
         </div>
     </div>
 </section>
 
-
 <!-- ══════════════════════════════════════
-     SERVICES GRID
+     SERVICES — horizontal list layout
 ══════════════════════════════════════ -->
-<section class="py-24 bg-white">
+<section class="py-28 bg-white">
     <div class="container mx-auto px-4 sm:px-6">
-        <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-8">
+
+        <div class="text-center mb-20" data-aos="fade-up">
+            <div class="section-line"></div>
+            <span class="badge-gold mt-2" style="background:rgba(220,175,38,0.10);color:#B8911F;">Nos expertises</span>
+            <h2 class="text-4xl lg:text-5xl font-black mt-4 mb-4">
+                Des solutions pour <span class="gradient-text">chaque besoin</span>
+            </h2>
+            <p class="text-gray-500 max-w-xl mx-auto">Chaque service est conçu pour répondre à un besoin réel et mesurable.</p>
+        </div>
+
+        <div class="space-y-8">
             {% for service in services %}
-            <div class="group bg-white rounded-3xl shadow-md hover-lift border-glow overflow-hidden flex flex-col"
+            <div class="group grid lg:grid-cols-5 gap-0 rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500 border border-gray-100 hover:border-cga-gold/30"
                  data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}00">
-                {% if service.image %}
-                <div class="relative h-52 overflow-hidden bg-gray-50 flex-shrink-0">
+
+                <!-- LEFT: image / icon panel -->
+                <div class="lg:col-span-2 relative min-h-[240px] lg:min-h-0 overflow-hidden">
+                    {% if service.image %}
                     <img src="{{ service.image.url }}" alt="{{ service.name_fr }}"
-                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                         onerror="this.parentElement.style.background='linear-gradient(135deg,#DCAF26,#F5D672)';this.remove();">
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
-                    {% if service.base_price %}
-                    <div class="absolute top-4 right-4 glass-dark rounded-xl px-3 py-1.5 text-xs font-bold text-cga-gold">
-                        À partir de ${{ service.base_price }}
+                         class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                    <div class="absolute inset-0" style="background:linear-gradient(to right,rgba(12,19,35,0.85) 0%,rgba(12,19,35,0.2) 100%);"></div>
+                    {% else %}
+                    <div class="absolute inset-0 flex items-center justify-center"
+                         style="background:linear-gradient(135deg,#0C1323 0%,#1B2741 100%);">
+                        <div class="w-24 h-24 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform duration-500"
+                             style="background:linear-gradient(135deg,#DCAF26,#F5D672);">
+                            {% if service.icon %}
+                            <i class="{{ service.icon }} text-white text-4xl"></i>
+                            {% else %}
+                            <i class="fas fa-cog text-white text-4xl"></i>
+                            {% endif %}
+                        </div>
                     </div>
                     {% endif %}
-                </div>
-                {% else %}
-                <div class="relative h-48 flex-shrink-0 flex items-center justify-center"
-                     style="background:linear-gradient(135deg,rgba(12,19,35,1) 0%,rgba(30,41,59,1) 100%);">
-                    <div class="w-20 h-20 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300"
+
+                    <div class="absolute top-5 left-5 w-10 h-10 rounded-full flex items-center justify-center text-xs font-black text-cga-dark"
                          style="background:linear-gradient(135deg,#DCAF26,#F5D672);">
-                        {% if service.icon %}<i class="{{ service.icon }} text-white text-3xl"></i>
-                        {% else %}<i class="fas fa-cog text-white text-3xl"></i>{% endif %}
+                        {{ forloop.counter }}
                     </div>
-                    {% if service.base_price %}
-                    <div class="absolute top-4 right-4 glass-dark rounded-xl px-3 py-1.5 text-xs font-bold text-cga-gold">À partir de ${{ service.base_price }}</div>
-                    {% endif %}
+                    <div class="absolute bottom-5 left-5 glass-dark rounded-lg px-3 py-1.5">
+                        <span class="text-xs font-semibold text-cga-gold">{{ service.get_category_display }}</span>
+                    </div>
                 </div>
-                {% endif %}
-                <div class="p-8 flex flex-col flex-grow">
-                    <h3 class="text-xl font-bold mb-3 text-gray-900">{{ service.name_fr }}</h3>
-                    <p class="text-gray-500 text-sm leading-relaxed mb-6 flex-grow">{{ service.description_fr|truncatewords:28 }}</p>
-                    <a href="{% url 'website:service_detail' service.slug %}"
-                       class="inline-flex items-center gap-2 text-cga-gold font-semibold text-sm group-hover:gap-3 transition-all duration-200 mt-auto">
-                        Découvrir <i class="fas fa-arrow-right text-xs"></i>
-                    </a>
+
+                <!-- RIGHT: content -->
+                <div class="lg:col-span-3 bg-white p-8 lg:p-12 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-2xl font-black text-gray-900 mb-3 group-hover:text-cga-dark transition-colors">
+                            {{ service.name_fr }}
+                        </h3>
+                        <p class="text-gray-500 leading-relaxed mb-6">{{ service.description_fr|truncatewords:40 }}</p>
+
+                        {% if service.features.all %}
+                        <div class="grid sm:grid-cols-2 gap-2 mb-6">
+                            {% for feature in service.features.all|slice:":6" %}
+                            <div class="flex items-center gap-2.5 text-sm text-gray-600">
+                                <div class="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0"
+                                     style="background:rgba(220,175,38,0.15);">
+                                    <i class="fas fa-check text-cga-gold text-xs"></i>
+                                </div>
+                                {{ feature.feature_fr }}
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-4 mt-4">
+                        <a href="{% url 'website:service_detail' service.slug %}"
+                           class="inline-flex items-center gap-2 bg-cga-dark text-white px-6 py-3 rounded-xl font-bold text-sm hover:bg-cga-gold group-hover:bg-cga-gold transition-all duration-300">
+                            Découvrir <i class="fas fa-arrow-right text-xs"></i>
+                        </a>
+                        <a href="{% url 'website:quote' %}"
+                           class="inline-flex items-center gap-2 text-cga-gold font-semibold text-sm hover:gap-3 transition-all duration-200">
+                            Demander un devis <i class="fas fa-external-link-alt text-xs"></i>
+                        </a>
+                        {% if service.base_price %}
+                        <span class="ml-auto text-sm text-gray-400 font-medium">
+                            À partir de <span class="text-cga-gold font-bold text-base">${{ service.base_price }}</span>
+                        </span>
+                        {% endif %}
+                    </div>
                 </div>
             </div>
+
             {% empty %}
-            <!-- ── Fallback default cards ── -->
-            <div class="group bg-white rounded-3xl shadow-md hover-lift border-glow overflow-hidden flex flex-col" data-aos="fade-up" data-aos-delay="0">
-                <div class="relative h-48 flex-shrink-0 flex items-center justify-center" style="background:linear-gradient(135deg,#080e1a,#1e293b);">
-                    <div class="w-20 h-20 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300" style="background:linear-gradient(135deg,#DCAF26,#F5D672);">
-                        <i class="fas fa-code text-white text-3xl"></i>
-                    </div>
-                    <div class="absolute top-4 right-4 glass-dark rounded-xl px-3 py-1.5"><span class="text-xs font-semibold text-cga-gold">Web &amp; Mobile</span></div>
-                </div>
-                <div class="p-8 flex flex-col flex-grow">
-                    <h3 class="text-xl font-bold mb-3">Développement Web &amp; Mobile</h3>
-                    <p class="text-gray-500 text-sm leading-relaxed mb-4 flex-grow">Sites vitrine, applications web, apps iOS/Android — des interfaces modernes, rapides et accessibles sur tous les appareils.</p>
-                    <ul class="space-y-2 mb-6">
-                        <li class="flex items-center gap-2 text-xs text-gray-500"><i class="fas fa-check text-cga-gold"></i> React, Vue.js, Next.js</li>
-                        <li class="flex items-center gap-2 text-xs text-gray-500"><i class="fas fa-check text-cga-gold"></i> Flutter &amp; React Native</li>
-                        <li class="flex items-center gap-2 text-xs text-gray-500"><i class="fas fa-check text-cga-gold"></i> APIs REST &amp; GraphQL</li>
-                    </ul>
-                    <a href="{% url 'website:contact' %}" class="inline-flex items-center gap-2 text-cga-gold font-semibold text-sm group-hover:gap-3 transition-all duration-200">Commencer <i class="fas fa-arrow-right text-xs"></i></a>
-                </div>
-            </div>
-
-            <div class="group bg-white rounded-3xl shadow-md hover-lift border-glow overflow-hidden flex flex-col" data-aos="fade-up" data-aos-delay="100">
-                <div class="relative h-48 flex-shrink-0 flex items-center justify-center" style="background:linear-gradient(135deg,#080e1a,#1e293b);">
-                    <div class="w-20 h-20 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300" style="background:linear-gradient(135deg,#DCAF26,#F5D672);">
-                        <i class="fas fa-network-wired text-white text-3xl"></i>
-                    </div>
-                    <div class="absolute top-4 right-4 glass-dark rounded-xl px-3 py-1.5"><span class="text-xs font-semibold text-cga-gold">Gestion</span></div>
-                </div>
-                <div class="p-8 flex flex-col flex-grow">
-                    <h3 class="text-xl font-bold mb-3">ERP &amp; CRM Sur Mesure</h3>
-                    <p class="text-gray-500 text-sm leading-relaxed mb-4 flex-grow">Systèmes de gestion intégrés adaptés à votre secteur : finance, RH, stock, CRM, facturation et tableaux de bord.</p>
-                    <ul class="space-y-2 mb-6">
-                        <li class="flex items-center gap-2 text-xs text-gray-500"><i class="fas fa-check text-cga-gold"></i> Gestion des stocks &amp; ventes</li>
-                        <li class="flex items-center gap-2 text-xs text-gray-500"><i class="fas fa-check text-cga-gold"></i> Suivi RH &amp; paie</li>
-                        <li class="flex items-center gap-2 text-xs text-gray-500"><i class="fas fa-check text-cga-gold"></i> Reporting &amp; analytics</li>
-                    </ul>
-                    <a href="{% url 'website:contact' %}" class="inline-flex items-center gap-2 text-cga-gold font-semibold text-sm group-hover:gap-3 transition-all duration-200">Commencer <i class="fas fa-arrow-right text-xs"></i></a>
-                </div>
-            </div>
-
-            <div class="group bg-white rounded-3xl shadow-md hover-lift border-glow overflow-hidden flex flex-col" data-aos="fade-up" data-aos-delay="200">
-                <div class="relative h-48 flex-shrink-0 flex items-center justify-center" style="background:linear-gradient(135deg,#080e1a,#1e293b);">
-                    <div class="w-20 h-20 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300" style="background:linear-gradient(135deg,#DCAF26,#F5D672);">
-                        <i class="fas fa-brain text-white text-3xl"></i>
-                    </div>
-                    <div class="absolute top-4 right-4 glass-dark rounded-xl px-3 py-1.5"><span class="text-xs font-semibold text-cga-gold">IA &amp; Data</span></div>
-                </div>
-                <div class="p-8 flex flex-col flex-grow">
-                    <h3 class="text-xl font-bold mb-3">Intelligence Artificielle &amp; Data</h3>
-                    <p class="text-gray-500 text-sm leading-relaxed mb-4 flex-grow">Automatisation intelligente, chatbots, vision par ordinateur, modèles prédictifs et tableaux de bord analytiques.</p>
-                    <ul class="space-y-2 mb-6">
-                        <li class="flex items-center gap-2 text-xs text-gray-500"><i class="fas fa-check text-cga-gold"></i> Machine Learning &amp; NLP</li>
-                        <li class="flex items-center gap-2 text-xs text-gray-500"><i class="fas fa-check text-cga-gold"></i> Chatbots intelligents</li>
-                        <li class="flex items-center gap-2 text-xs text-gray-500"><i class="fas fa-check text-cga-gold"></i> Business Intelligence</li>
-                    </ul>
-                    <a href="{% url 'website:ai' %}" class="inline-flex items-center gap-2 text-cga-gold font-semibold text-sm group-hover:gap-3 transition-all duration-200">Explorer l'IA <i class="fas fa-arrow-right text-xs"></i></a>
-                </div>
-            </div>
-
-            <div class="group bg-white rounded-3xl shadow-md hover-lift border-glow overflow-hidden flex flex-col" data-aos="fade-up" data-aos-delay="300">
-                <div class="relative h-48 flex-shrink-0 flex items-center justify-center" style="background:linear-gradient(135deg,#080e1a,#1e293b);">
-                    <div class="w-20 h-20 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300" style="background:linear-gradient(135deg,#DCAF26,#F5D672);">
-                        <i class="fas fa-cloud text-white text-3xl"></i>
-                    </div>
-                    <div class="absolute top-4 right-4 glass-dark rounded-xl px-3 py-1.5"><span class="text-xs font-semibold text-cga-gold">Cloud &amp; DevOps</span></div>
-                </div>
-                <div class="p-8 flex flex-col flex-grow">
-                    <h3 class="text-xl font-bold mb-3">Cloud &amp; Infrastructure</h3>
-                    <p class="text-gray-500 text-sm leading-relaxed mb-4 flex-grow">Migration cloud, hébergement sécurisé, pipelines CI/CD et architectures scalables pour votre croissance.</p>
-                    <ul class="space-y-2 mb-6">
-                        <li class="flex items-center gap-2 text-xs text-gray-500"><i class="fas fa-check text-cga-gold"></i> AWS, GCP, Azure</li>
-                        <li class="flex items-center gap-2 text-xs text-gray-500"><i class="fas fa-check text-cga-gold"></i> Docker &amp; Kubernetes</li>
-                        <li class="flex items-center gap-2 text-xs text-gray-500"><i class="fas fa-check text-cga-gold"></i> Backup &amp; monitoring</li>
-                    </ul>
-                    <a href="{% url 'website:contact' %}" class="inline-flex items-center gap-2 text-cga-gold font-semibold text-sm group-hover:gap-3 transition-all duration-200">Commencer <i class="fas fa-arrow-right text-xs"></i></a>
-                </div>
-            </div>
-
-            <div class="group bg-white rounded-3xl shadow-md hover-lift border-glow overflow-hidden flex flex-col" data-aos="fade-up" data-aos-delay="400">
-                <div class="relative h-48 flex-shrink-0 flex items-center justify-center" style="background:linear-gradient(135deg,#080e1a,#1e293b);">
-                    <div class="w-20 h-20 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300" style="background:linear-gradient(135deg,#DCAF26,#F5D672);">
-                        <i class="fas fa-shield-alt text-white text-3xl"></i>
-                    </div>
-                    <div class="absolute top-4 right-4 glass-dark rounded-xl px-3 py-1.5"><span class="text-xs font-semibold text-cga-gold">Sécurité</span></div>
-                </div>
-                <div class="p-8 flex flex-col flex-grow">
-                    <h3 class="text-xl font-bold mb-3">Cybersécurité</h3>
-                    <p class="text-gray-500 text-sm leading-relaxed mb-4 flex-grow">Protection de vos systèmes, audits de sécurité, chiffrement des données et formation à la sécurité informatique.</p>
-                    <ul class="space-y-2 mb-6">
-                        <li class="flex items-center gap-2 text-xs text-gray-500"><i class="fas fa-check text-cga-gold"></i> Audit &amp; pentesting</li>
-                        <li class="flex items-center gap-2 text-xs text-gray-500"><i class="fas fa-check text-cga-gold"></i> Gestion des accès (IAM)</li>
-                        <li class="flex items-center gap-2 text-xs text-gray-500"><i class="fas fa-check text-cga-gold"></i> RGPD &amp; conformité</li>
-                    </ul>
-                    <a href="{% url 'website:contact' %}" class="inline-flex items-center gap-2 text-cga-gold font-semibold text-sm group-hover:gap-3 transition-all duration-200">Sécuriser <i class="fas fa-arrow-right text-xs"></i></a>
-                </div>
-            </div>
-
-            <div class="group bg-white rounded-3xl shadow-md hover-lift border-glow overflow-hidden flex flex-col" data-aos="fade-up" data-aos-delay="500">
-                <div class="relative h-48 flex-shrink-0 flex items-center justify-center" style="background:linear-gradient(135deg,#080e1a,#1e293b);">
-                    <div class="w-20 h-20 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300" style="background:linear-gradient(135deg,#DCAF26,#F5D672);">
-                        <i class="fas fa-paint-brush text-white text-3xl"></i>
-                    </div>
-                    <div class="absolute top-4 right-4 glass-dark rounded-xl px-3 py-1.5"><span class="text-xs font-semibold text-cga-gold">Créatif</span></div>
-                </div>
-                <div class="p-8 flex flex-col flex-grow">
-                    <h3 class="text-xl font-bold mb-3">Design &amp; Multimédia</h3>
-                    <p class="text-gray-500 text-sm leading-relaxed mb-4 flex-grow">Identité visuelle, UI/UX, graphisme, vidéo et productions créatives pour renforcer votre image de marque.</p>
-                    <ul class="space-y-2 mb-6">
-                        <li class="flex items-center gap-2 text-xs text-gray-500"><i class="fas fa-check text-cga-gold"></i> Branding &amp; logo</li>
-                        <li class="flex items-center gap-2 text-xs text-gray-500"><i class="fas fa-check text-cga-gold"></i> UI/UX Design</li>
-                        <li class="flex items-center gap-2 text-xs text-gray-500"><i class="fas fa-check text-cga-gold"></i> Montage vidéo</li>
-                    </ul>
-                    <a href="{% url 'website:contact' %}" class="inline-flex items-center gap-2 text-cga-gold font-semibold text-sm group-hover:gap-3 transition-all duration-200">Voir le portfolio <i class="fas fa-arrow-right text-xs"></i></a>
-                </div>
+            <div class="text-center py-16 text-gray-400">
+                <i class="fas fa-box-open text-5xl mb-4"></i>
+                <p class="text-lg">Les services seront bientôt disponibles.</p>
+                <a href="{% url 'website:contact' %}" class="mt-4 inline-flex items-center gap-2 text-cga-gold font-semibold">
+                    Contactez-nous <i class="fas fa-arrow-right text-xs"></i>
+                </a>
             </div>
             {% endfor %}
         </div>
@@ -198,70 +140,73 @@
 
 
 <!-- ══════════════════════════════════════
-     PROCESS SECTION
+     PROCESS — timeline
 ══════════════════════════════════════ -->
-<section class="py-24" style="background:#f7f8fc;">
+<section class="py-28" style="background:#f7f8fc;">
     <div class="container mx-auto px-4 sm:px-6">
-        <div class="text-center mb-16" data-aos="fade-up">
+        <div class="text-center mb-20" data-aos="fade-up">
             <div class="section-line"></div>
             <span class="badge-gold mt-2" style="background:rgba(220,175,38,0.10);color:#B8911F;">Méthodologie</span>
-            <h2 class="text-4xl lg:text-5xl font-black mt-4 mb-4">
-                Notre <span class="gradient-text">Processus</span>
-            </h2>
-            <p class="text-lg text-gray-500 max-w-2xl mx-auto">Une méthodologie éprouvée pour garantir la réussite de chaque projet</p>
+            <h2 class="text-4xl lg:text-5xl font-black mt-4 mb-4">Comment nous <span class="gradient-text">travaillons</span></h2>
+            <p class="text-gray-500 max-w-xl mx-auto">Une approche structurée qui garantit qualité et délais à chaque étape.</p>
         </div>
 
-        <div class="relative">
-            <div class="hidden lg:block absolute top-[52px] left-[12.5%] right-[12.5%] h-0.5 bg-gradient-to-r from-transparent via-cga-gold/30 to-transparent"></div>
-            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-                <div class="relative text-center" data-aos="fade-up" data-aos-delay="0">
-                    <div class="w-[104px] h-[104px] mx-auto mb-6 rounded-2xl flex items-center justify-center shadow-lg hover:shadow-[0_8px_24px_rgba(220,175,38,0.25)] transition-all duration-300"
-                         style="background:linear-gradient(135deg,#DCAF26,#F5D672);">
-                        <div class="text-center"><div class="text-white text-3xl font-black leading-none">1</div><i class="fas fa-search text-white/80 text-lg mt-1"></i></div>
+        <div class="max-w-4xl mx-auto">
+            <div class="relative">
+                <div class="hidden md:block absolute left-[39px] top-0 bottom-0 w-0.5"
+                     style="background:linear-gradient(to bottom,#DCAF26,rgba(220,175,38,0.1));"></div>
+                <div class="space-y-10">
+
+                    <div class="flex gap-6 items-start" data-aos="fade-right">
+                        <div class="flex-shrink-0 w-20 h-20 rounded-2xl flex flex-col items-center justify-center shadow-lg z-10"
+                             style="background:linear-gradient(135deg,#DCAF26,#F5D672);">
+                            <span class="text-white font-black text-xl leading-none">01</span>
+                            <i class="fas fa-comments text-white/80 text-sm mt-1"></i>
+                        </div>
+                        <div class="bg-white rounded-2xl p-6 shadow-md flex-1 border border-transparent hover:border-cga-gold/20 transition-all">
+                            <h3 class="text-lg font-black text-gray-900 mb-2">Écoute &amp; Analyse</h3>
+                            <p class="text-gray-500 text-sm leading-relaxed">Nous prenons le temps de comprendre vos enjeux, votre secteur et vos objectifs réels avant de proposer quoi que ce soit.</p>
+                        </div>
                     </div>
-                    <h3 class="text-lg font-bold mb-2">Découverte</h3>
-                    <p class="text-gray-500 text-sm leading-relaxed">Nous écoutons vos besoins, analysons votre contexte et définissons les objectifs précis de votre projet.</p>
-                </div>
-                <div class="relative text-center" data-aos="fade-up" data-aos-delay="100">
-                    <div class="w-[104px] h-[104px] mx-auto mb-6 rounded-2xl flex items-center justify-center shadow-lg hover:shadow-[0_8px_24px_rgba(220,175,38,0.25)] transition-all duration-300"
-                         style="background:linear-gradient(135deg,#DCAF26,#F5D672);">
-                        <div class="text-center"><div class="text-white text-3xl font-black leading-none">2</div><i class="fas fa-map text-white/80 text-lg mt-1"></i></div>
+
+                    <div class="flex gap-6 items-start" data-aos="fade-right" data-aos-delay="100">
+                        <div class="flex-shrink-0 w-20 h-20 rounded-2xl flex flex-col items-center justify-center shadow-lg z-10"
+                             style="background:linear-gradient(135deg,#DCAF26,#F5D672);">
+                            <span class="text-white font-black text-xl leading-none">02</span>
+                            <i class="fas fa-drafting-compass text-white/80 text-sm mt-1"></i>
+                        </div>
+                        <div class="bg-white rounded-2xl p-6 shadow-md flex-1 border border-transparent hover:border-cga-gold/20 transition-all">
+                            <h3 class="text-lg font-black text-gray-900 mb-2">Proposition &amp; Architecture</h3>
+                            <p class="text-gray-500 text-sm leading-relaxed">Conception technique solide, plan d'action clair, timeline réaliste et devis 100% transparent — sans surprises.</p>
+                        </div>
                     </div>
-                    <h3 class="text-lg font-bold mb-2">Planification</h3>
-                    <p class="text-gray-500 text-sm leading-relaxed">Architecture technique solide, plan d'action clair et devis transparent avant de commencer.</p>
-                </div>
-                <div class="relative text-center" data-aos="fade-up" data-aos-delay="200">
-                    <div class="w-[104px] h-[104px] mx-auto mb-6 rounded-2xl flex items-center justify-center shadow-lg hover:shadow-[0_8px_24px_rgba(220,175,38,0.25)] transition-all duration-300"
-                         style="background:linear-gradient(135deg,#DCAF26,#F5D672);">
-                        <div class="text-center"><div class="text-white text-3xl font-black leading-none">3</div><i class="fas fa-code text-white/80 text-lg mt-1"></i></div>
+
+                    <div class="flex gap-6 items-start" data-aos="fade-right" data-aos-delay="200">
+                        <div class="flex-shrink-0 w-20 h-20 rounded-2xl flex flex-col items-center justify-center shadow-lg z-10"
+                             style="background:linear-gradient(135deg,#DCAF26,#F5D672);">
+                            <span class="text-white font-black text-xl leading-none">03</span>
+                            <i class="fas fa-terminal text-white/80 text-sm mt-1"></i>
+                        </div>
+                        <div class="bg-white rounded-2xl p-6 shadow-md flex-1 border border-transparent hover:border-cga-gold/20 transition-all">
+                            <h3 class="text-lg font-black text-gray-900 mb-2">Développement Agile</h3>
+                            <p class="text-gray-500 text-sm leading-relaxed">Sprints bi-hebdomadaires, démos régulières et ajustements en cours de route — vous restez toujours dans la boucle.</p>
+                        </div>
                     </div>
-                    <h3 class="text-lg font-bold mb-2">Développement</h3>
-                    <p class="text-gray-500 text-sm leading-relaxed">Sprints réguliers, démos et retours en temps réel pour une livraison alignée sur vos attentes.</p>
-                </div>
-                <div class="relative text-center" data-aos="fade-up" data-aos-delay="300">
-                    <div class="w-[104px] h-[104px] mx-auto mb-6 rounded-2xl flex items-center justify-center shadow-lg hover:shadow-[0_8px_24px_rgba(220,175,38,0.25)] transition-all duration-300"
-                         style="background:linear-gradient(135deg,#DCAF26,#F5D672);">
-                        <div class="text-center"><div class="text-white text-3xl font-black leading-none">4</div><i class="fas fa-rocket text-white/80 text-lg mt-1"></i></div>
+
+                    <div class="flex gap-6 items-start" data-aos="fade-right" data-aos-delay="300">
+                        <div class="flex-shrink-0 w-20 h-20 rounded-2xl flex flex-col items-center justify-center shadow-lg z-10"
+                             style="background:linear-gradient(135deg,#DCAF26,#F5D672);">
+                            <span class="text-white font-black text-xl leading-none">04</span>
+                            <i class="fas fa-rocket text-white/80 text-sm mt-1"></i>
+                        </div>
+                        <div class="bg-white rounded-2xl p-6 shadow-md flex-1 border border-transparent hover:border-cga-gold/20 transition-all">
+                            <h3 class="text-lg font-black text-gray-900 mb-2">Livraison &amp; Support</h3>
+                            <p class="text-gray-500 text-sm leading-relaxed">Déploiement, formation de vos équipes et support réactif. Nous restons présents bien après la mise en ligne.</p>
+                        </div>
                     </div>
-                    <h3 class="text-lg font-bold mb-2">Livraison &amp; Support</h3>
-                    <p class="text-gray-500 text-sm leading-relaxed">Déploiement, formation de vos équipes et support continu pour garantir votre succès.</p>
+
                 </div>
             </div>
-        </div>
-    </div>
-</section>
-
-
-<!-- ══════════════════════════════════════
-     TECH STACK STRIPE
-══════════════════════════════════════ -->
-<section class="py-16 bg-white border-y border-gray-100">
-    <div class="container mx-auto px-4 sm:px-6">
-        <p class="text-center text-xs font-bold uppercase tracking-widest text-gray-400 mb-8" data-aos="fade-up">Technologies que nous maîtrisons</p>
-        <div class="flex flex-wrap justify-center gap-3" data-aos="fade-up" data-aos-delay="100">
-            {% for t in "Python,Django,React,Vue.js,Flutter,Node.js,PostgreSQL,MongoDB,Docker,AWS,Firebase,TensorFlow,Kotlin,Swift,Figma,Laravel"|split:"," %}
-            <span class="px-5 py-2.5 bg-gray-50 border border-gray-100 rounded-xl text-sm font-semibold text-gray-600 hover:border-cga-gold hover:text-cga-gold hover:bg-amber-50 transition-all duration-200 cursor-default">{{ t }}</span>
-            {% endfor %}
         </div>
     </div>
 </section>
@@ -274,22 +219,10 @@
     <div class="absolute inset-0" style="background-image:linear-gradient(rgba(220,175,38,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(220,175,38,0.04) 1px,transparent 1px);background-size:60px 60px;"></div>
     <div class="container mx-auto px-4 sm:px-6 relative z-10">
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-8 text-white text-center">
-            <div data-aos="fade-up" data-aos-delay="0">
-                <div class="text-5xl font-black text-cga-gold mb-2" data-counter data-target="500">0</div>
-                <div class="text-gray-400 text-sm uppercase tracking-wider font-medium">Clients satisfaits</div>
-            </div>
-            <div data-aos="fade-up" data-aos-delay="100">
-                <div class="text-5xl font-black text-cga-gold mb-2" data-counter data-target="50">0</div>
-                <div class="text-gray-400 text-sm uppercase tracking-wider font-medium">Projets livrés</div>
-            </div>
-            <div data-aos="fade-up" data-aos-delay="200">
-                <div class="text-5xl font-black text-cga-gold mb-2" data-counter data-target="15">0</div>
-                <div class="text-gray-400 text-sm uppercase tracking-wider font-medium">Experts tech</div>
-            </div>
-            <div data-aos="fade-up" data-aos-delay="300">
-                <div class="text-5xl font-black text-cga-gold mb-2" data-counter data-target="3">0</div>
-                <div class="text-gray-400 text-sm uppercase tracking-wider font-medium">Années d'expérience</div>
-            </div>
+            <div data-aos="fade-up"><div class="text-5xl font-black text-cga-gold mb-2" data-counter data-target="500">0</div><div class="text-gray-400 text-sm uppercase tracking-wider font-medium">Clients satisfaits</div></div>
+            <div data-aos="fade-up" data-aos-delay="100"><div class="text-5xl font-black text-cga-gold mb-2" data-counter data-target="50">0</div><div class="text-gray-400 text-sm uppercase tracking-wider font-medium">Projets livrés</div></div>
+            <div data-aos="fade-up" data-aos-delay="200"><div class="text-5xl font-black text-cga-gold mb-2" data-counter data-target="15">0</div><div class="text-gray-400 text-sm uppercase tracking-wider font-medium">Experts tech</div></div>
+            <div data-aos="fade-up" data-aos-delay="300"><div class="text-5xl font-black text-cga-gold mb-2" data-counter data-target="5">0</div><div class="text-gray-400 text-sm uppercase tracking-wider font-medium">Années d'expérience</div></div>
         </div>
     </div>
 </section>
@@ -300,21 +233,54 @@
 ══════════════════════════════════════ -->
 <section class="py-24 bg-white">
     <div class="container mx-auto px-4 sm:px-6">
-        <div class="max-w-4xl mx-auto text-center" data-aos="zoom-in">
-            <div class="section-line"></div>
-            <h2 class="text-4xl lg:text-5xl font-black mt-6 mb-4">
-                Prêt à démarrer <span class="gradient-text">votre projet?</span>
-            </h2>
-            <p class="text-lg text-gray-500 mb-10">Consultation gratuite, devis transparent, livraison dans les temps.</p>
-            <div class="flex flex-wrap gap-4 justify-center">
-                <a href="{% url 'website:contact' %}"
-                   class="btn-shimmer inline-flex items-center gap-3 bg-cga-gold text-white px-10 py-5 rounded-xl font-bold text-lg shadow-[0_8px_32px_rgba(220,175,38,0.25)] hover:bg-cga-gold-dark transition-all duration-300 transform hover:-translate-y-0.5">
-                    Obtenir un devis <i class="fas fa-comments"></i>
-                </a>
-                <a href="{% url 'website:about' %}"
-                   class="inline-flex items-center gap-3 border border-gray-200 text-gray-700 px-10 py-5 rounded-xl font-bold text-lg hover:border-cga-gold hover:text-cga-gold transition-all duration-300 transform hover:-translate-y-0.5">
-                    En savoir plus
-                </a>
+        <div class="max-w-5xl mx-auto">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div data-aos="fade-right">
+                    <div class="section-line"></div>
+                    <h2 class="text-4xl lg:text-5xl font-black mt-6 mb-4">
+                        Vous avez un projet <span class="gradient-text">en tête?</span>
+                    </h2>
+                    <p class="text-gray-500 mb-8 leading-relaxed">Consultation gratuite, devis transparent, livraison dans les délais. Nos experts sont disponibles pour discuter de votre projet dès aujourd'hui.</p>
+                    <div class="flex flex-wrap gap-4">
+                        <a href="{% url 'website:contact' %}"
+                           class="btn-shimmer inline-flex items-center gap-3 bg-cga-gold text-white px-8 py-4 rounded-xl font-bold shadow-[0_8px_32px_rgba(220,175,38,0.25)] hover:bg-cga-gold-dark transition-all duration-300">
+                            Contactez-nous <i class="fas fa-comments"></i>
+                        </a>
+                        <a href="{% url 'website:quote' %}"
+                           class="inline-flex items-center gap-3 border border-gray-200 text-gray-700 px-8 py-4 rounded-xl font-bold hover:border-cga-gold hover:text-cga-gold transition-all duration-300">
+                            Demander un devis
+                        </a>
+                    </div>
+                </div>
+                <div class="space-y-4" data-aos="fade-left" data-aos-delay="100">
+                    <div class="flex items-start gap-4 p-5 bg-gray-50 rounded-2xl">
+                        <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style="background:rgba(220,175,38,0.15);">
+                            <i class="fas fa-clock text-cga-gold text-sm"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-gray-900 text-sm">Réponse rapide</h4>
+                            <p class="text-gray-500 text-xs mt-1">Nous répondons à toutes les demandes sous 24h ouvrées.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4 p-5 bg-gray-50 rounded-2xl">
+                        <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style="background:rgba(220,175,38,0.15);">
+                            <i class="fas fa-handshake text-cga-gold text-sm"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-gray-900 text-sm">Consultation gratuite</h4>
+                            <p class="text-gray-500 text-xs mt-1">Premier échange sans engagement pour cadrer votre projet.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4 p-5 bg-gray-50 rounded-2xl">
+                        <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style="background:rgba(220,175,38,0.15);">
+                            <i class="fas fa-file-invoice text-cga-gold text-sm"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-gray-900 text-sm">Devis transparent</h4>
+                            <p class="text-gray-500 text-xs mt-1">Pas de coûts cachés — tarification claire et justifiée.</p>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

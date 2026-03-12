@@ -1,0 +1,247 @@
+{% extends 'website_base.html' %}
+{% load static %}
+
+{% block website_content %}
+
+<!-- HERO PROFILE -->
+<section class="mesh-bg pt-[110px] pb-16 relative overflow-hidden">
+    <div class="absolute inset-0 pointer-events-none">
+        <div class="absolute inset-0" style="background-image:linear-gradient(rgba(220,175,38,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(220,175,38,0.04) 1px,transparent 1px);background-size:60px 60px;"></div>
+    </div>
+    <div class="container mx-auto px-4 sm:px-6 relative z-10">
+
+        <!-- Breadcrumb -->
+        <nav class="flex items-center gap-2 text-sm text-gray-400 mb-10">
+            <a href="{% url 'website:home' %}" class="hover:text-cga-gold">Accueil</a>
+            <i class="fas fa-chevron-right text-xs"></i>
+            <a href="{% url 'website:about' %}" class="hover:text-cga-gold">Équipe</a>
+            <i class="fas fa-chevron-right text-xs"></i>
+            <span class="text-white">{{ member.get_full_name }}</span>
+        </nav>
+
+        <div class="grid lg:grid-cols-3 gap-12 items-start">
+            <!-- Avatar -->
+            <div class="text-center lg:text-left" data-aos="fade-right">
+                <div class="inline-block relative">
+                    {% if member.avatar %}
+                    <img src="{{ member.avatar.url }}" alt="{{ member.get_full_name }}"
+                         class="w-48 h-48 lg:w-64 lg:h-64 rounded-3xl object-cover shadow-2xl border-4 border-cga-gold/20">
+                    {% else %}
+                    <div class="w-48 h-48 lg:w-64 lg:h-64 rounded-3xl shadow-2xl border-4 border-cga-gold/20 flex items-center justify-center text-5xl lg:text-7xl font-black text-white"
+                         style="background:linear-gradient(135deg,#DCAF26,#F5D672);">
+                        {{ member.first_name|first }}{{ member.last_name|first }}
+                    </div>
+                    {% endif %}
+                    <!-- Online indicator -->
+                    <div class="absolute bottom-4 right-4 w-5 h-5 rounded-full bg-green-400 border-2 border-white shadow"></div>
+                </div>
+
+                <!-- Social links -->
+                <div class="flex gap-3 justify-center lg:justify-start mt-6">
+                    {% if member.linkedin %}
+                    <a href="{{ member.linkedin }}" target="_blank" rel="noopener"
+                       class="w-10 h-10 glass rounded-xl flex items-center justify-center text-gray-300 hover:text-cga-gold hover:bg-white/15 transition-all duration-200">
+                        <i class="fab fa-linkedin text-sm"></i>
+                    </a>
+                    {% endif %}
+                    {% if member.github %}
+                    <a href="{{ member.github }}" target="_blank" rel="noopener"
+                       class="w-10 h-10 glass rounded-xl flex items-center justify-center text-gray-300 hover:text-cga-gold hover:bg-white/15 transition-all duration-200">
+                        <i class="fab fa-github text-sm"></i>
+                    </a>
+                    {% endif %}
+                    {% if member.twitter %}
+                    <a href="{{ member.twitter }}" target="_blank" rel="noopener"
+                       class="w-10 h-10 glass rounded-xl flex items-center justify-center text-gray-300 hover:text-cga-gold hover:bg-white/15 transition-all duration-200">
+                        <i class="fab fa-twitter text-sm"></i>
+                    </a>
+                    {% endif %}
+                    {% if member.instagram %}
+                    <a href="{{ member.instagram }}" target="_blank" rel="noopener"
+                       class="w-10 h-10 glass rounded-xl flex items-center justify-center text-gray-300 hover:text-cga-gold hover:bg-white/15 transition-all duration-200">
+                        <i class="fab fa-instagram text-sm"></i>
+                    </a>
+                    {% endif %}
+                    {% if member.facebook %}
+                    <a href="{{ member.facebook }}" target="_blank" rel="noopener"
+                       class="w-10 h-10 glass rounded-xl flex items-center justify-center text-gray-300 hover:text-cga-gold hover:bg-white/15 transition-all duration-200">
+                        <i class="fab fa-facebook text-sm"></i>
+                    </a>
+                    {% endif %}
+                    {% if member.website_url %}
+                    <a href="{{ member.website_url }}" target="_blank" rel="noopener"
+                       class="w-10 h-10 glass rounded-xl flex items-center justify-center text-gray-300 hover:text-cga-gold hover:bg-white/15 transition-all duration-200">
+                        <i class="fas fa-globe text-sm"></i>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Info -->
+            <div class="lg:col-span-2 text-white" data-aos="fade-left">
+                <div class="badge-gold mb-4">Core Team CGA</div>
+                <h1 class="text-4xl lg:text-6xl font-black mb-3 leading-tight">
+                    {{ member.get_full_name }}
+                </h1>
+                <p class="text-cga-gold text-xl font-bold mb-6">{{ member.position_fr }}</p>
+
+                {% if member.portfolio_bio_fr or member.bio_fr %}
+                <p class="text-gray-300 text-lg leading-relaxed mb-8">
+                    {{ member.portfolio_bio_fr|default:member.bio_fr }}
+                </p>
+                {% endif %}
+
+                <!-- Stats -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-8">
+                    {% if member_projects %}
+                    <div class="glass rounded-2xl p-4 text-center">
+                        <div class="text-3xl font-black text-cga-gold">{{ member_projects.count }}</div>
+                        <div class="text-gray-400 text-xs mt-1 uppercase tracking-wider">Projet{{ member_projects.count|pluralize }}</div>
+                    </div>
+                    {% endif %}
+                    {% if member.skills %}
+                    <div class="glass rounded-2xl p-4 text-center">
+                        <div class="text-3xl font-black text-cga-gold">{{ member.get_skills_list|length }}</div>
+                        <div class="text-gray-400 text-xs mt-1 uppercase tracking-wider">Compétences</div>
+                    </div>
+                    {% endif %}
+                    <div class="glass rounded-2xl p-4 text-center">
+                        <div class="text-3xl font-black text-cga-gold">CGA</div>
+                        <div class="text-gray-400 text-xs mt-1 uppercase tracking-wider">Équipe</div>
+                    </div>
+                </div>
+
+                <!-- Contact CTA -->
+                <div class="flex flex-wrap gap-3">
+                    <a href="{% url 'website:contact' %}"
+                       class="btn-shimmer inline-flex items-center gap-2 bg-cga-gold text-white px-7 py-3.5 rounded-xl font-bold shadow-[0_8px_24px_rgba(220,175,38,0.25)] hover:bg-cga-gold-dark transition-all duration-300">
+                        Contacter <i class="fas fa-envelope text-sm"></i>
+                    </a>
+                    {% if member.email %}
+                    <a href="mailto:{{ member.email }}"
+                       class="inline-flex items-center gap-2 glass text-white px-7 py-3.5 rounded-xl font-bold hover:bg-white/15 transition-all duration-300">
+                        <i class="fas fa-at text-sm"></i> Email direct
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- SKILLS -->
+{% if member.skills %}
+<section class="py-16 bg-white border-y border-gray-100">
+    <div class="container mx-auto px-4 sm:px-6">
+        <div class="max-w-4xl mx-auto">
+            <h3 class="text-sm font-bold text-gray-400 uppercase tracking-widest mb-6 text-center" data-aos="fade-up">
+                Compétences &amp; Technologies
+            </h3>
+            <div class="flex flex-wrap gap-3 justify-center" data-aos="fade-up" data-aos-delay="100">
+                {% for skill in member.get_skills_list %}
+                <span class="px-5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold text-gray-700 hover:border-cga-gold hover:text-cga-gold hover:bg-amber-50 transition-all duration-200">
+                    {{ skill }}
+                </span>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+
+<!-- PROJECTS -->
+{% if member_projects %}
+<section class="py-24" style="background:#f7f8fc;">
+    <div class="container mx-auto px-4 sm:px-6">
+        <div class="text-center mb-14" data-aos="fade-up">
+            <div class="section-line"></div>
+            <span class="badge-gold mt-2" style="background:rgba(220,175,38,0.10);color:#B8911F;">Réalisations</span>
+            <h2 class="text-4xl font-black mt-4 mb-4">
+                Projets de <span class="gradient-text">{{ member.first_name }}</span>
+            </h2>
+            <p class="text-gray-500">Les projets auxquels {{ member.first_name }} a contribué chez CGA.</p>
+        </div>
+
+        <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-6">
+            {% for project in member_projects %}
+            <a href="{% url 'website:portfolio_detail' project.slug %}"
+               class="group block bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl border border-gray-100 hover:border-cga-gold/30 transition-all duration-400 hover:-translate-y-1"
+               data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}00">
+                <div class="relative h-44 overflow-hidden">
+                    <img src="{{ project.image.url }}" alt="{{ project.title_fr }}"
+                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-600">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
+                    <div class="absolute top-3 left-3 glass-dark rounded-lg px-2.5 py-1">
+                        <span class="text-xs font-bold text-cga-gold">{{ project.get_category_display }}</span>
+                    </div>
+                    <div class="absolute bottom-3 right-3 glass-dark rounded-lg px-2.5 py-1">
+                        <span class="text-xs font-bold text-white">{{ project.year }}</span>
+                    </div>
+                </div>
+                <div class="p-5">
+                    <h4 class="font-black text-gray-900 text-sm mb-1 group-hover:text-cga-dark line-clamp-2">{{ project.title_fr }}</h4>
+                    {% if project.client_name %}
+                    <p class="text-xs text-gray-400 mb-3 flex items-center gap-1"><i class="fas fa-building"></i> {{ project.client_name }}</p>
+                    {% endif %}
+                    {% if project.technologies.all %}
+                    <div class="flex flex-wrap gap-1">
+                        {% for tech in project.technologies.all|slice:":3" %}
+                        <span class="px-2 py-0.5 bg-gray-100 rounded text-xs text-gray-600 font-medium">{{ tech.name }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+
+        {% if member_projects.count > 6 %}
+        <div class="text-center mt-10">
+            <a href="{% url 'website:portfolio' %}" class="inline-flex items-center gap-2 text-cga-gold font-semibold">
+                Voir tout le portfolio <i class="fas fa-arrow-right text-xs"></i>
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endif %}
+
+
+<!-- OTHER TEAM MEMBERS -->
+{% if other_members %}
+<section class="py-20 bg-white">
+    <div class="container mx-auto px-4 sm:px-6">
+        <div class="text-center mb-12" data-aos="fade-up">
+            <div class="section-line"></div>
+            <h2 class="text-3xl font-black mt-4">Le reste de l'<span class="gradient-text">équipe</span></h2>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {% for m in other_members %}
+            <a href="{% url 'website:team_member' m.slug %}"
+               class="group block bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-lg border border-gray-100 hover:border-cga-gold/30 transition-all duration-300 hover:-translate-y-1 text-center p-6"
+               data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}00">
+                {% if m.avatar %}
+                <img src="{{ m.avatar.url }}" alt="{{ m.get_full_name }}"
+                     class="w-20 h-20 rounded-2xl object-cover mx-auto mb-4 border-2 border-transparent group-hover:border-cga-gold/40 transition-all shadow-md">
+                {% else %}
+                <div class="w-20 h-20 rounded-2xl flex items-center justify-center text-xl font-black text-white mx-auto mb-4 shadow-md border-2 border-transparent group-hover:border-cga-gold/40 transition-all"
+                     style="background:linear-gradient(135deg,#DCAF26,#F5D672);">
+                    {{ m.first_name|first }}{{ m.last_name|first }}
+                </div>
+                {% endif %}
+                <h4 class="font-black text-gray-900 text-sm group-hover:text-cga-dark">{{ m.get_full_name }}</h4>
+                <p class="text-xs text-gray-400 mt-1">{{ m.position_fr }}</p>
+                <div class="mt-3 flex justify-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                    {% if m.linkedin %}<i class="fab fa-linkedin text-cga-gold text-sm"></i>{% endif %}
+                    {% if m.github %}<i class="fab fa-github text-cga-gold text-sm"></i>{% endif %}
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}

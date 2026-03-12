@@ -284,13 +284,190 @@
 
 
 <!-- ══════════════════════════════════════
-     PARTNERS — always visible
+     TECHNOLOGIES — géré depuis l'admin
 ══════════════════════════════════════ -->
-<section class="py-20" style="background: #f7f8fc;">
+<section class="py-20 bg-white border-y border-gray-100">
+    <div class="container mx-auto px-4 sm:px-6">
+        <div class="text-center mb-12" data-aos="fade-up">
+            <div class="section-line"></div>
+            <span class="badge-gold mt-2" style="background:rgba(220,175,38,0.10);color:#B8911F;">Stack technique</span>
+            <h2 class="text-3xl lg:text-4xl font-black mt-4 mb-3">
+                Technologies que nous <span class="gradient-text">maîtrisons</span>
+            </h2>
+            <p class="text-gray-500 max-w-xl mx-auto text-sm">Nos experts travaillent avec les outils les plus performants du marché.</p>
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-3" data-aos="fade-up" data-aos-delay="100">
+            {% for tech in technologies %}
+            <div class="group flex items-center gap-2.5 px-5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl hover:border-cga-gold hover:bg-amber-50 hover:shadow-md transition-all duration-200 cursor-default">
+                {% if tech.logo %}
+                <img src="{{ tech.logo.url }}" alt="{{ tech.name }}" class="w-5 h-5 object-contain">
+                {% elif tech.icon_class %}
+                <i class="{{ tech.icon_class }} text-gray-400 group-hover:text-cga-gold transition-colors"></i>
+                {% endif %}
+                <span class="text-sm font-semibold text-gray-600 group-hover:text-cga-gold transition-colors">{{ tech.name }}</span>
+            </div>
+            {% empty %}
+            {% for name, icon in "Python,fab fa-python|Django,fab fa-python|React,fab fa-react|Vue.js,fab fa-vuejs|Node.js,fab fa-node-js|Flutter,fas fa-mobile-alt|Docker,fab fa-docker|AWS,fab fa-aws|Laravel,fab fa-laravel|GitHub,fab fa-github"|split:"|" %}
+            {% endfor %}
+            <!-- Static fallback when no technologies in DB -->
+            {% for item in "Python|Django|React|Vue.js|Node.js|Flutter|Docker|AWS|PostgreSQL|Firebase|TensorFlow|Kotlin"|split:"|" %}
+            <div class="flex items-center gap-2 px-5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl hover:border-cga-gold hover:bg-amber-50 transition-all duration-200 cursor-default">
+                <span class="text-sm font-semibold text-gray-600">{{ item }}</span>
+            </div>
+            {% endfor %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+
+<!-- ══════════════════════════════════════
+     FEATURED PORTFOLIO
+══════════════════════════════════════ -->
+{% if featured_portfolio %}
+<section class="py-24" style="background:#f7f8fc;">
     <div class="container mx-auto px-4 sm:px-6">
         <div class="text-center mb-14" data-aos="fade-up">
             <div class="section-line"></div>
-            <span class="badge-gold" style="background:rgba(220,175,38,0.10);color:#B8911F;">+50 projets livrés</span>
+            <span class="badge-gold mt-2" style="background:rgba(220,175,38,0.10);color:#B8911F;">Nos réalisations</span>
+            <h2 class="text-4xl lg:text-5xl font-black mt-4 mb-4">
+                Projets <span class="gradient-text">phares</span>
+            </h2>
+            <p class="text-gray-500 max-w-2xl mx-auto">Des exemples concrets de ce que nous avons accompli pour nos clients.</p>
+        </div>
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for project in featured_portfolio %}
+            <a href="{% url 'website:portfolio_detail' project.slug %}"
+               class="group block bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl border border-gray-100 hover:border-cga-gold/30 transition-all duration-400 hover:-translate-y-1"
+               data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}00">
+                <div class="relative h-48 overflow-hidden">
+                    <img src="{{ project.image.url }}" alt="{{ project.title_fr }}"
+                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-600">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
+                    <div class="absolute top-3 left-3 glass-dark rounded-lg px-2.5 py-1">
+                        <span class="text-xs font-bold text-cga-gold">{{ project.get_category_display }}</span>
+                    </div>
+                    <div class="absolute bottom-3 right-3 glass-dark rounded-lg px-2.5 py-1">
+                        <span class="text-xs font-bold text-white">{{ project.year }}</span>
+                    </div>
+                </div>
+                <div class="p-5">
+                    <h4 class="font-black text-gray-900 text-sm mb-1 group-hover:text-cga-dark line-clamp-2">{{ project.title_fr }}</h4>
+                    {% if project.client_name %}
+                    <p class="text-xs text-gray-400 mb-2 flex items-center gap-1"><i class="fas fa-building"></i> {{ project.client_name }}</p>
+                    {% endif %}
+                    {% if project.technologies.all %}
+                    <div class="flex flex-wrap gap-1">
+                        {% for tech in project.technologies.all|slice:":3" %}
+                        <span class="px-2 py-0.5 bg-gray-100 rounded text-xs text-gray-600 font-medium">{{ tech.name }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+
+        <div class="text-center mt-10" data-aos="fade-up">
+            <a href="{% url 'website:portfolio' %}"
+               class="inline-flex items-center gap-3 border-2 border-cga-gold text-cga-gold px-8 py-4 rounded-xl font-bold hover:bg-cga-gold hover:text-white transition-all duration-300">
+                Voir tout le portfolio <i class="fas fa-arrow-right text-sm"></i>
+            </a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+
+<!-- ══════════════════════════════════════
+     PARTENAIRES — géré depuis l'admin
+══════════════════════════════════════ -->
+<section class="py-20 bg-white">
+    <div class="container mx-auto px-4 sm:px-6">
+        <div class="text-center mb-14" data-aos="fade-up">
+            <div class="section-line"></div>
+            <span class="badge-gold mt-2" style="background:rgba(220,175,38,0.10);color:#B8911F;">Ils nous font confiance</span>
+            <h2 class="text-4xl lg:text-5xl font-black mt-4 mb-4">
+                Nos <span class="gradient-text">partenaires</span>
+            </h2>
+            <p class="text-lg text-gray-500 max-w-2xl mx-auto">Des organisations et entreprises qui ont choisi CGA pour leur transformation numérique</p>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-5 mb-12">
+            {% for partner in partners %}
+            <div class="bg-white rounded-2xl shadow-sm hover:shadow-lg border border-gray-100 hover:border-cga-gold/30 flex items-center justify-center p-6 group transition-all duration-300"
+                 data-aos="zoom-in" data-aos-delay="{{ forloop.counter0 }}00">
+                {% if partner.website_url %}
+                <a href="{{ partner.website_url }}" target="_blank" rel="noopener" class="block w-full text-center">
+                {% endif %}
+                    {% if partner.logo %}
+                    <img src="{{ partner.logo.url }}" alt="{{ partner.name }}"
+                         class="max-h-16 max-w-full object-contain grayscale group-hover:grayscale-0 transition-all duration-300 mx-auto">
+                    {% else %}
+                    <div class="text-center">
+                        <i class="fas fa-building text-gray-300 text-3xl group-hover:text-cga-gold transition-colors"></i>
+                        <p class="text-xs font-bold text-gray-500 mt-2 group-hover:text-cga-gold transition-colors">{{ partner.name }}</p>
+                    </div>
+                    {% endif %}
+                {% if partner.website_url %}</a>{% endif %}
+            </div>
+            {% empty %}
+            <!-- No partners yet — show a friendly placeholder -->
+            <div class="col-span-2 md:col-span-3 lg:col-span-5 text-center py-12 text-gray-400">
+                <i class="fas fa-handshake text-4xl mb-3 opacity-30"></i>
+                <p class="text-sm">Nos partenaires seront affichés ici. <a href="{% url 'website:contact' %}" class="text-cga-gold font-semibold">Devenez partenaire</a></p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="flex items-center justify-center gap-4" data-aos="fade-up">
+            <div class="h-px flex-1 max-w-24 bg-gradient-to-r from-transparent to-gray-200"></div>
+            <p class="text-gray-400 text-sm font-medium">Nos partenaires de confiance</p>
+            <div class="h-px flex-1 max-w-24 bg-gradient-to-l from-transparent to-gray-200"></div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ══════════════════════════════════════
+     CTA SECTION
+══════════════════════════════════════ -->
+<section class="py-28 mesh-bg relative overflow-hidden">
+    <div class="absolute inset-0 pointer-events-none">
+        <div class="absolute top-0 right-0 w-[500px] h-[500px] rounded-full opacity-10"
+             style="background: radial-gradient(circle, #DCAF26 0%, transparent 70%);"></div>
+        <div class="absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full opacity-5"
+             style="background: radial-gradient(circle, #fff 0%, transparent 70%);"></div>
+        <div class="absolute inset-0" style="background-image: linear-gradient(rgba(220,175,38,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(220,175,38,0.04) 1px, transparent 1px); background-size: 60px 60px;"></div>
+    </div>
+
+    <div class="container mx-auto px-4 sm:px-6 relative z-10">
+        <div class="max-w-3xl mx-auto text-center text-white" data-aos="zoom-in">
+            <div class="badge-gold mb-6">Prêt à démarrer?</div>
+            <h2 class="text-4xl lg:text-6xl font-black mb-6 leading-tight">
+                Vous avez un projet<br><span class="gradient-text">en tête?</span>
+            </h2>
+            <p class="text-lg text-gray-300 mb-10 leading-relaxed">
+                Faites-nous part de vos besoins, et nous vous accompagnerons avec des solutions sur mesure qui répondent à vos attentes.
+            </p>
+            <div class="flex flex-wrap gap-4 justify-center">
+                <a href="{% url 'website:contact' %}"
+                   class="btn-shimmer inline-flex items-center gap-3 bg-cga-gold text-white px-10 py-5 rounded-xl font-bold text-lg shadow-[0_12px_40px_rgba(220,175,38,0.3)] hover:bg-cga-gold-dark transition-all duration-300 transform hover:-translate-y-1">
+                    Discutons <i class="fas fa-comments"></i>
+                </a>
+                <a href="{% url 'website:services' %}"
+                   class="inline-flex items-center gap-3 bg-white/8 text-white border border-white/15 px-10 py-5 rounded-xl font-bold text-lg hover:bg-white/15 transition-all duration-300 transform hover:-translate-y-1 backdrop-blur-sm">
+                    Explorer nos services
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+<!-- END OF TEMPLATE -->
             <h2 class="text-4xl lg:text-5xl font-black mt-4 mb-4">
                 Ils nous font <span class="gradient-text">confiance</span>
             </h2>
