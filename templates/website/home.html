@@ -99,12 +99,100 @@
   }
   .hero-logo-card:hover .ring-1-anim { animation: logo-pulse 1.5s ease-in-out infinite; }
   .hero-logo-card:hover .ring-2-anim { animation: logo-pulse 1.5s ease-in-out infinite 0.3s; }
+
+  /* ── Cursor spotlight ── */
+  #cursor-spotlight {
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    transition: opacity 0.3s ease;
+    background: radial-gradient(circle 380px at var(--cx, -999px) var(--cy, -999px),
+      rgba(220,175,38,0.08) 0%,
+      rgba(220,175,38,0.03) 40%,
+      transparent 70%);
+  }
+
+  /* ── Expertise pole cards ── */
+  .pole-card {
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    cursor: default;
+    transition: transform 0.4s cubic-bezier(.34,1.3,.64,1), box-shadow 0.4s ease;
+    min-height: 340px;
+    display: flex;
+    align-items: flex-end;
+  }
+  .pole-card:hover { transform: translateY(-8px) scale(1.02); box-shadow: 0 24px 60px rgba(0,0,0,0.22), 0 0 0 1px rgba(220,175,38,0.2); }
+  .pole-card__bg {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    transition: transform 0.6s ease, filter 0.4s ease;
+    filter: brightness(0.55);
+  }
+  .pole-card:hover .pole-card__bg { transform: scale(1.08); filter: brightness(0.35); }
+  .pole-card__icon {
+    position: absolute;
+    top: 20px; left: 20px;
+    width: 48px; height: 48px;
+    border-radius: 14px;
+    background: rgba(220,175,38,0.85);
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 0.3s ease, background 0.3s ease;
+    z-index: 2;
+  }
+  .pole-card:hover .pole-card__icon { transform: scale(1.1); background: #DCAF26; }
+  .pole-card__body {
+    position: relative;
+    z-index: 2;
+    padding: 24px;
+    width: 100%;
+    transform: translateY(8px);
+    transition: transform 0.4s ease;
+  }
+  .pole-card:hover .pole-card__body { transform: translateY(0); }
+  .pole-card__desc {
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: max-height 0.4s ease, opacity 0.3s ease 0.1s;
+  }
+  .pole-card:hover .pole-card__desc { max-height: 80px; opacity: 1; }
+  .pole-card__link {
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.3s ease 0.15s, transform 0.3s ease 0.15s;
+  }
+  .pole-card:hover .pole-card__link { opacity: 1; transform: translateY(0); }
 </style>
 {% endblock %}
 
 
 {% block website_content %}
 {% static 'images/pattern.png' as pattern_url %}
+
+<!-- Cursor spotlight overlay -->
+<div id="cursor-spotlight"></div>
+
+<script>
+  (function() {
+    const el = document.getElementById('cursor-spotlight');
+    let rafId;
+    document.addEventListener('mousemove', function(e) {
+      if (rafId) return;
+      rafId = requestAnimationFrame(function() {
+        el.style.setProperty('--cx', e.clientX + 'px');
+        el.style.setProperty('--cy', e.clientY + 'px');
+        rafId = null;
+      });
+    });
+    document.addEventListener('mouseleave', function() { el.style.opacity = '0'; });
+    document.addEventListener('mouseenter', function() { el.style.opacity = '1'; });
+  })();
+</script>
 
 <!-- ══════════════════════════════════════
      HERO SECTION — Ubiquiti style
@@ -257,6 +345,107 @@
                     Accompagnement complet : formation des équipes, maintenance, assistance technique et évolution continue.
                 </p>
             </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ══════════════════════════════════════
+     NOS DOMAINES D’EXPERTISE
+══════════════════════════════════════ -->
+<section class="py-28 mesh-bg" id="expertise">
+    <div class="container mx-auto px-4 sm:px-6">
+        <div class="text-center mb-16" data-aos="fade-up">
+            <div class="section-line"></div>
+            <span class="badge-gold mt-2" style="background:rgba(220,175,38,0.10);color:#B8911F;">Notre savoir-faire</span>
+            <h2 class="text-4xl lg:text-5xl font-black text-white mt-4 mb-4">
+                Nos Domaines <span class="gradient-text">d’Expertise</span>
+            </h2>
+            <p class="text-lg text-gray-400 max-w-2xl mx-auto">
+                Une approche 360° pour répondre à tous vos besoins numériques
+            </p>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+            <!-- 1. Développement Web & Mobile -->
+            <div class="pole-card" data-aos="fade-up" data-aos-delay="0">
+                <div class="pole-card__bg" style="background-image:url('https://images.unsplash.com/photo-1547658719-da2b51169166?w=700&q=80')"></div>
+                <div class="pole-card__icon"><i class="fas fa-code text-white text-xl"></i></div>
+                <div class="pole-card__body">
+                    <h3 class="text-white text-lg font-black mb-1">Développement Web & Mobile</h3>
+                    <p class="pole-card__desc text-gray-300 text-sm leading-relaxed">Applications web performantes, PWA et apps mobiles iOS &amp; Android sur mesure.</p>
+                    <a href="{% url 'website:services' %}" class="pole-card__link inline-flex items-center gap-2 text-cga-gold font-semibold text-sm mt-3">
+                        Découvrir <i class="fas fa-arrow-right text-xs"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 2. Intelligence Artificielle & Data -->
+            <div class="pole-card" data-aos="fade-up" data-aos-delay="80">
+                <div class="pole-card__bg" style="background-image:url('https://images.unsplash.com/photo-1677442135703-1787eea5ce01?w=700&q=80')"></div>
+                <div class="pole-card__icon"><i class="fas fa-brain text-white text-xl"></i></div>
+                <div class="pole-card__body">
+                    <h3 class="text-white text-lg font-black mb-1">Intelligence Artificielle & Data</h3>
+                    <p class="pole-card__desc text-gray-300 text-sm leading-relaxed">Automatisation, machine learning, tableaux de bord analytiques et traitement de données massives.</p>
+                    <a href="{% url 'website:services' %}" class="pole-card__link inline-flex items-center gap-2 text-cga-gold font-semibold text-sm mt-3">
+                        Découvrir <i class="fas fa-arrow-right text-xs"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 3. ERP / CRM / Business Solutions -->
+            <div class="pole-card" data-aos="fade-up" data-aos-delay="160">
+                <div class="pole-card__bg" style="background-image:url('https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=700&q=80')"></div>
+                <div class="pole-card__icon"><i class="fas fa-briefcase text-white text-xl"></i></div>
+                <div class="pole-card__body">
+                    <h3 class="text-white text-lg font-black mb-1">ERP / CRM & Business</h3>
+                    <p class="pole-card__desc text-gray-300 text-sm leading-relaxed">Systèmes de gestion intégrés, CRM, facturation et digitalisation des processus métier.</p>
+                    <a href="{% url 'website:services' %}" class="pole-card__link inline-flex items-center gap-2 text-cga-gold font-semibold text-sm mt-3">
+                        Découvrir <i class="fas fa-arrow-right text-xs"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 4. Infrastructure & Cloud -->
+            <div class="pole-card" data-aos="fade-up" data-aos-delay="240">
+                <div class="pole-card__bg" style="background-image:url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=700&q=80')"></div>
+                <div class="pole-card__icon"><i class="fas fa-cloud text-white text-xl"></i></div>
+                <div class="pole-card__body">
+                    <h3 class="text-white text-lg font-black mb-1">Infrastructure & Cloud</h3>
+                    <p class="pole-card__desc text-gray-300 text-sm leading-relaxed">Déploiement cloud, DevOps, CI/CD, conteneurisation Docker & Kubernetes.</p>
+                    <a href="{% url 'website:services' %}" class="pole-card__link inline-flex items-center gap-2 text-cga-gold font-semibold text-sm mt-3">
+                        Découvrir <i class="fas fa-arrow-right text-xs"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 5. Cybersécurité -->
+            <div class="pole-card" data-aos="fade-up" data-aos-delay="320">
+                <div class="pole-card__bg" style="background-image:url('https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=700&q=80')"></div>
+                <div class="pole-card__icon"><i class="fas fa-shield-alt text-white text-xl"></i></div>
+                <div class="pole-card__body">
+                    <h3 class="text-white text-lg font-black mb-1">Cybersécurité</h3>
+                    <p class="pole-card__desc text-gray-300 text-sm leading-relaxed">Audit de sécurité, protection des données, tests de pénétration et conformité RGPD.</p>
+                    <a href="{% url 'website:services' %}" class="pole-card__link inline-flex items-center gap-2 text-cga-gold font-semibold text-sm mt-3">
+                        Découvrir <i class="fas fa-arrow-right text-xs"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 6. Design & UX -->
+            <div class="pole-card" data-aos="fade-up" data-aos-delay="400">
+                <div class="pole-card__bg" style="background-image:url('https://images.unsplash.com/photo-1561070791-2526d30994b5?w=700&q=80')"></div>
+                <div class="pole-card__icon"><i class="fas fa-palette text-white text-xl"></i></div>
+                <div class="pole-card__body">
+                    <h3 class="text-white text-lg font-black mb-1">Design & Expérience Utilisateur</h3>
+                    <p class="pole-card__desc text-gray-300 text-sm leading-relaxed">UI/UX sur mesure, identité visuelle, prototypage Figma et design systems.</p>
+                    <a href="{% url 'website:services' %}" class="pole-card__link inline-flex items-center gap-2 text-cga-gold font-semibold text-sm mt-3">
+                        Découvrir <i class="fas fa-arrow-right text-xs"></i>
+                    </a>
+                </div>
+            </div>
+
         </div>
     </div>
 </section>
