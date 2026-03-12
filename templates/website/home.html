@@ -4,8 +4,361 @@
 
 {% block website_content %}
 
-<!-- Hero Section -->
-<section class="gradient-bg min-h-screen flex items-center relative overflow-hidden pt-20">
+<!-- ══════════════════════════════════════
+     HERO SECTION — Ubiquiti style
+══════════════════════════════════════ -->
+<section class="mesh-bg min-h-screen flex items-center relative overflow-hidden pt-[72px]">
+
+    <!-- Animated gradient orbs -->
+    <div class="absolute inset-0 pointer-events-none overflow-hidden">
+        <div class="orb-float-slow absolute -top-32 -right-32 w-[600px] h-[600px] rounded-full"
+             style="background: radial-gradient(circle, rgba(220,175,38,0.10) 0%, transparent 70%);"></div>
+        <div class="orb-float-mid absolute -bottom-32 -left-32 w-[500px] h-[500px] rounded-full"
+             style="background: radial-gradient(circle, rgba(220,175,38,0.07) 0%, transparent 70%);"></div>
+        <!-- subtle grid lines -->
+        <div class="absolute inset-0" style="background-image: linear-gradient(rgba(220,175,38,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(220,175,38,0.04) 1px, transparent 1px); background-size: 60px 60px;"></div>
+    </div>
+
+    <div class="container mx-auto px-4 sm:px-6 relative z-10 py-20 lg:py-32">
+        <div class="grid lg:grid-cols-2 gap-16 items-center">
+
+            <!-- Left: Copy -->
+            <div class="text-white">
+                <!-- Badge -->
+                <div class="badge-gold mb-6 animate-fade-in-up">
+                    <i class="fas fa-bolt mr-1"></i> Solutions Innovation · RDC
+                </div>
+
+                <h1 class="text-5xl lg:text-7xl font-black leading-[1.05] mb-6 animate-fade-in-up delay-100">
+                    Software<br>
+                    <span class="gradient-text">Innovation</span>
+                </h1>
+
+                <p class="text-lg lg:text-xl text-gray-300 mb-10 leading-relaxed max-w-lg animate-fade-in-up delay-200">
+                    Notre priorité est de concevoir des solutions performantes, intuitives et innovantes qui maximisent l'impact de chaque entreprise.
+                </p>
+
+                <div class="flex flex-wrap gap-4 animate-fade-in-up delay-300">
+                    <a href="{% url 'website:contact' %}"
+                       class="btn-shimmer inline-flex items-center gap-3 bg-cga-gold text-white px-8 py-4 rounded-xl font-bold text-base shadow-[0_8px_32px_rgba(220,175,38,0.25)] hover:shadow-[0_12px_40px_rgba(220,175,38,0.35)] hover:bg-cga-gold-dark transition-all duration-300 transform hover:-translate-y-0.5">
+                        Commençons <i class="fas fa-arrow-right"></i>
+                    </a>
+                    <a href="{% url 'website:services' %}"
+                       class="inline-flex items-center gap-3 bg-white/8 text-white border border-white/15 px-8 py-4 rounded-xl font-bold text-base hover:bg-white/15 transition-all duration-300 transform hover:-translate-y-0.5 backdrop-blur-sm">
+                        Nos Services <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+
+                <!-- Stats -->
+                <div class="grid grid-cols-3 gap-6 mt-14 pt-10 border-t border-white/10 animate-fade-in-up delay-400">
+                    <div>
+                        <div class="text-4xl font-black text-cga-gold tabular-nums"
+                             data-counter data-target="{{ clients_count|default:500 }}">0</div>
+                        <div class="text-gray-400 text-xs mt-1 font-medium uppercase tracking-wider">Clients+</div>
+                    </div>
+                    <div>
+                        <div class="text-4xl font-black text-cga-gold tabular-nums"
+                             data-counter data-target="{{ projects_count|default:50 }}">0</div>
+                        <div class="text-gray-400 text-xs mt-1 font-medium uppercase tracking-wider">Projets+</div>
+                    </div>
+                    <div>
+                        <div class="text-4xl font-black text-cga-gold tabular-nums"
+                             data-counter data-target="{{ team_count|default:15 }}">0</div>
+                        <div class="text-gray-400 text-xs mt-1 font-medium uppercase tracking-wider">Experts+</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Visual -->
+            <div class="relative flex items-center justify-center" data-aos="fade-left" data-aos-delay="200">
+                <!-- Spinning ring -->
+                <div class="absolute w-[420px] h-[420px] rounded-full border border-cga-gold/10 animate-spin"
+                     style="animation-duration: 20s;"></div>
+                <div class="absolute w-[340px] h-[340px] rounded-full border border-cga-gold/15 animate-spin"
+                     style="animation-duration: 15s; animation-direction: reverse;"></div>
+
+                <!-- Logo glow card -->
+                <div class="relative z-10 glass rounded-3xl p-10 shadow-[0_24px_80px_rgba(0,0,0,0.5)]">
+                    <img src="{% static 'images/logo.png' %}" alt="CGA Logo"
+                         class="w-48 lg:w-64 mx-auto drop-shadow-2xl">
+                </div>
+
+                <!-- Floating badges -->
+                <div class="absolute -top-4 -right-4 glass-dark rounded-2xl px-4 py-3 shadow-xl animate-fade-in-up delay-500">
+                    <div class="flex items-center gap-2">
+                        <div class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></div>
+                        <span class="text-white text-xs font-semibold">Disponible 24/7</span>
+                    </div>
+                </div>
+                <div class="absolute -bottom-4 -left-4 glass-dark rounded-2xl px-4 py-3 shadow-xl animate-fade-in-up delay-500">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-shield-alt text-cga-gold text-sm"></i>
+                        <span class="text-white text-xs font-semibold">Qualité garantie</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scroll indicator -->
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 animate-bounce">
+        <span class="text-gray-500 text-xs uppercase tracking-widest">Scroll</span>
+        <i class="fas fa-chevron-down text-cga-gold text-sm"></i>
+    </div>
+</section>
+
+
+<!-- ══════════════════════════════════════
+     ABOUT SECTION
+══════════════════════════════════════ -->
+<section class="py-24 bg-white" id="about">
+    <div class="container mx-auto px-4 sm:px-6">
+        <div class="max-w-3xl mx-auto text-center mb-16" data-aos="fade-up">
+            <div class="section-line"></div>
+            <span class="badge-gold" style="background: rgba(220,175,38,0.10); color: #B8911F;">Notre ADN</span>
+            <h2 class="text-4xl lg:text-5xl font-black mt-4 mb-6">
+                L'Entreprise qui <span class="gradient-text">Délivre</span>
+            </h2>
+            <p class="text-lg text-gray-600 leading-relaxed">
+                <strong>Code, Growth Alive (CGA)</strong> est une entreprise technologique basée à Bukavu, spécialisée dans la fourniture de produits et services numériques de pointe. Nous réunissons des experts qualifiés pour accompagner nos clients dans leur transformation numérique.
+            </p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-8">
+            <!-- Card -->
+            <div class="bg-white p-8 rounded-2xl shadow-lg hover-lift border-glow" data-aos="fade-up" data-aos-delay="100">
+                <div class="w-14 h-14 rounded-2xl flex items-center justify-center mb-6" style="background: linear-gradient(135deg, rgba(220,175,38,0.12), rgba(220,175,38,0.04));">
+                    <i class="fas fa-chart-line text-cga-gold text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-3">Résultats Mesurables</h3>
+                <p class="text-gray-500 leading-relaxed text-sm">
+                    Nos solutions ont permis à nos clients d'augmenter leur productivité de 40% en moyenne et de réduire leurs coûts opérationnels.
+                </p>
+            </div>
+
+            <div class="bg-white p-8 rounded-2xl shadow-lg hover-lift border-glow" data-aos="fade-up" data-aos-delay="200">
+                <div class="w-14 h-14 rounded-2xl flex items-center justify-center mb-6" style="background: linear-gradient(135deg, rgba(220,175,38,0.12), rgba(220,175,38,0.04));">
+                    <i class="fas fa-tools text-cga-gold text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-3">Expertise Technique</h3>
+                <p class="text-gray-500 leading-relaxed text-sm">
+                    Maîtrise des dernières technologies : IA, Cloud, développement web/mobile, ERP/CRM, cybersécurité.
+                </p>
+            </div>
+
+            <div class="bg-white p-8 rounded-2xl shadow-lg hover-lift border-glow" data-aos="fade-up" data-aos-delay="300">
+                <div class="w-14 h-14 rounded-2xl flex items-center justify-center mb-6" style="background: linear-gradient(135deg, rgba(220,175,38,0.12), rgba(220,175,38,0.04));">
+                    <i class="fas fa-headset text-cga-gold text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-3">Support &amp; Formation</h3>
+                <p class="text-gray-500 leading-relaxed text-sm">
+                    Accompagnement complet : formation des équipes, maintenance, assistance technique et évolution continue.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ══════════════════════════════════════
+     SERVICES SECTION
+══════════════════════════════════════ -->
+<section class="py-24" style="background: #f7f8fc;">
+    <div class="container mx-auto px-4 sm:px-6">
+        <div class="text-center mb-16" data-aos="fade-up">
+            <div class="section-line"></div>
+            <span class="badge-gold mt-2" style="background: rgba(220,175,38,0.10); color: #B8911F;">Ce que nous faisons</span>
+            <h2 class="text-4xl lg:text-5xl font-black mt-4 mb-4">
+                Ce que nous <span class="gradient-text">Offrons</span>
+            </h2>
+            <p class="text-lg text-gray-500 max-w-2xl mx-auto">
+                Des solutions technologiques complètes pour propulser votre entreprise vers le succès
+            </p>
+        </div>
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {% for service in services %}
+            <div class="bg-white p-8 rounded-2xl shadow-md hover-lift border-glow group" data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}00">
+                {% if service.image %}
+                <div class="w-full h-44 mb-6 rounded-xl overflow-hidden bg-gray-50">
+                    <img src="{{ service.image.url }}" alt="{{ service.name_fr }}"
+                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                         onerror="this.parentElement.innerHTML='<div class=\'w-full h-full flex items-center justify-center bg-gradient-to-br from-cga-gold to-yellow-400\'><i class=\'fas fa-laptop-code text-white text-5xl\'></i></div>'">
+                </div>
+                {% else %}
+                <div class="w-14 h-14 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300"
+                     style="background: linear-gradient(135deg, #DCAF26, #F5D672);">
+                    {% if service.icon %}
+                        <i class="{{ service.icon }} text-white text-2xl"></i>
+                    {% else %}
+                        <i class="fas fa-cog text-white text-2xl"></i>
+                    {% endif %}
+                </div>
+                {% endif %}
+                <h3 class="text-lg font-bold mb-3">{{ service.name_fr }}</h3>
+                <p class="text-gray-500 text-sm mb-5 leading-relaxed">{{ service.description_fr|truncatewords:20 }}</p>
+                <a href="{% url 'website:service_detail' service.slug %}"
+                   class="inline-flex items-center gap-2 text-cga-gold font-semibold text-sm hover:gap-3 transition-all duration-200">
+                    En savoir plus <i class="fas fa-arrow-right text-xs"></i>
+                </a>
+            </div>
+            {% empty %}
+            {% for service_info in default_services %}
+            <div class="bg-white p-8 rounded-2xl shadow-md hover-lift border-glow group" data-aos="fade-up">
+                <div class="w-14 h-14 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300"
+                     style="background: linear-gradient(135deg, rgba(220,175,38,0.15), rgba(220,175,38,0.05));">
+                    <i class="{{ service_info.icon }} text-cga-gold text-2xl group-hover:text-white transition-colors duration-300"></i>
+                </div>
+                <h3 class="text-lg font-bold mb-3">{{ service_info.title }}</h3>
+                <p class="text-gray-500 text-sm mb-5 leading-relaxed">{{ service_info.description }}</p>
+                <a href="{% url 'website:services' %}"
+                   class="inline-flex items-center gap-2 text-cga-gold font-semibold text-sm hover:gap-3 transition-all duration-200">
+                    En savoir plus <i class="fas fa-arrow-right text-xs"></i>
+                </a>
+            </div>
+            {% endfor %}
+            {% endfor %}
+        </div>
+
+        <div class="text-center mt-14" data-aos="fade-up">
+            <a href="{% url 'website:services' %}"
+               class="btn-shimmer inline-flex items-center gap-3 bg-cga-gold text-white px-8 py-4 rounded-xl font-bold shadow-[0_8px_32px_rgba(220,175,38,0.25)] hover:bg-cga-gold-dark transition-all duration-300 transform hover:-translate-y-0.5">
+                Voir tous les services <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+
+<!-- ══════════════════════════════════════
+     WHY CGA
+══════════════════════════════════════ -->
+<section class="py-24 bg-white">
+    <div class="container mx-auto px-4 sm:px-6">
+        <div class="text-center mb-16" data-aos="fade-up">
+            <div class="section-line"></div>
+            <h2 class="text-4xl lg:text-5xl font-black mt-4 mb-4">
+                Pourquoi travailler <span class="gradient-text">avec nous?</span>
+            </h2>
+        </div>
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+            {% for item in why_items|default:'' %}
+            {% empty %}
+            <div class="group text-center" data-aos="fade-up" data-aos-delay="100">
+                <div class="w-20 h-20 rounded-2xl flex items-center justify-center mx-auto mb-6 transition-all duration-300 group-hover:shadow-[0_8px_24px_rgba(220,175,38,0.25)]"
+                     style="background: linear-gradient(135deg, rgba(220,175,38,0.10), rgba(220,175,38,0.03));">
+                    <i class="fas fa-rocket text-cga-gold text-3xl group-hover:scale-110 transition-transform duration-300"></i>
+                </div>
+                <h3 class="text-base font-bold mb-2">Innovation Continue</h3>
+                <p class="text-gray-500 text-sm leading-relaxed">Nous adoptons les dernières technologies pour vous offrir des solutions d'avant-garde</p>
+            </div>
+            <div class="group text-center" data-aos="fade-up" data-aos-delay="200">
+                <div class="w-20 h-20 rounded-2xl flex items-center justify-center mx-auto mb-6 transition-all duration-300 group-hover:shadow-[0_8px_24px_rgba(220,175,38,0.25)]"
+                     style="background: linear-gradient(135deg, rgba(220,175,38,0.10), rgba(220,175,38,0.03));">
+                    <i class="fas fa-users text-cga-gold text-3xl group-hover:scale-110 transition-transform duration-300"></i>
+                </div>
+                <h3 class="text-base font-bold mb-2">Équipe Experte</h3>
+                <p class="text-gray-500 text-sm leading-relaxed">Des professionnels qualifiés et passionnés à votre service</p>
+            </div>
+            <div class="group text-center" data-aos="fade-up" data-aos-delay="300">
+                <div class="w-20 h-20 rounded-2xl flex items-center justify-center mx-auto mb-6 transition-all duration-300 group-hover:shadow-[0_8px_24px_rgba(220,175,38,0.25)]"
+                     style="background: linear-gradient(135deg, rgba(220,175,38,0.10), rgba(220,175,38,0.03));">
+                    <i class="fas fa-check-circle text-cga-gold text-3xl group-hover:scale-110 transition-transform duration-300"></i>
+                </div>
+                <h3 class="text-base font-bold mb-2">Qualité Garantie</h3>
+                <p class="text-gray-500 text-sm leading-relaxed">Nous livrons des projets de haute qualité dans les délais convenus</p>
+            </div>
+            <div class="group text-center" data-aos="fade-up" data-aos-delay="400">
+                <div class="w-20 h-20 rounded-2xl flex items-center justify-center mx-auto mb-6 transition-all duration-300 group-hover:shadow-[0_8px_24px_rgba(220,175,38,0.25)]"
+                     style="background: linear-gradient(135deg, rgba(220,175,38,0.10), rgba(220,175,38,0.03));">
+                    <i class="fas fa-headset text-cga-gold text-3xl group-hover:scale-110 transition-transform duration-300"></i>
+                </div>
+                <h3 class="text-base font-bold mb-2">Support 24/7</h3>
+                <p class="text-gray-500 text-sm leading-relaxed">Une assistance continue pour tous vos besoins</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+
+<!-- ══════════════════════════════════════
+     PARTNERS
+══════════════════════════════════════ -->
+{% if partners %}
+<section class="py-20" style="background: #f7f8fc;">
+    <div class="container mx-auto px-4 sm:px-6">
+        <div class="text-center mb-14" data-aos="fade-up">
+            <div class="section-line"></div>
+            <h2 class="text-4xl lg:text-5xl font-black mt-4 mb-4">
+                Ils nous font <span class="gradient-text">confiance</span>
+            </h2>
+            <p class="text-lg text-gray-500 max-w-2xl mx-auto">Des partenaires de confiance qui témoignent de notre excellence</p>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
+            {% for partner in partners %}
+            <div class="bg-white rounded-2xl shadow-sm hover:shadow-md border-glow flex items-center justify-center p-6 group transition-all duration-300"
+                 data-aos="zoom-in" data-aos-delay="{{ forloop.counter0 }}00">
+                {% if partner.website_url %}
+                <a href="{{ partner.website_url }}" target="_blank" rel="noopener" class="block">
+                {% endif %}
+                    {% if partner.logo %}
+                    <img src="{{ partner.logo.url }}" alt="{{ partner.name }}"
+                         class="max-h-16 max-w-full object-contain grayscale group-hover:grayscale-0 transition-all duration-400">
+                    {% else %}
+                    <div class="text-center">
+                        <i class="fas fa-building text-gray-300 text-3xl group-hover:text-cga-gold transition-colors"></i>
+                        <p class="text-xs font-bold text-gray-400 mt-2">{{ partner.name }}</p>
+                    </div>
+                    {% endif %}
+                {% if partner.website_url %}</a>{% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+
+<!-- ══════════════════════════════════════
+     CTA SECTION
+══════════════════════════════════════ -->
+<section class="py-28 mesh-bg relative overflow-hidden">
+    <div class="absolute inset-0 pointer-events-none">
+        <div class="absolute top-0 right-0 w-[500px] h-[500px] rounded-full opacity-10"
+             style="background: radial-gradient(circle, #DCAF26 0%, transparent 70%);"></div>
+        <div class="absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full opacity-5"
+             style="background: radial-gradient(circle, #fff 0%, transparent 70%);"></div>
+        <div class="absolute inset-0" style="background-image: linear-gradient(rgba(220,175,38,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(220,175,38,0.04) 1px, transparent 1px); background-size: 60px 60px;"></div>
+    </div>
+
+    <div class="container mx-auto px-4 sm:px-6 relative z-10">
+        <div class="max-w-3xl mx-auto text-center text-white" data-aos="zoom-in">
+            <div class="badge-gold mb-6">Prêt à démarrer?</div>
+            <h2 class="text-4xl lg:text-6xl font-black mb-6 leading-tight">
+                Vous avez un projet<br><span class="gradient-text">en tête?</span>
+            </h2>
+            <p class="text-lg text-gray-300 mb-10 leading-relaxed">
+                Faites-nous part de vos besoins, et nous vous accompagnerons avec des solutions sur mesure qui répondent à vos attentes.
+            </p>
+            <div class="flex flex-wrap gap-4 justify-center">
+                <a href="{% url 'website:contact' %}"
+                   class="btn-shimmer inline-flex items-center gap-3 bg-cga-gold text-white px-10 py-5 rounded-xl font-bold text-lg shadow-[0_12px_40px_rgba(220,175,38,0.3)] hover:bg-cga-gold-dark transition-all duration-300 transform hover:-translate-y-1">
+                    Discutons <i class="fas fa-comments"></i>
+                </a>
+                <a href="{% url 'website:services' %}"
+                   class="inline-flex items-center gap-3 bg-white/8 text-white border border-white/15 px-10 py-5 rounded-xl font-bold text-lg hover:bg-white/15 transition-all duration-300 transform hover:-translate-y-1 backdrop-blur-sm">
+                    Explorer nos services
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
     <!-- Animated Background Elements -->
     <div class="absolute inset-0 overflow-hidden">
         <div class="absolute -top-40 -right-40 w-96 h-96 bg-cga-gold opacity-10 rounded-full blur-3xl"></div>
