@@ -319,7 +319,6 @@
         </div>
         {% else %}
         <div class="flex flex-wrap justify-center gap-8 opacity-40" data-aos="fade-up" data-aos-delay="100">
-            {% for label, icon, color in "Startup,fas fa-rocket,#DCAF26|ONG,fas fa-hands-helping,#6366f1|PME,fas fa-store,#14b8a6|Entreprise,fas fa-building,#f59e0b"|split:"|" %}{% endfor %}
             <div class="flex items-center gap-2 text-gray-400 font-bold text-sm"><i class="fas fa-rocket text-lg"></i> StartupXYZ</div>
             <div class="flex items-center gap-2 text-gray-400 font-bold text-sm"><i class="fas fa-building text-lg"></i> MegaCorp</div>
             <div class="flex items-center gap-2 text-gray-400 font-bold text-sm"><i class="fas fa-hands-helping text-lg"></i> ONG Connect</div>
@@ -367,13 +366,18 @@
                     <div class="p-8 w-full">
                         <div class="text-xs text-gray-400 font-bold uppercase tracking-widest mb-4">Productivité client — mois</div>
                         <div class="flex items-end gap-2 h-32">
-                            {% for h in "30,45,50,60,55,70,80,90,78,95,98,100"|split:"," %}<div class="flex-1 rounded-t-sm" style="height:{{h}}%;background:linear-gradient(to top,#DCAF26,#f5d672);opacity:0.7;transition:opacity 0.2s;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.7"></div>{% empty %}
-                            <div class="flex-1 h-8 rounded-sm" style="background:#f5d672;opacity:0.5;"></div>
-                            <div class="flex-1 h-16 rounded-sm" style="background:#f5d672;opacity:0.6;"></div>
-                            <div class="flex-1 h-24 rounded-sm" style="background:#DCAF26;opacity:0.7;"></div>
-                            <div class="flex-1 h-28 rounded-sm" style="background:#DCAF26;opacity:0.8;"></div>
-                            <div class="flex-1 h-32 rounded-sm" style="background:#DCAF26;"></div>
-                            {% endfor %}
+                            <div class="flex-1 rounded-t-sm" style="height:30%;background:linear-gradient(to top,#DCAF26,#f5d672);opacity:0.6;"></div>
+                            <div class="flex-1 rounded-t-sm" style="height:45%;background:linear-gradient(to top,#DCAF26,#f5d672);opacity:0.65;"></div>
+                            <div class="flex-1 rounded-t-sm" style="height:50%;background:linear-gradient(to top,#DCAF26,#f5d672);opacity:0.7;"></div>
+                            <div class="flex-1 rounded-t-sm" style="height:60%;background:linear-gradient(to top,#DCAF26,#f5d672);opacity:0.72;"></div>
+                            <div class="flex-1 rounded-t-sm" style="height:55%;background:linear-gradient(to top,#DCAF26,#f5d672);opacity:0.7;"></div>
+                            <div class="flex-1 rounded-t-sm" style="height:70%;background:linear-gradient(to top,#DCAF26,#f5d672);opacity:0.75;"></div>
+                            <div class="flex-1 rounded-t-sm" style="height:80%;background:linear-gradient(to top,#DCAF26,#f5d672);opacity:0.8;"></div>
+                            <div class="flex-1 rounded-t-sm" style="height:90%;background:linear-gradient(to top,#DCAF26,#f5d672);opacity:0.85;"></div>
+                            <div class="flex-1 rounded-t-sm" style="height:78%;background:linear-gradient(to top,#DCAF26,#f5d672);opacity:0.82;"></div>
+                            <div class="flex-1 rounded-t-sm" style="height:95%;background:linear-gradient(to top,#DCAF26,#f5d672);opacity:0.9;"></div>
+                            <div class="flex-1 rounded-t-sm" style="height:98%;background:linear-gradient(to top,#DCAF26,#f5d672);opacity:0.95;"></div>
+                            <div class="flex-1 rounded-t-sm" style="height:100%;background:linear-gradient(to top,#DCAF26,#f5d672);"></div>
                         </div>
                         <div class="mt-3 flex items-center gap-2">
                             <i class="fas fa-arrow-up text-green-500 text-xs"></i>
@@ -398,7 +402,6 @@
                 </div>
                 <div class="feature-visual lg:order-1" data-aos="fade-right" data-aos-delay="100">
                     <div class="p-8 w-full space-y-3">
-                        {% for svc in "fas fa-code,Développement Web & Mobile,#DCAF26|fas fa-brain,IA & Machine Learning,#6366f1|fas fa-cloud,Infrastructure Cloud,#14b8a6|fas fa-shield-alt,Cybersécurité,#ef4444"|split:"|" %}{% endfor %}
                         <div class="flex items-center gap-3 p-3 rounded-xl" style="background:#f8fafc;border:1px solid #e9ecef;">
                             <div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background:rgba(220,175,38,0.10);"><i class="fas fa-code text-cga-gold text-sm"></i></div>
                             <span class="text-gray-700 text-sm font-semibold">Développement Web &amp; Mobile</span>
