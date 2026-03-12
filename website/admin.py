@@ -1,5 +1,8 @@
 from django.contrib import admin
-from .models import HomePage, Testimonial, TeamMember, NewsletterSubscription, Contact, Quote, SiteSettings, Partner, LegalPage
+from .models import (
+    HomePage, Testimonial, TeamMember, NewsletterSubscription, Contact,
+    Quote, SiteSettings, Partner, LegalPage, Technology, PortfolioProject,
+)
 
 @admin.register(HomePage)
 class HomePageAdmin(admin.ModelAdmin):
@@ -129,6 +132,41 @@ class PartnerAdmin(admin.ModelAdmin):
     list_filter = ['is_featured', 'created_at']
     search_fields = ['name', 'description_fr', 'description_en']
     list_editable = ['order', 'is_featured']
+
+
+@admin.register(Technology)
+class TechnologyAdmin(admin.ModelAdmin):
+    list_display = ['name', 'category', 'icon_class', 'order', 'is_active']
+    list_filter = ['category', 'is_active']
+    search_fields = ['name']
+    list_editable = ['order', 'is_active', 'category']
+
+
+@admin.register(PortfolioProject)
+class PortfolioProjectAdmin(admin.ModelAdmin):
+    list_display = ['title_fr', 'category', 'client_name', 'year', 'is_featured', 'is_active', 'order']
+    list_filter = ['category', 'is_featured', 'is_active', 'year']
+    search_fields = ['title_fr', 'title_en', 'client_name', 'description_fr']
+    prepopulated_fields = {'slug': ('title_fr',)}
+    list_editable = ['is_featured', 'is_active', 'order']
+    filter_horizontal = ['technologies', 'team_members']
+    fieldsets = (
+        ('Informations générales', {
+            'fields': ('title_fr', 'title_en', 'slug', 'category', 'year', 'client_name', 'url')
+        }),
+        ('Médias', {
+            'fields': ('image',)
+        }),
+        ('Description', {
+            'fields': ('description_fr', 'description_en')
+        }),
+        ('Relations', {
+            'fields': ('service', 'technologies', 'team_members')
+        }),
+        ('Affichage', {
+            'fields': ('is_featured', 'order', 'is_active')
+        }),
+    )
 
 
 @admin.register(LegalPage)
