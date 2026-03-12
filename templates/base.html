@@ -219,6 +219,36 @@
             border-radius: 2px;
             margin: 0 auto 1rem;
         }
+
+        /* ── Pattern background (global) ── */
+        .pattern-bg { position: relative; isolation: isolate; }
+        .pattern-bg::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: url('{% static "images/pattern.png" %}');
+            background-repeat: repeat;
+            background-size: 280px auto;
+            opacity: 0.055;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .pattern-bg > * { position: relative; z-index: 1; }
+
+        /* ── Cursor spotlight (global) ── */
+        #cursor-spotlight {
+            pointer-events: none;
+            position: fixed;
+            inset: 0;
+            z-index: 9998;
+            transition: opacity 0.4s ease;
+            background: radial-gradient(
+                circle 113px at var(--cx, -999px) var(--cy, -999px),
+                rgba(220,175,38,0.28) 0%,
+                rgba(220,175,38,0.10) 55%,
+                transparent 100%
+            );
+        }
     </style>
     
     {% block extra_css %}{% endblock %}
@@ -276,7 +306,26 @@
     
     <!-- Custom JS -->
     <script src="{% static 'js/main.js' %}"></script>
-    
+
+    <!-- Cursor spotlight (global) -->
+    <div id="cursor-spotlight"></div>
+    <script>
+    (function(){
+        var el = document.getElementById('cursor-spotlight');
+        var rafId = null;
+        document.addEventListener('mousemove', function(e){
+            if(rafId) return;
+            rafId = requestAnimationFrame(function(){
+                el.style.setProperty('--cx', e.clientX + 'px');
+                el.style.setProperty('--cy', e.clientY + 'px');
+                rafId = null;
+            });
+        });
+        document.addEventListener('mouseleave', function(){ el.style.opacity='0'; });
+        document.addEventListener('mouseenter', function(){ el.style.opacity='1'; });
+    })();
+    </script>
+
     {% block extra_js %}{% endblock %}
 </body>
 </html>
