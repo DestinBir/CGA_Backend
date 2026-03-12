@@ -5,28 +5,23 @@
 {% block website_content %}
 
 <!-- Hero Section -->
-<section class="gradient-bg pt-32 pb-20 relative overflow-hidden">
-    <div class="absolute inset-0">
-        <div class="absolute top-20 right-20 w-96 h-96 bg-cga-gold opacity-10 rounded-full blur-3xl animate-pulse"></div>
-        <div class="absolute bottom-20 left-20 w-96 h-96 bg-white opacity-5 rounded-full blur-3xl animate-pulse" style="animation-delay: 1s;"></div>
+<section class="mesh-bg pt-[110px] pb-24 relative overflow-hidden">
+    <div class="absolute inset-0 pointer-events-none overflow-hidden">
+        <div class="orb-float-slow absolute -top-24 -right-24 w-[500px] h-[500px] rounded-full" style="background:radial-gradient(circle,rgba(220,175,38,0.10) 0%,transparent 70%);"></div>
+        <div class="orb-float-mid absolute -bottom-20 -left-20 w-[400px] h-[400px] rounded-full" style="background:radial-gradient(circle,rgba(220,175,38,0.07) 0%,transparent 70%);"></div>
+        <div class="absolute inset-0" style="background-image:linear-gradient(rgba(220,175,38,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(220,175,38,0.04) 1px,transparent 1px);background-size:60px 60px;"></div>
     </div>
-    
-    <div class="container mx-auto px-4 relative z-10">
-        <div class="max-w-4xl mx-auto text-center text-white">
-            <div class="inline-block p-4 bg-cga-gold bg-opacity-10 rounded-2xl mb-6" data-aos="zoom-in">
-                <i class="fas fa-brain text-6xl text-cga-gold"></i>
-            </div>
-            <h1 class="text-5xl lg:text-6xl font-black mb-6" data-aos="fade-up">
-                
-                    Intelligence <span class="gradient-text">Artificielle</span>
-                
-            </h1>
-            <p class="text-xl lg:text-2xl text-gray-300 max-w-3xl mx-auto" data-aos="fade-up" data-aos-delay="100">
-                
-                    Exploitez la puissance de l'IA pour transformer votre entreprise et automatiser vos processus
-                
-            </p>
+    <div class="container mx-auto px-4 sm:px-6 relative z-10 text-center text-white">
+        <div class="glass w-24 h-24 rounded-2xl flex items-center justify-center mx-auto mb-6 animate-fade-in-up">
+            <i class="fas fa-brain text-cga-gold text-4xl"></i>
         </div>
+        <div class="badge-gold mb-5 animate-fade-in-up delay-100"><i class="fas fa-bolt mr-1"></i> IA & Data Science</div>
+        <h1 class="text-5xl lg:text-7xl font-black leading-tight mb-6 animate-fade-in-up delay-200">
+            Intelligence <span class="gradient-text">Artificielle</span>
+        </h1>
+        <p class="text-lg lg:text-xl text-gray-300 max-w-2xl mx-auto animate-fade-in-up delay-300">
+            Exploitez la puissance de l'IA pour transformer votre entreprise et automatiser vos processus
+        </p>
     </div>
 </section>
 

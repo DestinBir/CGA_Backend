@@ -5,27 +5,25 @@
 {% block website_content %}
 
 <!-- Hero Section -->
-<section class="gradient-bg pt-32 pb-20 relative overflow-hidden">
-    <div class="absolute inset-0">
-        <div class="absolute top-20 right-20 w-96 h-96 bg-cga-gold opacity-10 rounded-full blur-3xl"></div>
-        <div class="absolute bottom-20 left-20 w-96 h-96 bg-white opacity-5 rounded-full blur-3xl"></div>
+<section class="mesh-bg pt-[110px] pb-24 relative overflow-hidden">
+    <div class="absolute inset-0 pointer-events-none overflow-hidden">
+        <div class="orb-float-slow absolute -top-24 -right-24 w-[500px] h-[500px] rounded-full" style="background:radial-gradient(circle,rgba(220,175,38,0.10) 0%,transparent 70%);"></div>
+        <div class="absolute inset-0" style="background-image:linear-gradient(rgba(220,175,38,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(220,175,38,0.04) 1px,transparent 1px);background-size:60px 60px;"></div>
     </div>
-    
-    <div class="container mx-auto px-4 relative z-10">
-        <div class="max-w-4xl mx-auto text-center text-white">
-            <div class="inline-block p-4 bg-cga-gold bg-opacity-10 rounded-2xl mb-6" data-aos="zoom-in">
-                <i class="{{ service.icon|default:'fas fa-laptop-code' }} text-6xl text-cga-gold"></i>
-            </div>
-            <h1 class="text-5xl lg:text-6xl font-black mb-6" data-aos="fade-up">
-                {{ service.name_fr }}
-            </h1>
-            {% if service.base_price %}
-            <div class="inline-block bg-white bg-opacity-10 backdrop-blur-sm px-6 py-3 rounded-full" data-aos="fade-up" data-aos-delay="100">
-                <span class="text-cga-gold font-bold text-2xl">${{ service.base_price }}</span>
-                <span class="text-gray-300 text-sm ml-2">À partir de</span>
-            </div>
-            {% endif %}
+    <div class="container mx-auto px-4 sm:px-6 relative z-10 text-center text-white">
+        <div class="glass w-24 h-24 rounded-2xl flex items-center justify-center mx-auto mb-6 animate-fade-in-up">
+            <i class="{{ service.icon|default:'fas fa-laptop-code' }} text-cga-gold text-4xl"></i>
         </div>
+        <div class="badge-gold mb-5 animate-fade-in-up delay-100">Service CGA</div>
+        <h1 class="text-5xl lg:text-7xl font-black leading-tight mb-6 animate-fade-in-up delay-200">
+            {{ service.name_fr }}
+        </h1>
+        {% if service.base_price %}
+        <div class="glass inline-block px-6 py-3 rounded-full mb-4 animate-fade-in-up delay-300">
+            <span class="text-cga-gold font-bold text-2xl">${{ service.base_price }}</span>
+            <span class="text-gray-300 text-sm ml-2">À partir de</span>
+        </div>
+        {% endif %}
     </div>
 </section>
 
