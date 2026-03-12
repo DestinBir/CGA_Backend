@@ -68,6 +68,7 @@
 
 
 {% block website_content %}
+{% static 'images/pattern.png' as pattern_url %}
 
 <!-- ══════════════════════════════════════
      HERO SECTION — Ubiquiti style
@@ -176,7 +177,7 @@
 <!-- ══════════════════════════════════════
      ABOUT SECTION
 ══════════════════════════════════════ -->
-<section class="py-24 bg-white relative" id="about" style="background-image: url('{% static \"images/pattern.png\" %}'); background-repeat: repeat; background-size: 320px auto; background-blend-mode: multiply;">
+<section class="py-24 bg-white relative" id="about" style="background-image: url('{{ pattern_url }}'); background-repeat: repeat; background-size: 320px auto; background-blend-mode: multiply;">
     <div class="container mx-auto px-4 sm:px-6">
         <div class="max-w-3xl mx-auto text-center mb-16" data-aos="fade-up">
             <div class="section-line"></div>
@@ -351,7 +352,7 @@
 <!-- ══════════════════════════════════════
      TECHNOLOGIES — géré depuis l'admin
 ══════════════════════════════════════ -->
-<section class="py-20 border-y border-gray-100 overflow-hidden" style="background-color:#fff; background-image: url('{% static \"images/pattern.png\" %}'); background-repeat: repeat; background-size: 320px auto; background-blend-mode: multiply;">
+<section class="py-20 border-y border-gray-100 overflow-hidden" style="background-color:#fff; background-image: url('{{ pattern_url }}'); background-repeat: repeat; background-size: 320px auto; background-blend-mode: multiply;">
     <div class="container mx-auto px-4 sm:px-6">
         <div class="text-center mb-14" data-aos="fade-up">
             <div class="section-line"></div>
