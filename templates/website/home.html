@@ -1,6 +1,71 @@
 {% extends 'website_base.html' %}
 {% load static %}
 
+{% block extra_css %}
+<style>
+  /* ── Infinite marquee ── */
+  .marquee-track { display: flex; width: max-content; animation: marquee-scroll 35s linear infinite; }
+  .marquee-track-reverse { animation-direction: reverse; animation-duration: 40s; }
+  .marquee-wrapper { overflow: hidden; position: relative; }
+  .marquee-wrapper::before,
+  .marquee-wrapper::after {
+    content: '';
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 120px;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .marquee-wrapper::before { left: 0; background: linear-gradient(to right, white, transparent); }
+  .marquee-wrapper::after  { right: 0; background: linear-gradient(to left, white, transparent); }
+  .marquee-wrapper.dark-fade::before { background: linear-gradient(to right, #f7f8fc, transparent); }
+  .marquee-wrapper.dark-fade::after  { background: linear-gradient(to left, #f7f8fc, transparent); }
+  @keyframes marquee-scroll {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+  .marquee-wrapper:hover .marquee-track { animation-play-state: paused; }
+
+  /* Logo card base */
+  .logo-card {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    width: 140px; min-height: 110px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    padding: 20px 16px 14px;
+    margin: 0 8px;
+    flex-shrink: 0;
+    transition: all 0.3s ease;
+    cursor: default;
+  }
+  .logo-card:hover {
+    border-color: #DCAF26;
+    box-shadow: 0 8px 30px rgba(220,175,38,0.15);
+    transform: translateY(-4px);
+  }
+  .logo-card img, .logo-card .fa-icon-wrap {
+    width: 48px; height: 48px;
+    object-fit: contain;
+    filter: grayscale(100%) opacity(0.55);
+    transition: filter 0.3s ease;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .logo-card:hover img, .logo-card:hover .fa-icon-wrap { filter: grayscale(0%) opacity(1); }
+  .logo-card .fa-icon-wrap i { font-size: 2rem; }
+  .logo-card span {
+    margin-top: 10px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #9ca3af;
+    text-align: center;
+    letter-spacing: 0.02em;
+    transition: color 0.3s;
+  }
+  .logo-card:hover span { color: #1a1a2e; }
+</style>
+{% endblock %}
+
 
 {% block website_content %}
 
@@ -286,9 +351,9 @@
 <!-- ══════════════════════════════════════
      TECHNOLOGIES — géré depuis l'admin
 ══════════════════════════════════════ -->
-<section class="py-20 bg-white border-y border-gray-100">
+<section class="py-20 bg-white border-y border-gray-100 overflow-hidden">
     <div class="container mx-auto px-4 sm:px-6">
-        <div class="text-center mb-12" data-aos="fade-up">
+        <div class="text-center mb-14" data-aos="fade-up">
             <div class="section-line"></div>
             <span class="badge-gold mt-2" style="background:rgba(220,175,38,0.10);color:#B8911F;">Stack technique</span>
             <h2 class="text-3xl lg:text-4xl font-black mt-4 mb-3">
@@ -296,33 +361,119 @@
             </h2>
             <p class="text-gray-500 max-w-xl mx-auto text-sm">Nos experts travaillent avec les outils les plus performants du marché.</p>
         </div>
+    </div>
 
-        <div class="flex flex-wrap justify-center gap-3" data-aos="fade-up" data-aos-delay="100">
+    <!-- Row 1 — forward scroll -->
+    <div class="marquee-wrapper mb-4" data-aos="fade-up" data-aos-delay="100">
+        <div class="marquee-track">
             {% for tech in technologies %}
-            <div class="group flex items-center gap-2.5 px-5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl hover:border-cga-gold hover:bg-amber-50 hover:shadow-md transition-all duration-200 cursor-default">
+            <div class="logo-card">
                 {% if tech.logo %}
-                <img src="{{ tech.logo.url }}" alt="{{ tech.name }}" class="w-5 h-5 object-contain">
-                {% elif tech.icon_class %}
-                <i class="{{ tech.icon_class }} text-gray-400 group-hover:text-cga-gold transition-colors"></i>
+                <img src="{{ tech.logo.url }}" alt="{{ tech.name }}">
+                {% else %}
+                <div class="fa-icon-wrap" style="color:{{ tech.color|default:'#9ca3af' }};">
+                    <i class="{{ tech.icon_class|default:'fas fa-code' }}"></i>
+                </div>
                 {% endif %}
-                <span class="text-sm font-semibold text-gray-600 group-hover:text-cga-gold transition-colors">{{ tech.name }}</span>
+                <span>{{ tech.name }}</span>
             </div>
             {% empty %}
-            <!-- Static fallback when no technologies in DB -->
-            <span class="px-5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold text-gray-600 hover:border-cga-gold hover:text-cga-gold hover:bg-amber-50 transition-all cursor-default">Python</span>
-            <span class="px-5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold text-gray-600 hover:border-cga-gold hover:text-cga-gold hover:bg-amber-50 transition-all cursor-default">Django</span>
-            <span class="px-5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold text-gray-600 hover:border-cga-gold hover:text-cga-gold hover:bg-amber-50 transition-all cursor-default">React</span>
-            <span class="px-5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold text-gray-600 hover:border-cga-gold hover:text-cga-gold hover:bg-amber-50 transition-all cursor-default">Vue.js</span>
-            <span class="px-5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold text-gray-600 hover:border-cga-gold hover:text-cga-gold hover:bg-amber-50 transition-all cursor-default">Node.js</span>
-            <span class="px-5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold text-gray-600 hover:border-cga-gold hover:text-cga-gold hover:bg-amber-50 transition-all cursor-default">Flutter</span>
-            <span class="px-5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold text-gray-600 hover:border-cga-gold hover:text-cga-gold hover:bg-amber-50 transition-all cursor-default">Docker</span>
-            <span class="px-5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold text-gray-600 hover:border-cga-gold hover:text-cga-gold hover:bg-amber-50 transition-all cursor-default">AWS</span>
-            <span class="px-5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold text-gray-600 hover:border-cga-gold hover:text-cga-gold hover:bg-amber-50 transition-all cursor-default">PostgreSQL</span>
-            <span class="px-5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold text-gray-600 hover:border-cga-gold hover:text-cga-gold hover:bg-amber-50 transition-all cursor-default">Firebase</span>
-            <span class="px-5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold text-gray-600 hover:border-cga-gold hover:text-cga-gold hover:bg-amber-50 transition-all cursor-default">TensorFlow</span>
-            <span class="px-5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold text-gray-600 hover:border-cga-gold hover:text-cga-gold hover:bg-amber-50 transition-all cursor-default">Kotlin</span>
-            <span class="px-5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold text-gray-600 hover:border-cga-gold hover:text-cga-gold hover:bg-amber-50 transition-all cursor-default">Laravel</span>
-            <span class="px-5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold text-gray-600 hover:border-cga-gold hover:text-cga-gold hover:bg-amber-50 transition-all cursor-default">Figma</span>
+            <!-- Static fallback -->
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#3776AB"><i class="fab fa-python"></i></div><span>Python</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#092E20"><i class="fab fa-python"></i></div><span>Django</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#61DAFB"><i class="fab fa-react"></i></div><span>React</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#4FC08D"><i class="fab fa-vuejs"></i></div><span>Vue.js</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#339933"><i class="fab fa-node-js"></i></div><span>Node.js</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#54C5F8"><i class="fas fa-mobile-alt"></i></div><span>Flutter</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#2496ED"><i class="fab fa-docker"></i></div><span>Docker</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#FF9900"><i class="fab fa-aws"></i></div><span>AWS</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#336791"><i class="fas fa-database"></i></div><span>PostgreSQL</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#FFA000"><i class="fas fa-fire"></i></div><span>Firebase</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#FF6F00"><i class="fas fa-brain"></i></div><span>TensorFlow</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#E74430"><i class="fab fa-laravel"></i></div><span>Laravel</span></div>
+            {% endfor %}
+            <!-- Duplicate for seamless loop -->
+            {% for tech in technologies %}
+            <div class="logo-card">
+                {% if tech.logo %}
+                <img src="{{ tech.logo.url }}" alt="{{ tech.name }}">
+                {% else %}
+                <div class="fa-icon-wrap" style="color:{{ tech.color|default:'#9ca3af' }};">
+                    <i class="{{ tech.icon_class|default:'fas fa-code' }}"></i>
+                </div>
+                {% endif %}
+                <span>{{ tech.name }}</span>
+            </div>
+            {% empty %}
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#3776AB"><i class="fab fa-python"></i></div><span>Python</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#092E20"><i class="fab fa-python"></i></div><span>Django</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#61DAFB"><i class="fab fa-react"></i></div><span>React</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#4FC08D"><i class="fab fa-vuejs"></i></div><span>Vue.js</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#339933"><i class="fab fa-node-js"></i></div><span>Node.js</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#54C5F8"><i class="fas fa-mobile-alt"></i></div><span>Flutter</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#2496ED"><i class="fab fa-docker"></i></div><span>Docker</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#FF9900"><i class="fab fa-aws"></i></div><span>AWS</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#336791"><i class="fas fa-database"></i></div><span>PostgreSQL</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#FFA000"><i class="fas fa-fire"></i></div><span>Firebase</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#FF6F00"><i class="fas fa-brain"></i></div><span>TensorFlow</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#E74430"><i class="fab fa-laravel"></i></div><span>Laravel</span></div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Row 2 — reversed scroll (extra depth) -->
+    <div class="marquee-wrapper" data-aos="fade-up" data-aos-delay="150">
+        <div class="marquee-track marquee-track-reverse">
+            {% for tech in technologies %}
+            <div class="logo-card">
+                {% if tech.logo %}
+                <img src="{{ tech.logo.url }}" alt="{{ tech.name }}">
+                {% else %}
+                <div class="fa-icon-wrap" style="color:{{ tech.color|default:'#9ca3af' }};">
+                    <i class="{{ tech.icon_class|default:'fas fa-code' }}"></i>
+                </div>
+                {% endif %}
+                <span>{{ tech.name }}</span>
+            </div>
+            {% empty %}
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#A259FF"><i class="fab fa-figma"></i></div><span>Figma</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#007396"><i class="fab fa-java"></i></div><span>Kotlin</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#FA7343"><i class="fab fa-swift"></i></div><span>Swift</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#F7DF1E"><i class="fab fa-js"></i></div><span>JavaScript</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#3178C6"><i class="fab fa-js"></i></div><span>TypeScript</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#181717"><i class="fab fa-github"></i></div><span>GitHub</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#FC6D26"><i class="fab fa-gitlab"></i></div><span>GitLab</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#0052CC"><i class="fab fa-jira"></i></div><span>Jira</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#47A248"><i class="fas fa-leaf"></i></div><span>MongoDB</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#CC342D"><i class="fas fa-gem"></i></div><span>Ruby</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#FF2D20"><i class="fab fa-laravel"></i></div><span>iOS</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#0db7ed"><i class="fab fa-docker"></i></div><span>Kubernetes</span></div>
+            {% endfor %}
+            <!-- Duplicate -->
+            {% for tech in technologies %}
+            <div class="logo-card">
+                {% if tech.logo %}
+                <img src="{{ tech.logo.url }}" alt="{{ tech.name }}">
+                {% else %}
+                <div class="fa-icon-wrap" style="color:{{ tech.color|default:'#9ca3af' }};">
+                    <i class="{{ tech.icon_class|default:'fas fa-code' }}"></i>
+                </div>
+                {% endif %}
+                <span>{{ tech.name }}</span>
+            </div>
+            {% empty %}
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#A259FF"><i class="fab fa-figma"></i></div><span>Figma</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#007396"><i class="fab fa-java"></i></div><span>Kotlin</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#FA7343"><i class="fab fa-swift"></i></div><span>Swift</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#F7DF1E"><i class="fab fa-js"></i></div><span>JavaScript</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#3178C6"><i class="fab fa-js"></i></div><span>TypeScript</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#181717"><i class="fab fa-github"></i></div><span>GitHub</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#FC6D26"><i class="fab fa-gitlab"></i></div><span>GitLab</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#0052CC"><i class="fab fa-jira"></i></div><span>Jira</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#47A248"><i class="fas fa-leaf"></i></div><span>MongoDB</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#CC342D"><i class="fas fa-gem"></i></div><span>Ruby</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#FF2D20"><i class="fab fa-laravel"></i></div><span>iOS</span></div>
+            <div class="logo-card"><div class="fa-icon-wrap" style="color:#0db7ed"><i class="fab fa-docker"></i></div><span>Kubernetes</span></div>
             {% endfor %}
         </div>
     </div>
@@ -391,49 +542,66 @@
 <!-- ══════════════════════════════════════
      PARTENAIRES — géré depuis l'admin
 ══════════════════════════════════════ -->
-<section class="py-20 bg-white">
+<section class="py-20 overflow-hidden" style="background:#f7f8fc;">
     <div class="container mx-auto px-4 sm:px-6">
         <div class="text-center mb-14" data-aos="fade-up">
             <div class="section-line"></div>
-            <span class="badge-gold mt-2" style="background:rgba(220,175,38,0.10);color:#B8911F;">Ils nous font confiance</span>
+            <span class="badge-gold mt-2" style="background:rgba(220,175,38,0.10);color:#B8911F;">+50 projets livrés</span>
             <h2 class="text-4xl lg:text-5xl font-black mt-4 mb-4">
-                Nos <span class="gradient-text">partenaires</span>
+                Ils nous font <span class="gradient-text">confiance</span>
             </h2>
             <p class="text-lg text-gray-500 max-w-2xl mx-auto">Des organisations et entreprises qui ont choisi CGA pour leur transformation numérique</p>
         </div>
+    </div>
 
-        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-5 mb-12">
+    {% if partners %}
+    <!-- Scrolling ticker -->
+    <div class="marquee-wrapper dark-fade" data-aos="fade-up" data-aos-delay="100">
+        <div class="marquee-track">
             {% for partner in partners %}
-            <div class="bg-white rounded-2xl shadow-sm hover:shadow-lg border border-gray-100 hover:border-cga-gold/30 flex items-center justify-center p-6 group transition-all duration-300"
-                 data-aos="zoom-in" data-aos-delay="{{ forloop.counter0 }}00">
-                {% if partner.website_url %}
-                <a href="{{ partner.website_url }}" target="_blank" rel="noopener" class="block w-full text-center">
+            <div class="logo-card" style="width:160px; background:#fff;">
+                {% if partner.website_url %}<a href="{{ partner.website_url }}" target="_blank" rel="noopener" class="flex flex-col items-center w-full h-full">{% endif %}
+                {% if partner.logo %}
+                <img src="{{ partner.logo.url }}" alt="{{ partner.name }}" style="width:64px;height:48px;object-fit:contain;">
+                {% else %}
+                <div class="fa-icon-wrap"><i class="fas fa-building" style="color:#9ca3af;"></i></div>
                 {% endif %}
-                    {% if partner.logo %}
-                    <img src="{{ partner.logo.url }}" alt="{{ partner.name }}"
-                         class="max-h-16 max-w-full object-contain grayscale group-hover:grayscale-0 transition-all duration-300 mx-auto">
-                    {% else %}
-                    <div class="text-center">
-                        <i class="fas fa-building text-gray-300 text-3xl group-hover:text-cga-gold transition-colors"></i>
-                        <p class="text-xs font-bold text-gray-500 mt-2 group-hover:text-cga-gold transition-colors">{{ partner.name }}</p>
-                    </div>
-                    {% endif %}
+                <span>{{ partner.name }}</span>
                 {% if partner.website_url %}</a>{% endif %}
             </div>
-            {% empty %}
-            <!-- No partners yet — show a friendly placeholder -->
-            <div class="col-span-2 md:col-span-3 lg:col-span-5 text-center py-12 text-gray-400">
-                <i class="fas fa-handshake text-4xl mb-3 opacity-30"></i>
-                <p class="text-sm">Nos partenaires seront affichés ici. <a href="{% url 'website:contact' %}" class="text-cga-gold font-semibold">Devenez partenaire</a></p>
+            {% endfor %}
+            <!-- Duplicate for seamless loop -->
+            {% for partner in partners %}
+            <div class="logo-card" style="width:160px; background:#fff;">
+                {% if partner.website_url %}<a href="{{ partner.website_url }}" target="_blank" rel="noopener" class="flex flex-col items-center w-full h-full">{% endif %}
+                {% if partner.logo %}
+                <img src="{{ partner.logo.url }}" alt="{{ partner.name }}" style="width:64px;height:48px;object-fit:contain;">
+                {% else %}
+                <div class="fa-icon-wrap"><i class="fas fa-building" style="color:#9ca3af;"></i></div>
+                {% endif %}
+                <span>{{ partner.name }}</span>
+                {% if partner.website_url %}</a>{% endif %}
             </div>
             {% endfor %}
         </div>
-
-        <div class="flex items-center justify-center gap-4" data-aos="fade-up">
-            <div class="h-px flex-1 max-w-24 bg-gradient-to-r from-transparent to-gray-200"></div>
-            <p class="text-gray-400 text-sm font-medium">Nos partenaires de confiance</p>
-            <div class="h-px flex-1 max-w-24 bg-gradient-to-l from-transparent to-gray-200"></div>
+    </div>
+    {% else %}
+    <!-- Empty state -->
+    <div class="container mx-auto px-4 sm:px-6">
+        <div class="text-center py-10" data-aos="fade-up">
+            <i class="fas fa-handshake text-5xl text-gray-200 mb-4"></i>
+            <p class="text-gray-400 text-sm">Nos partenaires seront affichés ici.</p>
+            <a href="{% url 'website:contact' %}" class="inline-flex items-center gap-2 mt-4 text-cga-gold font-bold text-sm hover:underline">
+                <i class="fas fa-plus-circle"></i> Devenir partenaire
+            </a>
         </div>
+    </div>
+    {% endif %}
+
+    <div class="flex items-center justify-center gap-4 mt-10" data-aos="fade-up">
+        <div class="h-px flex-1 max-w-24 bg-gradient-to-r from-transparent to-gray-300"></div>
+        <p class="text-gray-400 text-xs font-semibold uppercase tracking-widest">Nos partenaires de confiance</p>
+        <div class="h-px flex-1 max-w-24 bg-gradient-to-l from-transparent to-gray-300"></div>
     </div>
 </section>
 
