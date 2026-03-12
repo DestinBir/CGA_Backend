@@ -235,17 +235,18 @@
         }
         .pattern-bg > * { position: relative; z-index: 1; }
 
-        /* ── Cursor spotlight (global) ── */
+        /* ── Cursor spotlight (global) — stays in bg via mix-blend-mode ── */
         #cursor-spotlight {
             pointer-events: none;
             position: fixed;
             inset: 0;
-            z-index: 9998;
+            z-index: 0;
+            mix-blend-mode: screen;
             transition: opacity 0.4s ease;
             background: radial-gradient(
-                circle 113px at var(--cx, -999px) var(--cy, -999px),
-                rgba(220,175,38,0.28) 0%,
-                rgba(220,175,38,0.10) 55%,
+                circle 140px at var(--cx, -999px) var(--cy, -999px),
+                rgba(220,175,38,0.55) 0%,
+                rgba(220,175,38,0.18) 50%,
                 transparent 100%
             );
         }
