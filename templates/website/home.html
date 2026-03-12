@@ -64,20 +64,6 @@
   }
   .logo-card:hover span { color: #1a1a2e; }
 
-  /* ── Pattern background (low opacity via ::before) ── */
-  .pattern-bg { position: relative; isolation: isolate; }
-  .pattern-bg::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background-image: url('{% static "images/pattern.png" %}');
-    background-repeat: repeat;
-    background-size: 300px auto;
-    opacity: 0.06;
-    pointer-events: none;
-    z-index: -1;
-  }
-
   /* ── Hero logo card hover ── */
   .hero-logo-card {
     transition: transform 0.4s cubic-bezier(.34,1.56,.64,1), box-shadow 0.4s ease;
@@ -99,19 +85,6 @@
   }
   .hero-logo-card:hover .ring-1-anim { animation: logo-pulse 1.5s ease-in-out infinite; }
   .hero-logo-card:hover .ring-2-anim { animation: logo-pulse 1.5s ease-in-out infinite 0.3s; }
-
-  /* ── Cursor spotlight ── */
-  #cursor-spotlight {
-    pointer-events: none;
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    transition: opacity 0.3s ease;
-    background: radial-gradient(circle 380px at var(--cx, -999px) var(--cy, -999px),
-      rgba(220,175,38,0.08) 0%,
-      rgba(220,175,38,0.03) 40%,
-      transparent 70%);
-  }
 
   /* ── Expertise pole cards ── */
   .pole-card {
@@ -174,127 +147,130 @@
 {% block website_content %}
 {% static 'images/pattern.png' as pattern_url %}
 
-<!-- Cursor spotlight overlay -->
-<div id="cursor-spotlight"></div>
-
-<script>
-  (function() {
-    const el = document.getElementById('cursor-spotlight');
-    let rafId;
-    document.addEventListener('mousemove', function(e) {
-      if (rafId) return;
-      rafId = requestAnimationFrame(function() {
-        el.style.setProperty('--cx', e.clientX + 'px');
-        el.style.setProperty('--cy', e.clientY + 'px');
-        rafId = null;
-      });
-    });
-    document.addEventListener('mouseleave', function() { el.style.opacity = '0'; });
-    document.addEventListener('mouseenter', function() { el.style.opacity = '1'; });
-  })();
-</script>
-
 <!-- ══════════════════════════════════════
-     HERO SECTION — Ubiquiti style
+     HERO SECTION
 ══════════════════════════════════════ -->
 <section class="mesh-bg min-h-screen flex items-center relative overflow-hidden pt-[72px]">
 
-    <!-- Animated gradient orbs -->
     <div class="absolute inset-0 pointer-events-none overflow-hidden">
-        <div class="orb-float-slow absolute -top-32 -right-32 w-[600px] h-[600px] rounded-full"
-             style="background: radial-gradient(circle, rgba(220,175,38,0.10) 0%, transparent 70%);"></div>
-        <div class="orb-float-mid absolute -bottom-32 -left-32 w-[500px] h-[500px] rounded-full"
-             style="background: radial-gradient(circle, rgba(220,175,38,0.07) 0%, transparent 70%);"></div>
-        <!-- subtle grid lines -->
-        <div class="absolute inset-0" style="background-image: linear-gradient(rgba(220,175,38,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(220,175,38,0.04) 1px, transparent 1px); background-size: 60px 60px;"></div>
+        <div class="orb-float-slow absolute top-0 right-0 w-[900px] h-[900px] rounded-full"
+             style="background: radial-gradient(circle at 70% 20%, rgba(220,175,38,0.11) 0%, transparent 60%);"></div>
+        <div class="orb-float-mid absolute bottom-0 left-0 w-[600px] h-[600px] rounded-full"
+             style="background: radial-gradient(circle at 30% 80%, rgba(220,175,38,0.06) 0%, transparent 60%);"></div>
+        <div class="absolute inset-0" style="background-image:linear-gradient(rgba(220,175,38,0.035) 1px,transparent 1px),linear-gradient(90deg,rgba(220,175,38,0.035) 1px,transparent 1px);background-size:70px 70px;"></div>
+        <div class="absolute bottom-0 left-0 right-0 h-40" style="background:linear-gradient(to bottom,transparent,#0f172a);"></div>
     </div>
 
-    <div class="container mx-auto px-4 sm:px-6 relative z-10 py-20 lg:py-32">
-        <div class="grid lg:grid-cols-2 gap-16 items-center">
+    <div class="container mx-auto px-4 sm:px-6 relative z-10 py-20">
+        <div class="grid lg:grid-cols-[1.05fr_1fr] gap-14 xl:gap-24 items-center">
 
             <!-- Left: Copy -->
             <div class="text-white">
-                <!-- Badge -->
-                <div class="badge-gold mb-6 animate-fade-in-up">
-                    <i class="fas fa-bolt mr-1"></i> Solutions Innovation · RDC
+                <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full text-[11px] font-bold uppercase tracking-widest mb-8 animate-fade-in-up"
+                     style="background:rgba(220,175,38,0.10);border:1px solid rgba(220,175,38,0.25);color:#DCAF26;">
+                    <span class="w-1.5 h-1.5 rounded-full bg-cga-gold animate-pulse inline-block"></span>
+                    Bukavu &middot; RDC &middot; Afrique
                 </div>
 
-                <h1 class="text-5xl lg:text-7xl font-black leading-[1.05] mb-6 animate-fade-in-up delay-100">
-                    Software<br>
-                    <span class="gradient-text">Innovation</span>
+                <h1 class="text-5xl sm:text-6xl lg:text-7xl xl:text-[5.5rem] font-black leading-[0.93] tracking-[-0.03em] mb-7 animate-fade-in-up delay-100">
+                    Bâtir le<br>
+                    <span class="gradient-text">Futur</span><br>
+                    <span class="text-white/60 font-black">Numérique</span>
                 </h1>
 
-                <p class="text-lg lg:text-xl text-gray-300 mb-10 leading-relaxed max-w-lg animate-fade-in-up delay-200">
-                    Notre priorité est de concevoir des solutions performantes, intuitives et innovantes qui maximisent l'impact de chaque entreprise.
+                <p class="text-base lg:text-lg text-gray-400 mb-10 leading-relaxed max-w-md animate-fade-in-up delay-200">
+                    Code, Growth Alive conçoit des logiciels, apps mobiles et systèmes IA qui transforment les organisations &mdash; startups aux grandes entreprises de la RDC &amp; d'Afrique.
                 </p>
 
-                <div class="flex flex-wrap gap-4 animate-fade-in-up delay-300">
+                <div class="flex flex-wrap gap-4 mb-12 animate-fade-in-up delay-300">
                     <a href="{% url 'website:contact' %}"
-                       class="btn-shimmer inline-flex items-center gap-3 bg-cga-gold text-white px-8 py-4 rounded-xl font-bold text-base shadow-[0_8px_32px_rgba(220,175,38,0.25)] hover:shadow-[0_12px_40px_rgba(220,175,38,0.35)] hover:bg-cga-gold-dark transition-all duration-300 transform hover:-translate-y-0.5">
-                        Commençons <i class="fas fa-arrow-right"></i>
+                       class="btn-shimmer inline-flex items-center gap-3 bg-cga-gold text-white px-8 py-4 rounded-full font-bold text-sm shadow-[0_8px_32px_rgba(220,175,38,0.35)] hover:shadow-[0_16px_48px_rgba(220,175,38,0.4)] hover:bg-cga-gold-dark transition-all duration-300 transform hover:-translate-y-1">
+                        Démarrer un projet <i class="fas fa-arrow-right text-xs"></i>
                     </a>
-                    <a href="{% url 'website:services' %}"
-                       class="inline-flex items-center gap-3 bg-white/8 text-white border border-white/15 px-8 py-4 rounded-xl font-bold text-base hover:bg-white/15 transition-all duration-300 transform hover:-translate-y-0.5 backdrop-blur-sm">
-                        Nos Services <i class="fas fa-arrow-right"></i>
+                    <a href="#expertise"
+                       class="inline-flex items-center gap-3 text-gray-300 font-semibold text-sm hover:text-cga-gold transition-colors group">
+                        <span class="w-11 h-11 rounded-full border border-white/15 flex items-center justify-center group-hover:border-cga-gold transition-colors">
+                            <i class="fas fa-arrow-down text-xs"></i>
+                        </span>
+                        Nos expertises
                     </a>
                 </div>
 
                 <!-- Stats -->
-                <div class="grid grid-cols-3 gap-6 mt-14 pt-10 border-t border-white/10 animate-fade-in-up delay-400">
-                    <div>
-                        <div class="text-4xl font-black text-cga-gold tabular-nums"
-                             data-counter data-target="{{ clients_count|default:500 }}">0</div>
-                        <div class="text-gray-400 text-xs mt-1 font-medium uppercase tracking-wider">Clients+</div>
+                <div class="grid grid-cols-3 divide-x divide-white/8 border border-white/8 rounded-2xl overflow-hidden animate-fade-in-up delay-400">
+                    <div class="p-5 text-center">
+                        <div class="text-3xl font-black text-cga-gold tabular-nums" data-counter data-target="{{ clients_count|default:500 }}">0</div>
+                        <div class="text-gray-500 text-[10px] mt-1 font-semibold uppercase tracking-wider">Clients</div>
                     </div>
-                    <div>
-                        <div class="text-4xl font-black text-cga-gold tabular-nums"
-                             data-counter data-target="{{ projects_count|default:50 }}">0</div>
-                        <div class="text-gray-400 text-xs mt-1 font-medium uppercase tracking-wider">Projets+</div>
+                    <div class="p-5 text-center">
+                        <div class="text-3xl font-black text-cga-gold tabular-nums" data-counter data-target="{{ projects_count|default:50 }}">0</div>
+                        <div class="text-gray-500 text-[10px] mt-1 font-semibold uppercase tracking-wider">Projets</div>
                     </div>
-                    <div>
-                        <div class="text-4xl font-black text-cga-gold tabular-nums"
-                             data-counter data-target="{{ team_count|default:15 }}">0</div>
-                        <div class="text-gray-400 text-xs mt-1 font-medium uppercase tracking-wider">Experts+</div>
+                    <div class="p-5 text-center">
+                        <div class="text-3xl font-black text-cga-gold tabular-nums" data-counter data-target="{{ team_count|default:15 }}">0</div>
+                        <div class="text-gray-500 text-[10px] mt-1 font-semibold uppercase tracking-wider">Experts</div>
                     </div>
                 </div>
             </div>
 
             <!-- Right: Visual -->
-            <div class="relative flex items-center justify-center" data-aos="fade-left" data-aos-delay="200">
-                <!-- Spinning rings (pulse on card hover via JS-free sibling trick, always animate) -->
-                <div class="ring-1-anim absolute w-[480px] h-[480px] rounded-full border border-cga-gold/10 animate-spin pointer-events-none"
-                     style="animation-duration: 20s;"></div>
-                <div class="ring-2-anim absolute w-[380px] h-[380px] rounded-full border border-cga-gold/15 animate-spin pointer-events-none"
-                     style="animation-duration: 15s; animation-direction: reverse;"></div>
-
-                <!-- Logo glow card -->
-                <div class="hero-logo-card relative z-10 glass rounded-3xl p-8 lg:p-12 shadow-[0_24px_80px_rgba(0,0,0,0.5)]">
-                    <img src="{% static 'images/cga_home.png' %}" alt="CGA Logo"
-                         class="hero-logo-img w-64 lg:w-80 xl:w-96 mx-auto object-contain">
+            <div class="relative flex items-center justify-center min-h-[520px]" data-aos="fade-left" data-aos-delay="200">
+                <!-- Glow core -->
+                <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                    <div class="w-72 h-72 rounded-full" style="background:radial-gradient(circle,rgba(220,175,38,0.22) 0%,transparent 70%);filter:blur(48px);"></div>
                 </div>
 
-                <!-- Floating badges -->
-                <div class="absolute -top-4 -right-4 glass-dark rounded-2xl px-4 py-3 shadow-xl animate-fade-in-up delay-500">
-                    <div class="flex items-center gap-2">
-                        <div class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></div>
-                        <span class="text-white text-xs font-semibold">Disponible 24/7</span>
+                <!-- Rings -->
+                <div class="ring-1-anim absolute w-[480px] h-[480px] rounded-full border border-cga-gold/8 animate-spin pointer-events-none" style="animation-duration:28s;"></div>
+                <div class="ring-2-anim absolute w-[370px] h-[370px] rounded-full border border-cga-gold/12 animate-spin pointer-events-none" style="animation-duration:20s;animation-direction:reverse;"></div>
+                <div class="absolute w-[270px] h-[270px] rounded-full border border-cga-gold/6 animate-spin pointer-events-none" style="animation-duration:14s;"></div>
+
+                <!-- Logo card -->
+                <div class="hero-logo-card relative z-10 glass rounded-[2.5rem] p-10 lg:p-12
+                            shadow-[0_32px_100px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)]">
+                    <img src="{% static 'images/cga_home.png' %}" alt="CGA"
+                         class="hero-logo-img w-72 lg:w-80 xl:w-[350px] object-contain mx-auto">
+                </div>
+
+                <!-- Floating chips -->
+                <div class="absolute top-6 -right-2 xl:right-4 glass-dark rounded-2xl px-4 py-3 shadow-2xl border border-white/8 animate-fade-in-up delay-500">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-xl bg-green-500/20 flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-check-circle text-green-400 text-xs"></i>
+                        </div>
+                        <div>
+                            <div class="text-white text-xs font-bold">Projet livré</div>
+                            <div class="text-gray-500 text-[10px]">il y a 2h</div>
+                        </div>
                     </div>
                 </div>
-                <div class="absolute -bottom-4 -left-4 glass-dark rounded-2xl px-4 py-3 shadow-xl animate-fade-in-up delay-500">
+
+                <div class="absolute bottom-10 -left-2 xl:left-4 glass-dark rounded-2xl px-4 py-3 shadow-2xl border border-white/8 animate-fade-in-up delay-500">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-xl bg-cga-gold/20 flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-star text-cga-gold text-xs"></i>
+                        </div>
+                        <div>
+                            <div class="text-white text-xs font-bold">5.0 / 5 &mdash; Excellence</div>
+                            <div class="text-gray-500 text-[10px]">Satisfaction clients</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="absolute top-[42%] -right-2 xl:right-2 glass-dark rounded-2xl px-3 py-2.5 shadow-2xl border border-white/8 animate-fade-in-up delay-600">
                     <div class="flex items-center gap-2">
-                        <i class="fas fa-shield-alt text-cga-gold text-sm"></i>
-                        <span class="text-white text-xs font-semibold">Qualité garantie</span>
+                        <i class="fas fa-bolt text-cga-gold text-xs"></i>
+                        <span class="text-white text-xs font-bold">Support 24/7</span>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Scroll indicator -->
-    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 animate-bounce">
-        <span class="text-gray-500 text-xs uppercase tracking-widest">Scroll</span>
-        <i class="fas fa-chevron-down text-cga-gold text-sm"></i>
-    </div>
+    <a href="#about" class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1.5 text-gray-600 hover:text-cga-gold transition-colors group animate-bounce">
+        <span class="text-[9px] uppercase tracking-[0.2em]">Scroll</span>
+        <i class="fas fa-chevron-down text-xs"></i>
+    </a>
 </section>
 
 
@@ -373,9 +349,9 @@
                 <div class="pole-card__bg" style="background-image:url('https://images.unsplash.com/photo-1547658719-da2b51169166?w=700&q=80')"></div>
                 <div class="pole-card__icon"><i class="fas fa-code text-white text-xl"></i></div>
                 <div class="pole-card__body">
-                    <h3 class="text-white text-lg font-black mb-1">Développement Web & Mobile</h3>
+                    <h3 class="text-white text-lg font-black mb-1">Développement Web &amp; Mobile</h3>
                     <p class="pole-card__desc text-gray-300 text-sm leading-relaxed">Applications web performantes, PWA et apps mobiles iOS &amp; Android sur mesure.</p>
-                    <a href="{% url 'website:services' %}" class="pole-card__link inline-flex items-center gap-2 text-cga-gold font-semibold text-sm mt-3">
+                    <a href="{% url 'website:service_detail' 'developpement-web-mobile' %}" class="pole-card__link inline-flex items-center gap-2 text-cga-gold font-semibold text-sm mt-3">
                         Découvrir <i class="fas fa-arrow-right text-xs"></i>
                     </a>
                 </div>
@@ -386,22 +362,22 @@
                 <div class="pole-card__bg" style="background-image:url('https://images.unsplash.com/photo-1677442135703-1787eea5ce01?w=700&q=80')"></div>
                 <div class="pole-card__icon"><i class="fas fa-brain text-white text-xl"></i></div>
                 <div class="pole-card__body">
-                    <h3 class="text-white text-lg font-black mb-1">Intelligence Artificielle & Data</h3>
+                    <h3 class="text-white text-lg font-black mb-1">Intelligence Artificielle &amp; Data</h3>
                     <p class="pole-card__desc text-gray-300 text-sm leading-relaxed">Automatisation, machine learning, tableaux de bord analytiques et traitement de données massives.</p>
-                    <a href="{% url 'website:services' %}" class="pole-card__link inline-flex items-center gap-2 text-cga-gold font-semibold text-sm mt-3">
+                    <a href="{% url 'website:service_detail' 'intelligence-artificielle-data' %}" class="pole-card__link inline-flex items-center gap-2 text-cga-gold font-semibold text-sm mt-3">
                         Découvrir <i class="fas fa-arrow-right text-xs"></i>
                     </a>
                 </div>
             </div>
 
-            <!-- 3. ERP / CRM / Business Solutions -->
+            <!-- 3. ERP / CRM -->
             <div class="pole-card" data-aos="fade-up" data-aos-delay="160">
                 <div class="pole-card__bg" style="background-image:url('https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=700&q=80')"></div>
                 <div class="pole-card__icon"><i class="fas fa-briefcase text-white text-xl"></i></div>
                 <div class="pole-card__body">
-                    <h3 class="text-white text-lg font-black mb-1">ERP / CRM & Business</h3>
+                    <h3 class="text-white text-lg font-black mb-1">ERP / CRM &amp; Business</h3>
                     <p class="pole-card__desc text-gray-300 text-sm leading-relaxed">Systèmes de gestion intégrés, CRM, facturation et digitalisation des processus métier.</p>
-                    <a href="{% url 'website:services' %}" class="pole-card__link inline-flex items-center gap-2 text-cga-gold font-semibold text-sm mt-3">
+                    <a href="{% url 'website:service_detail' 'erp-crm-business' %}" class="pole-card__link inline-flex items-center gap-2 text-cga-gold font-semibold text-sm mt-3">
                         Découvrir <i class="fas fa-arrow-right text-xs"></i>
                     </a>
                 </div>
@@ -412,9 +388,9 @@
                 <div class="pole-card__bg" style="background-image:url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=700&q=80')"></div>
                 <div class="pole-card__icon"><i class="fas fa-cloud text-white text-xl"></i></div>
                 <div class="pole-card__body">
-                    <h3 class="text-white text-lg font-black mb-1">Infrastructure & Cloud</h3>
-                    <p class="pole-card__desc text-gray-300 text-sm leading-relaxed">Déploiement cloud, DevOps, CI/CD, conteneurisation Docker & Kubernetes.</p>
-                    <a href="{% url 'website:services' %}" class="pole-card__link inline-flex items-center gap-2 text-cga-gold font-semibold text-sm mt-3">
+                    <h3 class="text-white text-lg font-black mb-1">Infrastructure &amp; Cloud</h3>
+                    <p class="pole-card__desc text-gray-300 text-sm leading-relaxed">Déploiement cloud, DevOps, CI/CD, conteneurisation Docker &amp; Kubernetes.</p>
+                    <a href="{% url 'website:service_detail' 'infrastructure-cloud' %}" class="pole-card__link inline-flex items-center gap-2 text-cga-gold font-semibold text-sm mt-3">
                         Découvrir <i class="fas fa-arrow-right text-xs"></i>
                     </a>
                 </div>
@@ -427,7 +403,7 @@
                 <div class="pole-card__body">
                     <h3 class="text-white text-lg font-black mb-1">Cybersécurité</h3>
                     <p class="pole-card__desc text-gray-300 text-sm leading-relaxed">Audit de sécurité, protection des données, tests de pénétration et conformité RGPD.</p>
-                    <a href="{% url 'website:services' %}" class="pole-card__link inline-flex items-center gap-2 text-cga-gold font-semibold text-sm mt-3">
+                    <a href="{% url 'website:service_detail' 'cybersecurite' %}" class="pole-card__link inline-flex items-center gap-2 text-cga-gold font-semibold text-sm mt-3">
                         Découvrir <i class="fas fa-arrow-right text-xs"></i>
                     </a>
                 </div>
@@ -438,9 +414,9 @@
                 <div class="pole-card__bg" style="background-image:url('https://images.unsplash.com/photo-1561070791-2526d30994b5?w=700&q=80')"></div>
                 <div class="pole-card__icon"><i class="fas fa-palette text-white text-xl"></i></div>
                 <div class="pole-card__body">
-                    <h3 class="text-white text-lg font-black mb-1">Design & Expérience Utilisateur</h3>
+                    <h3 class="text-white text-lg font-black mb-1">Design &amp; Expérience Utilisateur</h3>
                     <p class="pole-card__desc text-gray-300 text-sm leading-relaxed">UI/UX sur mesure, identité visuelle, prototypage Figma et design systems.</p>
-                    <a href="{% url 'website:services' %}" class="pole-card__link inline-flex items-center gap-2 text-cga-gold font-semibold text-sm mt-3">
+                    <a href="{% url 'website:service_detail' 'design-experience-utilisateur' %}" class="pole-card__link inline-flex items-center gap-2 text-cga-gold font-semibold text-sm mt-3">
                         Découvrir <i class="fas fa-arrow-right text-xs"></i>
                     </a>
                 </div>
@@ -452,69 +428,76 @@
 
 
 <!-- ══════════════════════════════════════
-     SERVICES SECTION
+     PROJETS RÉCENTS
 ══════════════════════════════════════ -->
-<section class="py-24" style="background: #f7f8fc;">
+<section class="py-24 pattern-bg" style="background:#f7f8fc;">
     <div class="container mx-auto px-4 sm:px-6">
-        <div class="text-center mb-16" data-aos="fade-up">
+        <div class="text-center mb-14" data-aos="fade-up">
             <div class="section-line"></div>
-            <span class="badge-gold mt-2" style="background: rgba(220,175,38,0.10); color: #B8911F;">Ce que nous faisons</span>
+            <span class="badge-gold mt-2" style="background:rgba(220,175,38,0.10);color:#B8911F;">Portfolio</span>
             <h2 class="text-4xl lg:text-5xl font-black mt-4 mb-4">
-                Ce que nous <span class="gradient-text">Offrons</span>
+                Réalisations <span class="gradient-text">récentes</span>
             </h2>
-            <p class="text-lg text-gray-500 max-w-2xl mx-auto">
-                Des solutions technologiques complètes pour propulser votre entreprise vers le succès
-            </p>
+            <p class="text-gray-500 max-w-xl mx-auto text-sm">Quelques exemples concrets de ce que nous avons livré pour nos clients.</p>
         </div>
 
-        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {% for service in services %}
-            <div class="bg-white p-8 rounded-2xl shadow-md hover-lift border-glow group" data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}00">
-                {% if service.image %}
-                <div class="w-full h-44 mb-6 rounded-xl overflow-hidden bg-gray-50">
-                    <img src="{{ service.image.url }}" alt="{{ service.name_fr }}"
-                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                         onerror="this.parentElement.innerHTML='<div class=\'w-full h-full flex items-center justify-center bg-gradient-to-br from-cga-gold to-yellow-400\'><i class=\'fas fa-laptop-code text-white text-5xl\'></i></div>'">
+        {% if featured_portfolio %}
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-5 mb-12">
+            {% for project in featured_portfolio|slice:":4" %}
+            <a href="{% url 'website:portfolio_detail' project.slug %}"
+               class="group block bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-2xl border border-gray-100 hover:border-cga-gold/30 transition-all duration-400 hover:-translate-y-2"
+               data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}0">
+                <div class="relative h-52 overflow-hidden">
+                    <img src="{{ project.image.url }}" alt="{{ project.title_fr }}"
+                         class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10"></div>
+                    <div class="absolute top-3 left-3">
+                        <span class="glass-dark text-cga-gold text-[10px] font-bold px-2.5 py-1 rounded-lg">{{ project.get_category_display }}</span>
+                    </div>
+                    <div class="absolute bottom-3 left-3 right-3">
+                        <h4 class="text-white font-black text-sm leading-tight line-clamp-2">{{ project.title_fr }}</h4>
+                    </div>
                 </div>
-                {% else %}
-                <div class="w-14 h-14 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300"
-                     style="background: linear-gradient(135deg, #DCAF26, #F5D672);">
-                    {% if service.icon %}
-                        <i class="{{ service.icon }} text-white text-2xl"></i>
-                    {% else %}
-                        <i class="fas fa-cog text-white text-2xl"></i>
+                <div class="p-4">
+                    <div class="flex items-center justify-between mb-3">
+                        {% if project.client_name %}
+                        <span class="text-xs text-gray-400 flex items-center gap-1"><i class="fas fa-building text-cga-gold/60"></i> {{ project.client_name }}</span>
+                        {% endif %}
+                        <span class="text-xs text-gray-400 ml-auto">{{ project.year }}</span>
+                    </div>
+                    {% if project.technologies.all %}
+                    <div class="flex flex-wrap gap-1">
+                        {% for tech in project.technologies.all|slice:":3" %}
+                        <span class="px-2 py-0.5 bg-gray-100 rounded text-[10px] text-gray-600 font-medium">{{ tech.name }}</span>
+                        {% endfor %}
+                    </div>
                     {% endif %}
                 </div>
-                {% endif %}
-                <h3 class="text-lg font-bold mb-3">{{ service.name_fr }}</h3>
-                <p class="text-gray-500 text-sm mb-5 leading-relaxed">{{ service.description_fr|truncatewords:20 }}</p>
-                <a href="{% url 'website:service_detail' service.slug %}"
-                   class="inline-flex items-center gap-2 text-cga-gold font-semibold text-sm hover:gap-3 transition-all duration-200">
-                    En savoir plus <i class="fas fa-arrow-right text-xs"></i>
-                </a>
-            </div>
-            {% empty %}
-            {% for service_info in default_services %}
-            <div class="bg-white p-8 rounded-2xl shadow-md hover-lift border-glow group" data-aos="fade-up">
-                <div class="w-14 h-14 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300"
-                     style="background: linear-gradient(135deg, rgba(220,175,38,0.15), rgba(220,175,38,0.05));">
-                    <i class="{{ service_info.icon }} text-cga-gold text-2xl group-hover:text-white transition-colors duration-300"></i>
-                </div>
-                <h3 class="text-lg font-bold mb-3">{{ service_info.title }}</h3>
-                <p class="text-gray-500 text-sm mb-5 leading-relaxed">{{ service_info.description }}</p>
-                <a href="{% url 'website:services' %}"
-                   class="inline-flex items-center gap-2 text-cga-gold font-semibold text-sm hover:gap-3 transition-all duration-200">
-                    En savoir plus <i class="fas fa-arrow-right text-xs"></i>
-                </a>
-            </div>
-            {% endfor %}
+            </a>
             {% endfor %}
         </div>
+        {% else %}
+        <!-- Placeholder grid when no projects yet -->
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+            {% for i in "1234" %}
+            <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100" data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}0">
+                <div class="h-52 flex items-center justify-center" style="background:linear-gradient(135deg,#f8f9fa,#f1f3f4);">
+                    <i class="fas fa-image text-3xl text-gray-300"></i>
+                </div>
+                <div class="p-4">
+                    <div class="h-3 bg-gray-100 rounded-full w-3/4 mb-2.5"></div>
+                    <div class="h-2.5 bg-gray-100 rounded-full w-1/2"></div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <p class="text-center text-gray-400 text-xs">Ajoutez des projets depuis l'admin &rarr; Portfolio Projects avec <code class="bg-gray-100 px-1.5 py-0.5 rounded">is_featured = True</code></p>
+        {% endif %}
 
-        <div class="text-center mt-14" data-aos="fade-up">
-            <a href="{% url 'website:services' %}"
-               class="btn-shimmer inline-flex items-center gap-3 bg-cga-gold text-white px-8 py-4 rounded-xl font-bold shadow-[0_8px_32px_rgba(220,175,38,0.25)] hover:bg-cga-gold-dark transition-all duration-300 transform hover:-translate-y-0.5">
-                Voir tous les services <i class="fas fa-arrow-right"></i>
+        <div class="text-center mt-12" data-aos="fade-up">
+            <a href="{% url 'website:portfolio' %}"
+               class="btn-shimmer inline-flex items-center gap-3 bg-cga-gold text-white px-8 py-4 rounded-full font-bold shadow-[0_8px_32px_rgba(220,175,38,0.25)] hover:bg-cga-gold-dark transition-all duration-300 transform hover:-translate-y-1">
+                Voir tout le portfolio <i class="fas fa-arrow-right text-sm"></i>
             </a>
         </div>
     </div>
