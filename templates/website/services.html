@@ -4,21 +4,30 @@
 
 {% block website_content %}
 
-<!-- Hero Section -->
-<section class="gradient-bg pt-32 pb-20 relative overflow-hidden">
-    <div class="absolute inset-0">
-        <div class="absolute top-20 right-20 w-96 h-96 bg-cga-gold opacity-10 rounded-full blur-3xl"></div>
-        <div class="absolute bottom-20 left-20 w-96 h-96 bg-white opacity-5 rounded-full blur-3xl"></div>
+<!-- ══════════════════════════════════════
+     HERO
+══════════════════════════════════════ -->
+<section class="mesh-bg pt-[110px] pb-24 relative overflow-hidden">
+    <div class="absolute inset-0 pointer-events-none overflow-hidden">
+        <div class="orb-float-slow absolute -top-24 -right-24 w-[500px] h-[500px] rounded-full"
+             style="background:radial-gradient(circle,rgba(220,175,38,0.10) 0%,transparent 70%);"></div>
+        <div class="absolute inset-0" style="background-image:linear-gradient(rgba(220,175,38,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(220,175,38,0.04) 1px,transparent 1px);background-size:60px 60px;"></div>
     </div>
-    
-    <div class="container mx-auto px-4 relative z-10">
-        <div class="max-w-4xl mx-auto text-center text-white">
-            <h1 class="text-5xl lg:text-6xl font-black mb-6" data-aos="fade-up">
-                Nos <span class="gradient-text">Services</span>
-            </h1>
-            <p class="text-xl lg:text-2xl text-gray-300" data-aos="fade-up" data-aos-delay="100">
-                Des solutions technologiques complètes pour propulser votre entreprise vers le succès
-            </p>
+    <div class="container mx-auto px-4 sm:px-6 relative z-10 text-center text-white">
+        <div class="badge-gold mb-6 animate-fade-in-up"><i class="fas fa-laptop-code mr-1"></i> Ce que nous créons</div>
+        <h1 class="text-5xl lg:text-7xl font-black leading-tight mb-6 animate-fade-in-up delay-100">
+            Nos <span class="gradient-text">Services</span>
+        </h1>
+        <p class="text-lg lg:text-xl text-gray-300 max-w-2xl mx-auto animate-fade-in-up delay-200">
+            Des solutions technologiques complètes et sur mesure pour propulser votre entreprise vers le succès
+        </p>
+        <div class="flex flex-wrap justify-center gap-3 mt-8 animate-fade-in-up delay-300">
+            <span class="glass px-4 py-2 rounded-full text-sm font-medium text-gray-300">Développement Web &amp; Mobile</span>
+            <span class="glass px-4 py-2 rounded-full text-sm font-medium text-gray-300">IA &amp; Data</span>
+            <span class="glass px-4 py-2 rounded-full text-sm font-medium text-gray-300">ERP / CRM</span>
+            <span class="glass px-4 py-2 rounded-full text-sm font-medium text-gray-300">Cloud &amp; Infra</span>
+            <span class="glass px-4 py-2 rounded-full text-sm font-medium text-gray-300">Cybersécurité</span>
+            <span class="glass px-4 py-2 rounded-full text-sm font-medium text-gray-300">Design &amp; Multimédia</span>
         </div>
     </div>
 </section>
