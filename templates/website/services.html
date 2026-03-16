@@ -5,7 +5,7 @@
 {% block meta_description %}Découvrez les pôles d'activité de CGA : ingénierie logicielle, design, formation et infrastructure réseau/sécurité.{% endblock %}
 
 {% block content %}
-<section class="hero-gradient hero-image-overlay text-white pt-36 pb-20">
+<section class="hero-gradient hero-image-overlay immersive-layer text-white pt-36 pb-20">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="max-w-4xl reveal">
             <p class="text-cga-gold text-xs tracking-widest font-bold uppercase">Services CGA</p>
@@ -20,6 +20,7 @@
         <div class="grid md:grid-cols-2 gap-6">
             {% for pole in service_poles %}
                 <article class="reveal hover-rise card-soft p-7" style="--delay: {{ forloop.counter0|add:1 }}0ms;">
+                    <span class="icon-badge"><i class="fa-solid fa-layer-group"></i></span>
                     <h2 class="text-2xl font-black">{{ pole.name }}</h2>
                     <p class="text-gray-600 mt-3">{{ pole.hero_subtitle }}</p>
                     <div class="mt-4 flex flex-wrap gap-2">
@@ -28,7 +29,7 @@
                         {% endfor %}
                     </div>
                     <a href="{% url pole.url_name %}" class="inline-flex mt-6 text-cga-gold font-bold">
-                        Voir la page détail →
+                        Voir la page détail <i class="fa-solid fa-arrow-right ml-2 mt-1"></i>
                     </a>
                 </article>
             {% endfor %}

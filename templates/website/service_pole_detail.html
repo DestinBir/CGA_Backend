@@ -95,7 +95,7 @@
             {% for step in process_steps %}
                 <article class="reveal hover-rise border border-gray-200 rounded-2xl p-6" style="--delay: {{ forloop.counter0|add:1 }}0ms;">
                     <div class="flex items-center justify-between">
-                        <span class="text-2xl">{{ step.icon }}</span>
+                        <span class="icon-badge"><i class="{{ step.icon_class }}"></i></span>
                         <span class="process-number" data-count="{{ forloop.counter }}">0</span>
                     </div>
                     <h4 class="mt-4 font-extrabold">{{ step.title }}</h4>
@@ -132,13 +132,13 @@
                     <h4 class="text-lg font-black">{{ item.name }}</h4>
                     <p class="text-gray-600 text-sm mt-2">{{ item.hero_subtitle|truncatewords:14 }}</p>
                     {% if item.slug == 'codega' %}
-                        <a href="{% url 'website:service_codega' %}" class="inline-flex mt-4 text-cga-gold font-bold">Découvrir →</a>
+                        <a href="{% url 'website:service_codega' %}" class="inline-flex mt-4 text-cga-gold font-bold">Découvrir <i class="fa-solid fa-arrow-right ml-2 mt-1"></i></a>
                     {% elif item.slug == 'cga-design' %}
-                        <a href="{% url 'website:service_cga_design' %}" class="inline-flex mt-4 text-cga-gold font-bold">Découvrir →</a>
+                        <a href="{% url 'website:service_cga_design' %}" class="inline-flex mt-4 text-cga-gold font-bold">Découvrir <i class="fa-solid fa-arrow-right ml-2 mt-1"></i></a>
                     {% elif item.slug == 'formation' %}
-                        <a href="{% url 'website:service_formation' %}" class="inline-flex mt-4 text-cga-gold font-bold">Découvrir →</a>
+                        <a href="{% url 'website:service_formation' %}" class="inline-flex mt-4 text-cga-gold font-bold">Découvrir <i class="fa-solid fa-arrow-right ml-2 mt-1"></i></a>
                     {% elif item.slug == 'cga-network' %}
-                        <a href="{% url 'website:service_cga_network' %}" class="inline-flex mt-4 text-cga-gold font-bold">Découvrir →</a>
+                        <a href="{% url 'website:service_cga_network' %}" class="inline-flex mt-4 text-cga-gold font-bold">Découvrir <i class="fa-solid fa-arrow-right ml-2 mt-1"></i></a>
                     {% endif %}
                 </article>
             {% endfor %}

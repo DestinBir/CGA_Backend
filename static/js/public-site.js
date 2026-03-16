@@ -115,11 +115,28 @@
         });
     }
 
+    function setupParallax() {
+        const nodes = document.querySelectorAll('[data-parallax]');
+        if (!nodes.length) return;
+
+        const onScroll = () => {
+            const y = window.scrollY;
+            nodes.forEach((node) => {
+                const factor = Number(node.getAttribute('data-parallax')) || 0.08;
+                node.style.setProperty('--parallax-y', `${Math.max(-24, Math.min(24, y * factor * -0.1))}px`);
+            });
+        };
+
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         setupNavbar();
         setupScrollProgress();
         setupReveal();
         setupCountUp();
         setupRippleButtons();
+        setupParallax();
     });
 })();

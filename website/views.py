@@ -303,10 +303,10 @@ class ServicePoleDetailView(TemplateView):
         context['pole_data'] = pole_data
         context['page_title'] = pole_data['name']
         context['process_steps'] = [
-            {'icon': '📋', 'title': 'Consultation gratuite', 'description': 'Analyse de vos besoins'},
-            {'icon': '📐', 'title': 'Proposition & Devis', 'description': 'Solution adaptée + budget clair'},
-            {'icon': '⚙️', 'title': 'Réalisation', 'description': 'Développement/exécution avec suivi régulier'},
-            {'icon': '🚀', 'title': 'Livraison & Support', 'description': 'Mise en production + accompagnement post-livraison'},
+            {'icon_class': 'fa-regular fa-clipboard', 'title': 'Consultation gratuite', 'description': 'Analyse de vos besoins'},
+            {'icon_class': 'fa-solid fa-ruler-combined', 'title': 'Proposition & Devis', 'description': 'Solution adaptée + budget clair'},
+            {'icon_class': 'fa-solid fa-gears', 'title': 'Réalisation', 'description': 'Développement/exécution avec suivi régulier'},
+            {'icon_class': 'fa-solid fa-rocket', 'title': 'Livraison & Support', 'description': 'Mise en production + accompagnement post-livraison'},
         ]
 
         context['other_poles'] = [

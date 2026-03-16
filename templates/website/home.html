@@ -6,12 +6,12 @@
 {% block meta_keywords %}CGA, Bukavu, développement web, applications mobiles, ERP, CRM, IA, formation informatique, réseau, design graphique{% endblock %}
 
 {% block content %}
-<section class="hero-gradient hero-image-overlay text-white pt-32 pb-20 lg:pt-40 lg:pb-28">
+<section class="hero-gradient hero-image-overlay immersive-layer text-white pt-32 pb-20 lg:pt-40 lg:pb-28">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="grid lg:grid-cols-2 gap-12 items-center">
-            <div class="reveal">
+            <div class="reveal parallax-soft" data-parallax="0.15">
                 <p class="inline-flex items-center rounded-full border border-cga-gold/40 bg-cga-gold/10 px-4 py-2 text-xs font-bold tracking-[0.16em] uppercase text-cga-gold">
-                    Startup technologique résiliente — Bukavu, RDC
+                    <i class="fa-solid fa-location-dot mr-2"></i>Startup technologique résiliente — Bukavu, RDC
                 </p>
                 <h1 class="mt-6 text-4xl sm:text-5xl lg:text-6xl font-black leading-tight">
                     {{ homepage.hero_title_fr|default:'Le Code pour une Croissance Vivante' }}
@@ -30,9 +30,9 @@
                 </div>
 
                 <div class="mt-8 flex flex-wrap gap-2">
-                    <span class="stat-pill">Fondée en 2023</span>
-                    <span class="stat-pill">Expertise depuis 2020</span>
-                    <span class="stat-pill">Support local & international</span>
+                    <span class="stat-pill"><i class="fa-regular fa-calendar mr-1.5"></i>Fondée en 2023</span>
+                    <span class="stat-pill"><i class="fa-solid fa-award mr-1.5"></i>Expertise depuis 2020</span>
+                    <span class="stat-pill"><i class="fa-solid fa-globe mr-1.5"></i>Support local & international</span>
                 </div>
             </div>
 
@@ -115,7 +115,7 @@
             </div>
 
             <div class="reveal card-soft p-6 bg-white">
-                <h3 class="text-xl font-black">Pourquoi les clients choisissent CGA</h3>
+                <h3 class="text-xl font-black"><i class="fa-solid fa-shield-halved text-cga-gold mr-2"></i>Pourquoi les clients choisissent CGA</h3>
                 <ul class="mt-5 space-y-3 text-gray-700">
                     <li class="service-item">Approche orientée impact métier</li>
                     <li class="service-item">Stack moderne : React, Django, Flutter, IA</li>
@@ -123,6 +123,38 @@
                     <li class="service-item">Équipe locale, standards globaux</li>
                 </ul>
             </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-20 bg-cga-light">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto reveal">
+            <p class="text-cga-gold text-xs font-bold tracking-[0.2em] uppercase">Core Team</p>
+            <h2 class="text-3xl sm:text-4xl font-black mt-3">Une équipe engagée sur chaque livrable</h2>
+            <p class="mt-4 text-gray-600">Les profils clés de CGA, avec des responsabilités claires en stratégie, technique, finance et exécution.</p>
+        </div>
+
+        <div class="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for member in core_team|slice:':6' %}
+                <article class="reveal hover-rise card-soft p-6" style="--delay: {{ forloop.counter0|add:1 }}0ms;">
+                    <div class="flex items-center gap-4">
+                        {% if member.avatar %}
+                            <img src="{{ member.avatar.url }}" alt="{{ member.get_full_name|default:member.username }}" class="team-photo">
+                        {% else %}
+                            <img src="{% static 'images/logo dark.png' %}" alt="Avatar par défaut CGA" class="team-photo bg-cga-light p-2">
+                        {% endif %}
+                        <div>
+                            <h3 class="font-black text-lg leading-tight">{{ member.get_full_name|default:member.username }}</h3>
+                            <p class="text-cga-gold text-sm font-semibold">{{ member.position_fr|default:member.get_role_display }}</p>
+                        </div>
+                    </div>
+                    <p class="mt-4 text-sm text-gray-600">{{ member.bio_fr|default:'Membre de la core team CGA.'|truncatewords:16 }}</p>
+                    <a href="{% url 'website:team_member' slug=member.slug %}" class="inline-flex mt-4 text-cga-gold font-bold text-sm">Voir le profil <i class="fa-solid fa-arrow-right ml-2 mt-1"></i></a>
+                </article>
+            {% empty %}
+                <article class="card-soft p-7 col-span-full text-center text-gray-600">Les profils de l'équipe seront visibles ici dès publication.</article>
+            {% endfor %}
         </div>
     </div>
 </section>

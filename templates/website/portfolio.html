@@ -5,12 +5,16 @@
 {% block meta_description %}Explorez les réalisations CGA en web, mobile, ERP, IA, design et infrastructure. Des projets concrets avec impact terrain.{% endblock %}
 
 {% block content %}
-<section class="hero-gradient text-white pt-32 pb-16">
+<section class="hero-gradient immersive-layer text-white pt-32 pb-16">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="max-w-4xl reveal">
             <p class="text-cga-gold text-xs font-bold tracking-[0.2em] uppercase">Portfolio</p>
             <h1 class="mt-4 text-4xl sm:text-5xl font-black">Ils nous ont fait confiance</h1>
             <p class="mt-4 text-slate-200">Des produits conçus pour fonctionner dans des environnements réels, avec contraintes et objectifs mesurables.</p>
+            <div class="mt-5 flex flex-wrap gap-2">
+                <span class="stat-pill"><i class="fa-solid fa-diagram-project mr-1.5"></i>Cas réels</span>
+                <span class="stat-pill"><i class="fa-solid fa-shield-halved mr-1.5"></i>Solutions robustes</span>
+            </div>
         </div>
     </div>
 </section>
@@ -40,7 +44,7 @@
                         <p class="text-xs uppercase tracking-wide font-bold text-cga-gold">{{ project.get_category_display }}</p>
                         <h2 class="mt-2 text-lg font-black">{{ project.title_fr }}</h2>
                         <p class="mt-2 text-sm text-gray-600">{{ project.description_fr|truncatewords:18 }}</p>
-                        <a href="{% url 'website:portfolio_detail' slug=project.slug %}" class="inline-flex mt-4 text-cga-gold font-bold text-sm">Voir le projet →</a>
+                        <a href="{% url 'website:portfolio_detail' slug=project.slug %}" class="inline-flex mt-4 text-cga-gold font-bold text-sm">Voir le projet <i class="fa-solid fa-arrow-right ml-2 mt-1"></i></a>
                     </div>
                 </article>
             {% empty %}

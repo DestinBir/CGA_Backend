@@ -5,7 +5,7 @@
 {% block meta_description %}Contactez Code, Growth Alive à Bukavu pour discuter de votre projet digital, recevoir un accompagnement ou demander une consultation.{% endblock %}
 
 {% block content %}
-<section class="hero-gradient text-white pt-32 pb-16">
+<section class="hero-gradient immersive-layer text-white pt-32 pb-16">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="max-w-4xl reveal">
             <p class="text-cga-gold text-xs uppercase tracking-[0.2em] font-bold">Contact</p>
@@ -18,12 +18,12 @@
 <section class="py-16 bg-white">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid lg:grid-cols-5 gap-8">
         <aside class="reveal lg:col-span-2 card-soft p-6">
-            <h2 class="text-xl font-black">Informations</h2>
+            <h2 class="text-xl font-black"><i class="fa-solid fa-address-card text-cga-gold mr-2"></i>Informations</h2>
             <div class="mt-4 space-y-3 text-sm text-gray-700">
-                <p>{{ site_settings.address_fr|default:'257, Avenue P.E. Lumumba, Bukavu, Sud-Kivu, RDC' }}</p>
-                <p><a href="mailto:{{ site_settings.email_address|default:'info@codegrowthalive.com' }}" class="text-cga-gold font-semibold">{{ site_settings.email_address|default:'info@codegrowthalive.com' }}</a></p>
-                <p><a href="mailto:direction@codegrowthalive.com" class="text-cga-gold font-semibold">direction@codegrowthalive.com</a></p>
-                <p><a href="tel:{{ site_settings.phone_number|default:'+243983728624' }}" class="text-cga-gold font-semibold">{{ site_settings.phone_number|default:'+243 983 728 624' }}</a></p>
+                <p><i class="fa-solid fa-location-dot text-cga-gold mr-2"></i>{{ site_settings.address_fr|default:'257, Avenue P.E. Lumumba, Bukavu, Sud-Kivu, RDC' }}</p>
+                <p><i class="fa-solid fa-envelope text-cga-gold mr-2"></i><a href="mailto:{{ site_settings.email_address|default:'info@codegrowthalive.com' }}" class="text-cga-gold font-semibold">{{ site_settings.email_address|default:'info@codegrowthalive.com' }}</a></p>
+                <p><i class="fa-regular fa-envelope-open text-cga-gold mr-2"></i><a href="mailto:direction@codegrowthalive.com" class="text-cga-gold font-semibold">direction@codegrowthalive.com</a></p>
+                <p><i class="fa-solid fa-phone text-cga-gold mr-2"></i><a href="tel:{{ site_settings.phone_number|default:'+243983728624' }}" class="text-cga-gold font-semibold">{{ site_settings.phone_number|default:'+243 983 728 624' }}</a></p>
             </div>
             <img src="{% static 'images/pattern.png' %}" alt="Pattern CGA" class="mt-6 rounded-xl border border-gray-200">
         </aside>
