@@ -1,0 +1,61 @@
+{% extends 'website/public_base.html' %}
+{% load static %}
+
+{% block meta_title %}Contact CGA | Parlons de votre projet{% endblock %}
+{% block meta_description %}Contactez Code, Growth Alive à Bukavu pour discuter de votre projet digital, recevoir un accompagnement ou demander une consultation.{% endblock %}
+
+{% block content %}
+<section class="hero-gradient text-white pt-32 pb-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-4xl reveal">
+            <p class="text-cga-gold text-xs uppercase tracking-[0.2em] font-bold">Contact</p>
+            <h1 class="mt-4 text-4xl sm:text-5xl font-black">Prêts à transformer votre idée ?</h1>
+            <p class="mt-4 text-slate-200">Partagez votre besoin et notre équipe vous répond rapidement avec une orientation claire.</p>
+        </div>
+    </div>
+</section>
+
+<section class="py-16 bg-white">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid lg:grid-cols-5 gap-8">
+        <aside class="reveal lg:col-span-2 card-soft p-6">
+            <h2 class="text-xl font-black">Informations</h2>
+            <div class="mt-4 space-y-3 text-sm text-gray-700">
+                <p>{{ site_settings.address_fr|default:'257, Avenue P.E. Lumumba, Bukavu, Sud-Kivu, RDC' }}</p>
+                <p><a href="mailto:{{ site_settings.email_address|default:'info@codegrowthalive.com' }}" class="text-cga-gold font-semibold">{{ site_settings.email_address|default:'info@codegrowthalive.com' }}</a></p>
+                <p><a href="mailto:direction@codegrowthalive.com" class="text-cga-gold font-semibold">direction@codegrowthalive.com</a></p>
+                <p><a href="tel:{{ site_settings.phone_number|default:'+243983728624' }}" class="text-cga-gold font-semibold">{{ site_settings.phone_number|default:'+243 983 728 624' }}</a></p>
+            </div>
+            <img src="{% static 'images/pattern.png' %}" alt="Pattern CGA" class="mt-6 rounded-xl border border-gray-200">
+        </aside>
+
+        <div class="reveal lg:col-span-3 card-soft p-6">
+            <form method="post" class="space-y-4" aria-label="Formulaire de contact">
+                {% csrf_token %}
+                <div>
+                    <label for="id_name" class="block text-sm font-semibold mb-1">Nom complet</label>
+                    {{ form.name }}
+                </div>
+                <div class="grid sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="id_email" class="block text-sm font-semibold mb-1">Email</label>
+                        {{ form.email }}
+                    </div>
+                    <div>
+                        <label for="id_phone" class="block text-sm font-semibold mb-1">Téléphone</label>
+                        {{ form.phone }}
+                    </div>
+                </div>
+                <div>
+                    <label for="id_subject" class="block text-sm font-semibold mb-1">Sujet</label>
+                    {{ form.subject }}
+                </div>
+                <div>
+                    <label for="id_message" class="block text-sm font-semibold mb-1">Message</label>
+                    {{ form.message }}
+                </div>
+                <button type="submit" class="btn-ripple rounded-full bg-cga-gold px-6 py-3 text-sm font-bold text-cga-dark">Envoyer le message</button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

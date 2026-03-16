@@ -1,8 +1,12 @@
 {% extends 'website/public_base.html' %}
+{% load static %}
+
+{% block meta_title %}Services CGA | CODEGA, DESIGN, FORMATION, NETWORK{% endblock %}
+{% block meta_description %}Découvrez les pôles d'activité de CGA : ingénierie logicielle, design, formation et infrastructure réseau/sécurité.{% endblock %}
 
 {% block content %}
-<section class="hero-gradient text-white pt-36 pb-20">
-    <div class="container mx-auto px-4 sm:px-6">
+<section class="hero-gradient hero-image-overlay text-white pt-36 pb-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="max-w-4xl reveal">
             <p class="text-cga-gold text-xs tracking-widest font-bold uppercase">Services CGA</p>
             <h1 class="mt-4 text-4xl sm:text-5xl lg:text-6xl font-black leading-tight">Nos pôles d'activité</h1>
@@ -12,10 +16,10 @@
 </section>
 
 <section class="py-16 bg-cga-light">
-    <div class="container mx-auto px-4 sm:px-6">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="grid md:grid-cols-2 gap-6">
             {% for pole in service_poles %}
-                <article class="reveal hover-rise bg-white rounded-2xl border border-gray-200 p-7" style="--delay: {{ forloop.counter0|add:1 }}0ms;">
+                <article class="reveal hover-rise card-soft p-7" style="--delay: {{ forloop.counter0|add:1 }}0ms;">
                     <h2 class="text-2xl font-black">{{ pole.name }}</h2>
                     <p class="text-gray-600 mt-3">{{ pole.hero_subtitle }}</p>
                     <div class="mt-4 flex flex-wrap gap-2">

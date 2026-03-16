@@ -1,0 +1,21 @@
+{% extends 'website/public_base.html' %}
+
+{% block meta_title %}{{ page.title_fr }} | CGA{% endblock %}
+{% block meta_description %}Page légale CGA: {{ page.title_fr }}.{% endblock %}
+
+{% block content %}
+<section class="hero-gradient text-white pt-32 pb-16">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 reveal">
+        <p class="text-cga-gold text-xs uppercase tracking-[0.2em] font-bold">Informations légales</p>
+        <h1 class="mt-4 text-4xl sm:text-5xl font-black">{{ page.title_fr }}</h1>
+    </div>
+</section>
+
+<section class="py-16 bg-white">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+        <article class="card-soft p-7 prose max-w-none prose-headings:font-black prose-a:text-cga-gold reveal">
+            {{ page.content_fr|safe }}
+        </article>
+    </div>
+</section>
+{% endblock %}
