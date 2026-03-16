@@ -1,0 +1,103 @@
+{% extends 'website/public_base.html' %}
+{% load static %}
+
+{% block meta_title %}À propos | Code, Growth Alive{% endblock %}
+{% block meta_description %}Vision, mission, méthode et équipe de Code, Growth Alive. Découvrez comment CGA structure des projets digitaux durables.{% endblock %}
+
+{% block content %}
+<section class="hero-gradient immersive-layer text-white pt-32 pb-20 section-connector">
+    <span class="glow-orb w-56 h-56 bg-cga-gold/20 top-20 right-12"></span>
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-4xl reveal">
+            <p class="text-cga-gold text-xs uppercase tracking-[0.2em] font-bold">À propos de nous</p>
+            <h1 class="mt-4 text-4xl sm:text-5xl font-black">Code, Growth Alive — construire utile, livrer durable</h1>
+            <p class="mt-5 text-lg text-slate-200">Nous combinons expertise technique, discipline d'exécution et compréhension du terrain pour créer des solutions qui tiennent dans le temps.</p>
+        </div>
+    </div>
+</section>
+
+<section class="py-20 bg-white section-connector">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="grid lg:grid-cols-3 gap-6 network-grid">
+            <article class="reveal card-soft p-7 lg:col-span-2">
+                <h2 class="text-2xl font-black flex items-center gap-3"><span class="icon-badge"><i class="fa-solid fa-bullseye"></i></span>Mission</h2>
+                <p class="mt-4 text-gray-700">Concevoir des systèmes numériques pragmatiques en logiciel, data, réseau et design pour générer de la valeur réelle et mesurable.</p>
+                <div class="mt-6 grid sm:grid-cols-2 gap-4 text-sm">
+                    <div class="rounded-xl bg-cga-light p-4"><p class="font-black text-cga-dark text-2xl">{{ projects_count|default:0 }}+</p><p class="text-gray-600">Projets complétés</p></div>
+                    <div class="rounded-xl bg-cga-light p-4"><p class="font-black text-cga-dark text-2xl">{{ clients_count|default:0 }}+</p><p class="text-gray-600">Clients accompagnés</p></div>
+                    <div class="rounded-xl bg-cga-light p-4"><p class="font-black text-cga-dark text-2xl">{{ services_count|default:0 }}</p><p class="text-gray-600">Services actifs</p></div>
+                    <div class="rounded-xl bg-cga-light p-4"><p class="font-black text-cga-dark text-2xl">{{ years_experience|default:0 }}+</p><p class="text-gray-600">Années d'expérience</p></div>
+                </div>
+            </article>
+
+            <article class="reveal card-soft p-7" style="--delay:90ms;">
+                <h3 class="text-xl font-black flex items-center gap-2"><i class="fa-solid fa-rocket text-cga-gold"></i>Notre méthode</h3>
+                <ul class="mt-4 space-y-3 text-sm text-gray-700">
+                    <li class="service-item">Diagnostic métier & cadrage</li>
+                    <li class="service-item">Architecture simple et robuste</li>
+                    <li class="service-item">Livraison incrémentale pilotée</li>
+                    <li class="service-item">Support et amélioration continue</li>
+                </ul>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="section-pattern py-20 section-connector">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="reveal text-center max-w-3xl mx-auto">
+            <p class="text-cga-gold text-xs uppercase tracking-[0.2em] font-bold">Timeline</p>
+            <h2 class="text-3xl sm:text-4xl font-black mt-3">Notre trajectoire</h2>
+        </div>
+
+        <div class="mt-10 grid md:grid-cols-3 gap-5">
+            <article class="reveal card-soft p-6 timeline-line" style="--delay:60ms;">
+                <span class="process-number">1</span>
+                <h3 class="mt-4 font-black">Origine technique</h3>
+                <p class="mt-2 text-sm text-gray-600">Démarrage avec des missions de développement ciblées pour répondre à des besoins locaux urgents.</p>
+            </article>
+            <article class="reveal card-soft p-6 timeline-line" style="--delay:120ms;">
+                <span class="process-number">2</span>
+                <h3 class="mt-4 font-black">Structuration CGA</h3>
+                <p class="mt-2 text-sm text-gray-600">Évolution vers une structure pluridisciplinaire capable de couvrir design, réseau, produit et data.</p>
+            </article>
+            <article class="reveal card-soft p-6" style="--delay:180ms;">
+                <span class="process-number">3</span>
+                <h3 class="mt-4 font-black">Scale & impact</h3>
+                <p class="mt-2 text-sm text-gray-600">Livraisons plus ambitieuses, accompagnement long terme et standards de qualité renforcés.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="py-20 bg-cga-light">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="reveal text-center max-w-3xl mx-auto">
+            <p class="text-cga-gold text-xs uppercase tracking-[0.2em] font-bold">Core Team</p>
+            <h2 class="text-3xl sm:text-4xl font-black mt-3">Les talents derrière l'exécution</h2>
+        </div>
+
+        <div class="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for member in core_team|slice:':6' %}
+                <article class="reveal hover-rise card-soft p-6" style="--delay: {{ forloop.counter0|add:1 }}0ms;">
+                    <div class="flex items-center gap-4">
+                        {% if member.avatar %}
+                            <img src="{{ member.avatar.url }}" alt="{{ member.get_full_name|default:member.username }}" class="team-photo">
+                        {% else %}
+                            <img src="{% static 'images/logo dark.png' %}" alt="Avatar par défaut CGA" class="team-photo bg-cga-light p-2">
+                        {% endif %}
+                        <div>
+                            <h3 class="font-black text-lg">{{ member.get_full_name|default:member.username }}</h3>
+                            <p class="text-cga-gold text-sm font-semibold">{{ member.position_fr|default:member.get_role_display }}</p>
+                        </div>
+                    </div>
+                    <p class="mt-3 text-sm text-gray-600">{{ member.bio_fr|default:'Membre de la core team CGA.'|truncatewords:18 }}</p>
+                    <a href="{% url 'website:team_member' slug=member.slug %}" class="inline-flex mt-4 text-cga-gold font-bold text-sm items-center gap-2">Voir profil résumé <i class="fa-solid fa-arrow-right"></i></a>
+                </article>
+            {% empty %}
+                <p class="text-gray-500 col-span-full text-center">Aucun membre d'équipe publié pour le moment.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

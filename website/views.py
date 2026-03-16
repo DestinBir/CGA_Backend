@@ -397,6 +397,15 @@ class TeamMemberDetailView(DetailView):
         context = super().get_context_data(**kwargs)
         member = self.object
         context['page_title'] = member.get_full_name() or member.username
+        context['skills'] = member.get_skills_list()
+        context['social_links'] = [
+            {'label': 'LinkedIn', 'url': member.linkedin, 'icon': 'fa-brands fa-linkedin'},
+            {'label': 'GitHub', 'url': member.github, 'icon': 'fa-brands fa-github'},
+            {'label': 'Twitter', 'url': member.twitter, 'icon': 'fa-brands fa-x-twitter'},
+            {'label': 'Instagram', 'url': member.instagram, 'icon': 'fa-brands fa-instagram'},
+            {'label': 'Facebook', 'url': member.facebook, 'icon': 'fa-brands fa-facebook'},
+            {'label': 'Site web', 'url': member.website_url, 'icon': 'fa-solid fa-globe'},
+        ]
         context['member_projects'] = PortfolioProject.objects.filter(
             is_active=True, team_members=member
         ).order_by('-year')
