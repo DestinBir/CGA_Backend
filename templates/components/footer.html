@@ -9,9 +9,24 @@
                     Nous construisons des solutions numériques robustes, adaptées aux réalités terrain et pensées pour la croissance long terme.
                 </p>
                 <div class="mt-5 flex gap-3 text-sm">
-                    <a href="{{ site_settings.linkedin_url|default:'#' }}" aria-label="LinkedIn" class="rounded-lg border border-white/15 px-3 py-2 text-slate-300 hover:border-cga-gold hover:text-cga-gold">in</a>
-                    <a href="{{ site_settings.facebook_url|default:'#' }}" aria-label="Facebook" class="rounded-lg border border-white/15 px-3 py-2 text-slate-300 hover:border-cga-gold hover:text-cga-gold">fb</a>
-                    <a href="{{ site_settings.instagram_url|default:'#' }}" aria-label="Instagram" class="rounded-lg border border-white/15 px-3 py-2 text-slate-300 hover:border-cga-gold hover:text-cga-gold">ig</a>
+                    {% if site_settings.linkedin_url %}
+                        <a href="{{ site_settings.linkedin_url }}" target="_blank" rel="noopener" aria-label="LinkedIn" class="rounded-lg border border-white/15 px-3 py-2 text-slate-300 hover:border-cga-gold hover:text-cga-gold transition"><i class="fa-brands fa-linkedin-in"></i></a>
+                    {% endif %}
+                    {% if site_settings.facebook_url %}
+                        <a href="{{ site_settings.facebook_url }}" target="_blank" rel="noopener" aria-label="Facebook" class="rounded-lg border border-white/15 px-3 py-2 text-slate-300 hover:border-cga-gold hover:text-cga-gold transition"><i class="fa-brands fa-facebook-f"></i></a>
+                    {% endif %}
+                    {% if site_settings.instagram_url %}
+                        <a href="{{ site_settings.instagram_url }}" target="_blank" rel="noopener" aria-label="Instagram" class="rounded-lg border border-white/15 px-3 py-2 text-slate-300 hover:border-cga-gold hover:text-cga-gold transition"><i class="fa-brands fa-instagram"></i></a>
+                    {% endif %}
+                    {% if site_settings.twitter_url %}
+                        <a href="{{ site_settings.twitter_url }}" target="_blank" rel="noopener" aria-label="Twitter" class="rounded-lg border border-white/15 px-3 py-2 text-slate-300 hover:border-cga-gold hover:text-cga-gold transition"><i class="fa-brands fa-x-twitter"></i></a>
+                    {% endif %}
+                    {% if site_settings.github_url %}
+                        <a href="{{ site_settings.github_url }}" target="_blank" rel="noopener" aria-label="GitHub" class="rounded-lg border border-white/15 px-3 py-2 text-slate-300 hover:border-cga-gold hover:text-cga-gold transition"><i class="fa-brands fa-github"></i></a>
+                    {% endif %}
+                    {% if site_settings.youtube_url %}
+                        <a href="{{ site_settings.youtube_url }}" target="_blank" rel="noopener" aria-label="YouTube" class="rounded-lg border border-white/15 px-3 py-2 text-slate-300 hover:border-cga-gold hover:text-cga-gold transition"><i class="fa-brands fa-youtube"></i></a>
+                    {% endif %}
                 </div>
             </div>
 

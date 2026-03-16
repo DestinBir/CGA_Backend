@@ -131,6 +131,21 @@
         onScroll();
     }
 
+    function setupActiveSections() {
+        const sections = document.querySelectorAll('section');
+        if (!sections.length || !('IntersectionObserver' in window)) return;
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-active-section');
+                }
+            });
+        }, { threshold: 0.25 });
+
+        sections.forEach((section) => observer.observe(section));
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         setupNavbar();
         setupScrollProgress();
@@ -138,5 +153,6 @@
         setupCountUp();
         setupRippleButtons();
         setupParallax();
+        setupActiveSections();
     });
 })();
