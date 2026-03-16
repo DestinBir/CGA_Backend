@@ -1,0 +1,77 @@
+html {
+    scroll-behavior: smooth;
+}
+
+.hero-gradient {
+    background:
+        radial-gradient(circle at 20% 20%, rgba(212, 160, 23, .20), transparent 38%),
+        radial-gradient(circle at 80% 0%, rgba(255, 255, 255, .09), transparent 30%),
+        linear-gradient(120deg, #111827 0%, #1f2937 50%, #0f172a 100%);
+}
+
+.reveal {
+    opacity: 0;
+    transform: translateY(20px) scale(.98);
+    transition: opacity .65s ease, transform .65s ease;
+    transition-delay: var(--delay, 0ms);
+}
+
+.reveal.in-view {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+.glass-card {
+    background: rgba(255, 255, 255, .05);
+    border: 1px solid rgba(255, 255, 255, .13);
+    backdrop-filter: blur(8px);
+}
+
+.hover-rise {
+    transition: transform .28s ease, box-shadow .28s ease, border-color .28s ease;
+}
+
+.hover-rise:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 16px 30px rgba(212, 160, 23, .18);
+    border-color: rgba(212, 160, 23, .5);
+}
+
+.service-item::before {
+    content: '•';
+    color: #D4A017;
+    font-weight: 800;
+    margin-right: .5rem;
+}
+
+.process-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 9999px;
+    background: rgba(212, 160, 23, .15);
+    color: #D4A017;
+    font-weight: 800;
+}
+
+.btn-ripple {
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-ripple-effect {
+    position: absolute;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, .55);
+    transform: scale(0);
+    animation: ripple .55s linear;
+}
+
+@keyframes ripple {
+    to {
+        transform: scale(4);
+        opacity: 0;
+    }
+}

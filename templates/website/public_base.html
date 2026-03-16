@@ -1,0 +1,48 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page_title|default:'CGA - Code, Growth Alive' }}</title>
+    <meta name="description" content="{{ site_settings.meta_description_fr|default:'Code, Growth Alive - Solutions technologiques robustes et adaptées aux réalités locales.' }}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif']
+                    },
+                    colors: {
+                        'cga-gold': '#D4A017',
+                        'cga-gold-dark': '#B98A12',
+                        'cga-dark': '#3A3A3A',
+                        'cga-text': '#1A1A1A',
+                        'cga-light': '#F8F8F8'
+                    }
+                }
+            }
+        };
+    </script>
+    <link rel="stylesheet" href="{% static 'css/public-site.css' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="font-sans text-cga-text bg-white antialiased">
+    <div id="scrollProgress" class="fixed top-0 left-0 h-1 bg-cga-gold z-[60]" style="width:0;"></div>
+
+    {% include 'components/navbar.html' %}
+
+    {% block content %}{% endblock %}
+
+    {% include 'components/footer.html' %}
+
+    <script src="{% static 'js/public-site.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

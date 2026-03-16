@@ -1,0 +1,144 @@
+{% extends 'website/public_base.html' %}
+
+{% block content %}
+<section class="hero-gradient text-white pt-32 pb-16">
+    <div class="container mx-auto px-4 sm:px-6">
+        <nav class="text-sm text-gray-300 mb-8 reveal" aria-label="Breadcrumb">
+            <a href="{% url 'website:home' %}" class="hover:text-cga-gold">Accueil</a>
+            <span class="mx-2">&gt;</span>
+            <a href="{% url 'website:services' %}" class="hover:text-cga-gold">Services</a>
+            <span class="mx-2">&gt;</span>
+            <span class="text-cga-gold">{{ pole_data.name }}</span>
+        </nav>
+
+        <div class="max-w-5xl reveal">
+            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black leading-tight">{{ pole_data.hero_title }}</h1>
+            <p class="mt-4 text-gray-200 text-lg max-w-3xl">{{ pole_data.hero_subtitle }}</p>
+            {% if pole_data.audience %}
+                <p class="mt-4 text-cga-gold font-semibold">Public cible : {{ pole_data.audience }}</p>
+            {% endif %}
+
+            <div class="mt-7 flex flex-wrap gap-2">
+                {% for tag in pole_data.stack %}
+                    <span class="glass-card px-3 py-1.5 rounded-full text-sm font-semibold animate-pulse">{{ tag }}</span>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-16 bg-white">
+    <div class="container mx-auto px-4 sm:px-6">
+        <div class="grid lg:grid-cols-2 gap-6">
+            {% for section in pole_data.sections %}
+                <article class="reveal hover-rise rounded-2xl border border-gray-200 p-7" style="--delay: {{ forloop.counter0|add:1 }}0ms;">
+                    <h2 class="text-2xl font-black">{{ section.title }}</h2>
+                    <ul class="mt-5 space-y-2 text-gray-700">
+                        {% for item in section.items %}
+                            <li class="service-item">{{ item }}</li>
+                        {% endfor %}
+                    </ul>
+                </article>
+            {% endfor %}
+        </div>
+
+        {% if pole_data.formats %}
+            <div class="reveal mt-10 bg-cga-light rounded-2xl border border-gray-200 p-7">
+                <h3 class="text-xl font-black">Formats des formations</h3>
+                <div class="mt-4 grid sm:grid-cols-2 gap-3">
+                    {% for format_item in pole_data.formats %}
+                        <p class="text-gray-700">• {{ format_item }}</p>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<section class="py-16 bg-cga-light">
+    <div class="container mx-auto px-4 sm:px-6">
+        <div class="reveal flex flex-wrap items-center justify-between gap-4">
+            <h3 class="text-2xl font-black">Projets de référence</h3>
+            <div class="flex flex-wrap gap-2">
+                {% for reference in pole_data.references %}
+                    <span class="px-3 py-1.5 rounded-full bg-cga-gold/10 text-cga-dark text-sm font-semibold">{{ reference }}</span>
+                {% endfor %}
+            </div>
+        </div>
+
+        {% if featured_portfolio %}
+            <div class="mt-8 grid md:grid-cols-2 gap-5">
+                {% for project in featured_portfolio %}
+                    <article class="reveal hover-rise bg-white border border-gray-200 rounded-2xl p-6" style="--delay: {{ forloop.counter0|add:1 }}0ms;">
+                        <p class="text-xs uppercase tracking-wider font-bold text-cga-gold">{{ project.get_category_display }}</p>
+                        <h4 class="text-lg font-extrabold mt-2">{{ project.title_fr }}</h4>
+                        <p class="text-gray-600 text-sm mt-2">{{ project.description_fr|truncatewords:20 }}</p>
+                    </article>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<section class="py-16 bg-white">
+    <div class="container mx-auto px-4 sm:px-6">
+        <div class="text-center reveal max-w-3xl mx-auto">
+            <p class="text-cga-gold text-xs tracking-widest font-bold uppercase">Notre process</p>
+            <h3 class="mt-3 text-3xl font-black">Comment on travaille</h3>
+        </div>
+
+        <div class="mt-10 grid md:grid-cols-2 lg:grid-cols-4 gap-5">
+            {% for step in process_steps %}
+                <article class="reveal hover-rise border border-gray-200 rounded-2xl p-6" style="--delay: {{ forloop.counter0|add:1 }}0ms;">
+                    <div class="flex items-center justify-between">
+                        <span class="text-2xl">{{ step.icon }}</span>
+                        <span class="process-number" data-count="{{ forloop.counter }}">0</span>
+                    </div>
+                    <h4 class="mt-4 font-extrabold">{{ step.title }}</h4>
+                    <p class="mt-2 text-sm text-gray-600">{{ step.description }}</p>
+                </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section id="contact" class="py-16 bg-cga-dark text-white">
+    <div class="container mx-auto px-4 sm:px-6">
+        <div class="reveal rounded-3xl border border-white/15 p-8 md:p-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+            <div>
+                <h3 class="text-3xl font-black">Prêt à démarrer votre projet ?</h3>
+                <p class="text-gray-200 mt-2">Parlons de vos besoins et construisons une solution adaptée.</p>
+            </div>
+            <a href="{% url 'website:quote' %}" class="btn-ripple inline-flex items-center justify-center px-6 py-3 rounded-full bg-cga-gold text-cga-dark font-bold hover:scale-[1.02] transition-transform">
+                Demander un devis gratuit
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="py-16 bg-cga-light">
+    <div class="container mx-auto px-4 sm:px-6">
+        <div class="reveal flex items-center justify-between gap-4 mb-8">
+            <h3 class="text-2xl font-black">Découvrez aussi</h3>
+            <a href="{% url 'website:services' %}" class="text-cga-gold font-bold">Voir tous les services</a>
+        </div>
+        <div class="grid md:grid-cols-3 gap-5">
+            {% for item in other_poles %}
+                <article class="reveal hover-rise bg-white border border-gray-200 rounded-2xl p-6" style="--delay: {{ forloop.counter0|add:1 }}0ms;">
+                    <h4 class="text-lg font-black">{{ item.name }}</h4>
+                    <p class="text-gray-600 text-sm mt-2">{{ item.hero_subtitle|truncatewords:14 }}</p>
+                    {% if item.slug == 'codega' %}
+                        <a href="{% url 'website:service_codega' %}" class="inline-flex mt-4 text-cga-gold font-bold">Découvrir →</a>
+                    {% elif item.slug == 'cga-design' %}
+                        <a href="{% url 'website:service_cga_design' %}" class="inline-flex mt-4 text-cga-gold font-bold">Découvrir →</a>
+                    {% elif item.slug == 'formation' %}
+                        <a href="{% url 'website:service_formation' %}" class="inline-flex mt-4 text-cga-gold font-bold">Découvrir →</a>
+                    {% elif item.slug == 'cga-network' %}
+                        <a href="{% url 'website:service_cga_network' %}" class="inline-flex mt-4 text-cga-gold font-bold">Découvrir →</a>
+                    {% endif %}
+                </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends 'website/public_base.html' %}
+
+{% block content %}
+<section class="hero-gradient text-white pt-36 pb-20">
+    <div class="container mx-auto px-4 sm:px-6">
+        <div class="max-w-4xl reveal">
+            <p class="text-cga-gold text-xs tracking-widest font-bold uppercase">Services CGA</p>
+            <h1 class="mt-4 text-4xl sm:text-5xl lg:text-6xl font-black leading-tight">Nos pôles d'activité</h1>
+            <p class="mt-5 text-gray-200 max-w-3xl">Chaque pôle dispose d'une équipe dédiée, d'un process clair et d'une approche orientée résultat pour vos enjeux opérationnels.</p>
+        </div>
+    </div>
+</section>
+
+<section class="py-16 bg-cga-light">
+    <div class="container mx-auto px-4 sm:px-6">
+        <div class="grid md:grid-cols-2 gap-6">
+            {% for pole in service_poles %}
+                <article class="reveal hover-rise bg-white rounded-2xl border border-gray-200 p-7" style="--delay: {{ forloop.counter0|add:1 }}0ms;">
+                    <h2 class="text-2xl font-black">{{ pole.name }}</h2>
+                    <p class="text-gray-600 mt-3">{{ pole.hero_subtitle }}</p>
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        {% for badge in pole.stack %}
+                            <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-cga-gold/10 text-cga-dark">{{ badge }}</span>
+                        {% endfor %}
+                    </div>
+                    <a href="{% url 'website:service_'|add:pole.slug|cut:'-' %}" class="inline-flex mt-6 text-cga-gold font-bold">
+                        Voir la page détail →
+                    </a>
+                </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

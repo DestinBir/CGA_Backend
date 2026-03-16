@@ -1,0 +1,88 @@
+(function () {
+    function setupScrollProgress() {
+        const progress = document.getElementById('scrollProgress');
+        if (!progress) return;
+        const update = () => {
+            const scrollTop = window.scrollY;
+            const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+            const pct = maxScroll > 0 ? (scrollTop / maxScroll) * 100 : 0;
+            progress.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+        };
+        window.addEventListener('scroll', update, { passive: true });
+        update();
+    }
+
+    function setupReveal() {
+        const elements = document.querySelectorAll('.reveal');
+        if (!elements.length || !('IntersectionObserver' in window)) {
+            elements.forEach((element) => element.classList.add('in-view'));
+            return;
+        }
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('in-view');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
+
+        elements.forEach((element) => observer.observe(element));
+    }
+
+    function setupCountUp() {
+        const counters = document.querySelectorAll('[data-count]');
+        if (!counters.length || !('IntersectionObserver' in window)) return;
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
+                const counter = entry.target;
+                const target = Number(counter.getAttribute('data-count')) || 0;
+                let current = 0;
+                const increment = Math.max(1, Math.ceil(target / 40));
+
+                const tick = () => {
+                    current += increment;
+                    if (current >= target) {
+                        counter.textContent = String(target);
+                        return;
+                    }
+                    counter.textContent = String(current);
+                    requestAnimationFrame(tick);
+                };
+
+                requestAnimationFrame(tick);
+                observer.unobserve(counter);
+            });
+        }, { threshold: 0.4 });
+
+        counters.forEach((counter) => observer.observe(counter));
+    }
+
+    function setupRippleButtons() {
+        document.querySelectorAll('.btn-ripple').forEach((button) => {
+            button.addEventListener('click', (event) => {
+                const rect = button.getBoundingClientRect();
+                const size = Math.max(rect.width, rect.height);
+                const ripple = document.createElement('span');
+                ripple.className = 'btn-ripple-effect';
+                ripple.style.width = `${size}px`;
+                ripple.style.height = `${size}px`;
+                ripple.style.left = `${event.clientX - rect.left - size / 2}px`;
+                ripple.style.top = `${event.clientY - rect.top - size / 2}px`;
+                const old = button.querySelector('.btn-ripple-effect');
+                if (old) old.remove();
+                button.appendChild(ripple);
+            });
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        setupScrollProgress();
+        setupReveal();
+        setupCountUp();
+        setupRippleButtons();
+    });
+})();

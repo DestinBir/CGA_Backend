@@ -2,6 +2,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.views.generic import TemplateView, DetailView, FormView, ListView
 from django.contrib import messages
 from django.urls import reverse_lazy
+from django.http import Http404
 from django.core.mail import send_mail
 from django.conf import settings
 from django.conf import settings as django_settings
@@ -13,6 +14,202 @@ from website.models import (
 )
 from accounts.models import User
 from .forms import ContactForm, NewsletterForm, QuoteForm
+
+
+SERVICE_POLES = {
+    'codega': {
+        'slug': 'codega',
+        'name': 'CODEGA — Développement & Ingénierie',
+        'hero_title': 'CODEGA — Le cœur technique de CGA',
+        'hero_subtitle': 'Des solutions logicielles sur mesure qui résolvent de vrais problèmes opérationnels',
+        'stack': ['React', 'Django', 'Flutter', 'Python', 'Node.js', 'PostgreSQL', 'AI/ML'],
+        'sections': [
+            {
+                'title': 'Développement Web & Mobile',
+                'items': [
+                    'Sites vitrines professionnels',
+                    'Applications e-commerce',
+                    'Applications métiers sur mesure',
+                    'Applications mobiles (Android/iOS) avec Flutter',
+                    'PWA (Progressive Web Apps)',
+                    'Support mode offline (adapté réalités congolaises)',
+                ],
+            },
+            {
+                'title': 'Solutions de Gestion ERP/CRM',
+                'items': [
+                    'Automatisation facturation & comptabilité',
+                    'Gestion de stock en temps réel',
+                    'Gestion de la relation client (CRM)',
+                    'Tableaux de bord & reporting',
+                    'Gestion des ressources humaines',
+                ],
+            },
+            {
+                'title': 'Solutions IA & Data',
+                'items': [
+                    'Collecte & analyse de données terrain',
+                    'Dashboards statistiques interactifs',
+                    'Modèles de Machine Learning sur mesure',
+                    'Data Engineering & pipelines de données',
+                    'Automatisation intelligente des processus',
+                ],
+            },
+            {
+                'title': 'Partenariat & Sous-traitance',
+                'items': [
+                    'Co-développement de projets d\'envergure',
+                    'Frontend React / Backend Django',
+                    'Revue de code & audit technique',
+                    'Accompagnement technique de startups',
+                ],
+            },
+        ],
+        'references': ['Projet FISTULE (Hôpital de Panzi)', 'Projet DIGITM'],
+        'categories': ['development', 'erp_crm', 'ai'],
+    },
+    'cga-design': {
+        'slug': 'cga-design',
+        'name': 'CGA DESIGN — Création Graphique & Multimédia',
+        'hero_title': 'CGA DESIGN — L\'image compte autant que la fonction',
+        'hero_subtitle': 'Votre identité visuelle, pensée pour marquer les esprits et renforcer votre crédibilité',
+        'stack': ['Branding', 'Motion', 'Photo/Video', 'Creative Suite'],
+        'sections': [
+            {
+                'title': 'Identité Visuelle',
+                'items': [
+                    'Conception de logos professionnels',
+                    'Chartes graphiques complètes',
+                    'Design de cartes de visite & papeterie',
+                    'Branding complet (couleurs, typo, ton)',
+                    'Refonte d\'identité visuelle',
+                ],
+            },
+            {
+                'title': 'Production Multimédia',
+                'items': [
+                    'Vidéos promotionnelles & institutionnelles',
+                    'Motion design & animations',
+                    'Podcasts & contenus audio',
+                    'Montage vidéo professionnel',
+                    'Contenu pour réseaux sociaux',
+                ],
+            },
+            {
+                'title': 'Communication Digitale',
+                'items': [
+                    'Design de posts & stories réseaux sociaux',
+                    'Newsletters & emailings graphiques',
+                    'Bannières publicitaires digitales',
+                    'Présentations PowerPoint professionnelles',
+                    'Supports imprimés (flyers, affiches, roll-up)',
+                ],
+            },
+        ],
+        'references': ['Identités de marque locales', 'Kits communication entreprise'],
+        'categories': ['design'],
+    },
+    'formation': {
+        'slug': 'formation',
+        'name': 'ÉDUCATION & FORMATION',
+        'hero_title': 'Formation — Nourrir les esprits par le code',
+        'hero_subtitle': 'Des formations pratiques pour maîtriser les compétences du futur',
+        'stack': ['HTML/CSS/JS', 'React', 'Python', 'Pandas', 'Scikit-learn'],
+        'audience': 'Entreprises · Équipes · Particuliers · Étudiants',
+        'sections': [
+            {
+                'title': 'Développement Web',
+                'items': [
+                    'HTML, CSS, JavaScript fondamentaux',
+                    'React.js (frontend moderne)',
+                    'Node.js / Django (backend)',
+                    'Bases de données (SQL & NoSQL)',
+                    'Durée : flexible (sessions intensives ou progressives)',
+                ],
+            },
+            {
+                'title': 'Programmation Python & Algorithmes',
+                'items': [
+                    'Python fondamentaux',
+                    'Structures de données & algorithmes',
+                    'Automatisation & scripting',
+                    'Projets pratiques',
+                ],
+            },
+            {
+                'title': 'Data Science & Machine Learning',
+                'items': [
+                    'Analyse de données avec Pandas/NumPy',
+                    'Visualisation (Matplotlib, Seaborn)',
+                    'Introduction au Machine Learning (Scikit-learn)',
+                    'Projets data réels',
+                ],
+            },
+            {
+                'title': 'Logiciels de bureau & Numérique',
+                'items': [
+                    'Suite Microsoft Office avancée',
+                    'Google Workspace',
+                    'Outils de productivité',
+                    'Sécurité informatique de base',
+                ],
+            },
+        ],
+        'references': ['Bootcamps étudiants', 'Formation intra-entreprise'],
+        'formats': ['Présentiel à Bukavu', 'En ligne (à distance)', 'Formation intra-entreprise (sur site client)', 'Certifications à l\'issue'],
+        'categories': ['training'],
+    },
+    'cga-network': {
+        'slug': 'cga-network',
+        'name': 'CGA NETWORK — Réseaux, Sécurité & Connectivité',
+        'hero_title': 'CGA NETWORK — Votre infrastructure, notre priorité',
+        'hero_subtitle': 'Connectivité stable, sécurité garantie pour maisons et bureaux',
+        'stack': ['LAN/WLAN', 'VLAN', 'CCTV', 'Cloud', 'Infra IT'],
+        'sections': [
+            {
+                'title': 'Réseaux LAN/WLAN',
+                'items': [
+                    'Installation de réseaux filaires (LAN) pour bureaux',
+                    'Déploiement Wi-Fi professionnel (WLAN)',
+                    'Configuration de routeurs, switches & access points',
+                    'Réseaux sécurisés avec VLAN',
+                    'Extension et optimisation de réseaux existants',
+                ],
+            },
+            {
+                'title': 'Vidéosurveillance (CCTV)',
+                'items': [
+                    'Installation de systèmes de caméras IP',
+                    'Configuration de NVR/DVR',
+                    'Accès à distance via smartphone',
+                    'Câblage & installation complète',
+                    'Maintenance & support',
+                ],
+            },
+            {
+                'title': 'Infrastructure IT',
+                'items': [
+                    'Configuration de serveurs locaux',
+                    'Mise en place de solutions cloud',
+                    'Maintenance matérielle (ordinateurs, périphériques)',
+                    'Diagnostic & dépannage réseau',
+                    'Audit d\'infrastructure existante',
+                ],
+            },
+            {
+                'title': 'Connectivité Internet',
+                'items': [
+                    'Distribution de connexion Internet',
+                    'Partage de connexion sécurisé',
+                    'Solutions pour zones avec connectivité limitée',
+                    'Optimisation de bande passante',
+                ],
+            },
+        ],
+        'references': ['Installations LAN/WLAN', 'Déploiements CCTV et maintenance'],
+        'categories': ['infrastructure'],
+    },
+}
 
 
 class HomeView(TemplateView):
@@ -75,6 +272,57 @@ class ServicesView(TemplateView):
         context['categories'] = list(by_cat.keys())
 
         context['testimonials'] = Testimonial.objects.filter(is_featured=True)[:2]
+        poles_route_map = {
+            'codega': 'website:service_codega',
+            'cga-design': 'website:service_cga_design',
+            'formation': 'website:service_formation',
+            'cga-network': 'website:service_cga_network',
+        }
+        context['service_poles'] = []
+        for pole in SERVICE_POLES.values():
+            context['service_poles'].append({
+                'slug': pole['slug'],
+                'name': pole['name'],
+                'hero_subtitle': pole['hero_subtitle'],
+                'stack': pole['stack'][:4],
+                'url_name': poles_route_map.get(pole['slug']),
+            })
+        return context
+
+
+class ServicePoleDetailView(TemplateView):
+    template_name = 'website/service_pole_detail.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        pole = kwargs.get('pole')
+        if pole not in SERVICE_POLES:
+            raise Http404('Pôle de service introuvable')
+
+        pole_data = SERVICE_POLES[pole]
+        context['pole_data'] = pole_data
+        context['page_title'] = pole_data['name']
+        context['process_steps'] = [
+            {'icon': '📋', 'title': 'Consultation gratuite', 'description': 'Analyse de vos besoins'},
+            {'icon': '📐', 'title': 'Proposition & Devis', 'description': 'Solution adaptée + budget clair'},
+            {'icon': '⚙️', 'title': 'Réalisation', 'description': 'Développement/exécution avec suivi régulier'},
+            {'icon': '🚀', 'title': 'Livraison & Support', 'description': 'Mise en production + accompagnement post-livraison'},
+        ]
+
+        context['other_poles'] = [
+            value for key, value in SERVICE_POLES.items() if key != pole
+        ]
+
+        context['model_services'] = Service.objects.filter(
+            is_active=True,
+            category__in=pole_data.get('categories', [])
+        ).prefetch_related('features').order_by('order', 'name_fr')
+
+        context['featured_portfolio'] = PortfolioProject.objects.filter(
+            is_active=True
+        ).order_by('-is_featured', 'order', '-year')[:4]
+
+        context['site_settings'] = SiteSettings.get_settings()
         return context
 
 
