@@ -6,6 +6,44 @@ body {
     color: #1A1A1A;
 }
 
+.immersive-layer {
+    position: relative;
+    overflow: hidden;
+}
+
+.immersive-layer::before {
+    content: '';
+    position: absolute;
+    width: 380px;
+    height: 380px;
+    right: -120px;
+    top: -120px;
+    border-radius: 9999px;
+    background: radial-gradient(circle, rgba(212,160,23,.32), transparent 65%);
+    filter: blur(8px);
+    pointer-events: none;
+    animation: float-glow 9s ease-in-out infinite;
+}
+
+.immersive-layer::after {
+    content: '';
+    position: absolute;
+    width: 320px;
+    height: 320px;
+    left: -90px;
+    bottom: -130px;
+    border-radius: 9999px;
+    background: radial-gradient(circle, rgba(255,255,255,.24), transparent 70%);
+    filter: blur(10px);
+    pointer-events: none;
+    animation: float-glow 11s ease-in-out infinite reverse;
+}
+
+@keyframes float-glow {
+    0%, 100% { transform: translateY(0) translateX(0); }
+    50% { transform: translateY(-18px) translateX(8px); }
+}
+
 .hero-gradient {
     background:
         radial-gradient(circle at 20% 20%, rgba(212, 160, 23, .20), transparent 38%),
@@ -62,11 +100,46 @@ body {
     box-shadow: 0 10px 20px rgba(15, 23, 42, 0.04);
 }
 
+.icon-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: .75rem;
+    background: rgba(212, 160, 23, .14);
+    color: #D4A017;
+    font-size: .95rem;
+}
+
 .media-frame {
     border-radius: 1rem;
     overflow: hidden;
     border: 1px solid rgba(255, 255, 255, 0.25);
     box-shadow: 0 24px 40px rgba(2, 6, 23, .25);
+}
+
+.team-photo {
+    width: 4.6rem;
+    height: 4.6rem;
+    border-radius: 9999px;
+    object-fit: cover;
+    border: 2px solid rgba(212, 160, 23, .35);
+    box-shadow: 0 10px 22px rgba(15, 23, 42, .12);
+}
+
+.team-photo-lg {
+    width: 7.5rem;
+    height: 7.5rem;
+    border-radius: 9999px;
+    object-fit: cover;
+    border: 3px solid rgba(212, 160, 23, .45);
+    box-shadow: 0 14px 28px rgba(15, 23, 42, .15);
+}
+
+.parallax-soft {
+    transform: translateY(var(--parallax-y, 0px));
+    transition: transform .15s linear;
 }
 
 .stat-pill {
