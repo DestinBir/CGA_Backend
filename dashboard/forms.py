@@ -116,6 +116,23 @@ class ServiceForm(forms.ModelForm):
         }
 
 
+class ServiceCarouselForm(forms.ModelForm):
+    class Meta:
+        model = ServiceCarousel
+        fields = ['image', 'title_fr', 'title_en', 'description_fr', 'description_en',
+                  'link', 'order', 'is_active']
+        widgets = {
+            'image': forms.FileInput(attrs={'class': 'form-control'}),
+            'title_fr': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Titre en français'}),
+            'title_en': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Title in English'}),
+            'description_fr': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Description en français'}),
+            'description_en': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Description in English'}),
+            'link': forms.URLInput(attrs={'class': 'form-control', 'placeholder': 'https://...'}),
+            'order': forms.NumberInput(attrs={'class': 'form-control'}),
+            'is_active': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+        }
+
+
 class PartnerForm(forms.ModelForm):
     class Meta:
         model = Partner

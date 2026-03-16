@@ -40,6 +40,10 @@ urlpatterns = [
     path('services/<int:pk>/', views.ServiceDetailView.as_view(), name='service_detail'),
     path('services/<int:pk>/edit/', views.ServiceUpdateView.as_view(), name='service_update'),
     path('services/<int:pk>/delete/', views.ServiceDeleteView.as_view(), name='service_delete'),
+    # Carousel des services
+    path('services/<int:service_pk>/carousel/add/', views.ServiceCarouselCreateView.as_view(), name='service_carousel_add'),
+    path('services/<int:service_pk>/carousel/<int:pk>/edit/', views.ServiceCarouselUpdateView.as_view(), name='service_carousel_update'),
+    path('services/<int:service_pk>/carousel/<int:pk>/delete/', views.ServiceCarouselDeleteView.as_view(), name='service_carousel_delete'),
     
     # AI & Analytics
     path('ai/', views.AIAnalyticsView.as_view(), name='ai_analytics'),

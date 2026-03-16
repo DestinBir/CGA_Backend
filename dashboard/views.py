@@ -10,13 +10,13 @@ from datetime import timedelta
 from clients.models import Client
 from projects.models import Project
 from finance.models import Invoice, Payment, Expense, FinancialReport
-from services.models import Service
+from services.models import Service, ServiceCarousel
 from dashboard.models import Notification
 from ai_engine.models import RiskAlert
 from website.models import Contact, Quote, SiteSettings, Partner
 from accounts.models import User
-from .forms import (ClientForm, ProjectForm, InvoiceForm, PaymentForm, ExpenseForm, 
-                    ServiceForm, PartnerForm, UserCreateForm, UserUpdateForm)
+from .forms import (ClientForm, ProjectForm, InvoiceForm, PaymentForm, ExpenseForm,
+                    ServiceForm, ServiceCarouselForm, PartnerForm, UserCreateForm, UserUpdateForm)
 
 
 class DashboardAccessMixin(LoginRequiredMixin, UserPassesTestMixin):
@@ -448,6 +448,8 @@ class ServiceDetailView(DashboardAccessMixin, DetailView):
         ).order_by('-created_at')[:5]
         # Compter les projets utilisant ce service
         context['projects_count'] = Project.objects.filter(service=self.object).count()
+        # Images du carrousel
+        context['carousel_images'] = self.object.carousel_images.all()
         return context
 
 
@@ -465,6 +467,75 @@ class ServiceDeleteView(DashboardAccessMixin, DeleteView):
         context['page_title'] = 'Supprimer Service'
         # Vérifier si le service est utilisé dans des projets
         context['projects_count'] = Project.objects.filter(service=self.object).count()
+        return context
+
+
+# ========== CAROUSEL SERVICES ==========
+
+class ServiceCarouselCreateView(DashboardAccessMixin, CreateView):
+    model = ServiceCarousel
+    form_class = ServiceCarouselForm
+    template_name = 'dashboard/services/carousel_form.html'
+
+    def get_service(self):
+        return get_object_or_404(Service, pk=self.kwargs['service_pk'])
+
+    def form_valid(self, form):
+        service = self.get_service()
+        form.instance.service = service
+        messages.success(self.request, 'Image de carrousel ajoutée avec succès.')
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        return reverse_lazy('dashboard:service_detail', kwargs={'pk': self.kwargs['service_pk']})
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['service'] = self.get_service()
+        context['page_title'] = 'Ajouter une image au carrousel'
+        return context
+
+
+class ServiceCarouselUpdateView(DashboardAccessMixin, UpdateView):
+    model = ServiceCarousel
+    form_class = ServiceCarouselForm
+    template_name = 'dashboard/services/carousel_form.html'
+
+    def get_service(self):
+        return get_object_or_404(Service, pk=self.kwargs['service_pk'])
+
+    def form_valid(self, form):
+        messages.success(self.request, 'Image de carrousel modifiée avec succès.')
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        return reverse_lazy('dashboard:service_detail', kwargs={'pk': self.kwargs['service_pk']})
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['service'] = self.get_service()
+        context['page_title'] = 'Modifier l\'image du carrousel'
+        return context
+
+
+class ServiceCarouselDeleteView(DashboardAccessMixin, DeleteView):
+    model = ServiceCarousel
+    template_name = 'dashboard/services/carousel_confirm_delete.html'
+
+    def get_service(self):
+        return get_object_or_404(Service, pk=self.kwargs['service_pk'])
+
+    def delete(self, request, *args, **kwargs):
+        messages.success(self.request, 'Image de carrousel supprimée avec succès.')
+        return super().delete(request, *args, **kwargs)
+
+    def get_success_url(self):
+        return reverse_lazy('dashboard:service_detail', kwargs={'pk': self.kwargs['service_pk']})
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['service'] = self.get_service()
+        context['page_title'] = 'Supprimer l\'image du carrousel'
         return context
 
 
