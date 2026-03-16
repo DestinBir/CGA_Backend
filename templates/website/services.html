@@ -23,7 +23,7 @@
                             <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-cga-gold/10 text-cga-dark">{{ badge }}</span>
                         {% endfor %}
                     </div>
-                    <a href="{% url 'website:service_'|add:pole.slug|cut:'-' %}" class="inline-flex mt-6 text-cga-gold font-bold">
+                    <a href="{% url pole.url_name %}" class="inline-flex mt-6 text-cga-gold font-bold">
                         Voir la page détail →
                     </a>
                 </article>
