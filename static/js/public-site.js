@@ -1,4 +1,40 @@
 (function () {
+    function setupNavbar() {
+        const nav = document.getElementById('main-nav');
+        const mobileBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+
+        if (nav) {
+            const onScroll = () => {
+                if (window.scrollY > 24) {
+                    nav.classList.add('nav-scrolled');
+                } else {
+                    nav.classList.remove('nav-scrolled');
+                }
+            };
+            window.addEventListener('scroll', onScroll, { passive: true });
+            onScroll();
+        }
+
+        if (mobileBtn && mobileMenu) {
+            let open = false;
+            mobileBtn.addEventListener('click', () => {
+                open = !open;
+                mobileBtn.setAttribute('aria-expanded', String(open));
+                mobileMenu.style.maxHeight = open ? `${mobileMenu.scrollHeight}px` : '0px';
+            });
+        }
+
+        const path = window.location.pathname;
+        document.querySelectorAll('.nav-link-item').forEach((link) => {
+            const href = link.getAttribute('href');
+            if (!href) return;
+            if ((href === '/' && path === '/') || (href !== '/' && path.startsWith(href))) {
+                link.classList.add('text-cga-gold');
+            }
+        });
+    }
+
     function setupScrollProgress() {
         const progress = document.getElementById('scrollProgress');
         if (!progress) return;
@@ -80,6 +116,7 @@
     }
 
     document.addEventListener('DOMContentLoaded', function () {
+        setupNavbar();
         setupScrollProgress();
         setupReveal();
         setupCountUp();

@@ -1,810 +1,166 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ page_title|default:'CGA - Code, Growth Alive' }}</title>
-    <meta name="description" content="Site public CGA - Code, Growth Alive. Empowering Innovation, Driving Growth.">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        cgaGold: '#D4A017',
-                        cgaDark: '#3A3A3A',
-                        cgaLight: '#F8F8F8',
-                        cgaText: '#1A1A1A'
-                    },
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif']
-                    }
-                }
-            }
-        };
-    </script>
-    <style>
-        :root {
-            --cga-gold: #D4A017;
-            --cga-dark: #3A3A3A;
-            --cga-light: #F8F8F8;
-            --cga-text: #1A1A1A;
-        }
+{% extends 'website/public_base.html' %}
+{% load static %}
 
-        html {
-            scroll-behavior: smooth;
-        }
+{% block meta_title %}CGA | Code, Growth Alive — Solutions Tech à Bukavu{% endblock %}
+{% block meta_description %}CGA accompagne les organisations avec des solutions web/mobile, ERP/CRM, IA, design, réseau et formation. Basés à Bukavu, nous transformons vos idées en systèmes robustes.{% endblock %}
+{% block meta_keywords %}CGA, Bukavu, développement web, applications mobiles, ERP, CRM, IA, formation informatique, réseau, design graphique{% endblock %}
 
-        body {
-            color: var(--cga-text);
-            background: #FFFFFF;
-        }
+{% block content %}
+<section class="hero-gradient hero-image-overlay text-white pt-32 pb-20 lg:pt-40 lg:pb-28">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="grid lg:grid-cols-2 gap-12 items-center">
+            <div class="reveal">
+                <p class="inline-flex items-center rounded-full border border-cga-gold/40 bg-cga-gold/10 px-4 py-2 text-xs font-bold tracking-[0.16em] uppercase text-cga-gold">
+                    Startup technologique résiliente — Bukavu, RDC
+                </p>
+                <h1 class="mt-6 text-4xl sm:text-5xl lg:text-6xl font-black leading-tight">
+                    {{ homepage.hero_title_fr|default:'Le Code pour une Croissance Vivante' }}
+                </h1>
+                <p class="mt-5 text-base sm:text-lg text-slate-200 max-w-2xl">
+                    {{ homepage.hero_subtitle_fr|default:'Nous ne livrons pas juste du code. Nous apportons des solutions complètes pour digitaliser, former et faire grandir votre activité.' }}
+                </p>
 
-        .progress-bar {
-            transform-origin: left;
-            transform: scaleX(0);
-        }
+                <div class="mt-8 flex flex-wrap gap-3">
+                    <a href="{% url 'website:services' %}" class="btn-ripple inline-flex rounded-full bg-cga-gold px-6 py-3 text-sm font-bold text-cga-dark">
+                        Découvrir nos services
+                    </a>
+                    <a href="{% url 'website:portfolio' %}" class="btn-ripple inline-flex rounded-full border border-white/30 px-6 py-3 text-sm font-bold text-white hover:bg-white/10 transition">
+                        Voir nos réalisations
+                    </a>
+                </div>
 
-        .hero-bg {
-            background:
-                radial-gradient(circle at 20% 20%, rgba(212,160,23,.15), transparent 45%),
-                radial-gradient(circle at 80% 10%, rgba(255,255,255,.08), transparent 40%),
-                linear-gradient(135deg, #131313 0%, #1A1A1A 45%, #242424 100%);
-            position: relative;
-            overflow: hidden;
-        }
+                <div class="mt-8 flex flex-wrap gap-2">
+                    <span class="stat-pill">Fondée en 2023</span>
+                    <span class="stat-pill">Expertise depuis 2020</span>
+                    <span class="stat-pill">Support local & international</span>
+                </div>
+            </div>
 
-        .hero-bg::before,
-        .hero-bg::after {
-            content: '';
-            position: absolute;
-            width: 280px;
-            height: 280px;
-            border-radius: 9999px;
-            filter: blur(70px);
-            opacity: .35;
-            pointer-events: none;
-            animation: floatGlow 9s ease-in-out infinite;
-        }
+            <div class="reveal lg:justify-self-end">
+                <div class="media-frame max-w-xl bg-slate-900/60">
+                    <img src="{% static 'images/cga_home.png' %}" alt="Équipe CGA au travail" class="w-full h-auto object-cover">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
 
-        .hero-bg::before {
-            top: -80px;
-            right: -30px;
-            background: rgba(212,160,23,.32);
-        }
+<section class="bg-cga-gold py-12">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <article class="reveal rounded-2xl bg-white/15 border border-white/20 p-5 text-center">
+            <p class="text-3xl font-black text-cga-dark"><span data-count="{{ years_experience|default:3 }}">0</span>+</p>
+            <p class="text-sm font-semibold text-cga-dark mt-1">ans d'expertise</p>
+        </article>
+        <article class="reveal rounded-2xl bg-white/15 border border-white/20 p-5 text-center" style="--delay:80ms;">
+            <p class="text-3xl font-black text-cga-dark"><span data-count="{{ projects_count|default:4 }}">0</span></p>
+            <p class="text-sm font-semibold text-cga-dark mt-1">projets livrés</p>
+        </article>
+        <article class="reveal rounded-2xl bg-white/15 border border-white/20 p-5 text-center" style="--delay:140ms;">
+            <p class="text-3xl font-black text-cga-dark"><span data-count="4">0</span></p>
+            <p class="text-sm font-semibold text-cga-dark mt-1">pôles d'activité</p>
+        </article>
+        <article class="reveal rounded-2xl bg-white/15 border border-white/20 p-5 text-center" style="--delay:220ms;">
+            <p class="text-3xl font-black text-cga-dark"><span data-count="{{ team_count|default:6 }}">0</span></p>
+            <p class="text-sm font-semibold text-cga-dark mt-1">membres core team</p>
+        </article>
+    </div>
+</section>
 
-        .hero-bg::after {
-            left: -40px;
-            bottom: -100px;
-            background: rgba(255,255,255,.12);
-            animation-delay: 2.5s;
-        }
+<section class="py-20 bg-white">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto reveal">
+            <p class="text-cga-gold text-xs font-bold tracking-[0.2em] uppercase">Nos pôles</p>
+            <h2 class="text-3xl sm:text-4xl font-black mt-3">Des expertises complémentaires</h2>
+            <p class="mt-4 text-gray-600">Une structure modulaire pour répondre à vos besoins en ingénierie, design, formation et infrastructure.</p>
+        </div>
 
-        @keyframes floatGlow {
-            0%,100% { transform: translateY(0) translateX(0); }
-            50% { transform: translateY(-20px) translateX(10px); }
-        }
+        <div class="mt-12 grid md:grid-cols-2 gap-6">
+            <article class="reveal hover-rise card-soft p-7">
+                <h3 class="text-2xl font-black">CODEGA</h3>
+                <p class="text-gray-600 mt-3">Développement web/mobile, ERP/CRM, IA & data, partenariat technique.</p>
+                <a href="{% url 'website:service_codega' %}" class="inline-flex mt-5 text-cga-gold font-bold">En savoir plus →</a>
+            </article>
+            <article class="reveal hover-rise card-soft p-7" style="--delay:90ms;">
+                <h3 class="text-2xl font-black">CGA DESIGN</h3>
+                <p class="text-gray-600 mt-3">Identité visuelle, multimédia, branding et communication digitale.</p>
+                <a href="{% url 'website:service_cga_design' %}" class="inline-flex mt-5 text-cga-gold font-bold">En savoir plus →</a>
+            </article>
+            <article class="reveal hover-rise card-soft p-7" style="--delay:120ms;">
+                <h3 class="text-2xl font-black">ÉDUCATION & FORMATION</h3>
+                <p class="text-gray-600 mt-3">Programmes pratiques pour équipes, étudiants et entreprises.</p>
+                <a href="{% url 'website:service_formation' %}" class="inline-flex mt-5 text-cga-gold font-bold">En savoir plus →</a>
+            </article>
+            <article class="reveal hover-rise card-soft p-7" style="--delay:180ms;">
+                <h3 class="text-2xl font-black">CGA NETWORK</h3>
+                <p class="text-gray-600 mt-3">Réseaux, sécurité, vidéosurveillance et connectivité.</p>
+                <a href="{% url 'website:service_cga_network' %}" class="inline-flex mt-5 text-cga-gold font-bold">En savoir plus →</a>
+            </article>
+        </div>
+    </div>
+</section>
 
-        .reveal {
-            opacity: 0;
-            transform: translateY(24px) scale(0.98);
-            transition: opacity .7s ease, transform .7s ease;
-            transition-delay: var(--delay, 0ms);
-        }
-
-        .reveal.in-view {
-            opacity: 1;
-            transform: translateY(0) scale(1);
-        }
-
-        .service-card:hover,
-        .project-card:hover,
-        .value-card:hover,
-        .choose-card:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 14px 30px rgba(212, 160, 23, 0.18);
-            border-color: rgba(212, 160, 23, .75);
-        }
-
-        .timeline-line {
-            transform-origin: top;
-            transform: scaleY(0);
-            transition: transform .8s ease;
-        }
-
-        .timeline.in-view .timeline-line {
-            transform: scaleY(1);
-        }
-
-        .timeline-dot {
-            transform: scale(0.4);
-            opacity: 0.2;
-            transition: transform .45s ease, opacity .45s ease;
-        }
-
-        .timeline.in-view .timeline-dot {
-            transform: scale(1);
-            opacity: 1;
-        }
-
-        .ripple {
-            position: absolute;
-            border-radius: 9999px;
-            transform: scale(0);
-            animation: ripple .55s linear;
-            background: rgba(255,255,255,.55);
-        }
-
-        @keyframes ripple {
-            to {
-                transform: scale(4);
-                opacity: 0;
-            }
-        }
-
-        .mobile-panel {
-            transform: translateX(100%);
-            transition: transform .35s ease;
-        }
-
-        .mobile-panel.open {
-            transform: translateX(0);
-        }
-    </style>
-</head>
-<body class="font-sans antialiased">
-    <div id="scrollProgress" class="progress-bar fixed top-0 left-0 right-0 h-1 bg-cgaGold z-[100]"></div>
-
-    <header id="siteHeader" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-white/10 backdrop-blur-lg border-b border-white/10">
-        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="h-20 flex items-center justify-between">
-                <a href="#accueil" class="flex items-center gap-3" aria-label="Aller à l'accueil">
-                    <span class="inline-flex items-center justify-center h-11 w-11 rounded-xl bg-cgaGold text-cgaDark font-extrabold text-lg">[CGa]</span>
-                    <span class="hidden sm:block text-sm leading-tight text-white" id="logoTagline">Empowering Innovation, Driving Growth</span>
+<section class="section-pattern py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="grid lg:grid-cols-2 gap-10 items-center">
+            <div class="reveal">
+                <img src="{% static 'images/logo dark.png' %}" alt="Logo CGA" class="h-14 w-auto">
+                <h2 class="mt-5 text-3xl sm:text-4xl font-black">Empowering Innovation, Driving Growth</h2>
+                <p class="mt-4 text-gray-700">
+                    Nous concevons des solutions pragmatiques alignées sur vos contraintes locales : connectivité limitée,
+                    enjeux de terrain et besoins de scalabilité.
+                </p>
+                <a href="{% url 'website:about' %}" class="btn-ripple inline-flex mt-6 rounded-full bg-cga-dark px-6 py-3 text-white text-sm font-bold">
+                    Découvrir notre histoire
                 </a>
+            </div>
 
-                <ul class="hidden lg:flex items-center gap-7 text-sm font-semibold text-white" id="desktopNav">
-                    <li><a href="#accueil" class="hover:text-cgaGold transition-colors">Accueil</a></li>
-                    <li><a href="#services" class="hover:text-cgaGold transition-colors">Services</a></li>
-                    <li><a href="#realisations" class="hover:text-cgaGold transition-colors">Réalisations</a></li>
-                    <li><a href="#apropos" class="hover:text-cgaGold transition-colors">À propos</a></li>
-                    <li><a href="#equipe" class="hover:text-cgaGold transition-colors">Équipe</a></li>
-                    <li><a href="#contact" class="hover:text-cgaGold transition-colors">Contact</a></li>
+            <div class="reveal card-soft p-6 bg-white">
+                <h3 class="text-xl font-black">Pourquoi les clients choisissent CGA</h3>
+                <ul class="mt-5 space-y-3 text-gray-700">
+                    <li class="service-item">Approche orientée impact métier</li>
+                    <li class="service-item">Stack moderne : React, Django, Flutter, IA</li>
+                    <li class="service-item">Accompagnement post-livraison</li>
+                    <li class="service-item">Équipe locale, standards globaux</li>
                 </ul>
-
-                <div class="flex items-center gap-3">
-                    <a href="#contact" class="btn-ripple hidden sm:inline-flex relative overflow-hidden px-5 py-3 rounded-full bg-cgaGold text-cgaDark font-bold hover:scale-[1.02] transition-transform" aria-label="Demander une consultation gratuite">Consultation Gratuite</a>
-                    <button id="menuBtn" class="lg:hidden p-2 rounded-lg bg-white/10 text-white" aria-label="Ouvrir le menu mobile">
-                        <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
-                    </button>
-                </div>
-            </div>
-        </nav>
-    </header>
-
-    <div id="mobileBackdrop" class="fixed inset-0 z-50 bg-black/40 hidden" aria-hidden="true"></div>
-    <aside id="mobilePanel" class="mobile-panel fixed top-0 right-0 h-full w-80 max-w-[85vw] z-[60] bg-white p-6 shadow-2xl" aria-label="Menu mobile">
-        <div class="flex items-center justify-between mb-8">
-            <span class="font-extrabold text-cgaDark">Navigation</span>
-            <button id="closeMenuBtn" class="p-2 rounded-md border border-gray-200" aria-label="Fermer le menu mobile">
-                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-            </button>
-        </div>
-        <ul class="space-y-4 text-cgaDark font-semibold">
-            <li><a class="mobile-link block" href="#accueil">Accueil</a></li>
-            <li><a class="mobile-link block" href="#services">Services</a></li>
-            <li><a class="mobile-link block" href="#realisations">Réalisations</a></li>
-            <li><a class="mobile-link block" href="#apropos">À propos</a></li>
-            <li><a class="mobile-link block" href="#equipe">Équipe</a></li>
-            <li><a class="mobile-link block" href="#contact">Contact</a></li>
-        </ul>
-    </aside>
-
-    <main>
-        <section id="accueil" class="hero-bg min-h-screen flex items-center pt-28 pb-16 px-4 sm:px-6 lg:px-8">
-            <div class="max-w-7xl mx-auto w-full">
-                <div class="max-w-4xl">
-                    <span class="reveal inline-flex items-center rounded-full bg-white/10 px-4 py-2 text-white text-sm font-medium" style="--delay: 100ms;">Startup technologique résiliente — Bukavu, RDC</span>
-                    <h1 id="heroTitle" class="reveal mt-6 text-white text-4xl sm:text-5xl lg:text-7xl font-black leading-tight" style="--delay: 220ms;"></h1>
-                    <p id="heroSubtitle" class="reveal mt-5 text-lg text-gray-200 max-w-2xl" style="--delay: 320ms;"></p>
-                    <p id="heroDescription" class="reveal mt-4 text-base text-gray-300 max-w-3xl" style="--delay: 420ms;"></p>
-
-                    <div class="reveal mt-10 flex flex-wrap gap-4" style="--delay: 520ms;">
-                        <a href="#services" class="btn-ripple relative overflow-hidden inline-flex items-center px-6 py-3 rounded-full bg-cgaGold text-cgaDark font-bold" aria-label="Découvrir les services">Découvrir nos services</a>
-                        <a href="#realisations" class="btn-ripple relative overflow-hidden inline-flex items-center px-6 py-3 rounded-full border border-white text-white font-semibold hover:bg-white hover:text-cgaDark transition" aria-label="Voir les réalisations">Voir nos réalisations</a>
-                    </div>
-
-                    <div id="heroBadge" class="reveal mt-8 inline-flex items-center rounded-full border border-cgaGold/70 px-4 py-2 text-cgaGold text-sm font-semibold" style="--delay: 620ms;"></div>
-                </div>
-            </div>
-        </section>
-
-        <section class="bg-cgaGold py-10 px-4 sm:px-6 lg:px-8">
-            <div id="statsContainer" class="max-w-7xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-5"></div>
-        </section>
-
-        <section id="services" class="py-20 bg-cgaLight px-4 sm:px-6 lg:px-8">
-            <div class="max-w-7xl mx-auto">
-                <div class="text-center max-w-3xl mx-auto reveal">
-                    <p class="text-cgaGold font-bold uppercase tracking-widest text-xs">Nos pôles d'activité</p>
-                    <h2 class="text-3xl sm:text-4xl font-black text-cgaText mt-3">Des solutions complètes pour une croissance durable</h2>
-                    <p class="text-gray-600 mt-4">Nous réunissons ingénierie, design, formation et connectivité pour transformer vos défis opérationnels en systèmes concrets, robustes et évolutifs.</p>
-                </div>
-                <div id="servicesContainer" class="mt-12 grid gap-6 md:grid-cols-2"></div>
-            </div>
-        </section>
-
-        <section id="realisations" class="py-20 bg-white px-4 sm:px-6 lg:px-8">
-            <div class="max-w-7xl mx-auto">
-                <div class="text-center max-w-3xl mx-auto reveal">
-                    <p class="text-cgaGold font-bold uppercase tracking-widest text-xs">Ils nous ont fait confiance</p>
-                    <h2 class="text-3xl sm:text-4xl font-black mt-3">Réalisations à impact réel</h2>
-                    <p class="text-gray-600 mt-4">Chaque projet allie compréhension du contexte local, rigueur technique et orientation résultat.</p>
-                </div>
-                <div id="projectsContainer" class="mt-12 grid gap-6 lg:grid-cols-2"></div>
-            </div>
-        </section>
-
-        <section id="apropos" class="py-20 bg-cgaLight px-4 sm:px-6 lg:px-8">
-            <div class="max-w-7xl mx-auto">
-                <div class="reveal text-center max-w-3xl mx-auto">
-                    <p class="text-cgaGold font-bold uppercase tracking-widest text-xs">Pourquoi CGA</p>
-                    <h2 class="text-3xl sm:text-4xl font-black mt-3">Une équipe engagée, orientée terrain</h2>
-                </div>
-                <div id="chooseContainer" class="mt-12 grid gap-6 lg:grid-cols-3"></div>
-            </div>
-        </section>
-
-        <section class="py-20 bg-white px-4 sm:px-6 lg:px-8">
-            <div class="max-w-5xl mx-auto">
-                <div class="text-center reveal">
-                    <p class="text-cgaGold font-bold uppercase tracking-widest text-xs">Notre histoire</p>
-                    <h2 class="text-3xl sm:text-4xl font-black mt-3">La Résilience comme moteur</h2>
-                </div>
-                <div id="timeline" class="timeline reveal mt-14 relative">
-                    <div class="timeline-line absolute left-3 top-0 bottom-0 w-1 bg-cgaGold/35"></div>
-                    <div id="timelineContainer" class="space-y-10"></div>
-                </div>
-            </div>
-        </section>
-
-        <section id="equipe" class="py-20 bg-cgaLight px-4 sm:px-6 lg:px-8">
-            <div class="max-w-7xl mx-auto">
-                <div class="text-center max-w-3xl mx-auto reveal">
-                    <p class="text-cgaGold font-bold uppercase tracking-widest text-xs">Core Team</p>
-                    <h2 class="text-3xl sm:text-4xl font-black mt-3">Les visages qui portent la vision CGA</h2>
-                    <p class="text-gray-600 mt-4">Une structure complémentaire en stratégie, technique, finance, marketing et design.</p>
-                </div>
-                <div id="teamContainer" class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3"></div>
-            </div>
-        </section>
-
-        <section class="py-20 bg-white px-4 sm:px-6 lg:px-8">
-            <div class="max-w-7xl mx-auto">
-                <div class="text-center max-w-3xl mx-auto reveal">
-                    <p class="text-cgaGold font-bold uppercase tracking-widest text-xs">Valeurs</p>
-                    <h2 class="text-3xl sm:text-4xl font-black mt-3">Ce qui guide chacune de nos livraisons</h2>
-                </div>
-                <div id="valuesContainer" class="mt-12 grid gap-6 md:grid-cols-3"></div>
-            </div>
-        </section>
-
-        <section id="contact" class="py-20 bg-cgaText text-white px-4 sm:px-6 lg:px-8">
-            <div class="max-w-7xl mx-auto grid lg:grid-cols-5 gap-10">
-                <div class="lg:col-span-3 reveal">
-                    <p class="text-cgaGold font-bold uppercase tracking-widest text-xs">Contact</p>
-                    <h2 class="text-3xl sm:text-4xl font-black mt-3">Prêts à transformer votre idée ?</h2>
-                    <p class="text-gray-300 mt-5 max-w-2xl">Échangeons sur vos objectifs, vos contraintes et votre feuille de route. Nous construisons des solutions solides, pensées pour votre contexte.</p>
-                    <div class="mt-8 space-y-4 text-gray-200">
-                        <p id="contactAddress"></p>
-                        <p id="contactEmail1"></p>
-                        <p id="contactEmail2"></p>
-                    </div>
-                </div>
-
-                <div class="lg:col-span-2 reveal">
-                    <form method="post" action="{% url 'website:contact' %}" class="bg-white text-cgaText rounded-2xl p-6 shadow-xl space-y-4" aria-label="Formulaire de contact">
-                        {% csrf_token %}
-                        <input type="hidden" name="subject" id="subjectInput" value="Demande via site public">
-                        <div>
-                            <label for="name" class="block text-sm font-semibold mb-1">Nom</label>
-                            <input id="name" name="name" required class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-cgaGold" aria-label="Nom">
-                        </div>
-                        <div>
-                            <label for="email" class="block text-sm font-semibold mb-1">Email</label>
-                            <input id="email" type="email" name="email" required class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-cgaGold" aria-label="Email">
-                        </div>
-                        <div>
-                            <label for="phone" class="block text-sm font-semibold mb-1">Téléphone</label>
-                            <input id="phone" name="phone" class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-cgaGold" aria-label="Téléphone">
-                        </div>
-                        <div>
-                            <label for="serviceInterested" class="block text-sm font-semibold mb-1">Service intéressé</label>
-                            <select id="serviceInterested" class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-cgaGold" aria-label="Service intéressé">
-                                <option>CODEGA</option>
-                                <option>CGA DESIGN</option>
-                                <option>ÉDUCATION & FORMATION</option>
-                                <option>CGA NETWORK</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label for="message" class="block text-sm font-semibold mb-1">Message</label>
-                            <textarea id="message" name="message" rows="4" required class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-cgaGold" aria-label="Message"></textarea>
-                        </div>
-                        <button type="submit" class="btn-ripple relative overflow-hidden w-full px-5 py-3 rounded-full bg-cgaGold text-cgaDark font-bold" aria-label="Envoyer le formulaire">Envoyer</button>
-                    </form>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <footer class="bg-cgaDark text-white py-10 px-4 sm:px-6 lg:px-8">
-        <div class="max-w-7xl mx-auto grid md:grid-cols-3 gap-8">
-            <div>
-                <div class="inline-flex items-center justify-center h-10 w-10 rounded-lg bg-cgaGold text-cgaDark font-extrabold">[CGa]</div>
-                <p class="mt-3 text-sm text-gray-300">Empowering Innovation, Driving Growth</p>
-            </div>
-            <div>
-                <p class="font-semibold mb-3">Liens rapides</p>
-                <div class="space-y-2 text-sm text-gray-300">
-                    <a href="#services" class="block hover:text-cgaGold">Services</a>
-                    <a href="#realisations" class="block hover:text-cgaGold">Réalisations</a>
-                    <a href="#equipe" class="block hover:text-cgaGold">Équipe</a>
-                    <a href="#contact" class="block hover:text-cgaGold">Contact</a>
-                </div>
-            </div>
-            <div>
-                <p class="text-sm text-gray-300">Fondée le 20 juillet 2023 · Bukavu, RDC</p>
-                <p class="text-sm text-gray-300 mt-1">© 2024 Code, Growth Alive. Tous droits réservés.</p>
-                <div class="flex items-center gap-3 mt-4">
-                    <a href="{{ site_settings.linkedin_url|default:'#' }}" aria-label="LinkedIn" class="p-2 rounded-lg bg-white/10 hover:bg-cgaGold hover:text-cgaDark transition">in</a>
-                    <a href="{{ site_settings.facebook_url|default:'#' }}" aria-label="Facebook" class="p-2 rounded-lg bg-white/10 hover:bg-cgaGold hover:text-cgaDark transition">f</a>
-                    <a href="{{ site_settings.instagram_url|default:'#' }}" aria-label="Instagram" class="p-2 rounded-lg bg-white/10 hover:bg-cgaGold hover:text-cgaDark transition">ig</a>
-                </div>
             </div>
         </div>
-    </footer>
+    </div>
+</section>
 
-    <script>
-        const siteData = {
-            hero: {
-                title: "{{ homepage.hero_title_fr|default:'Le Code pour une Croissance Vivante'|escapejs }}",
-                subtitle: "{{ homepage.hero_subtitle_fr|default:'Startup technologique résiliente — Bukavu, RDC'|escapejs }}",
-                description: "Nous ne livrons pas juste du code. Nous apportons des solutions complètes pour digitaliser, former et faire grandir votre activité.",
-                cta1: "Découvrir nos services",
-                cta2: "Voir nos réalisations",
-                badge: "Fondée en 2023 · Expertise depuis 2020"
-            },
-            stats: [
-                { value: "{{ years_experience|default:3 }}", suffix: "+", label: "ans d'expertise" },
-                { value: "{{ projects_count|default:4 }}", suffix: "", label: "projets livrés" },
-                { value: "4", suffix: "", label: "pôles d'activité" },
-                { value: "{{ team_count|default:6 }}", suffix: "", label: "membres core team" }
-            ],
-            services: [
-                {
-                    id: 1,
-                    pole: "CODEGA",
-                    title: "Développement & Ingénierie",
-                    description: "Produits numériques sur-mesure pour automatiser, piloter et accélérer vos opérations.",
-                    items: [
-                        "Développement Web & Mobile (sites vitrines, e-commerce, apps métiers)",
-                        "Solutions de Gestion ERP/CRM (facturation, stock, gestion client)",
-                        "Solutions IA & Data Engineering",
-                        "Partenariat & Sous-traitance technique"
-                    ]
-                },
-                {
-                    id: 2,
-                    pole: "CGA DESIGN",
-                    title: "Création Graphique & Multimédia",
-                    description: "Identité visuelle cohérente et production de contenus qui renforcent votre image de marque.",
-                    items: [
-                        "Identités visuelles (logos, chartes graphiques)",
-                        "Production vidéo/audio",
-                        "Branding, supports imprimés, communication digitale"
-                    ]
-                },
-                {
-                    id: 3,
-                    pole: "ÉDUCATION",
-                    title: "Éducation & Formation",
-                    description: "Développement de compétences techniques et numériques adaptées au marché actuel.",
-                    items: [
-                        "Cours de programmation (Web, Python, Algorithmes)",
-                        "Formation Data Science & Machine Learning",
-                        "Logiciels de bureau & compétences numériques"
-                    ]
-                },
-                {
-                    id: 4,
-                    pole: "CGA NETWORK",
-                    title: "Réseaux, Sécurité & Connectivité",
-                    description: "Infrastructure fiable, sécurisée et maintenable pour les environnements maison et entreprise.",
-                    items: [
-                        "Installation réseaux LAN/WLAN (maisons & bureaux)",
-                        "Systèmes de vidéosurveillance CCTV",
-                        "Infrastructure IT & maintenance",
-                        "Distribution de connectivité Internet"
-                    ]
-                }
-            ],
-            projects: [
-                {
-                    id: 1,
-                    domain: "SANTÉ",
-                    title: "Projet FISTULE — Hôpital de Panzi",
-                    challenge: "Collecter et centraliser les données liées à la fistule obstétricale sur le terrain.",
-                    solution: "Application mobile/web + dashboard de statistiques pour le suivi clinique.",
-                    status: "Livré",
-                    stack: ["Flutter", "Django", "PostgreSQL"]
-                },
-                {
-                    id: 2,
-                    domain: "ONG",
-                    title: "Projet JSD Grands Lacs",
-                    challenge: "Structurer la gestion des membres, dons et projets d'une ONG.",
-                    solution: "Plateforme de gestion complète avec reporting et workflows internes.",
-                    status: "Fonctionnel",
-                    stack: ["React", "Django", "REST API"]
-                },
-                {
-                    id: 3,
-                    domain: "PARTENARIAT",
-                    title: "Projet DIGITM (avec Herton)",
-                    challenge: "Coordonner une chaîne de facturation, stock et logistique multi-acteurs.",
-                    solution: "ERP modulaire avec 40% de production technique CGA (React + Django).",
-                    status: "En cours",
-                    stack: ["React", "Django", "Redis"]
-                },
-                {
-                    id: 4,
-                    domain: "INNOVATION",
-                    title: "E-PASS",
-                    challenge: "Fluidifier le paiement du transport en commun avec un système moderne.",
-                    solution: "Conception d'un système de paiement électronique adapté au contexte local.",
-                    status: "Concept",
-                    stack: ["FinTech", "Mobile", "IoT"]
-                }
-            ],
-            choose: [
-                {
-                    icon: "🎯",
-                    title: "L'Engagement",
-                    description: "Une startup qui se bat pour chaque client. Votre réussite est notre condition de survie."
-                },
-                {
-                    icon: "🌍",
-                    title: "Expertise locale, standards globaux",
-                    description: "React, Django, IA, Flutter — avec une compréhension profonde des réalités congolaises."
-                },
-                {
-                    icon: "📈",
-                    title: "Vision long terme",
-                    description: "Nous ne sommes pas là pour un coup. Nous grandissons avec vous."
-                }
-            ],
-            timeline: [
-                { year: "2020", title: "Naissance de Smartech", description: "Première initiative tech pendant la pandémie Covid-19." },
-                { year: "2021", title: "Évolution vers D&J Électro", description: "Spécialisation électronique & programmation." },
-                { year: "20 Juillet 2023", title: "Naissance officielle de CGA", description: "Fusion des expériences et structure robuste." }
-            ],
-            team: [
-                {% if core_team %}
-                {% for member in core_team %}
-                {
-                    id: {{ forloop.counter }},
-                    name: "{{ member.get_full_name|default:member.username|escapejs }}",
-                    role: "{{ member.position_fr|default:member.get_role_display|escapejs }}",
-                    bio: "{{ member.bio_fr|default:'Membre clé de la structure CGA.'|escapejs }}",
-                    email: "{{ member.email|default:''|escapejs }}",
-                    linkedin: "{{ member.linkedin|default:''|escapejs }}"
-                }{% if not forloop.last %},{% endif %}
-                {% endfor %}
-                {% else %}
-                { id: 1, name: "Destin BIRINGANINE", role: "CEO / Directeur Exécutif", bio: "Vision stratégique & coordination", email: "direction@codegrowthalive.com", linkedin: "" },
-                { id: 2, name: "Benedict LUBEMBELA", role: "CTO / Directeur Technique", bio: "Architecture logicielle & innovation", email: "info@codegrowthalive.com", linkedin: "" },
-                { id: 3, name: "Delphin BIRINDWA", role: "Directeur Financier", bio: "Gestion des ressources & planification", email: "", linkedin: "" },
-                { id: 4, name: "Akonkwa ISAAC", role: "Responsable Marketing & Vente", bio: "Développement commercial", email: "", linkedin: "" },
-                { id: 5, name: "Elie AMANI", role: "Responsable Prospection & Gestion des Projets", bio: "Relation client et pilotage projet", email: "", linkedin: "" },
-                { id: 6, name: "Jibu MAROYI Benjamin", role: "Responsable Pôle CGA DESIGN", bio: "Direction créative et multimédia", email: "", linkedin: "" }
-                {% endif %}
-            ],
-            values: [
-                {
-                    icon: "⬆️",
-                    title: "Croissance (Growth)",
-                    description: "Nous livrons un outil qui fait grandir votre business."
-                },
-                {
-                    icon: "💡",
-                    title: "Innovation Pragmatique",
-                    description: "Pas de gadget inutile. Des solutions qui résolvent de vrais problèmes."
-                },
-                {
-                    icon: "⚡",
-                    title: "Excellence & Agilité",
-                    description: "Équipe jeune, adaptable aux technologies émergentes : IA, Data Science, Blockchain."
-                }
-            ],
-            contact: {
-                address: "📍 {{ site_settings.address_fr|default:'257, Avenue P.E. Lumumba, Bukavu, Sud-Kivu, RDC'|escapejs }}",
-                email1: "📧 {{ site_settings.email_address|default:'info@codegrowthalive.com'|escapejs }}",
-                email2: "📧 direction@codegrowthalive.com"
-            }
-        };
+<section class="py-20 bg-white">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto reveal">
+            <p class="text-cga-gold text-xs font-bold tracking-[0.2em] uppercase">Portfolio</p>
+            <h2 class="text-3xl sm:text-4xl font-black mt-3">Réalisations récentes</h2>
+        </div>
 
-        function initialsFromName(name) {
-            return name
-                .split(' ')
-                .filter(Boolean)
-                .slice(0, 2)
-                .map(part => part[0])
-                .join('')
-                .toUpperCase();
-        }
-
-        function statusClass(status) {
-            if (status === 'Livré') return 'bg-green-100 text-green-700';
-            if (status === 'Fonctionnel') return 'bg-blue-100 text-blue-700';
-            if (status === 'En cours') return 'bg-amber-100 text-amber-700';
-            return 'bg-gray-100 text-gray-700';
-        }
-
-        function iconSvg(index) {
-            const icons = [
-                '<svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7h16M7 4v16M4 17h16"/></svg>',
-                '<svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7l8-4 8 4v10l-8 4-8-4V7z"/></svg>',
-                '<svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>',
-                '<svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12h18M12 3v18"/></svg>'
-            ];
-            return icons[index % icons.length];
-        }
-
-        function renderPage() {
-            document.getElementById('heroTitle').textContent = siteData.hero.title;
-            document.getElementById('heroSubtitle').textContent = siteData.hero.subtitle;
-            document.getElementById('heroDescription').textContent = siteData.hero.description;
-            document.getElementById('heroBadge').textContent = siteData.hero.badge;
-
-            document.getElementById('contactAddress').textContent = siteData.contact.address;
-            document.getElementById('contactEmail1').textContent = siteData.contact.email1;
-            document.getElementById('contactEmail2').textContent = siteData.contact.email2;
-
-            const statsContainer = document.getElementById('statsContainer');
-            statsContainer.innerHTML = siteData.stats.map((item, index) => `
-                <div class="reveal rounded-2xl bg-white/10 border border-white/20 p-5 text-center" style="--delay: ${index * 90}ms;">
-                    <p class="text-4xl font-black text-cgaText"><span data-count="${item.value}">0</span>${item.suffix || ''}</p>
-                    <p class="text-sm font-semibold text-cgaDark mt-1">${item.label}</p>
-                </div>
-            `).join('');
-
-            const servicesContainer = document.getElementById('servicesContainer');
-            servicesContainer.innerHTML = siteData.services.map((service, index) => `
-                <article class="service-card reveal border border-gray-200 rounded-3xl p-7 bg-white transition-all duration-300" style="--delay: ${index * 90}ms;">
-                    <div class="flex items-center justify-between gap-4">
-                        <span class="inline-flex items-center justify-center h-12 w-12 rounded-xl bg-cgaGold/15 text-cgaGold">${iconSvg(index)}</span>
-                        <span class="text-xs font-bold uppercase tracking-wide text-cgaDark bg-gray-100 px-3 py-1 rounded-full">${service.pole}</span>
-                    </div>
-                    <h3 class="text-2xl font-extrabold mt-5">${service.title}</h3>
-                    <p class="text-gray-600 mt-3">${service.description}</p>
-                    <ul class="mt-5 space-y-2 text-sm text-gray-700">
-                        ${service.items.map(item => `<li class="flex gap-2"><span class="text-cgaGold mt-0.5">•</span><span>${item}</span></li>`).join('')}
-                    </ul>
-                    <a href="#contact" class="inline-flex mt-6 font-bold text-cgaGold">En savoir plus →</a>
-                </article>
-            `).join('');
-
-            const projectsContainer = document.getElementById('projectsContainer');
-            projectsContainer.innerHTML = siteData.projects.map((project, index) => `
-                <article class="project-card reveal border border-gray-200 rounded-3xl p-7 transition-all duration-300" style="--delay: ${index * 90}ms;">
-                    <div class="flex items-center justify-between flex-wrap gap-3">
-                        <span class="text-xs font-bold uppercase tracking-wide bg-cgaGold/10 text-cgaDark px-3 py-1 rounded-full">${project.domain}</span>
-                        <span class="text-xs font-bold px-3 py-1 rounded-full ${statusClass(project.status)}">${project.status}</span>
-                    </div>
-                    <h3 class="text-2xl font-extrabold mt-5">${project.title}</h3>
-                    <p class="mt-4 text-sm text-gray-700"><strong>Défi :</strong> ${project.challenge}</p>
-                    <p class="mt-2 text-sm text-gray-700"><strong>Solution :</strong> ${project.solution}</p>
-                    <div class="mt-4 flex flex-wrap gap-2">
-                        ${project.stack.map(tech => `<span class="text-xs font-semibold bg-gray-100 px-2.5 py-1 rounded-full">${tech}</span>`).join('')}
+        <div class="mt-12 grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for project in featured_portfolio|slice:':6' %}
+                <article class="reveal hover-rise card-soft overflow-hidden">
+                    {% if project.image %}
+                        <img src="{{ project.image.url }}" alt="{{ project.title_fr }}" class="h-44 w-full object-cover">
+                    {% else %}
+                        <img src="{% static 'images/cga_home.png' %}" alt="Projet CGA" class="h-44 w-full object-cover">
+                    {% endif %}
+                    <div class="p-5">
+                        <p class="text-xs uppercase tracking-wide font-bold text-cga-gold">{{ project.get_category_display }}</p>
+                        <h3 class="mt-2 text-lg font-black">{{ project.title_fr }}</h3>
+                        <p class="mt-2 text-sm text-gray-600">{{ project.description_fr|truncatewords:16 }}</p>
+                        <a href="{% url 'website:portfolio_detail' slug=project.slug %}" class="inline-flex mt-4 text-cga-gold font-bold text-sm">Voir le cas →</a>
                     </div>
                 </article>
-            `).join('');
-
-            const chooseContainer = document.getElementById('chooseContainer');
-            chooseContainer.innerHTML = siteData.choose.map((item, index) => `
-                <article class="choose-card reveal rounded-2xl border border-gray-200 p-6 bg-white transition-all duration-300" style="--delay: ${index * 90}ms;">
-                    <p class="text-3xl">${item.icon}</p>
-                    <h3 class="mt-4 text-xl font-extrabold">${item.title}</h3>
-                    <p class="text-gray-600 mt-3">${item.description}</p>
+            {% empty %}
+                <article class="card-soft p-7 md:col-span-2 lg:col-span-3 text-center">
+                    <p class="text-gray-600">Les projets mis en avant seront affichés ici dès publication depuis le dashboard.</p>
                 </article>
-            `).join('');
+            {% endfor %}
+        </div>
 
-            const timelineContainer = document.getElementById('timelineContainer');
-            timelineContainer.innerHTML = siteData.timeline.map((item, index) => `
-                <div class="reveal relative pl-12" style="--delay: ${index * 120}ms;">
-                    <span class="timeline-dot absolute left-0 top-1 h-7 w-7 rounded-full bg-cgaGold border-4 border-white shadow"></span>
-                    <p class="text-cgaGold font-extrabold">${item.year}</p>
-                    <h3 class="text-xl font-black mt-1">${item.title}</h3>
-                    <p class="text-gray-600 mt-2">${item.description}</p>
-                </div>
-            `).join('');
-
-            const teamContainer = document.getElementById('teamContainer');
-            teamContainer.innerHTML = siteData.team.map((member, index) => {
-                const initials = initialsFromName(member.name || 'CGA');
-                const linkedin = member.linkedin ? `<a href="${member.linkedin}" class="text-cgaGold font-semibold" aria-label="LinkedIn ${member.name}">LinkedIn</a>` : '';
-                const email = member.email ? `<a href="mailto:${member.email}" class="text-cgaDark font-semibold" aria-label="Email ${member.name}">Email</a>` : '';
-                return `
-                    <article class="reveal [perspective:1000px]" style="--delay: ${index * 90}ms;">
-                        <div class="group relative h-64 w-full [transform-style:preserve-3d] transition-transform duration-500 hover:[transform:rotateY(180deg)]">
-                            <div class="absolute inset-0 rounded-2xl border border-gray-200 bg-white p-6 [backface-visibility:hidden]">
-                                <div class="h-16 w-16 rounded-full bg-cgaGold/20 text-cgaDark font-black text-xl flex items-center justify-center">${initials}</div>
-                                <h3 class="text-lg font-extrabold mt-5">${member.name}</h3>
-                                <p class="text-cgaGold font-semibold mt-1">${member.role}</p>
-                                <p class="text-gray-600 text-sm mt-3">${member.bio || ''}</p>
-                            </div>
-                            <div class="absolute inset-0 rounded-2xl border border-cgaGold/40 bg-white p-6 [transform:rotateY(180deg)] [backface-visibility:hidden] flex flex-col justify-center">
-                                <h4 class="font-black text-lg">Connecter</h4>
-                                <div class="mt-4 flex items-center gap-4">
-                                    ${linkedin}
-                                    ${email}
-                                </div>
-                            </div>
-                        </div>
-                    </article>
-                `;
-            }).join('');
-
-            const valuesContainer = document.getElementById('valuesContainer');
-            valuesContainer.innerHTML = siteData.values.map((value, index) => `
-                <article class="value-card reveal rounded-2xl border border-gray-200 p-7 bg-cgaLight transition-all duration-300" style="--delay: ${index * 90}ms;">
-                    <p class="text-3xl">${value.icon}</p>
-                    <h3 class="text-xl font-extrabold mt-4">${value.title}</h3>
-                    <p class="text-gray-600 mt-3">${value.description}</p>
-                </article>
-            `).join('');
-        }
-
-        function setupHeaderAndProgress() {
-            const header = document.getElementById('siteHeader');
-            const progress = document.getElementById('scrollProgress');
-            const navText = document.getElementById('desktopNav');
-            const logoTagline = document.getElementById('logoTagline');
-
-            const onScroll = () => {
-                const y = window.scrollY;
-                const max = document.documentElement.scrollHeight - window.innerHeight;
-                const ratio = max > 0 ? y / max : 0;
-                progress.style.transform = `scaleX(${Math.min(Math.max(ratio, 0), 1)})`;
-
-                if (y > 40) {
-                    header.className = 'fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-white/95 backdrop-blur-lg border-b border-gray-200 shadow-sm';
-                    if (navText) navText.className = 'hidden lg:flex items-center gap-7 text-sm font-semibold text-cgaDark';
-                    if (logoTagline) logoTagline.className = 'hidden sm:block text-sm leading-tight text-cgaDark';
-                } else {
-                    header.className = 'fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-white/10 backdrop-blur-lg border-b border-white/10';
-                    if (navText) navText.className = 'hidden lg:flex items-center gap-7 text-sm font-semibold text-white';
-                    if (logoTagline) logoTagline.className = 'hidden sm:block text-sm leading-tight text-white';
-                }
-            };
-
-            window.addEventListener('scroll', onScroll, { passive: true });
-            onScroll();
-        }
-
-        function setupMobileMenu() {
-            const panel = document.getElementById('mobilePanel');
-            const backdrop = document.getElementById('mobileBackdrop');
-            const openBtn = document.getElementById('menuBtn');
-            const closeBtn = document.getElementById('closeMenuBtn');
-            const links = document.querySelectorAll('.mobile-link');
-
-            const open = () => {
-                panel.classList.add('open');
-                backdrop.classList.remove('hidden');
-            };
-
-            const close = () => {
-                panel.classList.remove('open');
-                backdrop.classList.add('hidden');
-            };
-
-            openBtn?.addEventListener('click', open);
-            closeBtn?.addEventListener('click', close);
-            backdrop?.addEventListener('click', close);
-            links.forEach(link => link.addEventListener('click', close));
-        }
-
-        function setupRevealAnimations() {
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add('in-view');
-                        observer.unobserve(entry.target);
-                    }
-                });
-            }, { threshold: 0.15, rootMargin: '0px 0px -10% 0px' });
-
-            document.querySelectorAll('.reveal, .timeline').forEach(el => observer.observe(el));
-        }
-
-        function setupCounters() {
-            const counterSection = document.getElementById('statsContainer');
-            if (!counterSection) return;
-
-            let hasRun = false;
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting && !hasRun) {
-                        hasRun = true;
-                        const counters = counterSection.querySelectorAll('[data-count]');
-                        counters.forEach(counter => {
-                            const target = Number(counter.getAttribute('data-count')) || 0;
-                            let current = 0;
-                            const duration = 1000;
-                            const step = Math.max(Math.ceil(target / (duration / 16)), 1);
-                            const tick = () => {
-                                current += step;
-                                if (current >= target) {
-                                    counter.textContent = target;
-                                } else {
-                                    counter.textContent = String(current);
-                                    requestAnimationFrame(tick);
-                                }
-                            };
-                            requestAnimationFrame(tick);
-                        });
-                        observer.disconnect();
-                    }
-                });
-            }, { threshold: 0.35 });
-
-            observer.observe(counterSection);
-        }
-
-        function setupButtonsRipple() {
-            document.querySelectorAll('.btn-ripple').forEach(btn => {
-                btn.addEventListener('click', function(event) {
-                    const rect = this.getBoundingClientRect();
-                    const circle = document.createElement('span');
-                    const diameter = Math.max(rect.width, rect.height);
-                    circle.style.width = circle.style.height = `${diameter}px`;
-                    circle.style.left = `${event.clientX - rect.left - diameter / 2}px`;
-                    circle.style.top = `${event.clientY - rect.top - diameter / 2}px`;
-                    circle.className = 'ripple';
-                    const old = this.querySelector('.ripple');
-                    if (old) old.remove();
-                    this.appendChild(circle);
-                    this.classList.add('scale-[0.99]');
-                    setTimeout(() => this.classList.remove('scale-[0.99]'), 120);
-                });
-            });
-        }
-
-        function setupContactSubjectSync() {
-            const serviceSelect = document.getElementById('serviceInterested');
-            const subjectInput = document.getElementById('subjectInput');
-            if (!serviceSelect || !subjectInput) return;
-            const sync = () => {
-                subjectInput.value = `Demande de service: ${serviceSelect.value}`;
-            };
-            serviceSelect.addEventListener('change', sync);
-            sync();
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            renderPage();
-            setupHeaderAndProgress();
-            setupMobileMenu();
-            setupRevealAnimations();
-            setupCounters();
-            setupButtonsRipple();
-            setupContactSubjectSync();
-        });
-    </script>
-</body>
-</html>
+        <div class="mt-10 text-center">
+            <a href="{% url 'website:portfolio' %}" class="btn-ripple inline-flex rounded-full border border-cga-gold text-cga-gold px-6 py-3 font-bold hover:bg-cga-gold hover:text-cga-dark transition">
+                Voir toutes les réalisations
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}
