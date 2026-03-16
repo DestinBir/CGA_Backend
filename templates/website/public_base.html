@@ -4,8 +4,28 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ page_title|default:'CGA - Code, Growth Alive' }}</title>
-    <meta name="description" content="{{ site_settings.meta_description_fr|default:'Code, Growth Alive - Solutions technologiques robustes et adaptées aux réalités locales.' }}">
+    <title>{% block meta_title %}{{ page_title|default:'CGA - Code, Growth Alive' }}{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}{{ site_settings.meta_description_fr|default:'Code, Growth Alive (CGA) accompagne les entreprises avec des solutions web, mobile, IA, design, réseau et formation à Bukavu, RDC.' }}{% endblock %}">
+    <meta name="keywords" content="{% block meta_keywords %}{{ site_settings.meta_keywords|default:'CGA, Code Growth Alive, Bukavu, développement web, Django, React, ERP, IA, réseau, design, formation' }}{% endblock %}">
+    <meta name="author" content="Code, Growth Alive">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#D4A017">
+
+    <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+    <link rel="icon" type="image/png" href="{% static 'images/logo dark.png' %}">
+
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Code, Growth Alive">
+    <meta property="og:title" content="{% block og_title %}{{ page_title|default:'CGA - Code, Growth Alive' }}{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}{{ site_settings.meta_description_fr|default:'Startup technologique résiliente à Bukavu : web, mobile, IA, design, réseau et formation.' }}{% endblock %}">
+    <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'images/cga_home.png' %}">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{% block twitter_title %}{{ page_title|default:'CGA - Code, Growth Alive' }}{% endblock %}">
+    <meta name="twitter:description" content="{% block twitter_description %}{{ site_settings.meta_description_fr|default:'Des solutions numériques pragmatiques qui font grandir votre activité.' }}{% endblock %}">
+    <meta name="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'images/cga_home.png' %}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -31,12 +51,23 @@
         };
     </script>
     <link rel="stylesheet" href="{% static 'css/public-site.css' %}">
+    <meta name="format-detection" content="telephone=no">
     {% block extra_head %}{% endblock %}
 </head>
 <body class="font-sans text-cga-text bg-white antialiased">
     <div id="scrollProgress" class="fixed top-0 left-0 h-1 bg-cga-gold z-[60]" style="width:0;"></div>
 
     {% include 'components/navbar.html' %}
+
+    {% if messages %}
+        <div class="fixed top-24 right-4 z-[70] w-[92%] max-w-sm space-y-3">
+            {% for message in messages %}
+                <div class="rounded-xl border border-cga-gold/30 bg-white p-4 shadow-lg text-sm text-cga-text">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
 
     {% block content %}{% endblock %}
 
