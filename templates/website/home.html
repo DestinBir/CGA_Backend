@@ -1,0 +1,200 @@
+{% extends 'website/public_base.html' %}
+{% load static %}
+
+{% block meta_title %}Code, Growth Alive | Platform for Digital Growth{% endblock %}
+{% block meta_description %}Code, Growth Alive transforme vos objectifs business en systèmes digitaux robustes: web, mobile, IA, design, réseau et formation.{% endblock %}
+
+{% block extra_head %}
+<style>
+    .stripe-angle {
+        position: relative;
+        overflow: hidden;
+    }
+    .stripe-angle::before {
+        content: '';
+        position: absolute;
+        inset: -120px -20% auto -20%;
+        height: 520px;
+        background: linear-gradient(115deg, #0f172a 0%, #1e293b 45%, #1d4ed8 100%);
+        transform: skewY(-6deg);
+        transform-origin: top left;
+        z-index: 0;
+    }
+    .stripe-angle > * { position: relative; z-index: 1; }
+
+    .stripe-grid {
+        background-image:
+            linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px);
+        background-size: 34px 34px;
+    }
+
+    .stripe-card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 1rem;
+        box-shadow: 0 18px 38px rgba(2, 6, 23, .08);
+    }
+
+    .orb {
+        position: absolute;
+        width: 280px;
+        height: 280px;
+        border-radius: 9999px;
+        filter: blur(30px);
+        pointer-events: none;
+        animation: orbFloat 8s ease-in-out infinite;
+    }
+
+    @keyframes orbFloat {
+        0%,100% { transform: translateY(0); }
+        50% { transform: translateY(-18px); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="stripe-angle pt-32 pb-28 text-white">
+    <span class="orb bg-cga-gold/30 top-20 right-10"></span>
+    <span class="orb bg-blue-400/20 bottom-8 left-0" style="animation-delay:1.2s;"></span>
+
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="grid lg:grid-cols-12 gap-10 items-start">
+            <div class="lg:col-span-7 reveal">
+                <p class="inline-flex items-center rounded-full border border-white/30 bg-white/10 px-4 py-2 text-xs font-bold tracking-[0.16em] uppercase">
+                    <i class="fa-solid fa-circle-nodes mr-2 text-cga-gold"></i> Digital Execution Partner
+                </p>
+
+                <h1 class="mt-6 text-4xl sm:text-5xl lg:text-6xl font-black leading-[1.05]">
+                    Code, Growth Alive
+                </h1>
+
+                <p class="mt-5 text-lg text-slate-200 max-w-2xl">
+                    Nous construisons des expériences digitales performantes qui connectent produit, opérations et croissance.
+                </p>
+
+                <div class="mt-8 flex flex-wrap gap-3">
+                    <a href="{% url 'website:services' %}" class="btn-ripple inline-flex items-center gap-2 rounded-full bg-cga-gold px-6 py-3 text-sm font-bold text-cga-dark">
+                        <i class="fa-solid fa-layer-group"></i>
+                        Voir nos services
+                    </a>
+                    <a href="{% url 'website:quote' %}" class="btn-ripple inline-flex items-center gap-2 rounded-full border border-white/35 px-6 py-3 text-sm font-bold text-white hover:bg-white/10 transition">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        Demander un devis
+                    </a>
+                </div>
+            </div>
+
+            <div class="lg:col-span-5 reveal">
+                <div class="stripe-card p-6 text-cga-dark stripe-grid">
+                    <p class="text-xs uppercase tracking-[0.2em] font-bold text-cga-gold">Live Metrics</p>
+                    <div class="mt-5 grid grid-cols-2 gap-4">
+                        <div class="bg-white rounded-xl p-4 border border-gray-200">
+                            <p class="text-3xl font-black"><span data-count="{{ years_experience|default:3 }}">0</span>+</p>
+                            <p class="text-xs text-gray-500">Années d'expertise</p>
+                        </div>
+                        <div class="bg-white rounded-xl p-4 border border-gray-200">
+                            <p class="text-3xl font-black"><span data-count="{{ projects_count|default:12 }}">0</span>+</p>
+                            <p class="text-xs text-gray-500">Projets livrés</p>
+                        </div>
+                        <div class="bg-white rounded-xl p-4 border border-gray-200">
+                            <p class="text-3xl font-black"><span data-count="{{ clients_count|default:30 }}">0</span>+</p>
+                            <p class="text-xs text-gray-500">Clients accompagnés</p>
+                        </div>
+                        <div class="bg-white rounded-xl p-4 border border-gray-200">
+                            <p class="text-3xl font-black"><span data-count="{{ team_count|default:6 }}">0</span></p>
+                            <p class="text-xs text-gray-500">Experts core team</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-20 bg-white section-connector">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="reveal text-center max-w-3xl mx-auto">
+            <p class="text-cga-gold text-xs font-bold tracking-[0.2em] uppercase">Ils nous font confiance</p>
+            <h2 class="text-3xl sm:text-4xl font-black mt-3">Équipes et institutions qui buildent avec CGA</h2>
+        </div>
+
+        <div class="mt-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {% for partner in partners|slice:':8' %}
+                <article class="reveal stripe-card p-4 flex items-center gap-3 hover-rise" style="--delay: {{ forloop.counter0|add:1 }}0ms;">
+                    {% if partner.logo %}
+                        <img src="{{ partner.logo.url }}" alt="{{ partner.name }}" class="w-10 h-10 object-contain rounded bg-gray-50 p-1">
+                    {% else %}
+                        <span class="w-10 h-10 rounded bg-cga-light flex items-center justify-center"><i class="fa-solid fa-building text-cga-gold"></i></span>
+                    {% endif %}
+                    <p class="text-sm font-semibold text-cga-dark">{{ partner.name }}</p>
+                </article>
+            {% empty %}
+                <p class="col-span-full text-center text-gray-500">Ajoutez des partenaires depuis le dashboard.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="py-20 bg-cga-light section-connector">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="reveal text-center max-w-3xl mx-auto">
+            <p class="text-cga-gold text-xs font-bold tracking-[0.2em] uppercase">Technologies utilisées</p>
+            <h2 class="text-3xl sm:text-4xl font-black mt-3">Stack moderne, architecture pragmatique</h2>
+        </div>
+
+        <div class="mt-10 flex flex-wrap justify-center gap-3">
+            {% for tech in technologies %}
+                <span class="reveal tech-chip" style="--delay: {{ forloop.counter0|add:1 }}0ms;">
+                    {% if tech.icon_class %}<i class="{{ tech.icon_class }} text-cga-gold"></i>{% elif tech.logo %}<img src="{{ tech.logo.url }}" alt="{{ tech.name }}" class="w-4 h-4 object-contain">{% else %}<i class="fa-solid fa-code text-cga-gold"></i>{% endif %}
+                    {{ tech.name }}
+                </span>
+            {% empty %}
+                <p class="text-gray-600">Ajoutez des technologies depuis le dashboard.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="py-20 bg-white section-connector">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="reveal text-center max-w-3xl mx-auto">
+            <p class="text-cga-gold text-xs font-bold tracking-[0.2em] uppercase">Organisation</p>
+            <h2 class="text-3xl sm:text-4xl font-black mt-3">Nos pôles de delivery</h2>
+        </div>
+
+        <div class="mt-10 grid md:grid-cols-2 lg:grid-cols-4 gap-5 network-grid">
+            <article class="reveal stripe-card p-6 hover-rise">
+                <h3 class="font-black text-lg">CODEGA</h3>
+                <p class="text-sm text-gray-600 mt-2">Web, mobile, ERP/CRM, IA.</p>
+            </article>
+            <article class="reveal stripe-card p-6 hover-rise" style="--delay:80ms;">
+                <h3 class="font-black text-lg">CGA DESIGN</h3>
+                <p class="text-sm text-gray-600 mt-2">Branding, identité visuelle, multimédia.</p>
+            </article>
+            <article class="reveal stripe-card p-6 hover-rise" style="--delay:140ms;">
+                <h3 class="font-black text-lg">FORMATION</h3>
+                <p class="text-sm text-gray-600 mt-2">Montée en compétences techniques.</p>
+            </article>
+            <article class="reveal stripe-card p-6 hover-rise" style="--delay:200ms;">
+                <h3 class="font-black text-lg">CGA NETWORK</h3>
+                <p class="text-sm text-gray-600 mt-2">Infra, sécurité, connectivité.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="py-20 bg-cga-dark text-white">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="reveal rounded-3xl border border-white/15 p-8 md:p-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+            <div>
+                <h3 class="text-3xl font-black">Ready to ship your next growth system?</h3>
+                <p class="text-gray-200 mt-2">Parlons produit, exécution et impact business.</p>
+            </div>
+            <a href="{% url 'website:quote' %}" class="btn-ripple inline-flex items-center justify-center px-6 py-3 rounded-full bg-cga-gold text-cga-dark font-bold">
+                Démarrer avec CGA
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}
