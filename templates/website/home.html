@@ -54,20 +54,34 @@
     .hero-centered {
         position: relative;
         overflow: hidden;
-        background:
-            linear-gradient(120deg, rgba(2,6,23,.9), rgba(15,23,42,.82)),
-            url('{% static "images/cga_home.png" %}') center/cover no-repeat;
+        background: #020617;
     }
 
-    .hero-centered::before {
-        content: '';
+    .hero-video {
         position: absolute;
         inset: 0;
-        background:
-            linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px);
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        z-index: 0;
+        pointer-events: none;
+    }
+
+    .hero-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(120deg, rgba(2,6,23,.88) 0%, rgba(15,23,42,.78) 60%, rgba(29,78,216,.45) 100%);
+        z-index: 1;
+    }
+
+    .hero-grid {
+        position: absolute;
+        inset: 0;
+        background-image:
+            linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
         background-size: 30px 30px;
-        opacity: .25;
+        z-index: 2;
         pointer-events: none;
     }
 
@@ -110,18 +124,24 @@
 
 {% block content %}
 <section class="hero-centered min-h-screen flex items-center pt-24 text-white">
-    <span class="orb bg-cga-gold/30 top-20 right-10"></span>
-    <span class="orb bg-blue-400/20 bottom-8 left-0" style="animation-delay:1.2s;"></span>
+    <video class="hero-video" autoplay muted loop playsinline preload="none">
+        <source src="{% static 'videos/6994780_Generative_Ai_Hacking_3840x2160.mp4' %}" type="video/mp4">
+    </video>
+    <div class="hero-overlay"></div>
+    <div class="hero-grid"></div>
 
-    <span class="code-stream" style="left:8%; animation-duration:5.8s;"></span>
-    <span class="code-stream gold" style="left:17%; animation-duration:7s; animation-delay:.6s;"></span>
-    <span class="code-stream green" style="left:31%; animation-duration:6.4s; animation-delay:1.1s;"></span>
-    <span class="code-stream" style="left:46%; animation-duration:8.2s; animation-delay:.2s;"></span>
-    <span class="code-stream gold" style="left:63%; animation-duration:6.7s; animation-delay:1.4s;"></span>
-    <span class="code-stream green" style="left:78%; animation-duration:7.4s; animation-delay:.8s;"></span>
-    <span class="code-stream" style="left:90%; animation-duration:5.5s; animation-delay:.3s;"></span>
+    <span class="orb bg-cga-gold/20 top-20 right-10" style="z-index:3;"></span>
+    <span class="orb bg-blue-400/15 bottom-8 left-0" style="animation-delay:1.2s; z-index:3;"></span>
 
-    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 text-center relative z-10">
+    <span class="code-stream" style="left:8%; animation-duration:5.8s; z-index:3;"></span>
+    <span class="code-stream gold" style="left:17%; animation-duration:7s; animation-delay:.6s; z-index:3;"></span>
+    <span class="code-stream green" style="left:31%; animation-duration:6.4s; animation-delay:1.1s; z-index:3;"></span>
+    <span class="code-stream" style="left:46%; animation-duration:8.2s; animation-delay:.2s; z-index:3;"></span>
+    <span class="code-stream gold" style="left:63%; animation-duration:6.7s; animation-delay:1.4s; z-index:3;"></span>
+    <span class="code-stream green" style="left:78%; animation-duration:7.4s; animation-delay:.8s; z-index:3;"></span>
+    <span class="code-stream" style="left:90%; animation-duration:5.5s; animation-delay:.3s; z-index:3;"></span>
+
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 text-center relative" style="z-index:4;">
         <div class="reveal">
             <p class="inline-flex items-center rounded-full border border-white/30 bg-white/10 px-4 py-2 text-xs font-bold tracking-[0.16em] uppercase">
                 <i class="fa-solid fa-circle-nodes mr-2 text-cga-gold"></i> Digital Execution Partner
