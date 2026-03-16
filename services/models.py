@@ -56,3 +56,34 @@ class ServiceFeature(models.Model):
     
     def __str__(self):
         return f"{self.service.name_fr} - {self.feature_fr}"
+
+
+class ServiceCarousel(models.Model):
+    """
+    Images du carrousel pour chaque service
+    """
+    service = models.ForeignKey(Service, on_delete=models.CASCADE, related_name='carousel_images')
+    image = models.ImageField(upload_to='services/carousel/', verbose_name='Image')
+    title_fr = models.CharField(max_length=200, blank=True, verbose_name='Titre (FR)')
+    title_en = models.CharField(max_length=200, blank=True, verbose_name='Titre (EN)')
+    description_fr = models.TextField(blank=True, verbose_name='Description (FR)')
+    description_en = models.TextField(blank=True, verbose_name='Description (EN)')
+    link = models.URLField(blank=True, verbose_name='Lien (optionnel)')
+    order = models.IntegerField(default=0, verbose_name='Ordre d\'affichage')
+    is_active = models.BooleanField(default=True, verbose_name='Actif')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'Image Carrousel'
+        verbose_name_plural = 'Images Carrousel'
+        ordering = ['order', 'created_at']
+
+    def __str__(self):
+        return f"{self.service.name_fr} - {self.title_fr or 'Image ' + str(self.order)}"
+
+    def get_title(self, language='fr'):
+        return self.title_fr if language == 'fr' else self.title_en
+
+    def get_description(self, language='fr'):
+        return self.description_fr if language == 'fr' else self.description_en
