@@ -1,0 +1,55 @@
+{% extends 'website/public_base.html' %}
+{% load static %}
+
+{% block meta_title %}{{ service.name_fr }} | Service CGA{% endblock %}
+{% block meta_description %}{{ service.description_fr|truncatewords:26 }}{% endblock %}
+
+{% block content %}
+<section class="hero-gradient hero-image-overlay immersive-layer text-white pt-32 pb-16 section-connector">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <nav class="text-sm text-gray-300 mb-8 reveal" aria-label="Breadcrumb">
+            <a href="{% url 'website:home' %}" class="hover:text-cga-gold">Accueil</a>
+            <span class="mx-2">&gt;</span>
+            <a href="{% url 'website:services' %}" class="hover:text-cga-gold">Services</a>
+            <span class="mx-2">&gt;</span>
+            <span class="text-cga-gold">{{ service.name_fr }}</span>
+        </nav>
+
+        <h1 class="text-4xl sm:text-5xl font-black leading-tight reveal">{{ service.name_fr }}</h1>
+        <p class="mt-4 text-gray-200 max-w-3xl reveal">{{ service.description_fr }}</p>
+    </div>
+</section>
+
+<section class="py-16 bg-white section-connector">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        {% if service.features.all %}
+            <div class="card-soft p-7 reveal">
+                <h2 class="text-2xl font-black"><i class="fa-solid fa-screwdriver-wrench text-cga-gold mr-2"></i>Ce que ce service couvre</h2>
+                <ul class="mt-5 space-y-2 text-gray-700">
+                    {% for feature in service.features.all %}
+                        <li class="service-item">{{ feature.feature_fr }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+
+        {% if related_services %}
+            <div class="mt-10 reveal">
+                <h2 class="text-xl font-black">Services liés</h2>
+                <div class="mt-4 grid md:grid-cols-3 gap-4">
+                    {% for item in related_services %}
+                        <a href="{% url 'website:service_detail' slug=item.slug %}" class="card-soft p-4 hover-rise block">
+                            <p class="text-xs text-cga-gold font-bold uppercase">{{ item.get_category_display }}</p>
+                            <p class="mt-2 font-black">{{ item.name_fr }}</p>
+                        </a>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="mt-10 reveal">
+            <a href="{% url 'website:services' %}" class="text-cga-gold font-bold link-line"><i class="fa-solid fa-arrow-left mr-2"></i>Retour aux services</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

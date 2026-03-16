@@ -1,0 +1,57 @@
+{% extends 'website/public_base.html' %}
+{% load static %}
+
+{% block meta_title %}{{ project.title_fr }} | Portfolio CGA{% endblock %}
+{% block meta_description %}{{ project.description_fr|truncatewords:28 }}{% endblock %}
+
+{% block content %}
+<section class="hero-gradient immersive-layer text-white pt-32 pb-16 section-connector">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <nav class="text-sm text-slate-300 mb-6 reveal"><a href="{% url 'website:home' %}" class="hover:text-cga-gold">Accueil</a> <span class="mx-2">&gt;</span> <a href="{% url 'website:portfolio' %}" class="hover:text-cga-gold">Portfolio</a> <span class="mx-2">&gt;</span> <span class="text-cga-gold">{{ project.title_fr }}</span></nav>
+        <p class="text-cga-gold text-xs uppercase tracking-[0.2em] font-bold reveal">{{ project.get_category_display }}</p>
+        <h1 class="mt-3 text-4xl sm:text-5xl font-black reveal">{{ project.title_fr }}</h1>
+        <p class="mt-4 text-slate-200 reveal">{{ project.description_fr }}</p>
+    </div>
+</section>
+
+<section class="py-16 bg-white section-connector">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <div class="card-soft overflow-hidden reveal">
+            {% if project.image %}
+                <img src="{{ project.image.url }}" alt="{{ project.title_fr }}" class="w-full h-auto object-cover">
+            {% else %}
+                <img src="{% static 'images/cga_home.png' %}" alt="Projet CGA" class="w-full h-auto object-cover">
+            {% endif %}
+        </div>
+
+        {% if project.technologies.all %}
+            <div class="mt-8 reveal">
+                <h2 class="text-xl font-black"><i class="fa-solid fa-microchip text-cga-gold mr-2"></i>Technologies</h2>
+                <div class="mt-3 flex flex-wrap gap-2">
+                    {% for tech in project.technologies.all %}
+                        <span class="tech-chip">{{ tech.name }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<section class="py-16 bg-cga-light">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        {% if related %}
+            <div class="reveal">
+                <h2 class="text-2xl font-black"><i class="fa-solid fa-diagram-project text-cga-gold mr-2"></i>Autres projets</h2>
+                <div class="mt-5 grid md:grid-cols-3 gap-4">
+                    {% for item in related %}
+                        <a href="{% url 'website:portfolio_detail' slug=item.slug %}" class="card-soft p-4 hover-rise block reveal" style="--delay: {{ forloop.counter0|add:1 }}0ms;">
+                            <p class="text-xs text-cga-gold font-bold uppercase tracking-wider">{{ item.get_category_display }}</p>
+                            <p class="mt-2 font-black">{{ item.title_fr }}</p>
+                        </a>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
