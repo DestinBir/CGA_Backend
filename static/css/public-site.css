@@ -2,11 +2,29 @@ html {
     scroll-behavior: smooth;
 }
 
+body {
+    color: #1A1A1A;
+}
+
 .hero-gradient {
     background:
         radial-gradient(circle at 20% 20%, rgba(212, 160, 23, .20), transparent 38%),
         radial-gradient(circle at 80% 0%, rgba(255, 255, 255, .09), transparent 30%),
         linear-gradient(120deg, #111827 0%, #1f2937 50%, #0f172a 100%);
+}
+
+.section-pattern {
+    background-image:
+        linear-gradient(rgba(248, 248, 248, 0.92), rgba(248, 248, 248, 0.92)),
+        url('/static/images/pattern.png');
+    background-size: 220px;
+    background-repeat: repeat;
+}
+
+.hero-image-overlay {
+    background:
+        linear-gradient(100deg, rgba(11, 16, 32, .9), rgba(11, 16, 32, .5)),
+        url('/static/images/cga_home.png') center/cover no-repeat;
 }
 
 .reveal {
@@ -35,6 +53,31 @@ html {
     transform: translateY(-8px);
     box-shadow: 0 16px 30px rgba(212, 160, 23, .18);
     border-color: rgba(212, 160, 23, .5);
+}
+
+.card-soft {
+    border: 1px solid #e5e7eb;
+    border-radius: 1rem;
+    background: #fff;
+    box-shadow: 0 10px 20px rgba(15, 23, 42, 0.04);
+}
+
+.media-frame {
+    border-radius: 1rem;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    box-shadow: 0 24px 40px rgba(2, 6, 23, .25);
+}
+
+.stat-pill {
+    border: 1px solid rgba(212, 160, 23, .35);
+    background: rgba(212, 160, 23, .08);
+    border-radius: 9999px;
+    padding: .45rem .95rem;
+    font-weight: 700;
+    font-size: .75rem;
+    letter-spacing: .03em;
+    color: #D4A017;
 }
 
 .service-item::before {
@@ -73,5 +116,28 @@ html {
     to {
         transform: scale(4);
         opacity: 0;
+    }
+}
+
+#main-nav.nav-scrolled {
+    background: rgba(255, 255, 255, .96);
+    border-color: rgba(212, 160, 23, .16);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 8px 24px rgba(2, 6, 23, .07);
+}
+
+#main-nav.nav-scrolled .nav-link-item,
+#main-nav.nav-scrolled [data-nav-label] {
+    color: #1f2937;
+}
+
+#main-nav.nav-scrolled .nav-link-item:hover {
+    color: #D4A017;
+}
+
+@media (max-width: 1023px) {
+    #main-nav {
+        background: rgba(15, 23, 42, .86);
+        backdrop-filter: blur(8px);
     }
 }

@@ -1,100 +1,57 @@
 {% load static %}
 
-<footer style="background: #080e1a; border-top: 1px solid rgba(220,175,38,0.08);">
-    <div class="container mx-auto px-4 sm:px-6 py-16">
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
-
-            <!-- Company Info -->
-            <div class="space-y-5">
-                <img src="{% static 'images/logo.png' %}" alt="CGA Logo" class="h-10 w-auto">
-                <p class="text-gray-500 text-sm leading-relaxed">
-                    Solutions numériques robustes et innovantes adaptées aux réalités africaines. Votre partenaire technologique de confiance.
+<footer class="bg-[#0B1020] text-white border-t border-white/10">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16">
+        <div class="grid gap-10 lg:grid-cols-4 md:grid-cols-2">
+            <div>
+                <img src="{% static 'images/logo.png' %}" alt="Logo CGA" class="h-10 w-auto">
+                <p class="mt-4 text-sm text-slate-300 leading-relaxed">
+                    Nous construisons des solutions numériques robustes, adaptées aux réalités terrain et pensées pour la croissance long terme.
                 </p>
-                <div class="flex space-x-3 pt-2">
-                    {% for icon, label in social_links|default:'' %}{% empty %}
-                    <a href="#" aria-label="LinkedIn"
-                       class="w-9 h-9 rounded-lg flex items-center justify-center text-gray-500 hover:text-cga-gold hover:bg-white/5 transition-all duration-250 border border-white/5 hover:border-cga-gold/20">
-                        <i class="fab fa-linkedin text-sm"></i>
-                    </a>
-                    <a href="#" aria-label="Twitter"
-                       class="w-9 h-9 rounded-lg flex items-center justify-center text-gray-500 hover:text-cga-gold hover:bg-white/5 transition-all duration-250 border border-white/5 hover:border-cga-gold/20">
-                        <i class="fab fa-twitter text-sm"></i>
-                    </a>
-                    <a href="#" aria-label="Facebook"
-                       class="w-9 h-9 rounded-lg flex items-center justify-center text-gray-500 hover:text-cga-gold hover:bg-white/5 transition-all duration-250 border border-white/5 hover:border-cga-gold/20">
-                        <i class="fab fa-facebook text-sm"></i>
-                    </a>
-                    <a href="#" aria-label="Instagram"
-                       class="w-9 h-9 rounded-lg flex items-center justify-center text-gray-500 hover:text-cga-gold hover:bg-white/5 transition-all duration-250 border border-white/5 hover:border-cga-gold/20">
-                        <i class="fab fa-instagram text-sm"></i>
-                    </a>
-                    {% endfor %}
+                <div class="mt-5 flex gap-3 text-sm">
+                    <a href="{{ site_settings.linkedin_url|default:'#' }}" aria-label="LinkedIn" class="rounded-lg border border-white/15 px-3 py-2 text-slate-300 hover:border-cga-gold hover:text-cga-gold">in</a>
+                    <a href="{{ site_settings.facebook_url|default:'#' }}" aria-label="Facebook" class="rounded-lg border border-white/15 px-3 py-2 text-slate-300 hover:border-cga-gold hover:text-cga-gold">fb</a>
+                    <a href="{{ site_settings.instagram_url|default:'#' }}" aria-label="Instagram" class="rounded-lg border border-white/15 px-3 py-2 text-slate-300 hover:border-cga-gold hover:text-cga-gold">ig</a>
                 </div>
             </div>
 
-            <!-- Services -->
             <div>
-                <h3 class="text-xs font-bold uppercase tracking-widest text-cga-gold mb-5">Nos Services</h3>
-                <ul class="space-y-3 text-sm">
-                    <li><a href="{% url 'website:services' %}" class="text-gray-500 hover:text-gray-200 transition-colors duration-200 link-underline">Développement Web &amp; Mobile</a></li>
-                    <li><a href="{% url 'website:services' %}" class="text-gray-500 hover:text-gray-200 transition-colors duration-200 link-underline">ERP / CRM</a></li>
-                    <li><a href="{% url 'website:services' %}" class="text-gray-500 hover:text-gray-200 transition-colors duration-200 link-underline">Infrastructure &amp; Réseaux</a></li>
-                    <li><a href="{% url 'website:ai' %}" class="text-gray-500 hover:text-gray-200 transition-colors duration-200 link-underline">Intelligence Artificielle</a></li>
-                    <li><a href="{% url 'website:services' %}" class="text-gray-500 hover:text-gray-200 transition-colors duration-200 link-underline">Design &amp; Multimédia</a></li>
+                <h3 class="text-xs font-bold uppercase tracking-[0.2em] text-cga-gold">Services</h3>
+                <ul class="mt-5 space-y-3 text-sm text-slate-300">
+                    <li><a href="{% url 'website:service_codega' %}" class="hover:text-cga-gold">CODEGA</a></li>
+                    <li><a href="{% url 'website:service_cga_design' %}" class="hover:text-cga-gold">CGA DESIGN</a></li>
+                    <li><a href="{% url 'website:service_formation' %}" class="hover:text-cga-gold">Formation</a></li>
+                    <li><a href="{% url 'website:service_cga_network' %}" class="hover:text-cga-gold">CGA NETWORK</a></li>
                 </ul>
             </div>
 
-            <!-- Company Links -->
             <div>
-                <h3 class="text-xs font-bold uppercase tracking-widest text-cga-gold mb-5">Entreprise</h3>
-                <ul class="space-y-3 text-sm">
-                    <li><a href="{% url 'website:about' %}" class="text-gray-500 hover:text-gray-200 transition-colors duration-200 link-underline">À Propos de CGA</a></li>
-                    <li><a href="{% url 'website:contact' %}" class="text-gray-500 hover:text-gray-200 transition-colors duration-200 link-underline">Contactez-nous</a></li>
-                    <li><a href="{% url 'website:quote' %}" class="text-gray-500 hover:text-gray-200 transition-colors duration-200 link-underline">Demander un Devis</a></li>
-                    <li><a href="#" class="text-gray-500 hover:text-gray-200 transition-colors duration-200 link-underline">Carrières</a></li>
+                <h3 class="text-xs font-bold uppercase tracking-[0.2em] text-cga-gold">Entreprise</h3>
+                <ul class="mt-5 space-y-3 text-sm text-slate-300">
+                    <li><a href="{% url 'website:about' %}" class="hover:text-cga-gold">À propos</a></li>
+                    <li><a href="{% url 'website:portfolio' %}" class="hover:text-cga-gold">Réalisations</a></li>
+                    <li><a href="{% url 'website:contact' %}" class="hover:text-cga-gold">Contact</a></li>
+                    <li><a href="{% url 'website:quote' %}" class="hover:text-cga-gold">Demander un devis</a></li>
                 </ul>
             </div>
 
-            <!-- Contact Info -->
             <div>
-                <h3 class="text-xs font-bold uppercase tracking-widest text-cga-gold mb-5">Contact</h3>
-                <ul class="space-y-4 text-sm">
-                    <li class="flex items-start gap-3">
-                        <i class="fas fa-map-marker-alt text-cga-gold mt-0.5 w-4 flex-shrink-0"></i>
-                        <span class="text-gray-500">Bukavu, RD Congo</span>
-                    </li>
-                    <li class="flex items-center gap-3">
-                        <i class="fas fa-envelope text-cga-gold w-4 flex-shrink-0"></i>
-                        <a href="mailto:contact@codegrowthalive.com" class="text-gray-500 hover:text-gray-200 transition-colors link-underline">
-                            contact@codegrowthalive.com
-                        </a>
-                    </li>
-                    <li class="flex items-start gap-3">
-                        <i class="fas fa-phone text-cga-gold mt-0.5 w-4 flex-shrink-0"></i>
-                        <div class="text-gray-500 space-y-1">
-                            <a href="tel:+243983728624" class="block hover:text-gray-200 transition-colors">+243 983 728 624</a>
-                            <a href="tel:+243970075385" class="block hover:text-gray-200 transition-colors">+243 970 075 385</a>
-                            <a href="tel:+243894097071" class="block hover:text-gray-200 transition-colors">+243 894 097 071</a>
-                        </div>
-                    </li>
-                    <li class="flex items-center gap-3">
-                        <i class="fas fa-clock text-cga-gold w-4 flex-shrink-0"></i>
-                        <span class="text-gray-500">Lun – Sam : 8h – 18h</span>
-                    </li>
+                <h3 class="text-xs font-bold uppercase tracking-[0.2em] text-cga-gold">Coordonnées</h3>
+                <ul class="mt-5 space-y-3 text-sm text-slate-300">
+                    <li>{{ site_settings.address_fr|default:'257, Avenue P.E. Lumumba, Bukavu, Sud-Kivu, RDC' }}</li>
+                    <li><a href="mailto:{{ site_settings.email_address|default:'info@codegrowthalive.com' }}" class="hover:text-cga-gold">{{ site_settings.email_address|default:'info@codegrowthalive.com' }}</a></li>
+                    <li><a href="mailto:direction@codegrowthalive.com" class="hover:text-cga-gold">direction@codegrowthalive.com</a></li>
+                    <li><a href="tel:{{ site_settings.phone_number|default:'+243983728624' }}" class="hover:text-cga-gold">{{ site_settings.phone_number|default:'+243 983 728 624' }}</a></li>
                 </ul>
             </div>
         </div>
 
-        <!-- Bottom Bar -->
-        <div class="mt-14 pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-4">
-            <p class="text-gray-600 text-xs">
-                &copy; {{ current_year|default:"2026" }} Code, Growth Alive (CGA). Tous droits réservés.
-            </p>
-            <div class="flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs">
-                <a href="{% url 'website:legal_page' slug='mentions-legales' %}" class="text-gray-600 hover:text-gray-300 transition-colors">Mentions légales</a>
-                <a href="{% url 'website:legal_page' slug='politique-confidentialite' %}" class="text-gray-600 hover:text-gray-300 transition-colors">Confidentialité</a>
-                <a href="{% url 'website:legal_page' slug='conditions-utilisation' %}" class="text-gray-600 hover:text-gray-300 transition-colors">Conditions</a>
-                <a href="{% url 'website:legal_page' slug='statuts' %}" class="text-gray-600 hover:text-gray-300 transition-colors">Statuts</a>
+        <div class="mt-12 border-t border-white/10 pt-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+            <p>© {{ current_year|default:'2026' }} Code, Growth Alive. Tous droits réservés.</p>
+            <div class="flex gap-5">
+                <a href="{% url 'website:legal_page' slug='mentions-legales' %}" class="hover:text-cga-gold">Mentions légales</a>
+                <a href="{% url 'website:legal_page' slug='politique-confidentialite' %}" class="hover:text-cga-gold">Confidentialité</a>
+                <a href="{% url 'website:legal_page' slug='conditions-utilisation' %}" class="hover:text-cga-gold">Conditions</a>
             </div>
         </div>
     </div>
