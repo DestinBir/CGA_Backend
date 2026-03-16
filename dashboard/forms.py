@@ -3,7 +3,7 @@ from django.contrib.auth.forms import UserCreationForm, UserChangeForm
 from clients.models import Client, ClientDocument
 from projects.models import Project, ProjectMilestone
 from finance.models import Invoice, Payment, Expense
-from services.models import Service
+from services.models import Service, ServiceCarousel
 from website.models import Partner
 from accounts.models import User
 
