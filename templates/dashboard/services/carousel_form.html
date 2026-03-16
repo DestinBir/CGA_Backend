@@ -1,0 +1,153 @@
+{% extends 'dashboard_base.html' %}
+{% load static %}
+
+{% block page_title %}{{ page_title }}{% endblock %}
+{% block page_subtitle %}Carrousel du service : {{ service.name_fr }}{% endblock %}
+
+{% block dashboard_content %}
+<nav class="mb-6" aria-label="breadcrumb">
+    <ol class="flex items-center space-x-2 text-sm">
+        <li><a href="{% url 'dashboard:service_list' %}" class="text-cga-gold hover:underline">Services</a></li>
+        <li class="text-gray-400">/</li>
+        <li><a href="{% url 'dashboard:service_detail' service.pk %}" class="text-cga-gold hover:underline">{{ service.name_fr }}</a></li>
+        <li class="text-gray-400">/</li>
+        <li class="text-gray-600">{{ page_title }}</li>
+    </ol>
+</nav>
+
+<div class="max-w-3xl">
+    <div class="bg-white rounded-xl shadow-lg p-8">
+        <!-- En-tête -->
+        <div class="flex items-center space-x-4 mb-8">
+            <div class="w-12 h-12 bg-gradient-to-br from-cga-gold to-yellow-500 rounded-xl flex items-center justify-center shadow-lg">
+                <i class="fas fa-images text-white text-xl"></i>
+            </div>
+            <div>
+                <h2 class="text-2xl font-black text-cga-dark">{{ page_title }}</h2>
+                <p class="text-gray-500 text-sm">Service : <span class="font-semibold text-cga-gold">{{ service.name_fr }}</span></p>
+            </div>
+        </div>
+
+        <form method="post" enctype="multipart/form-data" class="space-y-6">
+            {% csrf_token %}
+
+            {% if form.errors %}
+            <div class="bg-red-50 border-l-4 border-red-500 p-4 rounded-r-lg">
+                <div class="flex">
+                    <i class="fas fa-exclamation-circle text-red-500 text-sm mr-3 mt-0.5"></i>
+                    <div>
+                        <p class="font-semibold text-red-800">Erreur</p>
+                        <p class="text-sm text-red-700">Veuillez corriger les erreurs ci-dessous.</p>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Image -->
+            <div>
+                <label for="{{ form.image.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                    Image <span class="text-red-500">*</span>
+                </label>
+                {% if object.image %}
+                <div class="mb-3">
+                    <img src="{{ object.image.url }}" alt="Image actuelle" class="h-40 w-auto rounded-lg object-cover border-2 border-gray-200 shadow">
+                    <p class="text-xs text-gray-500 mt-1">Image actuelle — choisissez-en une nouvelle pour la remplacer</p>
+                </div>
+                {% endif %}
+                {{ form.image }}
+                {% if form.image.errors %}
+                <p class="text-red-600 text-sm mt-1">{{ form.image.errors.0 }}</p>
+                {% endif %}
+                <p class="text-xs text-gray-500 mt-1">Formats acceptés : JPG, PNG, WEBP. Dimension recommandée : 1200×600px.</p>
+            </div>
+
+            <!-- Titres FR / EN -->
+            <div class="grid md:grid-cols-2 gap-6">
+                <div>
+                    <label for="{{ form.title_fr.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                        Titre (Français)
+                    </label>
+                    {{ form.title_fr }}
+                    {% if form.title_fr.errors %}
+                    <p class="text-red-600 text-sm mt-1">{{ form.title_fr.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                <div>
+                    <label for="{{ form.title_en.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                        Titre (Anglais)
+                    </label>
+                    {{ form.title_en }}
+                    {% if form.title_en.errors %}
+                    <p class="text-red-600 text-sm mt-1">{{ form.title_en.errors.0 }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Descriptions FR / EN -->
+            <div class="grid md:grid-cols-2 gap-6">
+                <div>
+                    <label for="{{ form.description_fr.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                        Description (Français)
+                    </label>
+                    {{ form.description_fr }}
+                    {% if form.description_fr.errors %}
+                    <p class="text-red-600 text-sm mt-1">{{ form.description_fr.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                <div>
+                    <label for="{{ form.description_en.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                        Description (Anglais)
+                    </label>
+                    {{ form.description_en }}
+                    {% if form.description_en.errors %}
+                    <p class="text-red-600 text-sm mt-1">{{ form.description_en.errors.0 }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Lien et ordre -->
+            <div class="grid md:grid-cols-2 gap-6">
+                <div>
+                    <label for="{{ form.link.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                        Lien (optionnel)
+                    </label>
+                    {{ form.link }}
+                    {% if form.link.errors %}
+                    <p class="text-red-600 text-sm mt-1">{{ form.link.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                <div>
+                    <label for="{{ form.order.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                        Ordre d'affichage
+                    </label>
+                    {{ form.order }}
+                    {% if form.order.errors %}
+                    <p class="text-red-600 text-sm mt-1">{{ form.order.errors.0 }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Actif -->
+            <div class="flex items-center space-x-3">
+                {{ form.is_active }}
+                <label for="{{ form.is_active.id_for_label }}" class="text-sm font-medium text-gray-700 cursor-pointer">
+                    Image active (visible sur le site)
+                </label>
+            </div>
+
+            <!-- Boutons -->
+            <div class="flex items-center space-x-4 pt-4 border-t border-gray-200">
+                <button type="submit" class="bg-cga-gold hover:bg-yellow-500 text-white font-bold px-8 py-3 rounded-lg transition-colors shadow-md">
+                    <i class="fas fa-save mr-2"></i>
+                    Enregistrer
+                </button>
+                <a href="{% url 'dashboard:service_detail' service.pk %}"
+                   class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold px-6 py-3 rounded-lg transition-colors">
+                    <i class="fas fa-times mr-2"></i>
+                    Annuler
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
