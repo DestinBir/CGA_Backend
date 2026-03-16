@@ -1,138 +1,128 @@
 {% extends 'website/public_base.html' %}
 {% load static %}
 
-{% block meta_title %}CGA | Code, Growth Alive — Solutions Tech à Bukavu{% endblock %}
-{% block meta_description %}CGA accompagne les organisations avec des solutions web/mobile, ERP/CRM, IA, design, réseau et formation. Basés à Bukavu, nous transformons vos idées en systèmes robustes.{% endblock %}
-{% block meta_keywords %}CGA, Bukavu, développement web, applications mobiles, ERP, CRM, IA, formation informatique, réseau, design graphique{% endblock %}
+{% block meta_title %}Code, Growth Alive | Solutions digitales modernes{% endblock %}
+{% block meta_description %}Code, Growth Alive accompagne les organisations avec des solutions web/mobile, ERP/CRM, IA, design, réseau et formation, avec une approche moderne et orientée impact.{% endblock %}
+{% block meta_keywords %}Code Growth Alive, CGA, web, mobile, IA, technologies, partenaires, Bukavu{% endblock %}
 
 {% block content %}
-<section class="hero-gradient hero-image-overlay immersive-layer text-white pt-32 pb-20 lg:pt-40 lg:pb-28">
+<section class="hero-gradient hero-image-overlay immersive-layer text-white pt-32 pb-20 lg:pt-40 lg:pb-28 section-connector">
+    <span class="glow-orb w-64 h-64 bg-cga-gold/25 top-24 right-10"></span>
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="grid lg:grid-cols-2 gap-12 items-center">
             <div class="reveal parallax-soft" data-parallax="0.15">
                 <p class="inline-flex items-center rounded-full border border-cga-gold/40 bg-cga-gold/10 px-4 py-2 text-xs font-bold tracking-[0.16em] uppercase text-cga-gold">
-                    <i class="fa-solid fa-location-dot mr-2"></i>Startup technologique résiliente — Bukavu, RDC
+                    <i class="fa-solid fa-location-dot mr-2"></i>Bukavu, RDC
                 </p>
                 <h1 class="mt-6 text-4xl sm:text-5xl lg:text-6xl font-black leading-tight">
-                    {{ homepage.hero_title_fr|default:'Le Code pour une Croissance Vivante' }}
+                    Code, Growth Alive
                 </h1>
-                <p class="mt-5 text-base sm:text-lg text-slate-200 max-w-2xl">
-                    {{ homepage.hero_subtitle_fr|default:'Nous ne livrons pas juste du code. Nous apportons des solutions complètes pour digitaliser, former et faire grandir votre activité.' }}
+                <p class="mt-5 text-lg text-slate-200 max-w-2xl">
+                    Nous connectons code, stratégie et exécution pour transformer vos idées en systèmes fiables qui accélèrent votre croissance.
                 </p>
 
                 <div class="mt-8 flex flex-wrap gap-3">
-                    <a href="{% url 'website:services' %}" class="btn-ripple inline-flex rounded-full bg-cga-gold px-6 py-3 text-sm font-bold text-cga-dark">
-                        Découvrir nos services
+                    <a href="{% url 'website:services' %}" class="btn-ripple inline-flex items-center gap-2 rounded-full bg-cga-gold px-6 py-3 text-sm font-bold text-cga-dark">
+                        <i class="fa-solid fa-layer-group"></i>
+                        Explorer nos services
                     </a>
-                    <a href="{% url 'website:portfolio' %}" class="btn-ripple inline-flex rounded-full border border-white/30 px-6 py-3 text-sm font-bold text-white hover:bg-white/10 transition">
-                        Voir nos réalisations
+                    <a href="{% url 'website:portfolio' %}" class="btn-ripple inline-flex items-center gap-2 rounded-full border border-white/30 px-6 py-3 text-sm font-bold text-white hover:bg-white/10 transition">
+                        <i class="fa-solid fa-briefcase"></i>
+                        Voir le portfolio
                     </a>
                 </div>
 
                 <div class="mt-8 flex flex-wrap gap-2">
-                    <span class="stat-pill"><i class="fa-regular fa-calendar mr-1.5"></i>Fondée en 2023</span>
-                    <span class="stat-pill"><i class="fa-solid fa-award mr-1.5"></i>Expertise depuis 2020</span>
-                    <span class="stat-pill"><i class="fa-solid fa-globe mr-1.5"></i>Support local & international</span>
+                    <span class="stat-pill"><i class="fa-solid fa-shield-halved mr-1.5"></i>Qualité & fiabilité</span>
+                    <span class="stat-pill"><i class="fa-solid fa-bolt mr-1.5"></i>Delivery agile</span>
+                    <span class="stat-pill"><i class="fa-solid fa-people-group mr-1.5"></i>Équipe multidisciplinaire</span>
                 </div>
             </div>
 
             <div class="reveal lg:justify-self-end">
                 <div class="media-frame max-w-xl bg-slate-900/60">
-                    <img src="{% static 'images/cga_home.png' %}" alt="Équipe CGA au travail" class="w-full h-auto object-cover">
+                    <img src="{% static 'images/cga_home.png' %}" alt="Équipe CGA" class="w-full h-auto object-cover">
                 </div>
             </div>
         </div>
     </div>
 </section>
 
-<section class="bg-cga-gold py-12">
+<section class="bg-cga-gold py-12 section-connector">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid grid-cols-2 lg:grid-cols-4 gap-4">
         <article class="reveal rounded-2xl bg-white/15 border border-white/20 p-5 text-center">
             <p class="text-3xl font-black text-cga-dark"><span data-count="{{ years_experience|default:3 }}">0</span>+</p>
             <p class="text-sm font-semibold text-cga-dark mt-1">ans d'expertise</p>
         </article>
         <article class="reveal rounded-2xl bg-white/15 border border-white/20 p-5 text-center" style="--delay:80ms;">
-            <p class="text-3xl font-black text-cga-dark"><span data-count="{{ projects_count|default:4 }}">0</span></p>
+            <p class="text-3xl font-black text-cga-dark"><span data-count="{{ projects_count|default:4 }}">0</span>+</p>
             <p class="text-sm font-semibold text-cga-dark mt-1">projets livrés</p>
         </article>
         <article class="reveal rounded-2xl bg-white/15 border border-white/20 p-5 text-center" style="--delay:140ms;">
-            <p class="text-3xl font-black text-cga-dark"><span data-count="4">0</span></p>
-            <p class="text-sm font-semibold text-cga-dark mt-1">pôles d'activité</p>
+            <p class="text-3xl font-black text-cga-dark"><span data-count="{{ clients_count|default:10 }}">0</span>+</p>
+            <p class="text-sm font-semibold text-cga-dark mt-1">clients servis</p>
         </article>
         <article class="reveal rounded-2xl bg-white/15 border border-white/20 p-5 text-center" style="--delay:220ms;">
             <p class="text-3xl font-black text-cga-dark"><span data-count="{{ team_count|default:6 }}">0</span></p>
-            <p class="text-sm font-semibold text-cga-dark mt-1">membres core team</p>
+            <p class="text-sm font-semibold text-cga-dark mt-1">experts core team</p>
         </article>
     </div>
 </section>
 
-<section class="py-20 bg-white">
+<section class="py-20 bg-white section-connector">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="text-center max-w-3xl mx-auto reveal">
-            <p class="text-cga-gold text-xs font-bold tracking-[0.2em] uppercase">Nos pôles</p>
-            <h2 class="text-3xl sm:text-4xl font-black mt-3">Des expertises complémentaires</h2>
-            <p class="mt-4 text-gray-600">Une structure modulaire pour répondre à vos besoins en ingénierie, design, formation et infrastructure.</p>
+            <p class="text-cga-gold text-xs font-bold tracking-[0.2em] uppercase">Ils nous font confiance</p>
+            <h2 class="text-3xl sm:text-4xl font-black mt-3">Partenaires & organisations accompagnées</h2>
+            <p class="mt-4 text-gray-600">Des structures publiques et privées qui misent sur une exécution sérieuse, mesurable et durable.</p>
         </div>
 
-        <div class="mt-12 grid md:grid-cols-2 gap-6">
-            <article class="reveal hover-rise card-soft p-7">
-                <h3 class="text-2xl font-black">CODEGA</h3>
-                <p class="text-gray-600 mt-3">Développement web/mobile, ERP/CRM, IA & data, partenariat technique.</p>
-                <a href="{% url 'website:service_codega' %}" class="inline-flex mt-5 text-cga-gold font-bold">En savoir plus →</a>
-            </article>
-            <article class="reveal hover-rise card-soft p-7" style="--delay:90ms;">
-                <h3 class="text-2xl font-black">CGA DESIGN</h3>
-                <p class="text-gray-600 mt-3">Identité visuelle, multimédia, branding et communication digitale.</p>
-                <a href="{% url 'website:service_cga_design' %}" class="inline-flex mt-5 text-cga-gold font-bold">En savoir plus →</a>
-            </article>
-            <article class="reveal hover-rise card-soft p-7" style="--delay:120ms;">
-                <h3 class="text-2xl font-black">ÉDUCATION & FORMATION</h3>
-                <p class="text-gray-600 mt-3">Programmes pratiques pour équipes, étudiants et entreprises.</p>
-                <a href="{% url 'website:service_formation' %}" class="inline-flex mt-5 text-cga-gold font-bold">En savoir plus →</a>
-            </article>
-            <article class="reveal hover-rise card-soft p-7" style="--delay:180ms;">
-                <h3 class="text-2xl font-black">CGA NETWORK</h3>
-                <p class="text-gray-600 mt-3">Réseaux, sécurité, vidéosurveillance et connectivité.</p>
-                <a href="{% url 'website:service_cga_network' %}" class="inline-flex mt-5 text-cga-gold font-bold">En savoir plus →</a>
-            </article>
+        <div class="mt-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-5 network-grid">
+            {% for partner in partners|slice:':8' %}
+                <article class="reveal hover-rise card-soft p-5 flex items-center gap-4" style="--delay: {{ forloop.counter0 }}0ms;">
+                    {% if partner.logo %}
+                        <img src="{{ partner.logo.url }}" alt="{{ partner.name }}" class="w-14 h-14 object-contain rounded-lg bg-gray-50 p-2">
+                    {% else %}
+                        <div class="w-14 h-14 rounded-lg bg-cga-light flex items-center justify-center"><i class="fa-solid fa-building text-cga-gold"></i></div>
+                    {% endif %}
+                    <div>
+                        <h3 class="font-black text-sm leading-tight">{{ partner.name }}</h3>
+                        <p class="text-xs text-gray-500">Partenaire CGA</p>
+                    </div>
+                </article>
+            {% empty %}
+                <article class="card-soft p-7 col-span-full text-center text-gray-600">Ajoutez des partenaires depuis le dashboard pour alimenter cette section.</article>
+            {% endfor %}
         </div>
     </div>
 </section>
 
-<section class="section-pattern py-20">
+<section class="section-pattern py-20 section-connector">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="grid lg:grid-cols-2 gap-10 items-center">
-            <div class="reveal">
-                <img src="{% static 'images/logo dark.png' %}" alt="Logo CGA" class="h-14 w-auto">
-                <h2 class="mt-5 text-3xl sm:text-4xl font-black">Empowering Innovation, Driving Growth</h2>
-                <p class="mt-4 text-gray-700">
-                    Nous concevons des solutions pragmatiques alignées sur vos contraintes locales : connectivité limitée,
-                    enjeux de terrain et besoins de scalabilité.
-                </p>
-                <a href="{% url 'website:about' %}" class="btn-ripple inline-flex mt-6 rounded-full bg-cga-dark px-6 py-3 text-white text-sm font-bold">
-                    Découvrir notre histoire
-                </a>
-            </div>
+        <div class="text-center max-w-3xl mx-auto reveal">
+            <p class="text-cga-gold text-xs font-bold tracking-[0.2em] uppercase">Technologies utilisées</p>
+            <h2 class="text-3xl sm:text-4xl font-black mt-3">Une stack moderne et évolutive</h2>
+            <p class="mt-4 text-gray-600">Nous sélectionnons les technologies selon la performance, la maintenabilité et le contexte métier.</p>
+        </div>
 
-            <div class="reveal card-soft p-6 bg-white">
-                <h3 class="text-xl font-black"><i class="fa-solid fa-shield-halved text-cga-gold mr-2"></i>Pourquoi les clients choisissent CGA</h3>
-                <ul class="mt-5 space-y-3 text-gray-700">
-                    <li class="service-item">Approche orientée impact métier</li>
-                    <li class="service-item">Stack moderne : React, Django, Flutter, IA</li>
-                    <li class="service-item">Accompagnement post-livraison</li>
-                    <li class="service-item">Équipe locale, standards globaux</li>
-                </ul>
-            </div>
+        <div class="mt-10 flex flex-wrap justify-center gap-3">
+            {% for tech in technologies %}
+                <span class="reveal tech-chip" style="--delay: {{ forloop.counter0|add:1 }}0ms;">
+                    {% if tech.icon_class %}<i class="{{ tech.icon_class }} text-cga-gold"></i>{% elif tech.logo %}<img src="{{ tech.logo.url }}" alt="{{ tech.name }}" class="w-4 h-4 object-contain">{% else %}<i class="fa-solid fa-code text-cga-gold"></i>{% endif %}
+                    {{ tech.name }}
+                </span>
+            {% empty %}
+                <p class="text-gray-600">Ajoutez des technologies depuis le dashboard pour les afficher ici.</p>
+            {% endfor %}
         </div>
     </div>
 </section>
 
-<section class="py-20 bg-cga-light">
+<section class="py-20 bg-cga-light section-connector">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="text-center max-w-3xl mx-auto reveal">
             <p class="text-cga-gold text-xs font-bold tracking-[0.2em] uppercase">Core Team</p>
-            <h2 class="text-3xl sm:text-4xl font-black mt-3">Une équipe engagée sur chaque livrable</h2>
-            <p class="mt-4 text-gray-600">Les profils clés de CGA, avec des responsabilités claires en stratégie, technique, finance et exécution.</p>
+            <h2 class="text-3xl sm:text-4xl font-black mt-3">Une équipe connectée à vos enjeux</h2>
         </div>
 
         <div class="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -150,7 +140,7 @@
                         </div>
                     </div>
                     <p class="mt-4 text-sm text-gray-600">{{ member.bio_fr|default:'Membre de la core team CGA.'|truncatewords:16 }}</p>
-                    <a href="{% url 'website:team_member' slug=member.slug %}" class="inline-flex mt-4 text-cga-gold font-bold text-sm">Voir le profil <i class="fa-solid fa-arrow-right ml-2 mt-1"></i></a>
+                    <a href="{% url 'website:team_member' slug=member.slug %}" class="inline-flex mt-4 text-cga-gold font-bold text-sm items-center gap-2">Profil résumé <i class="fa-solid fa-arrow-right"></i></a>
                 </article>
             {% empty %}
                 <article class="card-soft p-7 col-span-full text-center text-gray-600">Les profils de l'équipe seront visibles ici dès publication.</article>
@@ -163,12 +153,12 @@
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="text-center max-w-3xl mx-auto reveal">
             <p class="text-cga-gold text-xs font-bold tracking-[0.2em] uppercase">Portfolio</p>
-            <h2 class="text-3xl sm:text-4xl font-black mt-3">Réalisations récentes</h2>
+            <h2 class="text-3xl sm:text-4xl font-black mt-3">Résultats concrets, impact mesurable</h2>
         </div>
 
         <div class="mt-12 grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {% for project in featured_portfolio|slice:':6' %}
-                <article class="reveal hover-rise card-soft overflow-hidden">
+                <article class="reveal hover-rise card-soft overflow-hidden" style="--delay: {{ forloop.counter0 }}0ms;">
                     {% if project.image %}
                         <img src="{{ project.image.url }}" alt="{{ project.title_fr }}" class="h-44 w-full object-cover">
                     {% else %}
@@ -178,7 +168,7 @@
                         <p class="text-xs uppercase tracking-wide font-bold text-cga-gold">{{ project.get_category_display }}</p>
                         <h3 class="mt-2 text-lg font-black">{{ project.title_fr }}</h3>
                         <p class="mt-2 text-sm text-gray-600">{{ project.description_fr|truncatewords:16 }}</p>
-                        <a href="{% url 'website:portfolio_detail' slug=project.slug %}" class="inline-flex mt-4 text-cga-gold font-bold text-sm">Voir le cas →</a>
+                        <a href="{% url 'website:portfolio_detail' slug=project.slug %}" class="inline-flex mt-4 text-cga-gold font-bold text-sm items-center gap-2">Voir le cas <i class="fa-solid fa-arrow-right"></i></a>
                     </div>
                 </article>
             {% empty %}
@@ -189,7 +179,8 @@
         </div>
 
         <div class="mt-10 text-center">
-            <a href="{% url 'website:portfolio' %}" class="btn-ripple inline-flex rounded-full border border-cga-gold text-cga-gold px-6 py-3 font-bold hover:bg-cga-gold hover:text-cga-dark transition">
+            <a href="{% url 'website:portfolio' %}" class="btn-ripple inline-flex items-center gap-2 rounded-full border border-cga-gold text-cga-gold px-6 py-3 font-bold hover:bg-cga-gold hover:text-cga-dark transition">
+                <i class="fa-solid fa-grid-2"></i>
                 Voir toutes les réalisations
             </a>
         </div>
