@@ -338,4 +338,23 @@
         </div>
     </div>
 </div>
+
+<script>
+function previewCarouselImage(url, title) {
+    var img = document.getElementById('carouselMainImg');
+    var cap = document.getElementById('carouselCaption');
+    var titleEl = document.getElementById('carouselTitle');
+    if (img) {
+        img.src = url;
+    }
+    if (cap && titleEl) {
+        if (title) {
+            titleEl.textContent = title;
+            cap.style.display = 'block';
+        } else {
+            cap.style.display = 'none';
+        }
+    }
+}
+</script>
 {% endblock %}
