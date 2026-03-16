@@ -50,67 +50,106 @@
         0%,100% { transform: translateY(0); }
         50% { transform: translateY(-18px); }
     }
+
+    .hero-centered {
+        position: relative;
+        overflow: hidden;
+        background:
+            linear-gradient(120deg, rgba(2,6,23,.9), rgba(15,23,42,.82)),
+            url('{% static "images/cga_home.png" %}') center/cover no-repeat;
+    }
+
+    .hero-centered::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background:
+            linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px);
+        background-size: 30px 30px;
+        opacity: .25;
+        pointer-events: none;
+    }
+
+    .code-stream {
+        position: absolute;
+        top: -20%;
+        width: 2px;
+        height: 140%;
+        background: linear-gradient(to bottom, transparent, rgba(56,189,248,.75), transparent);
+        opacity: .5;
+        animation: streamDrop linear infinite;
+    }
+
+    .code-stream.gold {
+        background: linear-gradient(to bottom, transparent, rgba(212,160,23,.8), transparent);
+    }
+
+    .code-stream.green {
+        background: linear-gradient(to bottom, transparent, rgba(52,211,153,.75), transparent);
+    }
+
+    @keyframes streamDrop {
+        from { transform: translateY(-15%); }
+        to { transform: translateY(20%); }
+    }
+
+    .hero-code-line {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: .75rem;
+        color: rgba(226, 232, 240, .85);
+        letter-spacing: .03em;
+        border: 1px solid rgba(148,163,184,.25);
+        background: rgba(15,23,42,.55);
+        padding: .4rem .65rem;
+        border-radius: .5rem;
+        backdrop-filter: blur(4px);
+    }
 </style>
 {% endblock %}
 
 {% block content %}
-<section class="stripe-angle pt-32 pb-28 text-white">
+<section class="hero-centered pt-32 pb-28 text-white">
     <span class="orb bg-cga-gold/30 top-20 right-10"></span>
     <span class="orb bg-blue-400/20 bottom-8 left-0" style="animation-delay:1.2s;"></span>
 
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="grid lg:grid-cols-12 gap-10 items-start">
-            <div class="lg:col-span-7 reveal">
-                <p class="inline-flex items-center rounded-full border border-white/30 bg-white/10 px-4 py-2 text-xs font-bold tracking-[0.16em] uppercase">
-                    <i class="fa-solid fa-circle-nodes mr-2 text-cga-gold"></i> Digital Execution Partner
-                </p>
+    <span class="code-stream" style="left:8%; animation-duration:5.8s;"></span>
+    <span class="code-stream gold" style="left:17%; animation-duration:7s; animation-delay:.6s;"></span>
+    <span class="code-stream green" style="left:31%; animation-duration:6.4s; animation-delay:1.1s;"></span>
+    <span class="code-stream" style="left:46%; animation-duration:8.2s; animation-delay:.2s;"></span>
+    <span class="code-stream gold" style="left:63%; animation-duration:6.7s; animation-delay:1.4s;"></span>
+    <span class="code-stream green" style="left:78%; animation-duration:7.4s; animation-delay:.8s;"></span>
+    <span class="code-stream" style="left:90%; animation-duration:5.5s; animation-delay:.3s;"></span>
 
-                <h1 class="mt-6 text-4xl sm:text-5xl lg:text-6xl font-black leading-[1.05]">
-                    Code, Growth Alive
-                </h1>
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 text-center relative z-10">
+        <div class="reveal">
+            <p class="inline-flex items-center rounded-full border border-white/30 bg-white/10 px-4 py-2 text-xs font-bold tracking-[0.16em] uppercase">
+                <i class="fa-solid fa-circle-nodes mr-2 text-cga-gold"></i> Digital Execution Partner
+            </p>
 
-                <p class="mt-5 text-lg text-slate-200 max-w-2xl">
-                    Nous construisons des expériences digitales performantes qui connectent produit, opérations et croissance.
-                </p>
+            <h1 class="mt-6 text-4xl sm:text-5xl lg:text-6xl font-black leading-[1.05]">
+                Code, Growth Alive
+            </h1>
 
-                <div class="mt-8 flex flex-wrap gap-3">
-                    <a href="{% url 'website:services' %}" class="btn-ripple inline-flex items-center gap-2 rounded-full bg-cga-gold px-6 py-3 text-sm font-bold text-cga-dark">
-                        <i class="fa-solid fa-layer-group"></i>
-                        Voir nos services
-                    </a>
-                    <a href="{% url 'website:quote' %}" class="btn-ripple inline-flex items-center gap-2 rounded-full border border-white/35 px-6 py-3 text-sm font-bold text-white hover:bg-white/10 transition">
-                        <i class="fa-solid fa-paper-plane"></i>
-                        Demander un devis
-                    </a>
-                </div>
+            <p class="mt-5 text-lg text-slate-200 max-w-2xl mx-auto">
+                Nous construisons des expériences digitales performantes qui connectent produit, opérations et croissance.
+            </p>
+
+            <div class="mt-8 flex flex-wrap gap-3 justify-center">
+                <a href="{% url 'website:services' %}" class="btn-ripple inline-flex items-center gap-2 rounded-full bg-cga-gold px-6 py-3 text-sm font-bold text-cga-dark">
+                    <i class="fa-solid fa-layer-group"></i>
+                    Voir nos services
+                </a>
+                <a href="{% url 'website:quote' %}" class="btn-ripple inline-flex items-center gap-2 rounded-full border border-white/35 px-6 py-3 text-sm font-bold text-white hover:bg-white/10 transition">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    Demander un devis
+                </a>
             </div>
 
-            <div class="lg:col-span-5 reveal">
-                <div class="stripe-card p-6 text-cga-dark stripe-grid">
-                    <p class="text-xs uppercase tracking-[0.2em] font-bold text-cga-gold">Live Metrics</p>
-                    <div class="mt-5 grid grid-cols-2 gap-4">
-                        <div class="bg-white rounded-xl p-4 border border-gray-200">
-                            <p class="text-3xl font-black"><span data-count="{{ years_experience|default:3 }}">0</span>+</p>
-                            <p class="text-xs text-gray-500">Années d'expertise</p>
-                        </div>
-                        <div class="bg-white rounded-xl p-4 border border-gray-200">
-                            <p class="text-3xl font-black"><span data-count="{{ projects_count|default:12 }}">0</span>+</p>
-                            <p class="text-xs text-gray-500">Projets livrés</p>
-                        </div>
-                        <div class="bg-white rounded-xl p-4 border border-gray-200">
-                            <p class="text-3xl font-black"><span data-count="{{ clients_count|default:30 }}">0</span>+</p>
-                            <p class="text-xs text-gray-500">Clients accompagnés</p>
-                        </div>
-                        <div class="bg-white rounded-xl p-4 border border-gray-200">
-                            <p class="text-3xl font-black"><span data-count="{{ team_count|default:6 }}">0</span></p>
-                            <p class="text-xs text-gray-500">Experts core team</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="mt-5 stripe-card overflow-hidden">
-                    <img src="{% static 'images/cga_home.png' %}" alt="Équipe Code, Growth Alive" class="w-full h-56 object-cover">
-                </div>
+            <div class="mt-10 flex flex-wrap items-center justify-center gap-2 text-left">
+                <span class="hero-code-line">const product = ship(fast, clean, scalable);</span>
+                <span class="hero-code-line">if (impact &gt; target) { grow(); }</span>
+                <span class="hero-code-line">pipeline.status = 'active';</span>
             </div>
         </div>
     </div>
