@@ -1,0 +1,57 @@
+{% extends 'website/public_base.html' %}
+{% load static %}
+
+{% block meta_title %}Services | Code, Growth Alive{% endblock %}
+{% block meta_description %}Découvrez les pôles de services CGA: ingénierie, design, formation et infrastructure, avec une méthode d'exécution claire.{% endblock %}
+
+{% block content %}
+<section class="hero-gradient hero-image-overlay immersive-layer text-white pt-36 pb-24 section-connector">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-4xl reveal">
+            <p class="text-cga-gold text-xs tracking-widest font-bold uppercase">Services</p>
+            <h1 class="mt-4 text-4xl sm:text-5xl lg:text-6xl font-black leading-tight">Un système de services connecté à vos objectifs</h1>
+            <p class="mt-5 text-gray-200 max-w-3xl">Chaque pôle est pensé pour s'intégrer aux autres: produit, design, data, infrastructure et montée en compétences.</p>
+        </div>
+    </div>
+</section>
+
+<section class="py-20 bg-white section-connector">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="grid md:grid-cols-2 gap-6 network-grid">
+            {% for pole in service_poles %}
+                <article class="reveal hover-rise card-soft p-7" style="--delay: {{ forloop.counter0|add:1 }}0ms;">
+                    <div class="flex items-center justify-between gap-3">
+                        <span class="icon-badge"><i class="fa-solid fa-layer-group"></i></span>
+                        <span class="text-xs uppercase font-bold tracking-widest text-cga-gold">Pôle {{ forloop.counter }}</span>
+                    </div>
+                    <h2 class="text-2xl font-black mt-4">{{ pole.name }}</h2>
+                    <p class="text-gray-600 mt-3">{{ pole.hero_subtitle }}</p>
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        {% for badge in pole.stack %}
+                            <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-cga-gold/10 text-cga-dark">{{ badge }}</span>
+                        {% endfor %}
+                    </div>
+                    <a href="{% url pole.url_name %}" class="inline-flex mt-6 text-cga-gold font-bold items-center gap-2 link-line">
+                        Voir le détail <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="py-20 bg-cga-light">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="reveal text-center max-w-3xl mx-auto">
+            <p class="text-cga-gold text-xs tracking-[0.2em] uppercase font-bold">Pourquoi CGA</p>
+            <h2 class="mt-3 text-3xl sm:text-4xl font-black">Une exécution claire, de bout en bout</h2>
+        </div>
+
+        <div class="mt-10 grid md:grid-cols-3 gap-5">
+            <article class="reveal card-soft p-6"><h3 class="font-black text-xl"><i class="fa-solid fa-magnifying-glass-chart text-cga-gold mr-2"></i>Analyse</h3><p class="text-sm text-gray-600 mt-2">Nous partons de vos enjeux business réels.</p></article>
+            <article class="reveal card-soft p-6" style="--delay:80ms;"><h3 class="font-black text-xl"><i class="fa-solid fa-gears text-cga-gold mr-2"></i>Build</h3><p class="text-sm text-gray-600 mt-2">Conception, delivery et qualité intégrés.</p></article>
+            <article class="reveal card-soft p-6" style="--delay:140ms;"><h3 class="font-black text-xl"><i class="fa-solid fa-chart-line text-cga-gold mr-2"></i>Scale</h3><p class="text-sm text-gray-600 mt-2">Support, optimisation et montée en charge.</p></article>
+        </div>
+    </div>
+</section>
+{% endblock %}
