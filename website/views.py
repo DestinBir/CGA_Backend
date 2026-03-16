@@ -28,8 +28,10 @@ class HomeView(TemplateView):
         context['partners'] = Partner.objects.filter(is_featured=True).order_by('order')
         context['technologies'] = Technology.objects.filter(is_active=True).order_by('category', 'order', 'name')
         context['featured_portfolio'] = PortfolioProject.objects.filter(is_active=True, is_featured=True).order_by('order')[:6]
+        context['core_team'] = User.objects.filter(is_core_team=True, is_active=True).order_by('display_order', 'first_name')[:6]
 
         site_settings = SiteSettings.get_settings()
+        context['site_settings'] = site_settings
         context['clients_count'] = site_settings.clients_count
         context['projects_count'] = site_settings.projects_completed
         context['team_count'] = site_settings.team_members_count
