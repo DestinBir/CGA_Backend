@@ -59,6 +59,90 @@ body {
     background-repeat: repeat;
 }
 
+.section-connector {
+    position: relative;
+}
+
+.section-connector::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: -38px;
+    width: 2px;
+    height: 76px;
+    background: linear-gradient(to bottom, rgba(212, 160, 23, .38), rgba(212, 160, 23, 0));
+    pointer-events: none;
+}
+
+.glow-orb {
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(18px);
+    pointer-events: none;
+    animation: pulse-soft 7s ease-in-out infinite;
+}
+
+.network-grid {
+    position: relative;
+}
+
+.network-grid::before {
+    content: '';
+    position: absolute;
+    inset: -12px;
+    border-radius: 1rem;
+    background-image:
+        linear-gradient(rgba(212, 160, 23, .07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(212, 160, 23, .07) 1px, transparent 1px);
+    background-size: 24px 24px;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.network-grid > * {
+    position: relative;
+    z-index: 1;
+}
+
+.tech-chip {
+    border: 1px solid rgba(15, 23, 42, .1);
+    background: #fff;
+    border-radius: 9999px;
+    padding: .55rem .95rem;
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    font-size: .82rem;
+    font-weight: 700;
+    transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+
+.tech-chip:hover {
+    transform: translateY(-4px);
+    border-color: rgba(212, 160, 23, .45);
+    box-shadow: 0 8px 20px rgba(2, 6, 23, .08);
+}
+
+.timeline-line {
+    position: relative;
+}
+
+.timeline-line::before {
+    content: '';
+    position: absolute;
+    left: .56rem;
+    top: 1rem;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, rgba(212, 160, 23, .5), rgba(212, 160, 23, .08));
+}
+
+@keyframes pulse-soft {
+    0%, 100% { transform: scale(1); opacity: .7; }
+    50% { transform: scale(1.06); opacity: .95; }
+}
+
 .hero-image-overlay {
     background:
         linear-gradient(100deg, rgba(11, 16, 32, .9), rgba(11, 16, 32, .5)),
@@ -212,5 +296,12 @@ body {
     #main-nav {
         background: rgba(15, 23, 42, .86);
         backdrop-filter: blur(8px);
+    }
+}
+
+@media (max-width: 767px) {
+    .section-connector::after {
+        height: 58px;
+        bottom: -30px;
     }
 }
