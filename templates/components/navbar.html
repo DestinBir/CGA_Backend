@@ -1,153 +1,47 @@
 {% load static %}
 
-<nav id="main-nav" class="fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-in-out" style="background: transparent;">
-    <div class="container mx-auto px-4 sm:px-6">
-        <div class="flex justify-between items-center h-[72px]">
-
-            <!-- Logo -->
-            <a href="{% url 'website:home' %}" class="flex items-center space-x-3 group">
-                <img src="{% static 'images/logo.png' %}" alt="CGA Logo"
-                     class="h-10 w-auto transition-transform duration-300 group-hover:scale-105">
+<nav id="main-nav" class="fixed top-0 left-0 right-0 z-50 border-b border-transparent transition-all duration-300">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="flex h-20 items-center justify-between">
+            <a href="{% url 'website:home' %}" class="flex items-center gap-3" aria-label="Accueil CGA">
+                <img src="{% static 'images/logo.png' %}" alt="Logo CGA" class="h-10 w-auto md:h-11">
+                <span class="hidden xl:block text-xs tracking-wide font-semibold text-white/85" data-nav-label>
+                    Empowering Innovation, Driving Growth
+                </span>
             </a>
 
-            <!-- Desktop Menu -->
-            <div class="hidden lg:flex items-center space-x-1">
-                <a href="{% url 'website:home' %}"
-                   class="nav-link-item text-gray-300 hover:text-white px-4 py-2 rounded-lg text-sm font-medium transition-all duration-250 hover:bg-white/5 link-underline">
-                    Accueil
-                </a>
-                <a href="{% url 'website:services' %}"
-                   class="nav-link-item text-gray-300 hover:text-white px-4 py-2 rounded-lg text-sm font-medium transition-all duration-250 hover:bg-white/5 link-underline">
-                    Services
-                </a>
-                <a href="{% url 'website:ai' %}"
-                   class="nav-link-item text-gray-300 hover:text-white px-4 py-2 rounded-lg text-sm font-medium transition-all duration-250 hover:bg-white/5 link-underline">
-                    IA &amp; Data
-                </a>
-                <a href="{% url 'website:about' %}"
-                   class="nav-link-item text-gray-300 hover:text-white px-4 py-2 rounded-lg text-sm font-medium transition-all duration-250 hover:bg-white/5 link-underline">
-                    À Propos
-                </a>
-                <a href="{% url 'website:contact' %}"
-                   class="nav-link-item text-gray-300 hover:text-white px-4 py-2 rounded-lg text-sm font-medium transition-all duration-250 hover:bg-white/5 link-underline">
-                    Contact
-                </a>
-
-                <div class="ml-4 pl-4 border-l border-white/10">
-                    {% if user.is_authenticated %}
-                        <a href="{% url 'dashboard:home' %}"
-                           class="btn-shimmer inline-flex items-center gap-2 bg-cga-gold text-white px-5 py-2.5 rounded-full text-sm font-semibold hover:bg-cga-gold-dark transition-all duration-300 shadow-lg shadow-yellow-900/20">
-                            <i class="fas fa-th-large text-xs"></i> Dashboard
-                        </a>
-                    {% else %}
-                        <a href="{% url 'accounts:login' %}"
-                           class="btn-shimmer inline-flex items-center gap-2 bg-cga-gold text-white px-5 py-2.5 rounded-full text-sm font-semibold hover:bg-cga-gold-dark transition-all duration-300 shadow-lg shadow-yellow-900/20">
-                            <i class="fas fa-sign-in-alt text-xs"></i> Connexion
-                        </a>
-                    {% endif %}
-                </div>
+            <div class="hidden lg:flex items-center gap-2 text-sm font-semibold">
+                <a href="{% url 'website:home' %}" class="nav-link-item px-4 py-2 rounded-full text-white/85 hover:text-cga-gold transition-colors">Accueil</a>
+                <a href="{% url 'website:services' %}" class="nav-link-item px-4 py-2 rounded-full text-white/85 hover:text-cga-gold transition-colors">Services</a>
+                <a href="{% url 'website:portfolio' %}" class="nav-link-item px-4 py-2 rounded-full text-white/85 hover:text-cga-gold transition-colors">Réalisations</a>
+                <a href="{% url 'website:about' %}" class="nav-link-item px-4 py-2 rounded-full text-white/85 hover:text-cga-gold transition-colors">À propos</a>
+                <a href="{% url 'website:contact' %}" class="nav-link-item px-4 py-2 rounded-full text-white/85 hover:text-cga-gold transition-colors">Contact</a>
             </div>
 
-            <!-- Mobile Menu Button -->
-            <button id="mobileMenuBtn" aria-label="Menu" aria-expanded="false"
-                    class="lg:hidden flex flex-col justify-center items-center w-10 h-10 gap-[5px] focus:outline-none group">
-                <span class="hamburger-line w-6 h-0.5 bg-white rounded transition-all duration-300"></span>
-                <span class="hamburger-line w-6 h-0.5 bg-white rounded transition-all duration-300"></span>
-                <span class="hamburger-line w-4 h-0.5 bg-white rounded transition-all duration-300 group-hover:w-6"></span>
+            <div class="hidden md:flex items-center gap-2">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'dashboard:home' %}" class="btn-ripple inline-flex items-center rounded-full bg-cga-gold px-5 py-2.5 text-sm font-bold text-cga-dark">Dashboard</a>
+                {% else %}
+                    <a href="{% url 'website:quote' %}" class="btn-ripple inline-flex items-center rounded-full bg-cga-gold px-5 py-2.5 text-sm font-bold text-cga-dark">Consultation Gratuite</a>
+                {% endif %}
+            </div>
+
+            <button id="mobileMenuBtn" class="lg:hidden inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/20 text-white" aria-label="Ouvrir le menu" aria-expanded="false">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
             </button>
         </div>
     </div>
 
-    <!-- Mobile Menu -->
-    <div id="mobileMenu"
-         class="lg:hidden overflow-hidden max-h-0 transition-all duration-500 ease-in-out"
-         style="background: rgba(15,23,42,0.97); backdrop-filter: blur(20px);">
-        <div class="container mx-auto px-4 py-6 flex flex-col space-y-2">
-            <a href="{% url 'website:home' %}" class="text-gray-300 hover:text-cga-gold px-4 py-3 rounded-lg hover:bg-white/5 transition-all text-sm font-medium">
-                <i class="fas fa-home w-5 mr-2 text-gray-500"></i> Accueil
-            </a>
-            <a href="{% url 'website:services' %}" class="text-gray-300 hover:text-cga-gold px-4 py-3 rounded-lg hover:bg-white/5 transition-all text-sm font-medium">
-                <i class="fas fa-laptop-code w-5 mr-2 text-gray-500"></i> Services
-            </a>
-            <a href="{% url 'website:ai' %}" class="text-gray-300 hover:text-cga-gold px-4 py-3 rounded-lg hover:bg-white/5 transition-all text-sm font-medium">
-                <i class="fas fa-brain w-5 mr-2 text-gray-500"></i> IA &amp; Data
-            </a>
-            <a href="{% url 'website:about' %}" class="text-gray-300 hover:text-cga-gold px-4 py-3 rounded-lg hover:bg-white/5 transition-all text-sm font-medium">
-                <i class="fas fa-info-circle w-5 mr-2 text-gray-500"></i> À Propos
-            </a>
-            <a href="{% url 'website:contact' %}" class="text-gray-300 hover:text-cga-gold px-4 py-3 rounded-lg hover:bg-white/5 transition-all text-sm font-medium">
-                <i class="fas fa-envelope w-5 mr-2 text-gray-500"></i> Contact
-            </a>
-            <div class="pt-4 border-t border-white/10">
-                {% if user.is_authenticated %}
-                    <a href="{% url 'dashboard:home' %}" class="btn-shimmer flex justify-center bg-cga-gold text-white px-6 py-3 rounded-full text-sm font-semibold">
-                        <i class="fas fa-th-large mr-2"></i> Dashboard
-                    </a>
-                {% else %}
-                    <a href="{% url 'accounts:login' %}" class="btn-shimmer flex justify-center bg-cga-gold text-white px-6 py-3 rounded-full text-sm font-semibold">
-                        <i class="fas fa-sign-in-alt mr-2"></i> Connexion
-                    </a>
-                {% endif %}
-            </div>
+    <div id="mobileMenu" class="lg:hidden max-h-0 overflow-hidden bg-[#0F172A]/95 backdrop-blur-xl transition-all duration-300">
+        <div class="mx-auto max-w-7xl px-4 pb-6 pt-2 space-y-2 text-sm font-semibold">
+            <a href="{% url 'website:home' %}" class="block rounded-lg px-4 py-3 text-white/90 hover:bg-white/10">Accueil</a>
+            <a href="{% url 'website:services' %}" class="block rounded-lg px-4 py-3 text-white/90 hover:bg-white/10">Services</a>
+            <a href="{% url 'website:portfolio' %}" class="block rounded-lg px-4 py-3 text-white/90 hover:bg-white/10">Réalisations</a>
+            <a href="{% url 'website:about' %}" class="block rounded-lg px-4 py-3 text-white/90 hover:bg-white/10">À propos</a>
+            <a href="{% url 'website:contact' %}" class="block rounded-lg px-4 py-3 text-white/90 hover:bg-white/10">Contact</a>
+            <a href="{% url 'website:quote' %}" class="btn-ripple mt-2 inline-flex w-full justify-center rounded-full bg-cga-gold px-4 py-3 font-bold text-cga-dark">Demander un devis</a>
         </div>
     </div>
 </nav>
-
-<script>
-(function () {
-    const nav = document.getElementById('main-nav');
-    const mobileBtn = document.getElementById('mobileMenuBtn');
-    const mobileMenu = document.getElementById('mobileMenu');
-    const lines = mobileBtn.querySelectorAll('.hamburger-line');
-
-    // ── Scroll glassmorphism effect ──
-    function onScroll() {
-        if (window.scrollY > 40) {
-            nav.style.background = 'rgba(10,16,30,0.85)';
-            nav.style.backdropFilter = 'blur(20px)';
-            nav.style.webkitBackdropFilter = 'blur(20px)';
-            nav.style.borderBottom = '1px solid rgba(220,175,38,0.08)';
-            nav.style.boxShadow = '0 4px 30px rgba(0,0,0,0.3)';
-        } else {
-            nav.style.background = 'transparent';
-            nav.style.backdropFilter = 'none';
-            nav.style.webkitBackdropFilter = 'none';
-            nav.style.borderBottom = 'none';
-            nav.style.boxShadow = 'none';
-        }
-    }
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-
-    // ── Mobile menu toggle ──
-    let open = false;
-    mobileBtn.addEventListener('click', () => {
-        open = !open;
-        mobileBtn.setAttribute('aria-expanded', open);
-        if (open) {
-            mobileMenu.style.maxHeight = mobileMenu.scrollHeight + 'px';
-            // Animate to X
-            lines[0].style.transform = 'translateY(7px) rotate(45deg)';
-            lines[1].style.transform = 'rotate(-45deg)';
-            lines[2].style.opacity = '0';
-            lines[2].style.transform = 'scaleX(0)';
-        } else {
-            mobileMenu.style.maxHeight = '0';
-            lines[0].style.transform = '';
-            lines[1].style.transform = '';
-            lines[2].style.opacity = '1';
-            lines[2].style.transform = '';
-        }
-    });
-
-    // ── Active link highlight ──
-    const path = window.location.pathname;
-    document.querySelectorAll('.nav-link-item').forEach(a => {
-        const href = a.getAttribute('href');
-        if (href && path === href) {
-            a.classList.remove('text-gray-300');
-            a.classList.add('text-cga-gold');
-        }
-    });
-})();
-</script>
