@@ -51,7 +51,7 @@ class User(AbstractUser):
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            base = slugify(self.get_full_name() or self.username)
+            base = slugify(self.get_full_name() or self.username) or slugify(self.username) or 'user'
             self.slug = base
             counter = 1
             while User.objects.filter(slug=self.slug).exclude(pk=self.pk).exists():
