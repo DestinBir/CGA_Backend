@@ -19,7 +19,7 @@
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="grid md:grid-cols-2 gap-6 network-grid">
             {% for pole in service_poles %}
-                <article class="reveal hover-rise card-soft p-7" style="--delay: {{ forloop.counter0|add:1 }}0ms;">
+                <article class="reveal hover-rise card-soft p-7" data-delay="{{ forloop.counter0|add:1 }}0ms">
                     <div class="flex items-center justify-between gap-3">
                         <span class="icon-badge"><i class="fa-solid fa-layer-group"></i></span>
                         <span class="text-xs uppercase font-bold tracking-widest text-cga-gold">Pôle {{ forloop.counter }}</span>
@@ -49,8 +49,8 @@
 
         <div class="mt-10 grid md:grid-cols-3 gap-5">
             <article class="reveal card-soft p-6"><h3 class="font-black text-xl"><i class="fa-solid fa-magnifying-glass-chart text-cga-gold mr-2"></i>Analyse</h3><p class="text-sm text-gray-600 mt-2">Nous partons de vos enjeux business réels.</p></article>
-            <article class="reveal card-soft p-6" style="--delay:80ms;"><h3 class="font-black text-xl"><i class="fa-solid fa-gears text-cga-gold mr-2"></i>Build</h3><p class="text-sm text-gray-600 mt-2">Conception, delivery et qualité intégrés.</p></article>
-            <article class="reveal card-soft p-6" style="--delay:140ms;"><h3 class="font-black text-xl"><i class="fa-solid fa-chart-line text-cga-gold mr-2"></i>Scale</h3><p class="text-sm text-gray-600 mt-2">Support, optimisation et montée en charge.</p></article>
+            <article class="reveal card-soft p-6" data-delay="80ms"><h3 class="font-black text-xl"><i class="fa-solid fa-gears text-cga-gold mr-2"></i>Build</h3><p class="text-sm text-gray-600 mt-2">Conception, delivery et qualité intégrés.</p></article>
+            <article class="reveal card-soft p-6" data-delay="140ms"><h3 class="font-black text-xl"><i class="fa-solid fa-chart-line text-cga-gold mr-2"></i>Scale</h3><p class="text-sm text-gray-600 mt-2">Support, optimisation et montée en charge.</p></article>
         </div>
     </div>
 </section>

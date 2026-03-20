@@ -30,7 +30,7 @@
                     {% if user.avatar %}
                     <img src="{{ user.avatar.url }}" alt="{{ user.get_full_name }}" class="rounded-circle me-2" width="32" height="32">
                     {% else %}
-                    <div class="rounded-circle bg-danger text-white d-flex align-items-center justify-content-center me-2" style="width:32px;height:32px;">
+                    <div class="rounded-circle bg-danger text-white d-flex align-items-center justify-content-center me-2 w-8 h-8">
                         {{ user.username.0|upper }}
                     </div>
                     {% endif %}
