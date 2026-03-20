@@ -233,6 +233,22 @@ class SiteSettings(models.Model):
             settings_obj = cls.objects.create()
         return settings_obj
 
+    def sync_public_statistics(self, save=True):
+        """Synchronise les compteurs publics avec les données réelles en base."""
+        from clients.models import Client
+        from services.models import Service
+        from accounts.models import User
+
+        self.clients_count = Client.objects.count()
+        self.projects_completed = PortfolioProject.objects.filter(is_active=True).count()
+        self.team_members_count = User.objects.filter(is_core_team=True, is_active=True).count()
+        self.services_count = Service.objects.filter(is_active=True).count()
+
+        if save:
+            self.save(update_fields=['clients_count', 'projects_completed', 'team_members_count', 'services_count'])
+
+        return self
+
 
 class Partner(models.Model):
     """
