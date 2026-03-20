@@ -17,6 +17,12 @@
 
 <section class="py-20 bg-white section-connector">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="reveal text-center max-w-3xl mx-auto mb-10">
+            <p class="text-cga-gold text-xs tracking-[0.2em] uppercase font-bold">Pôles</p>
+            <h2 class="mt-3 text-3xl sm:text-4xl font-black">Pôles stratégiques CGA</h2>
+            <p class="mt-3 text-gray-600">Les pôles représentent nos grandes lignes d'intervention. Ils regroupent plusieurs services opérationnels.</p>
+        </div>
+
         <div class="grid md:grid-cols-2 gap-6 network-grid">
             {% for pole in service_poles %}
                 <article class="reveal hover-rise card-soft p-7" data-delay="{{ forloop.counter0|add:1 }}0ms">
@@ -37,6 +43,59 @@
                 </article>
             {% endfor %}
         </div>
+    </div>
+</section>
+
+<section class="py-20 bg-cga-light section-connector">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="reveal text-center max-w-3xl mx-auto mb-10">
+            <p class="text-cga-gold text-xs tracking-[0.2em] uppercase font-bold">Services</p>
+            <h2 class="mt-3 text-3xl sm:text-4xl font-black">Services enregistrés en base de données</h2>
+            <p class="mt-3 text-gray-600">Cette section affiche uniquement les services actifs gérés depuis ton dashboard.</p>
+        </div>
+
+        {% if services_by_category %}
+            <div class="space-y-10">
+                {% for category_name, category_services in services_by_category.items %}
+                    <div class="reveal">
+                        <h3 class="text-2xl font-black text-cga-dark mb-5">{{ category_name }}</h3>
+                        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            {% for service in category_services %}
+                                <article class="card-soft p-6 hover-rise border border-gray-200">
+                                    <div class="flex items-center justify-between gap-3">
+                                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-cga-gold/10 text-cga-dark">
+                                            {{ service.get_category_display }}
+                                        </span>
+                                        {% if service.base_price %}
+                                            <span class="text-sm font-bold text-cga-gold">À partir de {{ service.base_price }}</span>
+                                        {% endif %}
+                                    </div>
+
+                                    <h4 class="text-xl font-black mt-4">{{ service.name_fr }}</h4>
+                                    <p class="text-gray-600 mt-3">{{ service.description_fr|truncatewords:22 }}</p>
+
+                                    {% if service.features.all %}
+                                        <ul class="mt-4 space-y-1.5 text-sm text-gray-700">
+                                            {% for feature in service.features.all|slice:":3" %}
+                                                <li class="service-item">{{ feature.feature_fr }}</li>
+                                            {% endfor %}
+                                        </ul>
+                                    {% endif %}
+
+                                    <a href="{% url 'website:service_detail' slug=service.slug %}" class="inline-flex mt-5 text-cga-gold font-bold items-center gap-2 link-line">
+                                        Voir le service <i class="fa-solid fa-arrow-right"></i>
+                                    </a>
+                                </article>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="reveal card-soft p-8 text-center">
+                <p class="text-gray-600">Aucun service actif en base pour le moment.</p>
+            </div>
+        {% endif %}
     </div>
 </section>
 
