@@ -611,7 +611,7 @@ class ContactDetailView(DashboardAccessMixin, DetailView):
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['page_title'] = 'Message de' + f' {self.object.name}'
+        context['page_title'] = f'Message de {self.object.name}'
         # Get all staff users for assignment dropdown
         from django.contrib.auth import get_user_model
         User = get_user_model()
