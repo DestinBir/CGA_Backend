@@ -278,6 +278,12 @@ class ServicesView(TemplateView):
             'formation': 'website:service_formation',
             'cga-network': 'website:service_cga_network',
         }
+        poles_summary_map = {
+            'codega': 'Ingénierie logicielle pour applications web, mobiles et systèmes métier avec exigences de fiabilité et de performance.',
+            'cga-design': 'Conception d’identités visuelles, supports de communication et contenus multimédias alignés aux objectifs de marque.',
+            'formation': 'Programmes de formation structurés pour renforcer les compétences techniques et opérationnelles des équipes.',
+            'cga-network': 'Déploiement et sécurisation d’infrastructures réseau pour garantir continuité de service et maîtrise des risques.',
+        }
 
         services_by_pole = []
         covered_service_ids = set()
@@ -289,6 +295,7 @@ class ServicesView(TemplateView):
                 'slug': pole['slug'],
                 'name': pole['name'],
                 'hero_subtitle': pole['hero_subtitle'],
+                'summary': poles_summary_map.get(pole['slug'], pole['hero_subtitle']),
                 'stack': pole['stack'][:4],
                 'url_name': poles_route_map.get(pole['slug']),
                 'services': pole_services,
