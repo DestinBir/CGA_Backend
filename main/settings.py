@@ -1,14 +1,25 @@
 from pathlib import Path
+import os
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = 'R-YefRuTG7foasBQOPrC93WAdFXTk5ZayrD5U2_-seo64NgxJIbvY2QKh-C4EJr3uzfla_9bs0FEByz259Dp9ME1xbzfhQ'
+SECRET_KEY = os.getenv(
+    'SECRET_KEY',
+    'R-YefRuTG7foasBQOPrC93WAdFXTk5ZayrD5U2_-seo64NgxJIbvY2QKh-C4EJr3uzfla_9bs0FEByz259Dp9ME1xbzfhQ'
+)
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.getenv('DEBUG', 'False').lower() in ('1', 'true', 'yes', 'on')
 
-ALLOWED_HOSTS = ['codegrowthalive.com', 'www.codegrowthalive.com', 'localhost', '127.0.0.1', '*']
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.getenv(
+        'ALLOWED_HOSTS',
+        'codegrowthalive.com,www.codegrowthalive.com,localhost,127.0.0.1'
+    ).split(',')
+    if host.strip()
+]
 
 # Application definition
 
@@ -138,3 +149,12 @@ AUTH_USER_MODEL = 'accounts.User'
 LOGIN_URL = '/accounts/login/'
 LOGIN_REDIRECT_URL = '/dashboard/'
 LOGOUT_REDIRECT_URL = '/'
+
+# Security settings for production
+if not DEBUG:
+    SECURE_HSTS_SECONDS = int(os.getenv('SECURE_HSTS_SECONDS', '31536000'))
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = os.getenv('SECURE_HSTS_INCLUDE_SUBDOMAINS', 'True').lower() in ('1', 'true', 'yes', 'on')
+    SECURE_HSTS_PRELOAD = os.getenv('SECURE_HSTS_PRELOAD', 'True').lower() in ('1', 'true', 'yes', 'on')
+    SECURE_SSL_REDIRECT = os.getenv('SECURE_SSL_REDIRECT', 'True').lower() in ('1', 'true', 'yes', 'on')
+    SESSION_COOKIE_SECURE = os.getenv('SESSION_COOKIE_SECURE', 'True').lower() in ('1', 'true', 'yes', 'on')
+    CSRF_COOKIE_SECURE = os.getenv('CSRF_COOKIE_SECURE', 'True').lower() in ('1', 'true', 'yes', 'on')
