@@ -30,4 +30,17 @@
             el.scrollIntoView({ block: 'nearest' });
         }
     });
+
+    document.addEventListener('click', function (event) {
+        const trigger = event.target.closest('[data-confirm-message]');
+        if (!trigger) {
+            return;
+        }
+
+        const message = trigger.getAttribute('data-confirm-message') || 'Confirmer cette action ?';
+        if (!window.confirm(message)) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+    });
 })();

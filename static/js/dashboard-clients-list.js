@@ -8,3 +8,14 @@ function confirmDelete(clientId) {
         form.submit();
     }
 }
+
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.js-delete-client').forEach(function (button) {
+        button.addEventListener('click', function () {
+            const clientId = this.dataset.clientId;
+            if (clientId) {
+                confirmDelete(clientId);
+            }
+        });
+    });
+});

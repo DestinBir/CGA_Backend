@@ -177,7 +177,7 @@
                             </a>
                             <a href="{% url 'dashboard:user_delete' user.pk %}" 
                                class="text-red-600 hover:text-red-900"
-                               onclick="return confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur ?')">
+                                         data-confirm-message="Êtes-vous sûr de vouloir supprimer cet utilisateur ?">
                                 <i class="fas fa-trash text-sm"></i>
                             </a>
                         </td>

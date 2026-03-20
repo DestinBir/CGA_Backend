@@ -172,8 +172,9 @@
                 <div class="flex items-center space-x-4 p-3 border-2 rounded-lg transition-all
                             {% if img.is_active %}border-gray-200 hover:border-cga-gold{% else %}border-dashed border-gray-300 opacity-60{% endif %}">
                     <!-- Thumbnail -->
-                    <div class="w-20 h-14 flex-shrink-0 rounded overflow-hidden cursor-pointer"
-                         onclick="previewCarouselImage('{{ img.image.url }}', '{{ img.title_fr|default:'' }}')">
+                    <div class="w-20 h-14 flex-shrink-0 rounded overflow-hidden cursor-pointer js-carousel-preview"
+                        data-image-url="{{ img.image.url }}"
+                        data-image-title="{{ img.title_fr|default:''|escapejs }}">
                         <img src="{{ img.image.url }}" alt="{{ img.title_fr }}"
                              class="w-full h-full object-cover hover:scale-105 transition-transform">
                     </div>

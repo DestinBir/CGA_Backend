@@ -84,8 +84,7 @@
                            title="Modifier">
                             <i class="fas fa-edit text-sm"></i>
                         </a>
-                        <button type="button" onclick="confirmDelete({{ client.pk }})" 
-                                class="p-2 bg-red-100 text-red-600 rounded-lg hover:bg-red-200 transition-colors" 
+                        <button type="button" data-client-id="{{ client.pk }}" class="js-delete-client p-2 bg-red-100 text-red-600 rounded-lg hover:bg-red-200 transition-colors" 
                                 title="Supprimer">
                             <i class="fas fa-trash text-sm"></i>
                         </button>

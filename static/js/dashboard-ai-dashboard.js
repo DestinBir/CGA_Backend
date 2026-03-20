@@ -25,3 +25,14 @@ function resolveAlert(alertId) {
             }
         });
 }
+
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.js-resolve-alert').forEach(function (button) {
+        button.addEventListener('click', function () {
+            const alertId = this.dataset.alertId;
+            if (alertId) {
+                resolveAlert(alertId);
+            }
+        });
+    });
+});

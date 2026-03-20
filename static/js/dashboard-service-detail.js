@@ -16,3 +16,11 @@ function previewCarouselImage(url, title) {
         }
     }
 }
+
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.js-carousel-preview').forEach(function (preview) {
+        preview.addEventListener('click', function () {
+            previewCarouselImage(this.dataset.imageUrl || '', this.dataset.imageTitle || '');
+        });
+    });
+});
