@@ -44,7 +44,7 @@
                 <h2 class="text-2xl font-black"><i class="fa-solid fa-diagram-project text-cga-gold mr-2"></i>Autres projets</h2>
                 <div class="mt-5 grid md:grid-cols-3 gap-4">
                     {% for item in related %}
-                        <a href="{% url 'website:portfolio_detail' slug=item.slug %}" class="card-soft p-4 hover-rise block reveal" style="--delay: {{ forloop.counter0|add:1 }}0ms;">
+                        <a href="{% url 'website:portfolio_detail' slug=item.slug %}" class="card-soft p-4 hover-rise block reveal" data-delay="{{ forloop.counter0|add:1 }}0ms">
                             <p class="text-xs text-cga-gold font-bold uppercase tracking-wider">{{ item.get_category_display }}</p>
                             <p class="mt-2 font-black">{{ item.title_fr }}</p>
                         </a>

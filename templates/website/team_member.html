@@ -87,7 +87,7 @@
 
         <div class="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {% for project in member_projects %}
-                <article class="reveal hover-rise card-soft p-5" style="--delay: {{ forloop.counter0 }}0ms;">
+                <article class="reveal hover-rise card-soft p-5" data-delay="{{ forloop.counter0 }}0ms">
                     <p class="text-xs uppercase font-bold tracking-wide text-cga-gold">{{ project.get_category_display }}</p>
                     <h3 class="mt-2 font-black text-lg">{{ project.title_fr }}</h3>
                     <p class="mt-2 text-sm text-gray-600">{{ project.description_fr|truncatewords:14 }}</p>
@@ -109,7 +109,7 @@
 
         <div class="mt-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {% for teammate in other_members %}
-                <article class="reveal card-soft p-5 hover-rise" style="--delay: {{ forloop.counter0|add:1 }}0ms;">
+                <article class="reveal card-soft p-5 hover-rise" data-delay="{{ forloop.counter0|add:1 }}0ms">
                     <div class="flex items-center gap-3">
                         {% if teammate.avatar %}
                             <img src="{{ teammate.avatar.url }}" alt="{{ teammate.get_full_name|default:teammate.username }}" class="team-photo">

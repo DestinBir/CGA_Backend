@@ -30,7 +30,7 @@
                 </div>
             </article>
 
-            <article class="reveal card-soft p-7" style="--delay:90ms;">
+            <article class="reveal card-soft p-7" data-delay="90ms">
                 <h3 class="text-xl font-black flex items-center gap-2"><i class="fa-solid fa-rocket text-cga-gold"></i>Notre méthode</h3>
                 <ul class="mt-4 space-y-3 text-sm text-gray-700">
                     <li class="service-item">Diagnostic métier & cadrage</li>
@@ -51,17 +51,17 @@
         </div>
 
         <div class="mt-10 grid md:grid-cols-3 gap-5">
-            <article class="reveal card-soft p-6 timeline-line" style="--delay:60ms;">
+            <article class="reveal card-soft p-6 timeline-line" data-delay="60ms">
                 <span class="process-number">1</span>
                 <h3 class="mt-4 font-black">Origine technique</h3>
                 <p class="mt-2 text-sm text-gray-600">Démarrage avec des missions de développement ciblées pour répondre à des besoins locaux urgents.</p>
             </article>
-            <article class="reveal card-soft p-6 timeline-line" style="--delay:120ms;">
+            <article class="reveal card-soft p-6 timeline-line" data-delay="120ms">
                 <span class="process-number">2</span>
                 <h3 class="mt-4 font-black">Structuration CGA</h3>
                 <p class="mt-2 text-sm text-gray-600">Évolution vers une structure pluridisciplinaire capable de couvrir design, réseau, produit et data.</p>
             </article>
-            <article class="reveal card-soft p-6" style="--delay:180ms;">
+            <article class="reveal card-soft p-6" data-delay="180ms">
                 <span class="process-number">3</span>
                 <h3 class="mt-4 font-black">Scale & impact</h3>
                 <p class="mt-2 text-sm text-gray-600">Livraisons plus ambitieuses, accompagnement long terme et standards de qualité renforcés.</p>
@@ -79,7 +79,7 @@
 
         <div class="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {% for member in core_team|slice:':6' %}
-                <article class="reveal hover-rise card-soft p-6" style="--delay: {{ forloop.counter0|add:1 }}0ms;">
+                <article class="reveal hover-rise card-soft p-6" data-delay="{{ forloop.counter0|add:1 }}0ms">
                     <div class="flex items-center gap-4">
                         {% if member.avatar %}
                             <img src="{{ member.avatar.url }}" alt="{{ member.get_full_name|default:member.username }}" class="team-photo">

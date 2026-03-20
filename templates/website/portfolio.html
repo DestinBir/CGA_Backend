@@ -30,7 +30,7 @@
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {% for project in projects %}
-                <article class="reveal hover-rise card-soft overflow-hidden" style="--delay: {{ forloop.counter0|add:1 }}0ms;">
+                <article class="reveal hover-rise card-soft overflow-hidden" data-delay="{{ forloop.counter0|add:1 }}0ms">
                     {% if project.image %}
                         <img src="{{ project.image.url }}" alt="{{ project.title_fr }}" class="h-44 w-full object-cover">
                     {% else %}

@@ -16,18 +16,18 @@
     <div class="hero-overlay"></div>
     <div class="hero-grid"></div>
 
-    <span class="orb bg-cga-gold/20 top-20 right-10" style="z-index:3;"></span>
-    <span class="orb bg-blue-400/15 bottom-8 left-0" style="animation-delay:1.2s; z-index:3;"></span>
+    <span class="orb orb-z3 bg-cga-gold/20 top-20 right-10"></span>
+    <span class="orb orb-z3 orb-delay-12 bg-blue-400/15 bottom-8 left-0"></span>
 
-    <span class="code-stream" style="left:8%; animation-duration:5.8s; z-index:3;"></span>
-    <span class="code-stream gold" style="left:17%; animation-duration:7s; animation-delay:.6s; z-index:3;"></span>
-    <span class="code-stream green" style="left:31%; animation-duration:6.4s; animation-delay:1.1s; z-index:3;"></span>
-    <span class="code-stream" style="left:46%; animation-duration:8.2s; animation-delay:.2s; z-index:3;"></span>
-    <span class="code-stream gold" style="left:63%; animation-duration:6.7s; animation-delay:1.4s; z-index:3;"></span>
-    <span class="code-stream green" style="left:78%; animation-duration:7.4s; animation-delay:.8s; z-index:3;"></span>
-    <span class="code-stream" style="left:90%; animation-duration:5.5s; animation-delay:.3s; z-index:3;"></span>
+    <span class="code-stream orb-z3 stream-1"></span>
+    <span class="code-stream gold orb-z3 stream-2"></span>
+    <span class="code-stream green orb-z3 stream-3"></span>
+    <span class="code-stream orb-z3 stream-4"></span>
+    <span class="code-stream gold orb-z3 stream-5"></span>
+    <span class="code-stream green orb-z3 stream-6"></span>
+    <span class="code-stream orb-z3 stream-7"></span>
 
-    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 text-center relative" style="z-index:4;">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 text-center relative hero-content-z4">
         <div class="reveal">
             <p class="inline-flex items-center rounded-full border border-white/30 bg-white/10 px-4 py-2 text-xs font-bold tracking-[0.16em] uppercase">
                 <i class="fa-solid fa-circle-nodes mr-2 text-cga-gold"></i> Digital Execution Partner
@@ -70,7 +70,7 @@
 
         <div class="mt-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {% for partner in partners|slice:':8' %}
-                <article class="reveal stripe-card p-4 flex items-center gap-3 hover-rise" style="--delay: {{ forloop.counter0|add:1 }}0ms;">
+                <article class="reveal stripe-card p-4 flex items-center gap-3 hover-rise" data-delay="{{ forloop.counter0|add:1 }}0ms">
                     {% if partner.logo %}
                         <img src="{{ partner.logo.url }}" alt="{{ partner.name }}" class="w-10 h-10 object-contain rounded bg-gray-50 p-1">
                     {% else %}
@@ -94,7 +94,7 @@
 
         <div class="mt-10 flex flex-wrap justify-center gap-3">
             {% for tech in technologies %}
-                <span class="reveal tech-chip" style="--delay: {{ forloop.counter0|add:1 }}0ms;">
+                <span class="reveal tech-chip" data-delay="{{ forloop.counter0|add:1 }}0ms">
                     {% if tech.icon_class %}<i class="{{ tech.icon_class }} text-cga-gold"></i>{% elif tech.logo %}<img src="{{ tech.logo.url }}" alt="{{ tech.name }}" class="w-4 h-4 object-contain">{% else %}<i class="fa-solid fa-code text-cga-gold"></i>{% endif %}
                     {{ tech.name }}
                 </span>
@@ -117,15 +117,15 @@
                 <h3 class="font-black text-lg">CODEGA</h3>
                 <p class="text-sm text-gray-600 mt-2">Web, mobile, ERP/CRM, IA.</p>
             </article>
-            <article class="reveal stripe-card p-6 hover-rise" style="--delay:80ms;">
+            <article class="reveal stripe-card p-6 hover-rise" data-delay="80ms">
                 <h3 class="font-black text-lg">CGA DESIGN</h3>
                 <p class="text-sm text-gray-600 mt-2">Branding, identité visuelle, multimédia.</p>
             </article>
-            <article class="reveal stripe-card p-6 hover-rise" style="--delay:140ms;">
+            <article class="reveal stripe-card p-6 hover-rise" data-delay="140ms">
                 <h3 class="font-black text-lg">FORMATION</h3>
                 <p class="text-sm text-gray-600 mt-2">Montée en compétences techniques.</p>
             </article>
-            <article class="reveal stripe-card p-6 hover-rise" style="--delay:200ms;">
+            <article class="reveal stripe-card p-6 hover-rise" data-delay="200ms">
                 <h3 class="font-black text-lg">CGA NETWORK</h3>
                 <p class="text-sm text-gray-600 mt-2">Infra, sécurité, connectivité.</p>
             </article>
