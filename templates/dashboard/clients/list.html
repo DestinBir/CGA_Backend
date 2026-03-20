@@ -145,13 +145,7 @@
     {% csrf_token %}
 </form>
 
-<script>
-function confirmDelete(clientId) {
-    if (confirm("Êtes-vous sûr de vouloir supprimer ce client?")) {
-        const form = document.getElementById('deleteForm');
-        form.action = `/dashboard/clients/${clientId}/delete/`;
-        form.submit();
-    }
-}
-</script>
+{% block extra_js %}
+<script src="{% static 'js/dashboard-clients-list.js' %}"></script>
+{% endblock %}
 {% endblock %}

@@ -119,7 +119,7 @@
                         {% if alert.is_resolved %}
                             <span class="badge bg-success"><i class="fas fa-check"></i> Résolu</span>
                         {% else %}
-                            <button class="btn btn-sm btn-outline-success" onclick="resolveAlert({{ alert.pk }})">
+                            <button class="btn btn-sm btn-outline-success js-resolve-alert" type="button" data-alert-id="{{ alert.pk }}">
                                 <i class="fas fa-check"></i> Résoudre
                             </button>
                         {% endif %}
@@ -210,25 +210,8 @@
     </div>
 </div>
 
-<script>
-function resolveAlert(alertId) {
-    if (confirm("Marquer cette alerte comme résolue?")) {
-        // Envoyer requête AJAX pour résoudre l'alerte
-        fetch(`/dashboard/ai/alerts/${alertId}/resolve/`, {
-            method: 'POST',
-            headers: {
-                'X-CSRFToken': '{{ csrf_token }}',
-                'Content-Type': 'application/json'
-            }
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                location.reload();
-            }
-        });
-    }
-}
-</script>
+{% block extra_js %}
+<script src="{% static 'js/dashboard-ai-dashboard.js' %}"></script>
+{% endblock %}
 
 {% endblock %}

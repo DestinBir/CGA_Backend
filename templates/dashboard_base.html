@@ -5,6 +5,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}CGA Dashboard{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}Tableau de bord de gestion interne CGA: clients, projets, finances, services et opérations.{% endblock %}">
+    <meta name="author" content="Code, Growth Alive">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#D4A017">
+    <meta property="og:title" content="{% block og_title %}CGA Dashboard{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}Interface interne de pilotage et d'administration CGA.{% endblock %}">
+    <meta property="og:type" content="website">
+    <meta name="csrf-token" content="{{ csrf_token }}">
 
     <link rel="icon" type="image/png" href="{% static 'images/logo dark.png' %}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,56 +21,9 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 
     <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['Inter', 'sans-serif'] },
-                    colors: {
-                        'cga-gold':       '#D4A017',
-                        'cga-gold-pale':  '#F5E6BB',
-                        'cga-dark':       '#111827',
-                        'cga-red':        '#DC2626',
-                        'sidebar':        '#0D1117',
-                        'sidebar-hover':  '#161B22',
-                        'sidebar-border': '#21262D',
-                    }
-                }
-            }
-        };
-    </script>
+    <script src="{% static 'js/tailwind-dashboard-config.js' %}"></script>
 
-    <style>
-        .nav-item {
-            display: flex; align-items: center; gap: .625rem;
-            padding: .45rem .875rem; border-radius: .5rem;
-            font-size: .8125rem; font-weight: 500; color: #8B949E;
-            transition: background .15s, color .15s; position: relative;
-        }
-        .nav-item:hover { background: #161B22; color: #E6EDF3; }
-        .nav-item.active { background: rgba(212,160,23,.12); color: #D4A017; font-weight: 600; }
-        .nav-item.active::before {
-            content: ''; position: absolute; left: 0; top: 22%; bottom: 22%;
-            width: 3px; border-radius: 2px; background: #D4A017;
-        }
-        .nav-item i { width: 1rem; text-align: center; flex-shrink: 0; }
-        .nav-section {
-            padding: 1rem .875rem .3rem;
-            font-size: .6875rem; font-weight: 600; letter-spacing: .09em;
-            text-transform: uppercase; color: #484F58;
-        }
-        .dash-card {
-            background: #fff; border: 1px solid #E5E7EB; border-radius: .875rem;
-            box-shadow: 0 1px 3px rgba(0,0,0,.06);
-        }
-        #sidebar-nav::-webkit-scrollbar { width: 4px; }
-        #sidebar-nav::-webkit-scrollbar-track { background: transparent; }
-        #sidebar-nav::-webkit-scrollbar-thumb { background: #21262D; border-radius: 4px; }
-        main { animation: dashFade .22s ease-out; }
-        @keyframes dashFade { from { opacity:.5; transform:translateY(5px); } to { opacity:1; transform:none; } }
-        .status-dot { width:7px; height:7px; border-radius:50%; display:inline-block; flex-shrink:0; }
-    </style>
-
+    <link rel="stylesheet" href="{% static 'css/dashboard-base.css' %}">
     <link rel="stylesheet" href="{% static 'css/dashboard-forms.css' %}">
     {% block extra_head %}{% endblock %}
 </head>
@@ -230,39 +191,7 @@
     </div>
 </div>
 
-<script>
-(function () {
-    const sidebar = document.getElementById('sidebar');
-    const overlay = document.getElementById('overlay');
-    const openBtn = document.getElementById('openSidebar');
-    const closeBtn = document.getElementById('closeSidebar');
-
-    function openSidebar() {
-        sidebar.classList.remove('-translate-x-full');
-        overlay.classList.remove('hidden');
-        document.body.style.overflow = 'hidden';
-    }
-    function closeSidebar() {
-        sidebar.classList.add('-translate-x-full');
-        overlay.classList.add('hidden');
-        document.body.style.overflow = '';
-    }
-
-    if (openBtn) openBtn.addEventListener('click', openSidebar);
-    if (closeBtn) closeBtn.addEventListener('click', closeSidebar);
-    if (overlay) overlay.addEventListener('click', closeSidebar);
-
-    // Active nav item
-    const currentPath = window.location.pathname;
-    document.querySelectorAll('.nav-item[data-path]').forEach(function (el) {
-        const href = el.getAttribute('data-path');
-        if (href && (currentPath === href || (href.length > 1 && currentPath.startsWith(href)))) {
-            el.classList.add('active');
-            el.scrollIntoView({ block: 'nearest' });
-        }
-    });
-})();
-</script>
+<script src="{% static 'js/dashboard-base.js' %}"></script>
 
 {% block extra_js %}{% endblock %}
 </body>

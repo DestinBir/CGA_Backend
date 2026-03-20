@@ -34,24 +34,7 @@
     <script src="https://kit.fontawesome.com/a2e0e6ad65.js" crossorigin="anonymous"></script>
 
     <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif']
-                    },
-                    colors: {
-                        'cga-gold': '#D4A017',
-                        'cga-gold-dark': '#B98A12',
-                        'cga-dark': '#3A3A3A',
-                        'cga-text': '#1A1A1A',
-                        'cga-light': '#F8F8F8'
-                    }
-                }
-            }
-        };
-    </script>
+    <script src="{% static 'js/tailwind-public-config.js' %}"></script>
     <link rel="stylesheet" href="{% static 'css/public-site.css' %}">
     <meta name="format-detection" content="telephone=no">
     {% block extra_head %}{% endblock %}

@@ -8,7 +8,7 @@
 {% block dashboard_content %}
 <div class="flex items-center justify-between mb-8">
     <h1 class="text-3xl font-black text-cga-dark">Notifications</h1>
-    <button onclick="markAllAsRead()" class="px-6 py-3 bg-cga-gold hover:bg-cga-gold-dark text-white font-bold rounded-lg transition-colors">
+    <button id="markAllAsReadBtn" type="button" class="px-6 py-3 bg-cga-gold hover:bg-cga-gold-dark text-white font-bold rounded-lg transition-colors">
         <i class="fas fa-check-double mr-2"></i>
         Tout marquer comme lu
     </button>
@@ -94,12 +94,7 @@
 </div>
 {% endif %}
 
-<script>
-function markAllAsRead() {
-    if (confirm('Marquer toutes les notifications comme lues?')) {
-        // TODO: Implement mark all as read functionality
-        console.log('Mark all as read');
-    }
-}
-</script>
+{% block extra_js %}
+<script src="{% static 'js/dashboard-notifications.js' %}"></script>
+{% endblock %}
 {% endblock %}

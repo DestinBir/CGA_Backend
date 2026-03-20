@@ -12,14 +12,7 @@ SECRET_KEY = os.getenv(
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv('DEBUG', 'False').lower() in ('1', 'true', 'yes', 'on')
 
-ALLOWED_HOSTS = [
-    host.strip()
-    for host in os.getenv(
-        'ALLOWED_HOSTS',
-        'codegrowthalive.com,www.codegrowthalive.com,localhost,127.0.0.1,testserver'
-    ).split(',')
-    if host.strip()
-]
+ALLOWED_HOSTS = ["*"]
 
 # Application definition
 

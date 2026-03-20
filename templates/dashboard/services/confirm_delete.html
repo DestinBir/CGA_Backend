@@ -113,6 +113,7 @@
                 </p>
                 <input type="text" 
                        id="confirm-name" 
+                      data-expected-name="{{ service.name_fr|escapejs }}"
                        class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-red-500 focus:outline-none" 
                        placeholder="Saisissez le nom du service"
                        required>
@@ -136,31 +137,7 @@
     </div>
 </div>
 
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    const confirmInput = document.getElementById('confirm-name');
-    const deleteBtn = document.getElementById('delete-btn');
-    const expectedName = "{{ service.name_fr }}";
-    
-    confirmInput.addEventListener('input', function() {
-        if (this.value.trim() === expectedName) {
-            deleteBtn.disabled = false;
-            deleteBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-            deleteBtn.classList.add('hover:shadow-xl');
-        } else {
-            deleteBtn.disabled = true;
-            deleteBtn.classList.add('opacity-50', 'cursor-not-allowed');
-            deleteBtn.classList.remove('hover:shadow-xl');
-        }
-    });
-    
-    // Empêcher la soumission accidentelle
-    deleteBtn.closest('form').addEventListener('submit', function(e) {
-        if (confirmInput.value.trim() !== expectedName) {
-            e.preventDefault();
-            alert("Le nom saisi ne correspond pas au nom du service.");
-        }
-    });
-});
-</script>
+{% block extra_js %}
+<script src="{% static 'js/dashboard-service-confirm-delete.js' %}"></script>
+{% endblock %}
 {% endblock %}

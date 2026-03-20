@@ -1,0 +1,18 @@
+function previewCarouselImage(url, title) {
+    const image = document.getElementById('carouselMainImg');
+    const caption = document.getElementById('carouselCaption');
+    const titleElement = document.getElementById('carouselTitle');
+
+    if (image) {
+        image.src = url;
+    }
+
+    if (caption && titleElement) {
+        if (title) {
+            titleElement.textContent = title;
+            caption.style.display = 'block';
+        } else {
+            caption.style.display = 'none';
+        }
+    }
+}
