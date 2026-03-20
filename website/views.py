@@ -278,15 +278,25 @@ class ServicesView(TemplateView):
             'formation': 'website:service_formation',
             'cga-network': 'website:service_cga_network',
         }
-        context['service_poles'] = []
+
+        services_by_pole = []
+        covered_service_ids = set()
+
         for pole in SERVICE_POLES.values():
-            context['service_poles'].append({
+            pole_services = services.filter(category__in=pole.get('categories', []))
+            covered_service_ids.update(pole_services.values_list('id', flat=True))
+            services_by_pole.append({
                 'slug': pole['slug'],
                 'name': pole['name'],
                 'hero_subtitle': pole['hero_subtitle'],
                 'stack': pole['stack'][:4],
                 'url_name': poles_route_map.get(pole['slug']),
+                'services': pole_services,
+                'services_count': pole_services.count(),
             })
+
+        context['service_poles'] = services_by_pole
+        context['orphan_services'] = services.exclude(id__in=covered_service_ids)
         return context
 
 
