@@ -99,8 +99,7 @@
 
         {% if project.progress %}
         <div class="w-full bg-gray-200 rounded-full h-2 mb-4">
-            <div class="bg-gradient-to-r from-cga-gold to-yellow-400 h-2 rounded-full transition-all duration-500" 
-                 style="width: {{ project.progress }}%"></div>
+            <div class="bg-gradient-to-r from-cga-gold to-yellow-400 h-2 rounded-full transition-all duration-500" data-progress-width="{{ project.progress }}"></div>
         </div>
         {% endif %}
 

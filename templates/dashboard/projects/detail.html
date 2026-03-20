@@ -118,8 +118,7 @@
                 <span class="font-bold text-cga-gold">{{ project.progress|default:0 }}%</span>
             </div>
             <div class="w-full bg-gray-200 rounded-full h-4">
-                <div class="bg-gradient-to-r from-cga-gold to-cga-gold-light h-4 rounded-full transition-all duration-500" 
-                     style="width: {{ project.progress|default:0 }}%"></div>
+                <div class="bg-gradient-to-r from-cga-gold to-cga-gold-light h-4 rounded-full transition-all duration-500" data-progress-width="{{ project.progress|default:0 }}"></div>
             </div>
         </div>
         

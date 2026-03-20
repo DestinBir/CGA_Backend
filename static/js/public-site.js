@@ -67,6 +67,15 @@
         elements.forEach((element) => observer.observe(element));
     }
 
+    function setupDelays() {
+        document.querySelectorAll('[data-delay]').forEach((element) => {
+            const delay = element.getAttribute('data-delay');
+            if (delay) {
+                element.style.setProperty('--delay', delay);
+            }
+        });
+    }
+
     function setupCountUp() {
         const counters = document.querySelectorAll('[data-count]');
         if (!counters.length || !('IntersectionObserver' in window)) return;
@@ -147,6 +156,7 @@
     }
 
     document.addEventListener('DOMContentLoaded', function () {
+        setupDelays();
         setupNavbar();
         setupScrollProgress();
         setupReveal();
