@@ -319,6 +319,12 @@ class ServicePoleDetailView(TemplateView):
         pole_data = SERVICE_POLES[pole]
         context['pole_data'] = pole_data
         context['page_title'] = pole_data['name']
+        
+        # Add pole order for alternating layout
+        pole_order = list(SERVICE_POLES.keys()).index(pole)
+        context['pole_order'] = pole_order
+        context['is_even_pole'] = pole_order % 2 == 0
+        
         context['process_steps'] = [
             {'icon_class': 'fa-regular fa-clipboard', 'title': 'Consultation gratuite', 'description': 'Analyse de vos besoins'},
             {'icon_class': 'fa-solid fa-ruler-combined', 'title': 'Proposition & Devis', 'description': 'Solution adaptée + budget clair'},
