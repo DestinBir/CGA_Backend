@@ -43,4 +43,10 @@
             event.stopPropagation();
         }
     });
+
+    document.querySelectorAll('[data-progress-width]').forEach(function (bar) {
+        const value = Number(bar.getAttribute('data-progress-width')) || 0;
+        const safe = Math.max(0, Math.min(100, value));
+        bar.style.width = `${safe}%`;
+    });
 })();
