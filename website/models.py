@@ -392,3 +392,89 @@ class LegalPage(models.Model):
     
     def __str__(self):
         return f"{self.get_page_type_display()} - {self.title_fr}"
+
+
+class Feedback(models.Model):
+    """
+    Retours et avis des clients/visiteurs
+    - Système d'évaluation par étoiles (1-5)
+    - Visible publiquement (si approuvé)
+    """
+    STATUS_CHOICES = [
+        ('pending', 'En attente'),
+        ('approved', 'Approuvé'),
+        ('rejected', 'Rejeté'),
+    ]
+    
+    # Informations client
+    name = models.CharField(max_length=200, verbose_name='Nom')
+    email = models.EmailField(verbose_name='Email')
+    
+    # Feedback
+    subject = models.CharField(max_length=300, verbose_name='Sujet')
+    message = models.TextField(verbose_name='Votre avis')
+    rating = models.IntegerField(
+        default=5,
+        choices=[(i, f'{i} {chr(9733)}' if i == 1 else f'{i} {chr(9733)*i}') for i in range(1, 6)],
+        verbose_name='Note'
+    )
+    
+    # Optionnel: Service ou projet concerné
+    service = models.ForeignKey(
+        'services.Service',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='feedbacks',
+        verbose_name='Service concerné'
+    )
+    
+    # Gestion
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default='pending',
+        verbose_name='Statut'
+    )
+    is_featured = models.BooleanField(default=False, verbose_name='Mis en avant')
+    approval_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='approved_feedbacks',
+        verbose_name='Approuvé par'
+    )
+    rejection_reason = models.TextField(blank=True, verbose_name='Raison du rejet')
+    
+    # Dates
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='Créé le')
+    approved_at = models.DateTimeField(null=True, blank=True, verbose_name='Approuvé le')
+    
+    class Meta:
+        ordering = ['-is_featured', '-created_at']
+        verbose_name = 'Feedback'
+        verbose_name_plural = 'Feedbacks'
+        indexes = [
+            models.Index(fields=['status', '-created_at']),
+            models.Index(fields=['-is_featured', 'status']),
+        ]
+    
+    def __str__(self):
+        return f"{self.name} - {self.subject} ({self.get_rating_display()})"
+    
+    def get_rating_display(self):
+        return '⭐' * self.rating
+    
+    def approve(self, approved_by):
+        """Approuver le feedback"""
+        self.status = 'approved'
+        self.approval_by = approved_by
+        self.approved_at = models.functions.Now()
+        self.save(update_fields=['status', 'approval_by', 'approved_at'])
+    
+    def reject(self, reason=''):
+        """Rejeter le feedback"""
+        self.status = 'rejected'
+        self.rejection_reason = reason
+        self.save(update_fields=['status', 'rejection_reason'])

@@ -77,4 +77,11 @@ urlpatterns = [
     
     # Site Settings
     path('settings/site/', views.SiteSettingsView.as_view(), name='site_settings'),
+    
+    # Feedbacks (Avis & évaluations)
+    path('feedbacks/', views.FeedbackListView.as_view(), name='feedback_list'),
+    path('feedbacks/<int:pk>/', views.FeedbackDetailView.as_view(), name='feedback_detail'),
+    path('feedbacks/<int:pk>/approve/', views.FeedbackApproveView.as_view(), name='feedback_approve'),
+    path('feedbacks/<int:pk>/reject/', views.FeedbackRejectView.as_view(), name='feedback_reject'),
+    path('feedbacks/<int:pk>/feature/', views.FeedbackFeatureView.as_view(), name='feedback_feature'),
 ]

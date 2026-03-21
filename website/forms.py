@@ -1,5 +1,5 @@
 from django import forms
-from website.models import NewsletterSubscription, Contact, Quote
+from website.models import NewsletterSubscription, Contact, Quote, Feedback
 from clients.models import Client
 
 class ContactForm(forms.ModelForm):
@@ -119,4 +119,44 @@ class NewsletterForm(forms.ModelForm):
         widgets = {
             'email': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Votre email'}),
             'name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Votre nom (optionnel)'})
+        }
+
+
+class FeedbackForm(forms.ModelForm):
+    """
+    Formulaire de feedback public (avis et évaluation)
+    """
+    class Meta:
+        model = Feedback
+        fields = ['name', 'email', 'subject', 'service', 'message', 'rating']
+        widgets = {
+            'name': forms.TextInput(attrs={
+                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none transition-colors duration-300',
+                'placeholder': 'Votre nom',
+            }),
+            'email': forms.EmailInput(attrs={
+                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none transition-colors duration-300',
+                'placeholder': 'votre.email@exemple.com',
+            }),
+            'subject': forms.TextInput(attrs={
+                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none transition-colors duration-300',
+                'placeholder': 'Titre de votre avis',
+            }),
+            'service': forms.Select(attrs={
+                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none transition-colors duration-300',
+            }),
+            'message': forms.Textarea(attrs={
+                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none transition-colors duration-300 resize-none',
+                'rows': 6,
+                'placeholder': 'Partagez votre expérience...',
+            }),
+            'rating': forms.RadioSelect(),
+        }
+        labels = {
+            'name': 'Votre nom',
+            'email': 'Votre email',
+            'subject': 'Titre',
+            'service': 'Service concerné (optionnel)',
+            'message': 'Votre avis',
+            'rating': 'Évaluation',
         }

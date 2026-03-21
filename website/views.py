@@ -1,5 +1,5 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from django.views.generic import TemplateView, DetailView, FormView, ListView, View
+from django.views.generic import TemplateView, DetailView, FormView, ListView, View, CreateView
 from django.contrib import messages
 from django.urls import reverse_lazy
 from django.http import Http404, JsonResponse
@@ -8,20 +8,53 @@ from django.conf import settings
 from django.conf import settings as django_settings
 from django.views.decorators.http import require_http_methods
 from django.utils.decorators import method_decorator
+from django.db.models import Avg
+import logging
 from services.models import Service
 from projects.models import Project
 from website.models import (
     HomePage, Testimonial, TeamMember, Contact, Quote, SiteSettings,
-    Partner, LegalPage, Technology, PortfolioProject,
+    Partner, LegalPage, Technology, PortfolioProject, Feedback,
 )
 from accounts.models import User
-from .forms import ContactForm, NewsletterForm, QuoteForm
+from .forms import ContactForm, NewsletterForm, QuoteForm, FeedbackForm
 from core.notifications import (
     send_contact_form_confirmation,
     notify_contact_received,
     send_newsletter_confirmation,
     notify_newsletter_system,
 )
+
+logger = logging.getLogger(__name__)
+
+
+def send_feedback_confirmation(feedback):
+    """Envoyer un email de confirmation après soumission de feedback"""
+    subject = 'Merci pour votre avis!'
+    message = f"""
+Bonjour {feedback.name},
+
+Merci d'avoir partagé votre avis avec nous!
+Nous l'examinons attentivement et nous vous tiendrons informé.
+
+Vol avis:
+{feedback.message}
+
+Note: {'⭐' * feedback.rating}
+
+Cordialement,
+L'équipe CGA
+    """
+    try:
+        send_mail(
+            subject,
+            message,
+            settings.DEFAULT_FROM_EMAIL,
+            [feedback.email],
+            fail_silently=False,
+        )
+    except Exception as e:
+        logger.error(f"Erreur lors de l'envoi du mail de confirmation feedback: {e}")
 
 
 SERVICE_POLES = {
@@ -535,4 +568,68 @@ class LegalPageView(DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['page_title'] = self.object.title_fr
+        return context
+
+
+# ========== FEEDBACKS (Avis & Évaluations - Pages Publiques) ==========
+
+class FeedbackListView(ListView):
+    """Page publique pour voir les avis et évaluations approuvés"""
+    model = Feedback
+    template_name = 'website/feedbacks/list.html'
+    context_object_name = 'feedbacks'
+    paginate_by = 12
+    
+    def get_queryset(self):
+        return Feedback.objects.filter(status='approved').order_by('-is_featured', '-created_at')
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Avis et Évaluations'
+        context['total_feedbacks'] = Feedback.objects.filter(status='approved').count()
+        context['avg_rating'] = Feedback.objects.filter(status='approved').aggregate(avg=Avg('rating'))['avg'] or 0
+        context['rating_distribution'] = {
+            '5': Feedback.objects.filter(status='approved', rating=5).count(),
+            '4': Feedback.objects.filter(status='approved', rating=4).count(),
+            '3': Feedback.objects.filter(status='approved', rating=3).count(),
+            '2': Feedback.objects.filter(status='approved', rating=2).count(),
+            '1': Feedback.objects.filter(status='approved', rating=1).count(),
+        }
+        return context
+
+
+class FeedbackCreateView(CreateView):
+    """Formulaire de soumission d'avis des visiteurs"""
+    model = Feedback
+    form_class = FeedbackForm
+    template_name = 'website/feedbacks/form.html'
+    success_url = reverse_lazy('website:feedback_list')
+    
+    def form_valid(self, form):
+        # Envoyer email de confirmation
+        try:
+            send_feedback_confirmation(form.instance)
+        except Exception as e:
+            logger.error(f"Erreur lors de l'envoi du mail de confirmation feedback: {e}")
+        
+        messages.success(self.request, 'Merci pour votre avis! Il sera examiné par notre équipe.')
+        return super().form_valid(form)
+
+
+class FeedbackDetailView(DetailView):
+    """Détail d'un avis approuvé"""
+    model = Feedback
+    template_name = 'website/feedbacks/detail.html'
+    context_object_name = 'feedback'
+    
+    def get_queryset(self):
+        return Feedback.objects.filter(status='approved')
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = f"Avis de {self.object.name}"
+        context['related_feedbacks'] = Feedback.objects.filter(
+            status='approved',
+            service=self.object.service
+        ).exclude(pk=self.object.pk)[:5]
         return context

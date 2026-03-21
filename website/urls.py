@@ -20,4 +20,9 @@ urlpatterns = [
     path('quote/', views.QuoteView.as_view(), name='quote'),
     path('newsletter/subscribe/', views.NewsletterSubscribeView.as_view(), name='newsletter_subscribe'),
     path('legal/<slug:slug>/', views.LegalPageView.as_view(), name='legal_page'),
+    
+    # Feedbacks (Avis & évaluations)
+    path('feedbacks/', views.FeedbackListView.as_view(), name='feedback_list'),
+    path('feedbacks/add/', views.FeedbackCreateView.as_view(), name='feedback_create'),
+    path('feedbacks/<int:pk>/', views.FeedbackDetailView.as_view(), name='feedback_detail'),
 ]

@@ -3,7 +3,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.views.generic import TemplateView, ListView, DetailView, CreateView, UpdateView, DeleteView, View
 from django.urls import reverse_lazy
 from django.contrib import messages
-from django.db.models import Sum, Count, Q
+from django.db.models import Sum, Count, Q, Avg
 from django.utils import timezone
 from datetime import timedelta
 
@@ -13,7 +13,7 @@ from finance.models import Invoice, Payment, Expense, FinancialReport
 from services.models import Service, ServiceCarousel
 from dashboard.models import Notification
 from ai_engine.models import RiskAlert
-from website.models import Contact, Quote, SiteSettings, Partner
+from website.models import Contact, Quote, SiteSettings, Partner, Feedback
 from accounts.models import User
 from .forms import (ClientForm, ProjectForm, InvoiceForm, PaymentForm, ExpenseForm,
                     ServiceForm, ServiceCarouselForm, PartnerForm, UserCreateForm, UserUpdateForm)
@@ -980,3 +980,80 @@ class UserDeleteView(DashboardAccessMixin, DeleteView):
     def delete(self, request, *args, **kwargs):
         messages.success(request, 'Utilisateur supprimé avec succès.')
         return super().delete(request, *args, **kwargs)
+
+
+# ========== FEEDBACKS (Avis & Évaluations) ==========
+
+class FeedbackListView(DashboardAccessMixin, ListView):
+    """Liste de tous les feedbacks avec filtrage par statut"""
+    model = Feedback
+    template_name = 'dashboard/feedbacks/list.html'
+    context_object_name = 'feedbacks'
+    paginate_by = 20
+    
+    def get_queryset(self):
+        queryset = Feedback.objects.all()
+        status = self.request.GET.get('status')
+        rating = self.request.GET.get('rating')
+        search = self.request.GET.get('search')
+        
+        if status:
+            queryset = queryset.filter(status=status)
+        if rating:
+            queryset = queryset.filter(rating=rating)
+        if search:
+            queryset = queryset.filter(Q(name__icontains=search) | Q(subject__icontains=search) | Q(message__icontains=search))
+        
+        return queryset.order_by('-created_at')
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Gestion des Feedbacks'
+        context['feedback_count'] = Feedback.objects.count()
+        context['pending_count'] = Feedback.objects.filter(status='pending').count()
+        context['approved_count'] = Feedback.objects.filter(status='approved').count()
+        context['rejected_count'] = Feedback.objects.filter(status='rejected').count()
+        context['avg_rating'] = Feedback.objects.filter(status='approved').aggregate(avg=Avg('rating'))['avg'] or 0
+        return context
+
+
+class FeedbackDetailView(DashboardAccessMixin, DetailView):
+    """Vue détail d'un feedback"""
+    model = Feedback
+    template_name = 'dashboard/feedbacks/detail.html'
+    context_object_name = 'feedback'
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = f"Feedback - {self.object.name}"
+        return context
+
+
+class FeedbackApproveView(DashboardAccessMixin, View):
+    """Approuver un feedback"""
+    def post(self, request, pk):
+        feedback = get_object_or_404(Feedback, pk=pk)
+        feedback.approve(request.user)
+        messages.success(request, 'Feedback approuvé avec succès.')
+        return redirect('dashboard:feedback_detail', pk=pk)
+
+
+class FeedbackRejectView(DashboardAccessMixin, View):
+    """Rejeter un feedback"""
+    def post(self, request, pk):
+        reason = request.POST.get('reason', '')
+        feedback = get_object_or_404(Feedback, pk=pk)
+        feedback.reject(reason)
+        messages.warning(request, 'Feedback rejeté.')
+        return redirect('dashboard:feedback_detail', pk=pk)
+
+
+class FeedbackFeatureView(DashboardAccessMixin, View):
+    """Marquer/désmarquer un feedback comme mis en avant"""
+    def post(self, request, pk):
+        feedback = get_object_or_404(Feedback, pk=pk)
+        feedback.is_featured = not feedback.is_featured
+        feedback.save()
+        status_text = 'mis en avant' if feedback.is_featured else 'dé-mis en avant'
+        messages.success(request, f'Feedback {status_text} avec succès.')
+        return redirect('dashboard:feedback_detail', pk=pk)
