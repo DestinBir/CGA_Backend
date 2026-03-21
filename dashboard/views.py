@@ -32,6 +32,11 @@ class DashboardHomeView(DashboardAccessMixin, TemplateView):
         context = super().get_context_data(**kwargs)
         context['page_title'] = 'Tableau de Bord'
         
+        # Get current month and year
+        now = timezone.now()
+        current_month = now.month
+        current_year = now.year
+        
         # Statistiques générales
         context['total_clients'] = Client.objects.filter(status='active').count()
         context['total_projects'] = Project.objects.count()

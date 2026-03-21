@@ -2,35 +2,31 @@
 
 ## Installation & Setup
 
-### 1. Create .env file
-```bash
-cp .env.example .env
-```
-
-### 2. Configure Email (Edit `.env`)
-For Gmail:
-```
-EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
-EMAIL_HOST=smtp.gmail.com
-EMAIL_PORT=587
-EMAIL_HOST_USER=your-email@gmail.com
-EMAIL_HOST_PASSWORD=your-app-password
-EMAIL_USE_TLS=True
-DEFAULT_FROM_EMAIL=noreply@codegrowthalive.com
-
-INFO_EMAIL=info@codegrowthalive.com
-NEWSLETTER_EMAIL=newsletter@codegrowthalive.com
-DASHBOARD_URL=http://localhost:8000/dashboard/
-```
-
-For testing (console output, no actual email):
-```
-EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend
-```
-
-### 3. Activate Virtual Environment
+### 1. Activate Virtual Environment
 ```bash
 source env/bin/activate
+```
+
+### 2. Install/Update Dependencies
+```bash
+pip install -r requirements.txt
+```
+
+### 3. Configure Email (Optional - Edit `main/settings.py`)
+
+**For Development** (default - emails print to console):
+- No configuration needed! Emails will print to the Django console output
+
+**For Production** (SMTP):
+Edit `main/settings.py` around line 150:
+```python
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_PORT = 587
+EMAIL_HOST_USER = 'your-email@gmail.com'
+EMAIL_HOST_PASSWORD = 'your-app-password'  # Gmail app password, not your password
+INFO_EMAIL = 'info@codegrowthalive.com'
+DASHBOARD_URL = 'https://yourdomain.com/dashboard/'
 ```
 
 ### 4. Run Migrations

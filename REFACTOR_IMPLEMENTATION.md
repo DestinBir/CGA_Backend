@@ -65,9 +65,9 @@ The CGA Backend has been successfully refactored to separate public website and 
 
 - **settings.py updated**:
   - Added `core` app to INSTALLED_APPS
-  - Email configuration via `decouple.config()`
+  - Email configuration hardcoded with defaults
   - New settings for email recipients and dashboard URL
-  - Removed hardcoded credentials
+  - No environment variables required for basic setup
 
 ### 3. Model Refactoring
 
@@ -178,13 +178,13 @@ Template rendered + sent via Django mail system
 
 ### Environment Configuration
 ```
-.env file
+settings.py (hardcoded for development)
     ↓
-decouple.config()
-    ↓
-settings.py EMAIL_* and notification settings
+EMAIL_* and notification settings globally available
     ↓
 core.notifications uses INSTALLED_APPS settings
+    ↓
+For production: edit settings.py or use server environment config
 ```
 
 ## 🚀 Usage Examples
@@ -222,22 +222,38 @@ notify_contact_received(contact)  # Admin gets notification
 
 ## 🔧 Configuration Requirements
 
-### 1. Set .env file
-```bash
-cp .env.example .env
-# Edit .env with actual values:
-EMAIL_HOST_USER=your-email@gmail.com
-EMAIL_HOST_PASSWORD=your-app-specific-password
-INFO_EMAIL=info@codegrowthalive.com
-NEWSLETTER_EMAIL=newsletter@codegrowthalive.com
-DASHBOARD_URL=https://dashboard.codegrowthalive.com
+### 1. Email Configuration (main/settings.py)
+
+**Development** (default - console backend):
+```python
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+# Emails print to console - no SMTP needed
+```
+
+**Production** (SMTP):
+ Edit `main/settings.py` to update:
+```python
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.gmail.com'  # or your provider
+EMAIL_PORT = 587
+EMAIL_HOST_USER = 'your-email@gmail.com'
+EMAIL_HOST_PASSWORD = 'your-app-password'
+EMAIL_USE_TLS = True
+DEFAULT_FROM_EMAIL = 'noreply@codegrowthalive.com'
+INFO_EMAIL = 'info@codegrowthalive.com'
+NEWSLETTER_EMAIL = 'newsletter@codegroupthalive.com'
+DASHBOARD_URL = 'https://dashboard.codegrowthalive.com/dashboard/'  # Used in emails
 ```
 
 ### 2. Gmail Setup (if using Gmail SMTP)
 - Enable "Less secure app access" OR
 - Use "App passwords" with 2FA enabled
+- Generate 16-character app password and use as `EMAIL_HOST_PASSWORD`
 
-### 3. Django Settings
+### 3. Dynamic Dashboard URL
+- `DASHBOARD_URL` in `settings.py` is a fallback for emails sent outside request context
+- In templates, `DASHBOARD_URL` context variable is built dynamically via `context_processors.py`
+- Example in email templates: `{{ DASHBOARD_URL }}projects/{{ project.id }}/`
 Email backend already configured in settings.py:
 ```python
 EMAIL_BACKEND = config('EMAIL_BACKEND', 

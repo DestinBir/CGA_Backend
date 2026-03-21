@@ -1,14 +1,10 @@
 from pathlib import Path
 import os
-from decouple import config
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = config(
-    'SECRET_KEY',
-    default='R-YefRuTG7foasBQOPrC93WAdFXTk5ZayrD5U2_-seo64NgxJIbvY2QKh-C4EJr3uzfla_9bs0FEByz259Dp9ME1xbzfhQ'
-)
+SECRET_KEY = 'R-YefRuTG7foasBQOPrC93WAdFXTk5ZayrD5U2_-seo64NgxJIbvY2QKh-C4EJr3uzfla_9bs0FEByz259Dp9ME1xbzfhQ'
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
@@ -152,19 +148,23 @@ LOGOUT_REDIRECT_URL = '/'
 # EMAIL CONFIGURATION
 # ========================
 
-# Read from .env or use defaults
-EMAIL_BACKEND = config('EMAIL_BACKEND', default='django.core.mail.backends.console.EmailBackend')
-EMAIL_HOST = config('EMAIL_HOST', default='smtp.gmail.com')
-EMAIL_PORT = config('EMAIL_PORT', cast=int, default=587)
-EMAIL_HOST_USER = config('EMAIL_HOST_USER', default='')
-EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD', default='')
-EMAIL_USE_TLS = config('EMAIL_USE_TLS', cast=bool, default=True)
-DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default='noreply@codegrowthalive.com')
+# For development: use console backend (prints to console)
+# For production: set EMAIL_BACKEND to 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_PORT = 587
+EMAIL_HOST_USER = ''  # Set your Gmail if using production
+EMAIL_HOST_PASSWORD = ''  # Set your Gmail App Password if using production
+EMAIL_USE_TLS = True
+DEFAULT_FROM_EMAIL = 'noreply@codegrowthalive.com'
 
 # Email recipients for notifications
-INFO_EMAIL = config('INFO_EMAIL', default='info@codegrowthalive.com')
-NEWSLETTER_EMAIL = config('NEWSLETTER_EMAIL', default='newsletter@codegrowthalive.com')
-DASHBOARD_URL = config('DASHBOARD_URL', default='http://localhost:8000/dashboard/')
+INFO_EMAIL = 'info@codegrowthalive.com'
+NEWSLETTER_EMAIL = 'newsletter@codegrowthalive.com'
+
+# Dashboard URL (used in email notifications and redirects)
+# For emails sent outside request context, this provides a fallback
+DASHBOARD_URL = 'http://localhost:8000/dashboard/'
 
 # ========================
 # LOGGING

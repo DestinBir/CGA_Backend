@@ -8,7 +8,6 @@ from django.template.loader import render_to_string
 from django.utils.html import strip_tags
 from django.conf import settings
 from django.utils import timezone
-from decouple import config
 
 
 def send_email_with_template(
@@ -63,7 +62,7 @@ def send_email_with_template(
 
 def send_new_client_notification(client):
     """Send notification when new client is created"""
-    info_email = config('INFO_EMAIL', default=settings.DEFAULT_FROM_EMAIL)
+    info_email = getattr(settings, 'INFO_EMAIL', settings.DEFAULT_FROM_EMAIL)
     
     send_email_with_template(
         subject=f'[CGA] New Client: {client.name}',
@@ -71,14 +70,14 @@ def send_new_client_notification(client):
         template_name='new_client.html',
         context={
             'client': client,
-            'dashboard_url': config('DASHBOARD_URL', default='http://localhost:8000/dashboard/'),
+            'dashboard_url': getattr(settings, 'DASHBOARD_URL', 'http://localhost:8000/dashboard/'),
         },
     )
 
 
 def send_new_project_notification(project):
     """Send notification when new project is created"""
-    info_email = config('INFO_EMAIL', default=settings.DEFAULT_FROM_EMAIL)
+    info_email = getattr(settings, 'INFO_EMAIL', settings.DEFAULT_FROM_EMAIL)
     
     send_email_with_template(
         subject=f'[CGA] New Project: {project.name}',
@@ -87,14 +86,14 @@ def send_new_project_notification(project):
         context={
             'project': project,
             'client': project.client,
-            'dashboard_url': config('DASHBOARD_URL', default='http://localhost:8000/dashboard/'),
+            'dashboard_url': getattr(settings, 'DASHBOARD_URL', 'http://localhost:8000/dashboard/'),
         },
     )
 
 
 def send_new_invoice_notification(invoice):
     """Send notification when new invoice is created"""
-    info_email = config('INFO_EMAIL', default=settings.DEFAULT_FROM_EMAIL)
+    info_email = getattr(settings, 'INFO_EMAIL', settings.DEFAULT_FROM_EMAIL)
     
     send_email_with_template(
         subject=f'[CGA] New Invoice: #{invoice.id}',
@@ -103,7 +102,7 @@ def send_new_invoice_notification(invoice):
         context={
             'invoice': invoice,
             'project': invoice.project if hasattr(invoice, 'project') else None,
-            'dashboard_url': config('DASHBOARD_URL', default='http://localhost:8000/dashboard/'),
+            'dashboard_url': getattr(settings, 'DASHBOARD_URL', 'http://localhost:8000/dashboard/'),
         },
     )
 
@@ -120,7 +119,7 @@ def send_newsletter_confirmation(email):
 
 def notify_newsletter_system(email, name=''):
     """Notify newsletter system of new subscription"""
-    newsletter_email = config('NEWSLETTER_EMAIL', default=settings.DEFAULT_FROM_EMAIL)
+    newsletter_email = getattr(settings, 'NEWSLETTER_EMAIL', settings.DEFAULT_FROM_EMAIL)
     
     send_email_with_template(
         subject='[Newsletter] New Subscriber',
@@ -146,7 +145,7 @@ def send_contact_form_confirmation(contact_message):
 
 def notify_contact_received(contact_message):
     """Notify admin that contact form was received"""
-    info_email = config('INFO_EMAIL', default=settings.DEFAULT_FROM_EMAIL)
+    info_email = getattr(settings, 'INFO_EMAIL', settings.DEFAULT_FROM_EMAIL)
     
     send_email_with_template(
         subject=f'[Contact] New message from {contact_message.name}',
@@ -154,6 +153,6 @@ def notify_contact_received(contact_message):
         template_name='contact_admin_notification.html',
         context={
             'message': contact_message,
-            'dashboard_url': config('DASHBOARD_URL', default='http://localhost:8000/dashboard/'),
+            'dashboard_url': getattr(settings, 'DASHBOARD_URL', 'http://localhost:8000/dashboard/'),
         },
     )

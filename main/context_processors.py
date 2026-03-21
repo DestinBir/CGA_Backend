@@ -12,8 +12,12 @@ def global_context(request):
     except Exception:
         site_settings = None
 
+    # Build dynamic dashboard URL based on request
+    dashboard_url = request.build_absolute_uri('/dashboard/')
+
     return {
         'LANGUAGE_CODE': 'fr',  # Default to French (no translation system)
         'current_year': timezone.now().year,
         'site_settings': site_settings,
+        'DASHBOARD_URL': dashboard_url,
     }
