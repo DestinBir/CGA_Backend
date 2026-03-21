@@ -6,239 +6,271 @@
 {% block page_subtitle %}Bienvenue {{ user.get_full_name|default:user.username }}{% endblock %}
 
 {% block dashboard_content %}
+<section class="mb-8 overflow-hidden rounded-[1.75rem] border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800 p-8 shadow-[0_24px_60px_rgba(2,6,23,.45)]">
+    <div class="grid gap-8 xl:grid-cols-[1.6fr_.95fr] xl:items-center">
+        <div class="relative">
+            <div class="absolute -top-10 right-0 h-32 w-32 rounded-full bg-cga-gold/10 blur-3xl"></div>
+            <span class="inline-flex items-center gap-2 rounded-full border border-cga-gold/20 bg-cga-gold/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-cga-gold">
+                <span class="h-2 w-2 rounded-full bg-cga-gold"></span>
+                Vue d'ensemble
+            </span>
+            <h2 class="mt-5 max-w-3xl text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                Une lecture claire de l'activite de CGA, dans une interface plus executive.
+            </h2>
+            <p class="mt-4 max-w-2xl text-sm leading-6 text-slate-300 sm:text-base">
+                Suivez vos operations, les nouveaux contacts, les projets en cours et les points d'attention sans quitter cette page.
+            </p>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-3 xl:grid-cols-1">
+            <div class="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur">
+                <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Utilisateur</p>
+                <p class="mt-2 text-lg font-semibold text-white">{{ user.get_full_name|default:user.username }}</p>
+            </div>
+            <div class="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur">
+                <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Statut</p>
+                <p class="mt-2 text-lg font-semibold text-emerald-300">Plateforme operationnelle</p>
+            </div>
+            <div class="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur">
+                <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Date</p>
+                <p class="mt-2 text-lg font-semibold text-white">{% now "d M Y" %}</p>
+            </div>
+        </div>
+    </div>
+</section>
 
-<!-- Welcome Banner -->
-<div class="bg-gradient-to-r from-cga-dark to-gray-800 rounded-xl shadow-lg p-8 text-white mb-8">
-    <div class="flex items-center justify-between">
-        <div>
-            <h2 class="text-3xl font-bold mb-2">Bienvenue, {{ user.get_full_name|default:user.username }}</h2>
-            <p class="text-gray-300">Voici un aperçu de votre activité aujourd'hui</p>
+<section class="mb-8 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-5">
+    <article class="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 shadow-[0_18px_40px_rgba(2,6,23,.32)]">
+        <div class="mb-4 flex items-center justify-between">
+            <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-500/12 text-blue-300">
+                <i class="fas fa-users text-lg"></i>
+            </div>
+            <span class="rounded-full bg-blue-500/10 px-2.5 py-1 text-[11px] font-semibold text-blue-300">Clients</span>
         </div>
-    </div>
-</div>
+        <h3 class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Clients Actifs</h3>
+        <p class="mt-2 text-3xl font-bold text-white">{{ total_clients|default:"0" }}</p>
+    </article>
 
-<!-- Statistics Cards -->
-<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
-    <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-blue-500">
-        <div class="flex items-center justify-between mb-3">
-            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-                <i class="fas fa-users text-blue-600 text-xl"></i>
+    <article class="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 shadow-[0_18px_40px_rgba(2,6,23,.32)]">
+        <div class="mb-4 flex items-center justify-between">
+            <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-500/12 text-violet-300">
+                <i class="fas fa-folder text-lg"></i>
             </div>
+            <span class="rounded-full bg-violet-500/10 px-2.5 py-1 text-[11px] font-semibold text-violet-300">Projets</span>
         </div>
-        <h3 class="text-gray-500 text-xs font-medium uppercase tracking-wider mb-1">Clients Actifs</h3>
-        <p class="text-3xl font-bold text-gray-900">{{ total_clients|default:"0" }}</p>
-    </div>
-    
-    <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-purple-500">
-        <div class="flex items-center justify-between mb-3">
-            <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
-                <i class="fas fa-folder text-purple-600 text-xl"></i>
-            </div>
-        </div>
-        <h3 class="text-gray-500 text-xs font-medium uppercase tracking-wider mb-1">Projets En Cours</h3>
-        <p class="text-3xl font-bold text-gray-900">{{ active_projects|default:"0" }}</p>
-    </div>
-    
-    <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-green-500">
-        <div class="flex items-center justify-between mb-3">
-            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
-                <i class="fas fa-dollar-sign text-green-600 text-xl"></i>
-            </div>
-        </div>
-        <h3 class="text-gray-500 text-xs font-medium uppercase tracking-wider mb-1">Revenus du Mois</h3>
-        <p class="text-3xl font-bold text-gray-900">${{ monthly_revenue|default:"0"|floatformat:0 }}</p>
-    </div>
-    
-    <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-orange-500">
-        <div class="flex items-center justify-between mb-3">
-            <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
-                <i class="fas fa-handshake text-orange-600 text-xl"></i>
-            </div>
-        </div>
-        <h3 class="text-gray-500 text-xs font-medium uppercase tracking-wider mb-1">Partenaires</h3>
-        <p class="text-3xl font-bold text-gray-900">{{ total_partners|default:"0" }}</p>
-    </div>
-    
-    <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-cga-gold">
-        <div class="flex items-center justify-between mb-3">
-            <div class="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center">
-                <i class="fas fa-briefcase text-cga-gold text-xl"></i>
-            </div>
-        </div>
-        <h3 class="text-gray-500 text-xs font-medium uppercase tracking-wider mb-1">Services</h3>
-        <p class="text-3xl font-bold text-gray-900">{{ total_services|default:"0" }}</p>
-    </div>
-</div>
+        <h3 class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Projets En Cours</h3>
+        <p class="mt-2 text-3xl font-bold text-white">{{ active_projects|default:"0" }}</p>
+    </article>
 
-<!-- Main Content Grid -->
-<div class="grid lg:grid-cols-3 gap-8">
-    <!-- Left Column (2/3) -->
-    <div class="lg:col-span-2 space-y-6">
-        <!-- Recent Projects -->
-        <div class="bg-white rounded-lg shadow-md p-6">
-            <div class="flex items-center justify-between mb-6">
-                <h3 class="text-lg font-bold text-gray-900">Projets Récents</h3>
-                <a href="{% url 'dashboard:project_list' %}" class="text-cga-gold hover:text-yellow-600 text-sm font-medium">
+    <article class="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 shadow-[0_18px_40px_rgba(2,6,23,.32)]">
+        <div class="mb-4 flex items-center justify-between">
+            <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/12 text-emerald-300">
+                <i class="fas fa-dollar-sign text-lg"></i>
+            </div>
+            <span class="rounded-full bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-300">Finance</span>
+        </div>
+        <h3 class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Revenus du Mois</h3>
+        <p class="mt-2 text-3xl font-bold text-white">${{ monthly_revenue|default:"0"|floatformat:0 }}</p>
+    </article>
+
+    <article class="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 shadow-[0_18px_40px_rgba(2,6,23,.32)]">
+        <div class="mb-4 flex items-center justify-between">
+            <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-500/12 text-orange-300">
+                <i class="fas fa-handshake text-lg"></i>
+            </div>
+            <span class="rounded-full bg-orange-500/10 px-2.5 py-1 text-[11px] font-semibold text-orange-300">Reseau</span>
+        </div>
+        <h3 class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Partenaires</h3>
+        <p class="mt-2 text-3xl font-bold text-white">{{ total_partners|default:"0" }}</p>
+    </article>
+
+    <article class="rounded-2xl border border-cga-gold/20 bg-gradient-to-br from-cga-gold/12 to-amber-900/10 p-5 shadow-[0_18px_40px_rgba(2,6,23,.32)]">
+        <div class="mb-4 flex items-center justify-between">
+            <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-cga-gold/15 text-cga-gold">
+                <i class="fas fa-briefcase text-lg"></i>
+            </div>
+            <span class="rounded-full bg-cga-gold/10 px-2.5 py-1 text-[11px] font-semibold text-cga-gold">Catalogue</span>
+        </div>
+        <h3 class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-300">Services</h3>
+        <p class="mt-2 text-3xl font-bold text-white">{{ total_services|default:"0" }}</p>
+    </article>
+</section>
+
+<div class="grid gap-8 xl:grid-cols-[1.55fr_.95fr]">
+    <div class="space-y-6">
+        <section class="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 shadow-[0_18px_40px_rgba(2,6,23,.32)]">
+            <div class="mb-6 flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg font-bold text-white">Projets recents</h3>
+                    <p class="text-sm text-slate-400">Les derniers dossiers actifs et leur progression.</p>
+                </div>
+                <a href="{% url 'dashboard:project_list' %}" class="inline-flex items-center gap-2 rounded-full border border-cga-gold/20 bg-cga-gold/10 px-3 py-1.5 text-sm font-semibold text-cga-gold transition hover:bg-cga-gold/15">
                     Voir tout
+                    <i class="fas fa-arrow-right text-xs"></i>
                 </a>
             </div>
-            
+
             {% if recent_projects %}
             <div class="space-y-3">
                 {% for project in recent_projects %}
-                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
-                    <div class="flex items-center space-x-4">
-                        <div class="w-10 h-10 bg-cga-gold rounded-lg flex items-center justify-center text-white font-semibold text-sm">
+                <article class="flex flex-col gap-4 rounded-2xl border border-slate-800 bg-slate-950/70 p-4 transition hover:border-cga-gold/30 hover:bg-slate-900/90 sm:flex-row sm:items-center sm:justify-between">
+                    <div class="flex items-center gap-4">
+                        <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-cga-gold text-slate-950 font-semibold">
                             {{ project.name.0|upper }}
                         </div>
                         <div>
-                            <h4 class="font-semibold text-gray-900">{{ project.name }}</h4>
-                            <p class="text-sm text-gray-500">{{ project.client.name }}</p>
+                            <h4 class="font-semibold text-white">{{ project.name }}</h4>
+                            <p class="text-sm text-slate-400">{{ project.client.name }}</p>
                         </div>
                     </div>
-                    <span class="px-3 py-1 rounded-full text-xs font-medium 
-                        {% if project.status == 'completed' %}bg-green-100 text-green-700
-                        {% elif project.status == 'in_progress' %}bg-blue-100 text-blue-700
-                        {% else %}bg-gray-100 text-gray-700{% endif %}">
+                    <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold 
+                        {% if project.status == 'completed' %}bg-emerald-500/10 text-emerald-300
+                        {% elif project.status == 'in_progress' %}bg-blue-500/10 text-blue-300
+                        {% else %}bg-slate-800 text-slate-300{% endif %}">
                         {{ project.get_status_display }}
                     </span>
-                </div>
+                </article>
                 {% endfor %}
             </div>
             {% else %}
-            <div class="text-center py-12 text-gray-400">
-                <p class="text-sm">Aucun projet récent</p>
+            <div class="rounded-2xl border border-dashed border-slate-700 bg-slate-950/50 px-6 py-12 text-center">
+                <p class="text-sm text-slate-400">Aucun projet recent</p>
             </div>
             {% endif %}
-        </div>
-        
-        <!-- New Contacts -->
-        <div class="bg-white rounded-lg shadow-md p-6">
-            <div class="flex items-center justify-between mb-6">
-                <h3 class="text-lg font-bold text-gray-900">Nouveaux Messages</h3>
-                <a href="{% url 'dashboard:contact_list' %}" class="text-cga-gold hover:text-yellow-600 text-sm font-medium">
+        </section>
+
+        <section class="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 shadow-[0_18px_40px_rgba(2,6,23,.32)]">
+            <div class="mb-6 flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg font-bold text-white">Nouveaux messages</h3>
+                    <p class="text-sm text-slate-400">Les demandes les plus recentes provenant du site public.</p>
+                </div>
+                <a href="{% url 'dashboard:contact_list' %}" class="inline-flex items-center gap-2 rounded-full border border-cga-gold/20 bg-cga-gold/10 px-3 py-1.5 text-sm font-semibold text-cga-gold transition hover:bg-cga-gold/15">
                     Voir tout
+                    <i class="fas fa-arrow-right text-xs"></i>
                 </a>
             </div>
-            
+
             {% if new_contacts %}
             <div class="space-y-3">
                 {% for contact in new_contacts %}
-                <div class="flex items-start space-x-3 p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
-                    <div class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white font-semibold text-sm flex-shrink-0">
-                        {{ contact.name.0|upper }}
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <div class="flex items-center justify-between mb-1">
-                            <h4 class="font-semibold text-gray-900">{{ contact.name }}</h4>
-                            <span class="text-xs text-gray-500">{{ contact.created_at|timesince }}</span>
+                <article class="rounded-2xl border border-slate-800 bg-slate-950/70 p-4 transition hover:border-cga-gold/30 hover:bg-slate-900/90">
+                    <div class="flex items-start gap-4">
+                        <div class="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-blue-500 text-sm font-semibold text-white">
+                            {{ contact.name.0|upper }}
                         </div>
-                        <p class="text-sm text-gray-600 mb-1">{{ contact.subject }}</p>
-                        <p class="text-sm text-gray-500 truncate">{{ contact.message }}</p>
+                        <div class="min-w-0 flex-1">
+                            <div class="mb-1 flex flex-wrap items-center justify-between gap-2">
+                                <h4 class="font-semibold text-white">{{ contact.name }}</h4>
+                                <span class="text-xs text-slate-500">{{ contact.created_at|timesince }}</span>
+                            </div>
+                            <p class="text-sm text-slate-300">{{ contact.subject }}</p>
+                            <p class="mt-1 truncate text-sm text-slate-500">{{ contact.message }}</p>
+                        </div>
                     </div>
-                </div>
+                </article>
                 {% endfor %}
             </div>
             {% else %}
-            <div class="text-center py-12 text-gray-400">
-                <p class="text-sm">Aucun nouveau message</p>
+            <div class="rounded-2xl border border-dashed border-slate-700 bg-slate-950/50 px-6 py-12 text-center">
+                <p class="text-sm text-slate-400">Aucun nouveau message</p>
             </div>
             {% endif %}
-        </div>
+        </section>
     </div>
-    
-    <!-- Right Column (1/3) -->
+
     <div class="space-y-6">
-        <!-- Quick Actions -->
-        <div class="bg-white rounded-lg shadow-md p-6">
-            <h3 class="text-lg font-bold text-gray-900 mb-4">Actions Rapides</h3>
+        <section class="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 shadow-[0_18px_40px_rgba(2,6,23,.32)]">
+            <div class="mb-4">
+                <h3 class="text-lg font-bold text-white">Actions rapides</h3>
+                <p class="text-sm text-slate-400">Acces direct aux operations frequentes.</p>
+            </div>
             <div class="space-y-2">
-                <a href="{% url 'dashboard:client_create' %}" class="flex items-center space-x-3 p-3 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors">
-                    <div class="w-9 h-9 bg-blue-500 rounded-lg flex items-center justify-center text-white text-sm">
+                <a href="{% url 'dashboard:client_create' %}" class="flex items-center gap-3 rounded-2xl border border-slate-800 bg-slate-950/70 p-3 transition hover:border-blue-400/30 hover:bg-slate-900">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500 text-white">
                         <i class="fas fa-plus"></i>
                     </div>
-                    <span class="font-medium text-gray-900 text-sm">Nouveau Client</span>
+                    <span class="text-sm font-medium text-white">Nouveau Client</span>
                 </a>
-                
-                <a href="{% url 'dashboard:project_create' %}" class="flex items-center space-x-3 p-3 bg-purple-50 rounded-lg hover:bg-purple-100 transition-colors">
-                    <div class="w-9 h-9 bg-purple-500 rounded-lg flex items-center justify-center text-white text-sm">
+
+                <a href="{% url 'dashboard:project_create' %}" class="flex items-center gap-3 rounded-2xl border border-slate-800 bg-slate-950/70 p-3 transition hover:border-violet-400/30 hover:bg-slate-900">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-500 text-white">
                         <i class="fas fa-plus"></i>
                     </div>
-                    <span class="font-medium text-gray-900 text-sm">Nouveau Projet</span>
+                    <span class="text-sm font-medium text-white">Nouveau Projet</span>
                 </a>
-                
-                <a href="{% url 'dashboard:partner_create' %}" class="flex items-center space-x-3 p-3 bg-orange-50 rounded-lg hover:bg-orange-100 transition-colors">
-                    <div class="w-9 h-9 bg-orange-500 rounded-lg flex items-center justify-center text-white text-sm">
+
+                <a href="{% url 'dashboard:partner_create' %}" class="flex items-center gap-3 rounded-2xl border border-slate-800 bg-slate-950/70 p-3 transition hover:border-orange-400/30 hover:bg-slate-900">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-500 text-white">
                         <i class="fas fa-plus"></i>
                     </div>
-                    <span class="font-medium text-gray-900 text-sm">Nouveau Partenaire</span>
+                    <span class="text-sm font-medium text-white">Nouveau Partenaire</span>
                 </a>
-                
-                <a href="{% url 'dashboard:service_create' %}" class="flex items-center space-x-3 p-3 bg-yellow-50 rounded-lg hover:bg-yellow-100 transition-colors">
-                    <div class="w-9 h-9 bg-cga-gold rounded-lg flex items-center justify-center text-white text-sm">
+
+                <a href="{% url 'dashboard:service_create' %}" class="flex items-center gap-3 rounded-2xl border border-slate-800 bg-slate-950/70 p-3 transition hover:border-cga-gold/40 hover:bg-slate-900">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-cga-gold text-slate-950">
                         <i class="fas fa-plus"></i>
                     </div>
-                    <span class="font-medium text-gray-900 text-sm">Nouveau Service</span>
+                    <span class="text-sm font-medium text-white">Nouveau Service</span>
                 </a>
             </div>
-        </div>
-        
-        <!-- Risk Alerts -->
-        <div class="bg-white rounded-lg shadow-md p-6">
-            <div class="flex items-center justify-between mb-4">
-                <h3 class="text-lg font-bold text-gray-900">Alertes</h3>
-                <a href="{% url 'dashboard:risk_alerts' %}" class="text-cga-gold hover:text-yellow-600 text-sm font-medium">
+        </section>
+
+        <section class="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 shadow-[0_18px_40px_rgba(2,6,23,.32)]">
+            <div class="mb-4 flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg font-bold text-white">Alertes</h3>
+                    <p class="text-sm text-slate-400">Points a surveiller sur la plateforme.</p>
+                </div>
+                <a href="{% url 'dashboard:risk_alerts' %}" class="text-sm font-semibold text-cga-gold hover:text-amber-300">
                     Tout voir
                 </a>
             </div>
-            
+
             {% if risk_alerts %}
             <div class="space-y-3">
                 {% for alert in risk_alerts %}
-                <div class="p-3 rounded-lg border-l-4 
-                    {% if alert.risk_level == 'high' %}bg-red-50 border-red-500
-                    {% elif alert.risk_level == 'medium' %}bg-yellow-50 border-yellow-500
-                    {% else %}bg-blue-50 border-blue-500{% endif %}">
-                    <h4 class="font-semibold text-sm mb-1">{{ alert.title }}</h4>
-                    <p class="text-xs text-gray-600">{{ alert.description }}</p>
-                </div>
+                <article class="rounded-2xl border-l-4 p-4
+                    {% if alert.risk_level == 'high' %}border-red-500 bg-red-500/10
+                    {% elif alert.risk_level == 'medium' %}border-yellow-500 bg-yellow-500/10
+                    {% else %}border-blue-500 bg-blue-500/10{% endif %}">
+                    <h4 class="font-semibold text-white">{{ alert.title }}</h4>
+                    <p class="mt-1 text-sm text-slate-300">{{ alert.description }}</p>
+                </article>
                 {% endfor %}
             </div>
             {% else %}
-            <div class="text-center py-8 text-gray-400">
-                <p class="text-sm">Aucune alerte</p>
+            <div class="rounded-2xl border border-dashed border-slate-700 bg-slate-950/50 px-6 py-10 text-center">
+                <p class="text-sm text-slate-400">Aucune alerte</p>
             </div>
             {% endif %}
-        </div>
-        
-        <!-- Activity Timeline -->
-        <div class="bg-white rounded-lg shadow-md p-6">
-            <h3 class="text-lg font-bold text-gray-900 mb-4">Activité Récente</h3>
+        </section>
+
+        <section class="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 shadow-[0_18px_40px_rgba(2,6,23,.32)]">
+            <h3 class="mb-4 text-lg font-bold text-white">Activite recente</h3>
             <div class="space-y-4">
-                <div class="flex items-start space-x-3">
-                    <div class="w-2 h-2 bg-cga-gold rounded-full mt-2"></div>
+                <div class="flex items-start gap-3">
+                    <div class="mt-2 h-2 w-2 rounded-full bg-cga-gold"></div>
                     <div>
-                        <p class="text-sm font-medium text-gray-900">Nouveau projet créé</p>
-                        <p class="text-xs text-gray-500">Il y a 2 heures</p>
+                        <p class="text-sm font-medium text-white">Tableau de bord synchronise</p>
+                        <p class="text-xs text-slate-500">Les donnees essentielles sont disponibles ici.</p>
                     </div>
                 </div>
-                <div class="flex items-start space-x-3">
-                    <div class="w-2 h-2 bg-blue-500 rounded-full mt-2"></div>
+                <div class="flex items-start gap-3">
+                    <div class="mt-2 h-2 w-2 rounded-full bg-green-500"></div>
                     <div>
-                        <p class="text-sm font-medium text-gray-900">Facture envoyée</p>
-                        <p class="text-xs text-gray-500">Il y a 5 heures</p>
+                        <p class="text-sm font-medium text-white">{{ total_clients|default:"0" }} clients enregistres</p>
+                        <p class="text-xs text-slate-500">Vue client mise a jour.</p>
                     </div>
                 </div>
-                <div class="flex items-start space-x-3">
-                    <div class="w-2 h-2 bg-green-500 rounded-full mt-2"></div>
+                <div class="flex items-start gap-3">
+                    <div class="mt-2 h-2 w-2 rounded-full bg-blue-500"></div>
                     <div>
-                        <p class="text-sm font-medium text-gray-900">Paiement reçu</p>
-                        <p class="text-xs text-gray-500">Il y a 1 jour</p>
+                        <p class="text-sm font-medium text-white">{{ active_projects|default:"0" }} projets actifs</p>
+                        <p class="text-xs text-slate-500">Suivi des projets en cours.</p>
                     </div>
                 </div>
             </div>
-        </div>
+        </section>
     </div>
 </div>
-
 {% endblock %}

@@ -28,18 +28,21 @@
     <link rel="stylesheet" href="{% static 'css/dashboard-forms.css' %}">
     {% block extra_head %}{% endblock %}
 </head>
-<body class="h-full bg-slate-950 text-slate-100 font-sans antialiased">
+<body class="h-full bg-slate-950 text-slate-100 font-sans antialiased selection:bg-cga-gold/30 selection:text-white">
 <div class="flex h-full min-h-screen">
 
     <!-- ═══ SIDEBAR ═══ -->
-    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-sidebar flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out">
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-72 bg-sidebar flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out overflow-hidden">
+        <div class="pointer-events-none absolute inset-x-0 top-0 h-32 bg-[radial-gradient(circle_at_top,rgba(212,160,23,.18),transparent_72%)]"></div>
 
         <!-- Logo -->
-        <div class="flex-shrink-0 px-4 py-5 border-b border-sidebar-border flex items-center justify-between">
+        <div class="relative flex-shrink-0 px-5 py-5 border-b border-sidebar-border flex items-center justify-between">
             <a href="{% url 'dashboard:home' %}" class="flex items-center gap-2.5">
-                <img src="{% static 'images/logo.png' %}" alt="CGA" class="h-8 w-auto">
+                <span class="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-slate-900/80 shadow-[0_10px_30px_rgba(0,0,0,.35)]">
+                    <img src="{% static 'images/logo.png' %}" alt="CGA" class="h-7 w-auto">
+                </span>
                 <div class="leading-tight">
-                    <span class="block text-[10px] font-semibold text-[#484F58] uppercase tracking-widest">Admin</span>
+                    <span class="block text-[10px] font-semibold text-[#7D8590] uppercase tracking-[0.24em]">Admin Workspace</span>
                     <span class="block text-sm font-bold text-[#E6EDF3]">CGA Platform</span>
                 </div>
             </a>
@@ -49,7 +52,13 @@
         </div>
 
         <!-- Nav -->
-        <nav id="sidebar-nav" class="flex-1 py-3 overflow-y-auto">
+        <nav id="sidebar-nav" class="flex-1 py-4 overflow-y-auto">
+            <div class="px-4 mb-4">
+                <div class="rounded-2xl border border-white/8 bg-slate-900/60 px-4 py-3 shadow-[0_18px_40px_rgba(2,6,23,.28)] backdrop-blur">
+                    <p class="text-[11px] uppercase tracking-[0.22em] text-slate-500">Navigation</p>
+                    <p class="mt-1 text-sm font-semibold text-slate-200">Pilotez les pages internes de CGA</p>
+                </div>
+            </div>
             <div class="px-3 space-y-0.5">
                 <a href="{% url 'dashboard:home' %}" class="nav-item" data-path="{% url 'dashboard:home' %}">
                     <i class="fas fa-house-chimney"></i><span>Tableau de bord</span>
@@ -95,7 +104,7 @@
         </nav>
 
         <!-- Sidebar footer -->
-        <div class="flex-shrink-0 px-3 py-3 border-t border-sidebar-border space-y-1">
+        <div class="flex-shrink-0 px-3 py-4 border-t border-sidebar-border space-y-1">
             <a href="{% url 'website:home' %}" target="_blank" class="nav-item hover:!bg-sidebar-hover">
                 <i class="fas fa-arrow-up-right-from-square text-[10px]"></i><span>Site public</span>
             </a>
@@ -110,7 +119,7 @@
     <div id="overlay" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-30 hidden lg:hidden"></div>
 
     <!-- ═══ MAIN ═══ -->
-    <div class="flex-1 flex flex-col min-w-0 lg:ml-64">
+    <div class="flex-1 flex flex-col min-w-0 lg:ml-72">
 
         <!-- Topbar -->
         <header class="sticky top-0 z-20 border-b border-slate-800 bg-slate-950/90 backdrop-blur shadow-[0_12px_30px_rgba(2,6,23,.45)]">
@@ -121,12 +130,19 @@
                         <i class="fas fa-bars-staggered"></i>
                     </button>
                     <div class="min-w-0">
+                        <div class="mb-1 flex items-center gap-2">
+                            <span class="inline-flex items-center rounded-full border border-cga-gold/25 bg-cga-gold/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-cga-gold">Control Panel</span>
+                        </div>
                         <h1 class="text-[15px] font-semibold text-slate-100 truncate leading-none">{% block page_title %}Dashboard{% endblock %}</h1>
                         <p class="text-[12px] text-slate-400 mt-0.5 truncate">{% block page_subtitle %}Gestion de la plateforme CGA{% endblock %}</p>
                     </div>
                 </div>
 
-                <div class="flex items-center gap-1.5">
+                <div class="flex items-center gap-2">
+                    <div class="hidden xl:flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/80 px-3 py-2 text-xs text-slate-400">
+                        <i class="fas fa-calendar-days text-cga-gold"></i>
+                        <span>{% now "d M Y" %}</span>
+                    </div>
                     <a href="{% url 'dashboard:notifications' %}" class="p-2 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white transition-colors" title="Notifications">
                         <i class="fas fa-bell text-sm"></i>
                     </a>
@@ -182,9 +198,11 @@
             </div>
             {% endif %}
 
-            {% block content %}
-                {% block dashboard_content %}{% endblock %}
-            {% endblock %}
+            <div class="dashboard-content-shell">
+                {% block content %}
+                    {% block dashboard_content %}{% endblock %}
+                {% endblock %}
+            </div>
         </main>
 
         <footer class="flex-shrink-0 px-4 sm:px-6 lg:px-8 py-3 border-t border-slate-800 flex items-center justify-between bg-slate-950">
