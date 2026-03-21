@@ -52,6 +52,7 @@ urlpatterns = [
     # Contacts & Quotes
     path('contacts/', views.ContactListView.as_view(), name='contact_list'),
     path('contacts/<int:pk>/', views.ContactDetailView.as_view(), name='contact_detail'),
+    path('newsletter/', views.NewsletterSubscriberListView.as_view(), name='newsletter_list'),
     path('quotes/', views.QuoteListView.as_view(), name='quote_list'),
     path('quotes/<int:pk>/', views.QuoteDetailView.as_view(), name='quote_detail'),
     

@@ -96,9 +96,13 @@
                         <div class="font-medium text-gray-900">{{ quote.project_title|truncatewords:6 }}</div>
                     </td>
                     <td class="px-6 py-4">
+                        {% if quote.service %}
                         <span class="px-3 py-1 text-xs font-semibold bg-purple-100 text-purple-800 rounded-full">
-                            {{ quote.service.name }}
+                            {{ quote.service.name_fr }}
                         </span>
+                        {% else %}
+                        <span class="text-sm text-gray-400">Non défini</span>
+                        {% endif %}
                     </td>
                     <td class="px-6 py-4">
                         <div class="font-medium text-gray-900">{{ quote.budget_range }}</div>

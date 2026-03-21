@@ -13,7 +13,7 @@ from finance.models import Invoice, Payment, Expense, FinancialReport
 from services.models import Service, ServiceCarousel
 from dashboard.models import Notification
 from ai_engine.models import RiskAlert
-from website.models import Contact, Quote, SiteSettings, Partner, Feedback
+from website.models import Contact, Quote, SiteSettings, Partner, Feedback, NewsletterSubscription
 from accounts.models import User
 from .forms import (ClientForm, ProjectForm, InvoiceForm, PaymentForm, ExpenseForm,
                     ServiceForm, ServiceCarouselForm, PartnerForm, UserCreateForm, UserUpdateForm)
@@ -54,6 +54,8 @@ class DashboardHomeView(DashboardAccessMixin, TemplateView):
         
         # Nouveaux messages
         context['new_contacts'] = Contact.objects.filter(status='new').order_by('-created_at')[:5]
+        context['newsletter_subscribers'] = NewsletterSubscription.objects.filter(is_active=True).count()
+        context['recent_newsletter_subscribers'] = NewsletterSubscription.objects.filter(is_active=True)[:5]
         
         # Notifications non lues
         context['unread_notifications'] = Notification.objects.filter(
@@ -683,6 +685,39 @@ class QuoteListView(DashboardAccessMixin, ListView):
         context['pending_quotes'] = Quote.objects.filter(status='pending').count()
         context['sent_quotes'] = Quote.objects.filter(status='sent').count()
         context['services'] = Service.objects.all()
+        return context
+
+
+class NewsletterSubscriberListView(DashboardAccessMixin, ListView):
+    model = NewsletterSubscription
+    template_name = 'dashboard/newsletter/list.html'
+    context_object_name = 'subscribers'
+    paginate_by = 50
+
+    def get_queryset(self):
+        queryset = NewsletterSubscription.objects.all().order_by('-subscribed_at')
+        status = self.request.GET.get('status')
+        search = self.request.GET.get('search')
+
+        if status == 'active':
+            queryset = queryset.filter(is_active=True)
+        elif status == 'inactive':
+            queryset = queryset.filter(is_active=False)
+
+        if search:
+            queryset = queryset.filter(
+                Q(email__icontains=search) |
+                Q(name__icontains=search) |
+                Q(phone__icontains=search)
+            )
+
+        return queryset
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Newsletter'
+        context['total_subscribers'] = NewsletterSubscription.objects.count()
+        context['active_subscribers'] = NewsletterSubscription.objects.filter(is_active=True).count()
         return context
 
 
