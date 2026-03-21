@@ -69,7 +69,7 @@
             <!-- Action Buttons -->
             {% if feedback.status == 'pending' %}
             <div class="space-y-2">
-                <form method="post" action="{% url 'dashboard:feedback_approv e' feedback.pk %}">
+                <form method="post" action="{% url 'dashboard:feedback_approve' feedback.pk %}">
                     {% csrf_token %}
                     <button type="submit" class="w-full px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-semibold">
                         ✓ Approuver le feedback

@@ -478,3 +478,7 @@ class Feedback(models.Model):
         self.status = 'rejected'
         self.rejection_reason = reason
         self.save(update_fields=['status', 'rejection_reason'])
+    
+    def get_absolute_url(self):
+        from django.urls import reverse
+        return reverse('website:feedback_detail', kwargs={'pk': self.pk})
