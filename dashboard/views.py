@@ -26,7 +26,7 @@ class DashboardAccessMixin(LoginRequiredMixin, UserPassesTestMixin):
 
 
 class DashboardHomeView(DashboardAccessMixin, TemplateView):
-    template_name = 'dashboard/home.html'
+    template_name = 'dashboard/dashboard.html'
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -35,19 +35,9 @@ class DashboardHomeView(DashboardAccessMixin, TemplateView):
         # Statistiques générales
         context['total_clients'] = Client.objects.filter(status='active').count()
         context['total_projects'] = Project.objects.count()
-        context['active_projects'] = Project.objects.filter(status='in_progress').count()
-        context['pending_quotes'] = Quote.objects.filter(status='pending').count()
-        context['total_partners'] = Partner.objects.count()
-        context['featured_partners'] = Partner.objects.filter(is_featured=True).count()
-        context['total_services'] = Service.objects.count()
-        
-        # Finances
-        current_month = timezone.now().month
-        current_year = timezone.now().year
-        context['monthly_revenue'] = Payment.objects.filter(
-            payment_date__month=current_month,
-            payment_date__year=current_year
-        ).aggregate(total=Sum('amount'))['total'] or 0
+        context['active_projects'] = Project.objects.filter(status='active').count()
+        context['pending_invoices'] = Invoice.objects.filter(status='sent').count()
+        context['total_revenue'] = Invoice.objects.aggregate(total=Sum('amount'))['total'] or 0
         
         context['monthly_expenses'] = Expense.objects.filter(
             expense_date__month=current_month,
