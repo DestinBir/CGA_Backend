@@ -1,11 +1,13 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from django.views.generic import TemplateView, DetailView, FormView, ListView
+from django.views.generic import TemplateView, DetailView, FormView, ListView, View
 from django.contrib import messages
 from django.urls import reverse_lazy
-from django.http import Http404
+from django.http import Http404, JsonResponse
 from django.core.mail import send_mail
 from django.conf import settings
 from django.conf import settings as django_settings
+from django.views.decorators.http import require_http_methods
+from django.utils.decorators import method_decorator
 from services.models import Service
 from projects.models import Project
 from website.models import (
@@ -14,6 +16,12 @@ from website.models import (
 )
 from accounts.models import User
 from .forms import ContactForm, NewsletterForm, QuoteForm
+from core.notifications import (
+    send_contact_form_confirmation,
+    notify_contact_received,
+    send_newsletter_confirmation,
+    notify_newsletter_system,
+)
 
 
 SERVICE_POLES = {
@@ -459,6 +467,16 @@ class ContactView(FormView):
 
     def form_valid(self, form):
         contact = form.save()
+        
+        try:
+            # Send confirmation email to user
+            send_contact_form_confirmation(contact)
+            
+            # Notify admin
+            notify_contact_received(contact)
+        except Exception as e:
+            print(f"Error sending email: {e}")
+        
         messages.success(self.request, 'Votre message a été enregistré avec succès. Notre équipe vous contactera bientôt.')
         return super().form_valid(form)
 
@@ -486,7 +504,20 @@ class NewsletterSubscribeView(FormView):
     success_url = reverse_lazy('website:home')
 
     def form_valid(self, form):
-        form.save()
+        newsletter_subscription = form.save()
+        
+        try:
+            # Send confirmation email to subscriber
+            send_newsletter_confirmation(newsletter_subscription.email)
+            
+            # Notify newsletter system
+            notify_newsletter_system(
+                newsletter_subscription.email,
+                newsletter_subscription.name
+            )
+        except Exception as e:
+            print(f"Error sending newsletter email: {e}")
+        
         messages.success(self.request, 'Merci de vous être abonné à notre newsletter!')
         return super().form_valid(form)
 
