@@ -1,17 +1,16 @@
 from django.db import models
 from django.utils import timezone
+from core.status import InvoiceStatus, HasStatusMixin
+from core.notifications import emit_new_invoice_event
 
-class Invoice(models.Model):
+class Invoice(HasStatusMixin):
     """
     Factures
+    Uses centralized InvoiceStatus from core.status module
     """
-    STATUS_CHOICES = [
-        ('draft', 'Brouillon'),
-        ('sent', 'Envoyée'),
-        ('paid', 'Payée'),
-        ('overdue', 'En retard'),
-        ('cancelled', 'Annulée'),
-    ]
+    
+    # Reference to the central status enum
+    STATUS_ENUM = InvoiceStatus
     
     invoice_number = models.CharField(max_length=50, unique=True)
     client = models.ForeignKey('clients.Client', on_delete=models.CASCADE, related_name='invoices')
@@ -22,7 +21,7 @@ class Invoice(models.Model):
     
     issue_date = models.DateField(default=timezone.now)
     due_date = models.DateField()
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='draft')
+    status = models.CharField(max_length=50, choices=InvoiceStatus.choices, default=InvoiceStatus.DRAFT)
     
     notes = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -47,7 +46,14 @@ class Invoice(models.Model):
     
     @property
     def is_overdue(self):
-        return self.status != 'paid' and self.due_date < timezone.now().date()
+        return self.status != InvoiceStatus.PAID and self.due_date < timezone.now().date()
+    
+    def save(self, *args, **kwargs):
+        """Emit event when invoice is created"""
+        is_new = self.pk is None
+        super().save(*args, **kwargs)
+        if is_new:
+            emit_new_invoice_event(self)
 
 
 class Payment(models.Model):

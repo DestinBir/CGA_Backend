@@ -1,17 +1,16 @@
 from django.db import models
 from decimal import Decimal
+from core.status import ProjectStatus, HasStatusMixin
+from core.notifications import emit_new_project_event
 
-class Project(models.Model):
+class Project(HasStatusMixin):
     """
     Modèle pour gérer les projets CGA
+    Uses centralized ProjectStatus from core.status module
     """
-    STATUS_CHOICES = [
-        ('planning', 'Planification'),
-        ('in_progress', 'En cours'),
-        ('completed', 'Terminé'),
-        ('on_hold', 'En pause'),
-        ('cancelled', 'Annulé'),
-    ]
+    
+    # Reference to the central status enum
+    STATUS_ENUM = ProjectStatus
     
     PRIORITY_CHOICES = [
         ('low', 'Basse'),
@@ -28,7 +27,8 @@ class Project(models.Model):
     budget = models.DecimalField(max_digits=12, decimal_places=2, verbose_name='Budget')
     total_expenses = models.DecimalField(max_digits=12, decimal_places=2, default=0, verbose_name='Dépenses')
     
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='planning')
+    # status is inherited from HasStatusMixin, but we need to redefine it with choices
+    status = models.CharField(max_length=50, choices=ProjectStatus.choices, default=ProjectStatus.DRAFT)
     priority = models.CharField(max_length=20, choices=PRIORITY_CHOICES, default='medium')
     
     start_date = models.DateField(verbose_name='Date de début')
@@ -63,11 +63,18 @@ class Project(models.Model):
     @property
     def is_overdue(self):
         from django.utils import timezone
-        return self.status != 'completed' and self.deadline < timezone.now().date()
+        return self.status != ProjectStatus.COMPLETED and self.deadline < timezone.now().date()
     
     @property
     def is_over_budget(self):
         return self.total_expenses > self.budget
+    
+    def save(self, *args, **kwargs):
+        """Emit event when project is created"""
+        is_new = self.pk is None
+        super().save(*args, **kwargs)
+        if is_new:
+            emit_new_project_event(self)
 
 
 class ProjectMilestone(models.Model):

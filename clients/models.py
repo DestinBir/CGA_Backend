@@ -1,4 +1,5 @@
 from django.db import models
+from core.notifications import emit_new_client_event
 
 class Client(models.Model):
     """
@@ -59,6 +60,13 @@ class Client(models.Model):
         total_invoiced = sum(invoice.amount for invoice in self.invoices.all())
         total_paid = sum(payment.amount for payment in self.payments.all())
         return total_invoiced - total_paid
+    
+    def save(self, *args, **kwargs):
+        """Emit event when client is created"""
+        is_new = self.pk is None
+        super().save(*args, **kwargs)
+        if is_new:
+            emit_new_client_event(self)
 
 
 class ClientDocument(models.Model):
