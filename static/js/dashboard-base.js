@@ -23,13 +23,29 @@
     if (overlay) overlay.addEventListener('click', closeSidebar);
 
     const currentPath = window.location.pathname;
+    let activeItem = null;
+    let bestMatchLength = -1;
+
     document.querySelectorAll('.nav-item[data-path]').forEach(function (el) {
         const href = el.getAttribute('data-path');
-        if (href && (currentPath === href || (href.length > 1 && currentPath.startsWith(href)))) {
-            el.classList.add('active');
-            el.scrollIntoView({ block: 'nearest' });
+        if (!href) return;
+
+        const isExactMatch = currentPath === href;
+        const isNestedMatch = href !== '/dashboard/' && currentPath.startsWith(href);
+
+        if (isExactMatch || isNestedMatch) {
+            const score = href.length;
+            if (score > bestMatchLength) {
+                bestMatchLength = score;
+                activeItem = el;
+            }
         }
     });
+
+    if (activeItem) {
+        activeItem.classList.add('active');
+        activeItem.scrollIntoView({ block: 'nearest' });
+    }
 
     document.addEventListener('click', function (event) {
         const trigger = event.target.closest('[data-confirm-message]');
