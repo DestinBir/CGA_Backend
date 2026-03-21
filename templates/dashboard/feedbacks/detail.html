@@ -27,7 +27,7 @@
             
             {% if feedback.service %}
             <div class="text-slate-400">
-                <strong>Service concerné:</strong> {{ feedback.service.name_fr }}
+                <strong>Service concerné:</strong> {{ feedback.service.name }}
             </div>
             {% endif %}
             
@@ -128,7 +128,7 @@
                 {% if feedback.service %}
                 <div>
                     <strong class="text-slate-100">Service:</strong>
-                    <div>{{ feedback.service.name_fr }}</div>
+                    <div>{{ feedback.service.name }}</div>
                 </div>
                 {% endif %}
             </div>

@@ -88,10 +88,10 @@
                         {% endif %}
                         <div>
                             <h3 class="font-black text-lg">{{ member.get_full_name|default:member.username }}</h3>
-                            <p class="text-cga-gold text-sm font-semibold">{{ member.position_fr|default:member.get_role_display }}</p>
+                            <p class="text-cga-gold text-sm font-semibold">{{ member.position|default:member.get_role_display }}</p>
                         </div>
                     </div>
-                    <p class="mt-3 text-sm text-gray-600">{{ member.bio_fr|default:'Membre de la core team CGA.'|truncatewords:18 }}</p>
+                    <p class="mt-3 text-sm text-gray-600">{{ member.bio|default:'Membre de la core team CGA.'|truncatewords:18 }}</p>
                     <a href="{% url 'website:team_member' slug=member.slug %}" class="inline-flex mt-4 text-cga-gold font-bold text-sm items-center gap-2">Voir profil résumé <i class="fa-solid fa-arrow-right"></i></a>
                 </article>
             {% empty %}

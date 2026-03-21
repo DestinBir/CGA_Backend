@@ -301,7 +301,7 @@ class ServicesView(TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['page_title'] = 'Nos Services'
-        services = Service.objects.filter(is_active=True).prefetch_related('features').order_by('order', 'name_fr')
+        services = Service.objects.filter(is_active=True).prefetch_related('features').order_by('order', 'name')
         context['services'] = services
 
         # Group by category for tab navigation
@@ -380,7 +380,7 @@ class ServicePoleDetailView(TemplateView):
         context['model_services'] = Service.objects.filter(
             is_active=True,
             category__in=pole_data.get('categories', [])
-        ).prefetch_related('features').order_by('order', 'name_fr')
+        ).prefetch_related('features').order_by('order', 'name')
 
         context['featured_portfolio'] = PortfolioProject.objects.filter(
             is_active=True
@@ -400,7 +400,7 @@ class ServiceDetailView(DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['page_title'] = self.object.name_fr
+        context['page_title'] = self.object.name
         context['related_services'] = Service.objects.filter(
             is_active=True, category=self.object.category
         ).exclude(pk=self.object.pk)[:3]
@@ -440,7 +440,7 @@ class PortfolioProjectDetailView(DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['page_title'] = self.object.title_fr
+        context['page_title'] = self.object.title
         context['related'] = PortfolioProject.objects.filter(
             is_active=True, category=self.object.category
         ).exclude(pk=self.object.pk)[:3]
@@ -578,7 +578,7 @@ class LegalPageView(DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['page_title'] = self.object.title_fr
+        context['page_title'] = self.object.title
         return context
 
 

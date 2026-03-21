@@ -800,12 +800,12 @@ class SiteSettingsView(DashboardAccessMixin, UpdateView):
     fields = [
         'clients_count', 'projects_completed', 'years_experience', 
         'team_members_count', 'services_count',
-        'phone_number', 'email_address', 'address_fr', 'address_en',
-        'working_hours_fr', 'working_hours_en',
+        'phone_number', 'email_address', 'address',
+        'working_hours',
         'facebook_url', 'twitter_url', 'linkedin_url', 
         'instagram_url', 'youtube_url', 'github_url',
-        'newsletter_description_fr', 'newsletter_description_en',
-        'meta_description_fr', 'meta_description_en', 'meta_keywords'
+        'newsletter_description',
+        'meta_description', 'meta_keywords'
     ]
     success_url = reverse_lazy('dashboard:site_settings')
     
@@ -838,8 +838,7 @@ class PartnerListView(DashboardAccessMixin, ListView):
         if search:
             queryset = queryset.filter(
                 Q(name__icontains=search) | 
-                Q(description_fr__icontains=search) |
-                Q(description_en__icontains=search)
+                Q(description__icontains=search)
             )
         return queryset
     

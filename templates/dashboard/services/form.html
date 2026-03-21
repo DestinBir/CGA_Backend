@@ -46,47 +46,24 @@
             </div>
             {% endif %}
             
-            <!-- Names -->
-            <div class="grid md:grid-cols-2 gap-6">
-                <div>
-                    <label for="{{ form.name_fr.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
-                        Nom (Français) <span class="text-red-500">*</span>
-                    </label>
-                    {{ form.name_fr }}
-                    {% if form.name_fr.errors %}
-                    <p class="text-red-600 text-sm mt-1">{{ form.name_fr.errors.0 }}</p>
-                    {% endif %}
-                </div>
-                
-                <div>
-                    <label for="{{ form.name_fr.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
-                        Nom (Anglais) <span class="text-red-500">*</span>
-                    </label>
-                    {{ form.name_fr }}
-                    {% if form.name_fr.errors %}
-                    <p class="text-red-600 text-sm mt-1">{{ form.name_fr.errors.0 }}</p>
-                    {% endif %}
-                </div>
+            <div>
+                <label for="{{ form.name.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                    Nom <span class="text-red-500">*</span>
+                </label>
+                {{ form.name }}
+                {% if form.name.errors %}
+                <p class="text-red-600 text-sm mt-1">{{ form.name.errors.0 }}</p>
+                {% endif %}
             </div>
             
             <!-- Descriptions -->
             <div>
-                <label for="{{ form.description_fr.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
-                    Description (Français) <span class="text-red-500">*</span>
+                <label for="{{ form.description.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                    Description <span class="text-red-500">*</span>
                 </label>
-                {{ form.description_fr }}
-                {% if form.description_fr.errors %}
-                <p class="text-red-600 text-sm mt-1">{{ form.description_fr.errors.0 }}</p>
-                {% endif %}
-            </div>
-            
-            <div>
-                <label for="{{ form.description_fr.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
-                    Description (Anglais) <span class="text-red-500">*</span>
-                </label>
-                {{ form.description_fr }}
-                {% if form.description_fr.errors %}
-                <p class="text-red-600 text-sm mt-1">{{ form.description_fr.errors.0 }}</p>
+                {{ form.description }}
+                {% if form.description.errors %}
+                <p class="text-red-600 text-sm mt-1">{{ form.description.errors.0 }}</p>
                 {% endif %}
             </div>
             

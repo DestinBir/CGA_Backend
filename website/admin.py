@@ -16,9 +16,9 @@ class TestimonialAdmin(admin.ModelAdmin):
 
 @admin.register(TeamMember)
 class TeamMemberAdmin(admin.ModelAdmin):
-    list_display = ['name', 'position_fr', 'order', 'is_active']
+    list_display = ['name', 'position', 'order', 'is_active']
     list_filter = ['is_active']
-    search_fields = ['name', 'position_fr']
+    search_fields = ['name', 'position']
 
 @admin.register(NewsletterSubscription)
 class NewsletterSubscriptionAdmin(admin.ModelAdmin):
@@ -101,16 +101,16 @@ class SiteSettingsAdmin(admin.ModelAdmin):
             'description': 'Statistiques affichées sur le site web'
         }),
         ('Contact', {
-            'fields': ('phone_number', 'email_address', 'address_fr', 'address_en', 'working_hours_fr', 'working_hours_en'),
+            'fields': ('phone_number', 'email_address', 'address', 'working_hours'),
         }),
         ('Réseaux Sociaux', {
             'fields': ('facebook_url', 'twitter_url', 'linkedin_url', 'instagram_url', 'youtube_url', 'github_url'),
         }),
         ('Newsletter', {
-            'fields': ('newsletter_description_fr', 'newsletter_description_en'),
+            'fields': ('newsletter_description',),
         }),
         ('SEO', {
-            'fields': ('meta_description_fr', 'meta_description_en', 'meta_keywords'),
+            'fields': ('meta_description', 'meta_keywords'),
         }),
         ('Gestion', {
             'fields': ('is_active', 'updated_at', 'updated_by'),
@@ -130,7 +130,7 @@ class SiteSettingsAdmin(admin.ModelAdmin):
 class PartnerAdmin(admin.ModelAdmin):
     list_display = ['name', 'order', 'is_featured', 'created_at']
     list_filter = ['is_featured', 'created_at']
-    search_fields = ['name', 'description_fr', 'description_en']
+    search_fields = ['name', 'description']
     list_editable = ['order', 'is_featured']
 
 
@@ -144,21 +144,21 @@ class TechnologyAdmin(admin.ModelAdmin):
 
 @admin.register(PortfolioProject)
 class PortfolioProjectAdmin(admin.ModelAdmin):
-    list_display = ['title_fr', 'category', 'client_name', 'year', 'is_featured', 'is_active', 'order']
+    list_display = ['title', 'category', 'client_name', 'year', 'is_featured', 'is_active', 'order']
     list_filter = ['category', 'is_featured', 'is_active', 'year']
-    search_fields = ['title_fr', 'title_en', 'client_name', 'description_fr']
-    prepopulated_fields = {'slug': ('title_fr',)}
+    search_fields = ['title', 'client_name', 'description']
+    prepopulated_fields = {'slug': ('title',)}
     list_editable = ['is_featured', 'is_active', 'order']
     filter_horizontal = ['technologies', 'team_members']
     fieldsets = (
         ('Informations générales', {
-            'fields': ('title_fr', 'title_en', 'slug', 'category', 'year', 'client_name', 'url')
+            'fields': ('title', 'slug', 'category', 'year', 'client_name', 'url')
         }),
         ('Médias', {
             'fields': ('image',)
         }),
         ('Description', {
-            'fields': ('description_fr', 'description_en')
+            'fields': ('description',)
         }),
         ('Relations', {
             'fields': ('service', 'technologies', 'team_members')
@@ -171,18 +171,18 @@ class PortfolioProjectAdmin(admin.ModelAdmin):
 
 @admin.register(LegalPage)
 class LegalPageAdmin(admin.ModelAdmin):
-    list_display = ['title_fr', 'page_type', 'slug', 'is_active', 'updated_at', 'updated_by']
+    list_display = ['title', 'page_type', 'slug', 'is_active', 'updated_at', 'updated_by']
     list_filter = ['page_type', 'is_active', 'created_at']
-    search_fields = ['title_fr', 'title_en', 'content_fr', 'content_en', 'company_name']
-    prepopulated_fields = {'slug': ('title_fr',)}
+    search_fields = ['title', 'content', 'company_name']
+    prepopulated_fields = {'slug': ('title',)}
     readonly_fields = ['created_at', 'updated_at']
     
     fieldsets = (
         ('Informations générales', {
-            'fields': ('title_fr', 'title_en', 'slug', 'page_type', 'is_active')
+            'fields': ('title', 'slug', 'page_type', 'is_active')
         }),
         ('Contenu', {
-            'fields': ('content_fr', 'content_en'),
+            'fields': ('content',),
             'description': 'Le contenu supporte le HTML'
         }),
         ('Informations société (optionnel)', {

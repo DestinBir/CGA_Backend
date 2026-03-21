@@ -32,14 +32,14 @@
             {% for project in projects %}
                 <article class="reveal hover-rise card-soft overflow-hidden" data-delay="{{ forloop.counter0|add:1 }}0ms">
                     {% if project.image %}
-                        <img src="{{ project.image.url }}" alt="{{ project.title_fr }}" class="h-44 w-full object-cover">
+                        <img src="{{ project.image.url }}" alt="{{ project.title }}" class="h-44 w-full object-cover">
                     {% else %}
                         <img src="{% static 'images/cga_home.png' %}" alt="Projet CGA" class="h-44 w-full object-cover">
                     {% endif %}
                     <div class="p-5">
                         <p class="text-xs uppercase tracking-wide font-bold text-cga-gold">{{ project.get_category_display }}</p>
-                        <h2 class="mt-2 text-lg font-black">{{ project.title_fr }}</h2>
-                        <p class="mt-2 text-sm text-gray-600">{{ project.description_fr|truncatewords:18 }}</p>
+                        <h2 class="mt-2 text-lg font-black">{{ project.title }}</h2>
+                        <p class="mt-2 text-sm text-gray-600">{{ project.description|truncatewords:18 }}</p>
                         <a href="{% url 'website:portfolio_detail' slug=project.slug %}" class="inline-flex mt-4 text-cga-gold font-bold text-sm items-center gap-2 link-line">Voir le projet <i class="fa-solid fa-arrow-right"></i></a>
                     </div>
                 </article>

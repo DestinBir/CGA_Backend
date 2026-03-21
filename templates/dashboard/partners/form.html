@@ -58,25 +58,13 @@
                 {% endif %}
             </div>
 
-            <!-- Description FR -->
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-2">
-                    Description (Français)
+                    Description
                 </label>
-                {{ form.description_fr }}
-                {% if form.description_fr.errors %}
-                    <p class="text-red-600 text-sm mt-1">{{ form.description_fr.errors.0 }}</p>
-                {% endif %}
-            </div>
-
-            <!-- Description EN -->
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-2">
-                    Description (English)
-                </label>
-                {{ form.description_fr }}
-                {% if form.description_fr.errors %}
-                    <p class="text-red-600 text-sm mt-1">{{ form.description_fr.errors.0 }}</p>
+                {{ form.description }}
+                {% if form.description.errors %}
+                    <p class="text-red-600 text-sm mt-1">{{ form.description.errors.0 }}</p>
                 {% endif %}
             </div>
 

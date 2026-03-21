@@ -22,12 +22,9 @@ class User(AbstractUser):
     # Core Team Fields
     is_core_team = models.BooleanField(default=False, verbose_name='Membre de l\'équipe principale')
     slug = models.SlugField(unique=True, blank=True, verbose_name='Slug URL portfolio')
-    position_fr = models.CharField(max_length=200, blank=True, verbose_name='Poste (FR)')
-    position_en = models.CharField(max_length=200, blank=True, verbose_name='Poste (EN)')
-    bio_fr = models.TextField(blank=True, verbose_name='Biographie courte (FR)')
-    bio_en = models.TextField(blank=True, verbose_name='Biographie courte (EN)')
-    portfolio_bio_fr = models.TextField(blank=True, verbose_name='Biographie longue portfolio (FR)')
-    portfolio_bio_en = models.TextField(blank=True, verbose_name='Biographie longue portfolio (EN)')
+    position = models.CharField(max_length=200, blank=True, verbose_name='Poste')
+    bio = models.TextField(blank=True, verbose_name='Biographie courte')
+    portfolio_bio = models.TextField(blank=True, verbose_name='Biographie longue portfolio')
     skills = models.TextField(blank=True, verbose_name='Compétences',
                               help_text='Séparer par des virgules, ex: Python, Django, React')
     website_url = models.URLField(blank=True, verbose_name='Site web personnel')
@@ -76,3 +73,27 @@ class User(AbstractUser):
     @property
     def can_manage_finance(self):
         return self.role in ['admin', 'direction', 'finance']
+
+    @property
+    def position_fr(self):
+        return self.position
+
+    @property
+    def position_en(self):
+        return self.position
+
+    @property
+    def bio_fr(self):
+        return self.bio
+
+    @property
+    def bio_en(self):
+        return self.bio
+
+    @property
+    def portfolio_bio_fr(self):
+        return self.portfolio_bio
+
+    @property
+    def portfolio_bio_en(self):
+        return self.portfolio_bio

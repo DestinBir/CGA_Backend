@@ -2,14 +2,14 @@
 {% load static %}
 
 {% block page_title %}{{ page_title }}{% endblock %}
-{% block page_subtitle %}Carrousel du service : {{ service.name_fr }}{% endblock %}
+{% block page_subtitle %}Carrousel du service : {{ service.name }}{% endblock %}
 
 {% block dashboard_content %}
 <nav class="mb-6" aria-label="breadcrumb">
     <ol class="flex items-center space-x-2 text-sm">
         <li><a href="{% url 'dashboard:service_list' %}" class="text-cga-gold hover:underline">Services</a></li>
         <li class="text-gray-400">/</li>
-        <li><a href="{% url 'dashboard:service_detail' service.pk %}" class="text-cga-gold hover:underline">{{ service.name_fr }}</a></li>
+        <li><a href="{% url 'dashboard:service_detail' service.pk %}" class="text-cga-gold hover:underline">{{ service.name }}</a></li>
         <li class="text-gray-400">/</li>
         <li class="text-gray-600">{{ page_title }}</li>
     </ol>
@@ -24,7 +24,7 @@
             </div>
             <div>
                 <h2 class="text-2xl font-black text-cga-dark">{{ page_title }}</h2>
-                <p class="text-gray-500 text-sm">Service : <span class="font-semibold text-cga-gold">{{ service.name_fr }}</span></p>
+                <p class="text-gray-500 text-sm">Service : <span class="font-semibold text-cga-gold">{{ service.name }}</span></p>
             </div>
         </div>
 
@@ -61,48 +61,24 @@
                 <p class="text-xs text-gray-500 mt-1">Formats acceptés : JPG, PNG, WEBP. Dimension recommandée : 1200×600px.</p>
             </div>
 
-            <!-- Titres FR / EN -->
-            <div class="grid md:grid-cols-2 gap-6">
-                <div>
-                    <label for="{{ form.title_fr.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
-                        Titre (Français)
-                    </label>
-                    {{ form.title_fr }}
-                    {% if form.title_fr.errors %}
-                    <p class="text-red-600 text-sm mt-1">{{ form.title_fr.errors.0 }}</p>
-                    {% endif %}
-                </div>
-                <div>
-                    <label for="{{ form.title_en.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
-                        Titre (Anglais)
-                    </label>
-                    {{ form.title_en }}
-                    {% if form.title_en.errors %}
-                    <p class="text-red-600 text-sm mt-1">{{ form.title_en.errors.0 }}</p>
-                    {% endif %}
-                </div>
+            <div>
+                <label for="{{ form.title.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                    Titre
+                </label>
+                {{ form.title }}
+                {% if form.title.errors %}
+                <p class="text-red-600 text-sm mt-1">{{ form.title.errors.0 }}</p>
+                {% endif %}
             </div>
 
-            <!-- Descriptions FR / EN -->
-            <div class="grid md:grid-cols-2 gap-6">
-                <div>
-                    <label for="{{ form.description_fr.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
-                        Description (Français)
-                    </label>
-                    {{ form.description_fr }}
-                    {% if form.description_fr.errors %}
-                    <p class="text-red-600 text-sm mt-1">{{ form.description_fr.errors.0 }}</p>
-                    {% endif %}
-                </div>
-                <div>
-                    <label for="{{ form.description_en.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
-                        Description (Anglais)
-                    </label>
-                    {{ form.description_en }}
-                    {% if form.description_en.errors %}
-                    <p class="text-red-600 text-sm mt-1">{{ form.description_en.errors.0 }}</p>
-                    {% endif %}
-                </div>
+            <div>
+                <label for="{{ form.description.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                    Description
+                </label>
+                {{ form.description }}
+                {% if form.description.errors %}
+                <p class="text-red-600 text-sm mt-1">{{ form.description.errors.0 }}</p>
+                {% endif %}
             </div>
 
             <!-- Lien et ordre -->

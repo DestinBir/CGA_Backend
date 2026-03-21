@@ -5,16 +5,12 @@ class HomePage(models.Model):
     """
     Contenu de la page d'accueil (editable via admin)
     """
-    hero_title_fr = models.CharField(max_length=200, default='Le Code pour une Croissance Vivante')
-    hero_title_en = models.CharField(max_length=200, default='Code for Living Growth')
-    hero_subtitle_fr = models.TextField()
-    hero_subtitle_en = models.TextField()
+    hero_title = models.CharField(max_length=200, default='Le Code pour une Croissance Vivante')
+    hero_subtitle = models.TextField()
     hero_image = models.ImageField(upload_to='homepage/', blank=True, null=True)
     
-    about_title_fr = models.CharField(max_length=200, default='Qui sommes-nous?')
-    about_title_en = models.CharField(max_length=200, default='About Us')
-    about_text_fr = models.TextField()
-    about_text_en = models.TextField()
+    about_title = models.CharField(max_length=200, default='Qui sommes-nous?')
+    about_text = models.TextField()
     
     is_active = models.BooleanField(default=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -26,6 +22,38 @@ class HomePage(models.Model):
     def __str__(self):
         return "Page d'accueil CGA"
 
+    @property
+    def hero_title_fr(self):
+        return self.hero_title
+
+    @property
+    def hero_title_en(self):
+        return self.hero_title
+
+    @property
+    def hero_subtitle_fr(self):
+        return self.hero_subtitle
+
+    @property
+    def hero_subtitle_en(self):
+        return self.hero_subtitle
+
+    @property
+    def about_title_fr(self):
+        return self.about_title
+
+    @property
+    def about_title_en(self):
+        return self.about_title
+
+    @property
+    def about_text_fr(self):
+        return self.about_text
+
+    @property
+    def about_text_en(self):
+        return self.about_text
+
 
 class Testimonial(models.Model):
     """
@@ -34,8 +62,7 @@ class Testimonial(models.Model):
     client_name = models.CharField(max_length=200)
     client_company = models.CharField(max_length=200, blank=True)
     client_position = models.CharField(max_length=100, blank=True)
-    testimonial_fr = models.TextField()
-    testimonial_en = models.TextField()
+    testimonial = models.TextField()
     photo = models.ImageField(upload_to='testimonials/', blank=True, null=True)
     rating = models.IntegerField(default=5, choices=[(i, i) for i in range(1, 6)])
     is_featured = models.BooleanField(default=False)
@@ -47,16 +74,22 @@ class Testimonial(models.Model):
     def __str__(self):
         return f"{self.client_name} - {self.client_company}"
 
+    @property
+    def testimonial_fr(self):
+        return self.testimonial
+
+    @property
+    def testimonial_en(self):
+        return self.testimonial
+
 
 class TeamMember(models.Model):
     """
     Membres de l'équipe CGA
     """
     name = models.CharField(max_length=200)
-    position_fr = models.CharField(max_length=100)
-    position_en = models.CharField(max_length=100)
-    bio_fr = models.TextField(blank=True)
-    bio_en = models.TextField(blank=True)
+    position = models.CharField(max_length=100)
+    bio = models.TextField(blank=True)
     photo = models.ImageField(upload_to='team/')
     email = models.EmailField(blank=True)
     linkedin = models.URLField(blank=True)
@@ -67,7 +100,23 @@ class TeamMember(models.Model):
         ordering = ['order', 'name']
     
     def __str__(self):
-        return f"{self.name} - {self.position_fr}"
+        return f"{self.name} - {self.position}"
+
+    @property
+    def position_fr(self):
+        return self.position
+
+    @property
+    def position_en(self):
+        return self.position
+
+    @property
+    def bio_fr(self):
+        return self.bio
+
+    @property
+    def bio_en(self):
+        return self.bio
 
 
 class NewsletterSubscription(models.Model):
@@ -263,12 +312,10 @@ class SiteSettings(models.Model):
     # Informations de contact
     phone_number = models.CharField(max_length=50, blank=True, verbose_name='Téléphone')
     email_address = models.EmailField(blank=True, verbose_name='Email')
-    address_fr = models.TextField(blank=True, verbose_name='Adresse (FR)')
-    address_en = models.TextField(blank=True, verbose_name='Adresse (EN)')
+    address = models.TextField(blank=True, verbose_name='Adresse')
     
     # Heures d'ouverture
-    working_hours_fr = models.TextField(blank=True, default='Lundi - Vendredi: 8h00 - 17h00', verbose_name='Heures de travail (FR)')
-    working_hours_en = models.TextField(blank=True, default='Monday - Friday: 8:00 AM - 5:00 PM', verbose_name='Heures de travail (EN)')
+    working_hours = models.TextField(blank=True, default='Lundi - Vendredi: 8h00 - 17h00', verbose_name='Heures de travail')
     
     # Réseaux sociaux
     facebook_url = models.URLField(blank=True, verbose_name='Facebook')
@@ -279,12 +326,10 @@ class SiteSettings(models.Model):
     github_url = models.URLField(blank=True, verbose_name='GitHub')
     
     # Newsletter et marketing
-    newsletter_description_fr = models.TextField(blank=True, verbose_name='Description newsletter (FR)')
-    newsletter_description_en = models.TextField(blank=True, verbose_name='Description newsletter (EN)')
+    newsletter_description = models.TextField(blank=True, verbose_name='Description newsletter')
     
     # SEO
-    meta_description_fr = models.TextField(blank=True, verbose_name='Meta description (FR)')
-    meta_description_en = models.TextField(blank=True, verbose_name='Meta description (EN)')
+    meta_description = models.TextField(blank=True, verbose_name='Meta description')
     meta_keywords = models.TextField(blank=True, verbose_name='Mots-clés SEO')
     
     # Gestion
@@ -323,6 +368,38 @@ class SiteSettings(models.Model):
 
         return self
 
+    @property
+    def address_fr(self):
+        return self.address
+
+    @property
+    def address_en(self):
+        return self.address
+
+    @property
+    def working_hours_fr(self):
+        return self.working_hours
+
+    @property
+    def working_hours_en(self):
+        return self.working_hours
+
+    @property
+    def newsletter_description_fr(self):
+        return self.newsletter_description
+
+    @property
+    def newsletter_description_en(self):
+        return self.newsletter_description
+
+    @property
+    def meta_description_fr(self):
+        return self.meta_description
+
+    @property
+    def meta_description_en(self):
+        return self.meta_description
+
 
 class Partner(models.Model):
     """
@@ -331,8 +408,7 @@ class Partner(models.Model):
     name = models.CharField(max_length=200, verbose_name='Nom du partenaire')
     logo = models.ImageField(upload_to='partners/', verbose_name='Logo')
     website_url = models.URLField(blank=True, verbose_name='Site web')
-    description_fr = models.TextField(blank=True, verbose_name='Description (FR)')
-    description_en = models.TextField(blank=True, verbose_name='Description (EN)')
+    description = models.TextField(blank=True, verbose_name='Description')
     order = models.IntegerField(default=0, verbose_name='Ordre d\'affichage')
     is_featured = models.BooleanField(default=True, verbose_name='Affiché sur le site')
     created_at = models.DateTimeField(auto_now_add=True)
@@ -344,6 +420,14 @@ class Partner(models.Model):
     
     def __str__(self):
         return self.name
+
+    @property
+    def description_fr(self):
+        return self.description
+
+    @property
+    def description_en(self):
+        return self.description
 
 
 class Technology(models.Model):
@@ -391,12 +475,10 @@ class PortfolioProject(models.Model):
         ('other', 'Autre'),
     ]
 
-    title_fr = models.CharField(max_length=300, verbose_name='Titre (FR)')
-    title_en = models.CharField(max_length=300, verbose_name='Titre (EN)', blank=True)
+    title = models.CharField(max_length=300, verbose_name='Titre')
     slug = models.SlugField(unique=True, verbose_name='Slug URL')
     category = models.CharField(max_length=20, choices=CATEGORY_CHOICES, verbose_name='Catégorie')
-    description_fr = models.TextField(verbose_name='Description (FR)')
-    description_en = models.TextField(blank=True, verbose_name='Description (EN)')
+    description = models.TextField(verbose_name='Description')
     image = models.ImageField(upload_to='portfolio/', verbose_name='Image principale')
     client_name = models.CharField(max_length=200, blank=True, verbose_name='Nom du client')
     year = models.IntegerField(verbose_name='Année de réalisation')
@@ -418,10 +500,26 @@ class PortfolioProject(models.Model):
         verbose_name_plural = 'Projets Portfolio'
 
     def __str__(self):
-        return self.title_fr
+        return self.title
 
     def get_category_display_fr(self):
         return dict(self.CATEGORY_CHOICES).get(self.category, self.category)
+
+    @property
+    def title_fr(self):
+        return self.title
+
+    @property
+    def title_en(self):
+        return self.title
+
+    @property
+    def description_fr(self):
+        return self.description
+
+    @property
+    def description_en(self):
+        return self.description
 
 
 class LegalPage(models.Model):
@@ -436,14 +534,12 @@ class LegalPage(models.Model):
         ('other', 'Autre'),
     ]
     
-    title_fr = models.CharField(max_length=300, verbose_name='Titre (FR)')
-    title_en = models.CharField(max_length=300, verbose_name='Titre (EN)')
+    title = models.CharField(max_length=300, verbose_name='Titre')
     slug = models.SlugField(unique=True, verbose_name='Slug URL')
     page_type = models.CharField(max_length=20, choices=PAGE_TYPE_CHOICES, default='other', verbose_name='Type de page')
     
     # Contenu principal
-    content_fr = models.TextField(verbose_name='Contenu (FR)', help_text='Supporte le HTML')
-    content_en = models.TextField(verbose_name='Contenu (EN)', help_text='Supporte le HTML')
+    content = models.TextField(verbose_name='Contenu', help_text='Supporte le HTML')
     
     # Informations société (pour page mentions légales)
     company_name = models.CharField(max_length=300, blank=True, verbose_name='Raison sociale')
@@ -460,12 +556,28 @@ class LegalPage(models.Model):
     updated_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, verbose_name='Modifié par')
     
     class Meta:
-        ordering = ['page_type', 'title_fr']
+        ordering = ['page_type', 'title']
         verbose_name = 'Page légale'
         verbose_name_plural = 'Pages légales'
     
     def __str__(self):
-        return f"{self.get_page_type_display()} - {self.title_fr}"
+        return f"{self.get_page_type_display()} - {self.title}"
+
+    @property
+    def title_fr(self):
+        return self.title
+
+    @property
+    def title_en(self):
+        return self.title
+
+    @property
+    def content_fr(self):
+        return self.content
+
+    @property
+    def content_en(self):
+        return self.content
 
 
 class Feedback(models.Model):

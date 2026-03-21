@@ -8,22 +8,22 @@ class ServiceFeatureInline(admin.TabularInline):
 class ServiceCarouselInline(admin.TabularInline):
     model = ServiceCarousel
     extra = 1
-    fields = ['image', 'title_fr', 'title_en', 'order', 'is_active']
+    fields = ['image', 'title', 'order', 'is_active']
 
 @admin.register(Service)
 class ServiceAdmin(admin.ModelAdmin):
-    list_display = ['name_fr', 'category', 'base_price', 'is_active', 'order']
+    list_display = ['name', 'category', 'base_price', 'is_active', 'order']
     list_filter = ['category', 'is_active']
-    search_fields = ['name_fr', 'name_en', 'description_fr']
-    prepopulated_fields = {'slug': ('name_fr',)}
+    search_fields = ['name', 'description']
+    prepopulated_fields = {'slug': ('name',)}
     inlines = [ServiceFeatureInline, ServiceCarouselInline]
     
     fieldsets = (
         ('Informations de base', {
-            'fields': ('name_fr', 'name_en', 'slug', 'category')
+            'fields': ('name', 'slug', 'category')
         }),
         ('Description', {
-            'fields': ('description_fr', 'description_en')
+            'fields': ('description',)
         }),
         ('Visuel', {
             'fields': ('icon', 'image')

@@ -20,13 +20,13 @@
         <aside class="reveal lg:col-span-2 card-soft p-6 network-grid">
             <h2 class="text-xl font-black"><i class="fa-solid fa-address-card text-cga-gold mr-2"></i>Coordonnées</h2>
             <div class="mt-4 space-y-3 text-sm text-gray-700">
-                <p><i class="fa-solid fa-location-dot text-cga-gold mr-2"></i>{{ site_settings.address_fr|default:'257, Avenue P.E. Lumumba, Bukavu, Sud-Kivu, RDC' }}</p>
+                <p><i class="fa-solid fa-location-dot text-cga-gold mr-2"></i>{{ site_settings.address|default:'257, Avenue P.E. Lumumba, Bukavu, Sud-Kivu, RDC' }}</p>
                 <p><i class="fa-solid fa-envelope text-cga-gold mr-2"></i><a href="mailto:{{ site_settings.email_address|default:'info@codegrowthalive.com' }}" class="text-cga-gold font-semibold link-line">{{ site_settings.email_address|default:'info@codegrowthalive.com' }}</a></p>
                 <p><i class="fa-solid fa-phone text-cga-gold mr-2"></i><a href="tel:{{ site_settings.phone_number|default:'+243983728624' }}" class="text-cga-gold font-semibold link-line">{{ site_settings.phone_number|default:'+243 983 728 624' }}</a></p>
             </div>
 
             <div class="mt-6 grid gap-3">
-                <div class="rounded-xl bg-cga-light p-4 text-sm"><i class="fa-regular fa-clock text-cga-gold mr-2"></i>{{ site_settings.working_hours_fr|default:'Lundi - Vendredi: 8h00 - 17h00' }}</div>
+                <div class="rounded-xl bg-cga-light p-4 text-sm"><i class="fa-regular fa-clock text-cga-gold mr-2"></i>{{ site_settings.working_hours|default:'Lundi - Vendredi: 8h00 - 17h00' }}</div>
                 <div class="rounded-xl bg-cga-light p-4 text-sm"><i class="fa-solid fa-handshake text-cga-gold mr-2"></i>Réponse rapide sous 24h ouvrées</div>
             </div>
         </aside>

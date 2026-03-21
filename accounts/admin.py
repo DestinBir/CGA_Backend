@@ -12,9 +12,9 @@ class UserAdmin(BaseUserAdmin):
         ('Équipe Principale / Portfolio', {
             'fields': (
                 'is_core_team', 'slug', 'display_order',
-                'position_fr', 'position_en',
-                'bio_fr', 'bio_en',
-                'portfolio_bio_fr', 'portfolio_bio_en',
+                'position',
+                'bio',
+                'portfolio_bio',
                 'skills', 'website_url',
             ),
             'description': 'Cochez "Membre de l\'équipe principale" pour afficher cet utilisateur sur la page À Propos et générer sa page portfolio.'
@@ -27,4 +27,3 @@ class UserAdmin(BaseUserAdmin):
     search_fields = ['username', 'email', 'first_name', 'last_name']
     ordering = ['display_order', '-date_joined']
     readonly_fields = ['slug']
-

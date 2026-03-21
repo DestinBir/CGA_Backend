@@ -17,7 +17,7 @@
                     {% endif %}
                     <div>
                         <h1 class="text-2xl font-black leading-tight">{{ member.get_full_name|default:member.username }}</h1>
-                        <p class="text-cga-gold font-semibold text-sm">{{ member.position_fr|default:member.get_role_display }}</p>
+                        <p class="text-cga-gold font-semibold text-sm">{{ member.position|default:member.get_role_display }}</p>
                     </div>
                 </div>
 
@@ -50,7 +50,7 @@
                     <a href="{% url 'website:about' %}" class="text-sm font-bold text-cga-gold inline-flex items-center gap-2">Retour équipe <i class="fa-solid fa-arrow-left"></i></a>
                 </div>
 
-                <p class="mt-4 text-gray-700 leading-relaxed">{{ member.portfolio_bio_fr|default:member.bio_fr|default:'Profil en cours de mise à jour.' }}</p>
+                <p class="mt-4 text-gray-700 leading-relaxed">{{ member.portfolio_bio|default:member.bio|default:'Profil en cours de mise à jour.' }}</p>
 
                 <div class="mt-8 grid md:grid-cols-2 gap-5">
                     <div class="card-soft p-5 bg-cga-light/50 border-0">
@@ -68,7 +68,7 @@
                         <h3 class="font-black text-lg flex items-center gap-2"><i class="fa-solid fa-briefcase text-cga-gold"></i>Infos profil</h3>
                         <ul class="mt-4 space-y-2 text-sm text-gray-700">
                             <li class="service-item">Rôle: {{ member.get_role_display }}</li>
-                            <li class="service-item">Position: {{ member.position_fr|default:member.position_en|default:'—' }}</li>
+                            <li class="service-item">Position: {{ member.position|default:'—' }}</li>
                             <li class="service-item">Dernière activité: {{ member.last_login|date:"d/m/Y" }}</li>
                         </ul>
                     </div>
@@ -89,8 +89,8 @@
             {% for project in member_projects %}
                 <article class="reveal hover-rise card-soft p-5" data-delay="{{ forloop.counter0 }}0ms">
                     <p class="text-xs uppercase font-bold tracking-wide text-cga-gold">{{ project.get_category_display }}</p>
-                    <h3 class="mt-2 font-black text-lg">{{ project.title_fr }}</h3>
-                    <p class="mt-2 text-sm text-gray-600">{{ project.description_fr|truncatewords:14 }}</p>
+                    <h3 class="mt-2 font-black text-lg">{{ project.title }}</h3>
+                    <p class="mt-2 text-sm text-gray-600">{{ project.description|truncatewords:14 }}</p>
                     <a href="{% url 'website:portfolio_detail' slug=project.slug %}" class="inline-flex mt-4 text-cga-gold font-bold text-sm items-center gap-2">Voir le projet <i class="fa-solid fa-arrow-right"></i></a>
                 </article>
             {% empty %}
@@ -118,7 +118,7 @@
                         {% endif %}
                         <div>
                             <h3 class="font-black text-sm">{{ teammate.get_full_name|default:teammate.username }}</h3>
-                            <p class="text-cga-gold text-xs font-semibold">{{ teammate.position_fr|default:teammate.get_role_display }}</p>
+                            <p class="text-cga-gold text-xs font-semibold">{{ teammate.position|default:teammate.get_role_display }}</p>
                         </div>
                     </div>
                     <a href="{% url 'website:team_member' slug=teammate.slug %}" class="inline-flex mt-4 text-cga-gold font-bold text-xs items-center gap-2">Voir profil <i class="fa-solid fa-arrow-right"></i></a>

@@ -54,7 +54,7 @@
             <div>
                 <h3 class="text-xs font-bold uppercase tracking-[0.2em] text-cga-gold">Coordonnées</h3>
                 <ul class="mt-5 space-y-3 text-sm text-slate-300">
-                    <li>{{ site_settings.address_fr|default:'257, Avenue P.E. Lumumba, Bukavu, Sud-Kivu, RDC' }}</li>
+                    <li>{{ site_settings.address|default:'257, Avenue P.E. Lumumba, Bukavu, Sud-Kivu, RDC' }}</li>
                     <li><a href="mailto:{{ site_settings.email_address|default:'info@codegrowthalive.com' }}" class="hover:text-cga-gold">{{ site_settings.email_address|default:'info@codegrowthalive.com' }}</a></li>
                     <li><a href="mailto:direction@codegrowthalive.com" class="hover:text-cga-gold">direction@codegrowthalive.com</a></li>
                     <li><a href="tel:{{ site_settings.phone_number|default:'+243983728624' }}" class="hover:text-cga-gold">{{ site_settings.phone_number|default:'+243 983 728 624' }}</a></li>

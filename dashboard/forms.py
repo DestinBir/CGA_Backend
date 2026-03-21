@@ -99,15 +99,12 @@ class ExpenseForm(forms.ModelForm):
 class ServiceForm(forms.ModelForm):
     class Meta:
         model = Service
-        fields = ['name_fr', 'name_en', 'slug', 'category', 'description_fr', 
-                  'description_en', 'icon', 'image', 'base_price', 'is_active', 'order']
+        fields = ['name', 'slug', 'category', 'description', 'icon', 'image', 'base_price', 'is_active', 'order']
         widgets = {
-            'name_fr': forms.TextInput(attrs={'class': 'form-control'}),
-            'name_en': forms.TextInput(attrs={'class': 'form-control'}),
+            'name': forms.TextInput(attrs={'class': 'form-control'}),
             'slug': forms.TextInput(attrs={'class': 'form-control'}),
             'category': forms.Select(attrs={'class': 'form-control'}),
-            'description_fr': forms.Textarea(attrs={'class': 'form-control', 'rows': 4}),
-            'description_en': forms.Textarea(attrs={'class': 'form-control', 'rows': 4}),
+            'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 4}),
             'icon': forms.TextInput(attrs={'class': 'form-control'}),
             'image': forms.FileInput(attrs={'class': 'form-control'}),
             'base_price': forms.NumberInput(attrs={'class': 'form-control'}),
@@ -119,14 +116,11 @@ class ServiceForm(forms.ModelForm):
 class ServiceCarouselForm(forms.ModelForm):
     class Meta:
         model = ServiceCarousel
-        fields = ['image', 'title_fr', 'title_en', 'description_fr', 'description_en',
-                  'link', 'order', 'is_active']
+        fields = ['image', 'title', 'description', 'link', 'order', 'is_active']
         widgets = {
             'image': forms.FileInput(attrs={'class': 'form-control'}),
-            'title_fr': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Titre en français'}),
-            'title_en': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Title in English'}),
-            'description_fr': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Description en français'}),
-            'description_en': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Description in English'}),
+            'title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Titre'}),
+            'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Description'}),
             'link': forms.URLInput(attrs={'class': 'form-control', 'placeholder': 'https://...'}),
             'order': forms.NumberInput(attrs={'class': 'form-control'}),
             'is_active': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
@@ -136,13 +130,12 @@ class ServiceCarouselForm(forms.ModelForm):
 class PartnerForm(forms.ModelForm):
     class Meta:
         model = Partner
-        fields = ['name', 'logo', 'website_url', 'description_fr', 'description_en', 'order', 'is_featured']
+        fields = ['name', 'logo', 'website_url', 'description', 'order', 'is_featured']
         widgets = {
             'name': forms.TextInput(attrs={'class': 'form-control'}),
             'logo': forms.FileInput(attrs={'class': 'form-control'}),
             'website_url': forms.URLInput(attrs={'class': 'form-control'}),
-            'description_fr': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
-            'description_en': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
+            'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
             'order': forms.NumberInput(attrs={'class': 'form-control'}),
             'is_featured': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
         }
@@ -177,8 +170,8 @@ class UserUpdateForm(forms.ModelForm):
     class Meta:
         model = User
         fields = ['username', 'email', 'first_name', 'last_name', 'role', 'phone', 
-                  'avatar', 'is_active', 'is_staff', 'is_core_team', 'position_fr', 
-                  'position_en', 'bio_fr', 'bio_en', 'linkedin', 'instagram', 'facebook', 
+                  'avatar', 'is_active', 'is_staff', 'is_core_team', 'position', 
+                  'bio', 'linkedin', 'instagram', 'facebook', 
                   'twitter', 'github', 'display_order']
         widgets = {
             'username': forms.TextInput(attrs={'class': 'form-control'}),
@@ -191,10 +184,8 @@ class UserUpdateForm(forms.ModelForm):
             'is_active': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
             'is_staff': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
             'is_core_team': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
-            'position_fr': forms.TextInput(attrs={'class': 'form-control'}),
-            'position_en': forms.TextInput(attrs={'class': 'form-control'}),
-            'bio_fr': forms.Textarea(attrs={'class': 'form-control', 'rows': 4}),
-            'bio_en': forms.Textarea(attrs={'class': 'form-control', 'rows': 4}),
+            'position': forms.TextInput(attrs={'class': 'form-control'}),
+            'bio': forms.Textarea(attrs={'class': 'form-control', 'rows': 4}),
             'linkedin': forms.URLInput(attrs={'class': 'form-control'}),
             'instagram': forms.URLInput(attrs={'class': 'form-control'}),
             'facebook': forms.URLInput(attrs={'class': 'form-control'}),
