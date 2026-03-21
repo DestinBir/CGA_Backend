@@ -39,7 +39,7 @@ def update_legal_pages_minimal(apps, schema_editor):
 <h2>4. Contact</h2>
 <ul>
     <li><strong>Site web :</strong> www.codegrowthalive.com</li>
-    <li><strong>Email :</strong> contact@codegrowthalive.com</li>
+    <li><strong>Email :</strong> info@codegrowthalive.com</li>
     <li><strong>Téléphone :</strong> +243 983 728 624 / +243 970 075 385 / +243 894 097 071</li>
     <li><strong>Localisation :</strong> Bukavu, RD Congo</li>
 </ul>
@@ -78,7 +78,7 @@ def update_legal_pages_minimal(apps, schema_editor):
 <h2>4. Contact</h2>
 <ul>
     <li><strong>Website:</strong> www.codegrowthalive.com</li>
-    <li><strong>Email:</strong> contact@codegrowthalive.com</li>
+    <li><strong>Email:</strong> info@codegrowthalive.com</li>
     <li><strong>Phone:</strong> +243 983 728 624 / +243 970 075 385 / +243 894 097 071</li>
     <li><strong>Location:</strong> Bukavu, DR Congo</li>
 </ul>
@@ -142,7 +142,7 @@ def update_legal_pages_minimal(apps, schema_editor):
     <li>Droit à la portabilité des données</li>
 </ul>
 
-<p>Pour exercer vos droits, contactez-nous à : <strong>contact@codegrowthalive.com</strong></p>
+<p>Pour exercer vos droits, contactez-nous à : <strong>info@codegrowthalive.com</strong></p>
 
 <h2>6. Cookies</h2>
 <p>Notre site utilise des cookies pour améliorer votre expérience de navigation. Vous pouvez configurer votre navigateur pour refuser les cookies.</p>
@@ -156,7 +156,7 @@ def update_legal_pages_minimal(apps, schema_editor):
 <h2>9. Contact</h2>
 <p>Pour toute question concernant cette politique, contactez-nous :</p>
 <ul>
-    <li><strong>Email :</strong> contact@codegrowthalive.com</li>
+    <li><strong>Email :</strong> info@codegrowthalive.com</li>
     <li><strong>Site web :</strong> www.codegrowthalive.com</li>
 </ul>
         '''
@@ -196,7 +196,7 @@ def update_legal_pages_minimal(apps, schema_editor):
     <li>Right to data portability</li>
 </ul>
 
-<p>To exercise your rights, contact us at: <strong>contact@codegrowthalive.com</strong></p>
+<p>To exercise your rights, contact us at: <strong>info@codegrowthalive.com</strong></p>
 
 <h2>6. Cookies</h2>
 <p>Our site uses cookies to improve your browsing experience. You can configure your browser to refuse cookies.</p>
@@ -210,7 +210,7 @@ def update_legal_pages_minimal(apps, schema_editor):
 <h2>9. Contact</h2>
 <p>For any questions regarding this policy, contact us:</p>
 <ul>
-    <li><strong>Email:</strong> contact@codegrowthalive.com</li>
+    <li><strong>Email:</strong> info@codegrowthalive.com</li>
     <li><strong>Website:</strong> www.codegrowthalive.com</li>
 </ul>
         '''
@@ -264,7 +264,7 @@ def update_legal_pages_minimal(apps, schema_editor):
 <h2>9. Contact</h2>
 <p>Pour toute question concernant ces conditions :</p>
 <ul>
-    <li><strong>Email :</strong> contact@codegrowthalive.com</li>
+    <li><strong>Email :</strong> info@codegrowthalive.com</li>
     <li><strong>Site web :</strong> www.codegrowthalive.com</li>
 </ul>
         '''
@@ -310,7 +310,7 @@ def update_legal_pages_minimal(apps, schema_editor):
 <h2>9. Contact</h2>
 <p>For any questions regarding these terms:</p>
 <ul>
-    <li><strong>Email:</strong> contact@codegrowthalive.com</li>
+    <li><strong>Email:</strong> info@codegrowthalive.com</li>
     <li><strong>Website:</strong> www.codegrowthalive.com</li>
 </ul>
         '''
@@ -357,7 +357,7 @@ def update_legal_pages_minimal(apps, schema_editor):
 <h2>Contact</h2>
 <ul>
     <li><strong>Site web :</strong> www.codegrowthalive.com</li>
-    <li><strong>Email :</strong> contact@codegrowthalive.com</li>
+    <li><strong>Email :</strong> info@codegrowthalive.com</li>
     <li><strong>Téléphone :</strong> +243 983 728 624 / +243 970 075 385 / +243 894 097 071</li>
 </ul>
         '''
@@ -394,7 +394,7 @@ def update_legal_pages_minimal(apps, schema_editor):
 <h2>Contact</h2>
 <ul>
     <li><strong>Website:</strong> www.codegrowthalive.com</li>
-    <li><strong>Email:</strong> contact@codegrowthalive.com</li>
+    <li><strong>Email:</strong> info@codegrowthalive.com</li>
     <li><strong>Phone:</strong> +243 983 728 624 / +243 970 075 385 / +243 894 097 071</li>
 </ul>
         '''
