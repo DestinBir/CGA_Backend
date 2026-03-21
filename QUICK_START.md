@@ -24,7 +24,7 @@ EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = 'smtp.gmail.com'
 EMAIL_PORT = 587
 EMAIL_HOST_USER = 'your-email@gmail.com'
-EMAIL_HOST_PASSWORD = 'your-app-password'  # Gmail app password, not your password
+EMAIL_HOST_PASSWORD = 'your-mailbox-password'
 INFO_EMAIL = 'info@codegrowthalive.com'
 DASHBOARD_URL = 'https://yourdomain.com/dashboard/'
 ```
@@ -141,7 +141,7 @@ project.set_status(
 ### Issue: Email not sending
 **Fix**: 
 1. Set EMAIL_BACKEND to console for testing
-2. Check .env file has proper SMTP credentials
+2. Check `main/settings.py` has the correct SMTP credentials
 3. Look for errors in terminal output
 
 ### Issue: Templates not found
@@ -165,7 +165,7 @@ project.set_status(
 | Add dashboard page | templates/dashboard/*.html |
 | Change notification logic | core/notifications/email.py |
 | Add status validation | core/status/services.py |
-| Configure email | .env |
+| Configure email | main/settings.py |
 
 ## Next Steps
 
@@ -202,7 +202,7 @@ python manage.py test
 
 ## Support Files
 - Full documentation: `REFACTOR_IMPLEMENTATION.md`
-- Environment template: `.env.example`
+- Email configuration now lives directly in `main/settings.py`
 - Database schema: Check Django admin
 - Status reference: `core/status/enums.py`
 

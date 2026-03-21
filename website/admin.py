@@ -22,9 +22,9 @@ class TeamMemberAdmin(admin.ModelAdmin):
 
 @admin.register(NewsletterSubscription)
 class NewsletterSubscriptionAdmin(admin.ModelAdmin):
-    list_display = ['email', 'name', 'subscribed_at', 'is_active']
-    list_filter = ['is_active', 'subscribed_at']
-    search_fields = ['email', 'name']
+    list_display = ['email', 'name', 'phone', 'source', 'subscribed_at', 'is_active']
+    list_filter = ['is_active', 'source', 'subscribed_at']
+    search_fields = ['email', 'name', 'phone']
 
 
 @admin.register(Contact)

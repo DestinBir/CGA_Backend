@@ -1,0 +1,52 @@
+{% extends 'website/public_base.html' %}
+
+{% block meta_title %}Newsletter | Code, Growth Alive{% endblock %}
+{% block meta_description %}Abonnez-vous a la newsletter CGA pour recevoir nos actualites, projets et conseils pratiques.{% endblock %}
+
+{% block content %}
+<section class="hero-gradient immersive-layer text-white pt-32 pb-20 section-connector">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-4xl reveal">
+            <p class="text-cga-gold text-xs uppercase tracking-[0.2em] font-bold">Newsletter</p>
+            <h1 class="mt-4 text-4xl sm:text-5xl font-black">Restez connecte avec CGA</h1>
+            <p class="mt-4 text-slate-200">
+                {{ site_settings.newsletter_description_fr|default:'Recevez nos nouveautes, conseils, references projets et opportunites CGA directement par email.' }}
+            </p>
+        </div>
+    </div>
+</section>
+
+<section class="py-16 bg-white section-connector">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 grid gap-8 lg:grid-cols-5">
+        <aside class="lg:col-span-2 card-soft p-6">
+            <h2 class="text-xl font-black text-cga-dark">Pourquoi s'abonner ?</h2>
+            <ul class="mt-4 space-y-3 text-sm text-gray-700">
+                <li>Actualites sur nos services, livraisons et formations.</li>
+                <li>Conseils pratiques sur le digital, la data et la structuration produit.</li>
+                <li>Invitation prioritaire pour nos nouveautes et temps forts.</li>
+            </ul>
+            <div class="mt-6 rounded-2xl bg-cga-light p-5">
+                <p class="text-sm text-gray-600">Abonnes actifs</p>
+                <p class="mt-2 text-3xl font-black text-cga-dark">{{ subscriber_count }}</p>
+            </div>
+        </aside>
+
+        <div class="lg:col-span-3 card-soft p-6">
+            <form method="post" action="{% url 'website:newsletter_subscribe' %}" class="space-y-4">
+                {% csrf_token %}
+                <div>
+                    <label for="id_name" class="block text-sm font-semibold mb-1">Nom</label>
+                    {{ form.name }}
+                </div>
+                <div>
+                    <label for="id_email" class="block text-sm font-semibold mb-1">Email</label>
+                    {{ form.email }}
+                </div>
+                <button type="submit" class="btn-ripple rounded-full bg-cga-gold px-6 py-3 text-sm font-bold text-cga-dark">
+                    S'abonner
+                </button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

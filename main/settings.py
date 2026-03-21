@@ -1,5 +1,4 @@
 from pathlib import Path
-import os
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -148,19 +147,26 @@ LOGOUT_REDIRECT_URL = '/'
 # EMAIL CONFIGURATION
 # ========================
 
-# For development: use console backend (prints to console)
-# For production: set EMAIL_BACKEND to 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
-EMAIL_HOST = 'smtp.gmail.com'
-EMAIL_PORT = 587
-EMAIL_HOST_USER = ''  # Set your Gmail if using production
-EMAIL_HOST_PASSWORD = ''  # Set your Gmail App Password if using production
-EMAIL_USE_TLS = True
-DEFAULT_FROM_EMAIL = 'noreply@codegrowthalive.com'
+# Mailbox configuration for CGA.
+# Keep EMAIL_HOST_PASSWORD in this file on the server when you are ready to send real emails.
+EMAIL_HOST = 's1027.use1.mysecurecloudhost.com'
+EMAIL_PORT = 465
+EMAIL_HOST_USER = 'info@codegrowthalive.com'
+EMAIL_HOST_PASSWORD = ''
+EMAIL_USE_TLS = False
+EMAIL_USE_SSL = True
+EMAIL_TIMEOUT = 20
+EMAIL_BACKEND = (
+    'django.core.mail.backends.smtp.EmailBackend'
+    if EMAIL_HOST_PASSWORD else
+    'django.core.mail.backends.console.EmailBackend'
+)
+DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+SERVER_EMAIL = EMAIL_HOST_USER
 
 # Email recipients for notifications
 INFO_EMAIL = 'info@codegrowthalive.com'
-NEWSLETTER_EMAIL = 'newsletter@codegrowthalive.com'
+NEWSLETTER_EMAIL = 'info@codegrowthalive.com'
 
 # Dashboard URL (used in email notifications and redirects)
 # For emails sent outside request context, this provides a fallback

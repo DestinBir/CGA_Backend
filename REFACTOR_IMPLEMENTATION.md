@@ -57,9 +57,9 @@ The CGA Backend has been successfully refactored to separate public website and 
 
 ### 2. Environment Configuration
 
-- **.env.example**: Template for all environment variables
+- **Email settings** now live directly in `main/settings.py`
   - EMAIL_BACKEND, EMAIL_HOST, EMAIL_PORT
-  - EMAIL_HOST_USER, EMAIL_HOST_PASSWORD, EMAIL_USE_TLS
+  - EMAIL_HOST_USER, EMAIL_HOST_PASSWORD, EMAIL_USE_SSL
   - DEFAULT_FROM_EMAIL
   - INFO_EMAIL, NEWSLETTER_EMAIL, DASHBOARD_URL
 
@@ -237,7 +237,7 @@ EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = 'smtp.gmail.com'  # or your provider
 EMAIL_PORT = 587
 EMAIL_HOST_USER = 'your-email@gmail.com'
-EMAIL_HOST_PASSWORD = 'your-app-password'
+EMAIL_HOST_PASSWORD = 'your-mailbox-password'
 EMAIL_USE_TLS = True
 DEFAULT_FROM_EMAIL = 'noreply@codegrowthalive.com'
 INFO_EMAIL = 'info@codegrowthalive.com'
@@ -345,8 +345,8 @@ templates/
 
 ## 🔒 Security Notes
 
-- Credentials in .env (NOT in settings.py)
-- Email addresses in environment variables
+- Credentials in `main/settings.py`
+- Email addresses in Django settings
 - StatusLog tracks who changed what and when
 - Dashboard behind LoginRequiredMixin
 - Separating public and admin templates
@@ -355,7 +355,7 @@ templates/
 
 ### Email not sending
 1. Check EMAIL_BACKEND in settings (default is console for development)
-2. Verify EMAIL_HOST_USER and EMAIL_HOST_PASSWORD in .env
+2. Verify EMAIL_HOST_USER and EMAIL_HOST_PASSWORD in `main/settings.py`
 3. Check Django logs: Look for email backend errors
 4. Test with: `python manage.py shell` → `from django.core.mail import send_mail`
 
@@ -382,7 +382,7 @@ templates/
 | clients/models.py | Client creation events |
 | website/views.py | Contact & Newsletter forms |
 | settings.py | Email configuration |
-| .env.example | Config template |
+| main/settings.py | Email configuration |
 
 ---
 

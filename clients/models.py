@@ -1,5 +1,6 @@
 from django.db import models
 from core.notifications import emit_new_client_event
+from website.models import NewsletterSubscription
 
 class Client(models.Model):
     """
@@ -65,6 +66,12 @@ class Client(models.Model):
         """Emit event when client is created"""
         is_new = self.pk is None
         super().save(*args, **kwargs)
+        NewsletterSubscription.subscribe(
+            email=self.email,
+            name=self.contact_person or self.name,
+            phone=self.phone,
+            source='client_record',
+        )
         if is_new:
             emit_new_client_event(self)
 

@@ -74,13 +74,65 @@ class NewsletterSubscription(models.Model):
     """
     Abonnements à la newsletter
     """
+    SOURCE_CHOICES = [
+        ('manual', 'Inscription manuelle'),
+        ('newsletter_form', 'Formulaire newsletter'),
+        ('website_contact', 'Formulaire de contact'),
+        ('quote_request', 'Demande de devis'),
+        ('client_record', 'Fiche client'),
+    ]
+
     email = models.EmailField(unique=True)
     name = models.CharField(max_length=200, blank=True)
+    phone = models.CharField(max_length=50, blank=True)
+    source = models.CharField(max_length=30, choices=SOURCE_CHOICES, default='manual')
     subscribed_at = models.DateTimeField(auto_now_add=True)
     is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ['-subscribed_at']
     
     def __str__(self):
         return self.email
+
+    @classmethod
+    def subscribe(cls, email, name='', phone='', source='manual'):
+        """
+        Create or refresh a newsletter subscription without duplicating emails.
+        """
+        cleaned_email = (email or '').strip().lower()
+        if not cleaned_email:
+            return None
+
+        defaults = {
+            'is_active': True,
+            'source': source or 'manual',
+        }
+        if name:
+            defaults['name'] = name.strip()
+        if phone:
+            defaults['phone'] = phone.strip()
+
+        subscription, created = cls.objects.get_or_create(
+            email=cleaned_email,
+            defaults=defaults,
+        )
+
+        if not created:
+            changed = False
+            for field, value in defaults.items():
+                if value and getattr(subscription, field) != value:
+                    setattr(subscription, field, value)
+                    changed = True
+
+            if not subscription.is_active:
+                subscription.is_active = True
+                changed = True
+
+            if changed:
+                subscription.save()
+
+        return subscription
 
 
 class Contact(models.Model):
@@ -121,6 +173,17 @@ class Contact(models.Model):
     
     def __str__(self):
         return f"{self.name} - {self.subject}"
+
+    def save(self, *args, **kwargs):
+        is_new = self.pk is None
+        super().save(*args, **kwargs)
+        if is_new:
+            NewsletterSubscription.subscribe(
+                email=self.email,
+                name=self.name,
+                phone=self.phone,
+                source='website_contact',
+            )
 
 
 class Quote(models.Model):
@@ -173,6 +236,17 @@ class Quote(models.Model):
     
     def __str__(self):
         return f"{self.company_name} - {self.project_title}"
+
+    def save(self, *args, **kwargs):
+        is_new = self.pk is None
+        super().save(*args, **kwargs)
+        if is_new:
+            NewsletterSubscription.subscribe(
+                email=self.email,
+                name=self.contact_name,
+                phone=self.phone,
+                source='quote_request',
+            )
 
 
 class SiteSettings(models.Model):

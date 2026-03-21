@@ -117,9 +117,18 @@ class NewsletterForm(forms.ModelForm):
         model = NewsletterSubscription
         fields = ['email', 'name']
         widgets = {
-            'email': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Votre email'}),
-            'name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Votre nom (optionnel)'})
+            'name': forms.TextInput(attrs={
+                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none transition-colors duration-300',
+                'placeholder': 'Votre nom (optionnel)'
+            }),
+            'email': forms.EmailInput(attrs={
+                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none transition-colors duration-300',
+                'placeholder': 'Votre adresse email'
+            }),
         }
+
+    def clean_email(self):
+        return (self.cleaned_data['email'] or '').strip().lower()
 
 
 class FeedbackForm(forms.ModelForm):

@@ -13,7 +13,7 @@ import logging
 from services.models import Service
 from projects.models import Project
 from website.models import (
-    HomePage, Testimonial, TeamMember, Contact, Quote, SiteSettings,
+    HomePage, Testimonial, TeamMember, Contact, Quote, SiteSettings, NewsletterSubscription,
     Partner, LegalPage, Technology, PortfolioProject, Feedback,
 )
 from accounts.models import User
@@ -533,11 +533,22 @@ class QuoteView(FormView):
 
 
 class NewsletterSubscribeView(FormView):
+    template_name = 'website/newsletter.html'
     form_class = NewsletterForm
-    success_url = reverse_lazy('website:home')
+    success_url = reverse_lazy('website:newsletter')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Newsletter'
+        context['subscriber_count'] = NewsletterSubscription.objects.filter(is_active=True).count()
+        return context
 
     def form_valid(self, form):
-        newsletter_subscription = form.save()
+        newsletter_subscription = NewsletterSubscription.subscribe(
+            email=form.cleaned_data['email'],
+            name=form.cleaned_data.get('name', ''),
+            source='newsletter_form',
+        )
         
         try:
             # Send confirmation email to subscriber
