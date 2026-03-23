@@ -28,13 +28,6 @@ from core.notifications import (
 logger = logging.getLogger(__name__)
 
 
-def group_technologies_by_category(technologies):
-    grouped = {}
-    for tech in technologies:
-        grouped.setdefault(tech.get_category_display(), []).append(tech)
-    return grouped
-
-
 def send_feedback_confirmation(feedback):
     """Envoyer un email de confirmation après soumission de feedback"""
     subject = 'Merci pour votre avis!'
@@ -271,9 +264,7 @@ class HomeView(TemplateView):
         context['testimonials'] = Testimonial.objects.filter(is_featured=True)[:3]
         context['recent_projects'] = Project.objects.filter(status='completed')[:3]
         context['partners'] = Partner.objects.filter(is_featured=True).order_by('order')
-        technologies = list(Technology.objects.filter(is_active=True).order_by('category', 'order', 'name'))
-        context['technologies'] = technologies
-        context['technology_groups'] = group_technologies_by_category(technologies)
+        context['technologies'] = Technology.objects.filter(is_active=True).order_by('category', 'order', 'name')
         context['featured_portfolio'] = PortfolioProject.objects.filter(is_active=True, is_featured=True).order_by('order')[:6]
         context['core_team'] = User.objects.filter(is_core_team=True, is_active=True).order_by('display_order', 'first_name')[:6]
 

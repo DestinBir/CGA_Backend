@@ -122,60 +122,50 @@
             <p class="mt-4 text-base text-slate-600">Nous combinons des briques fiables, lisibles et adaptées au terrain pour livrer vite sans sacrifier la maintenabilité.</p>
         </div>
 
-        {% if technology_groups %}
-            <div class="mt-12 space-y-8">
-                {% for group_name, group_items in technology_groups.items %}
-                    <div class="reveal">
-                        <div class="mb-3 flex items-center gap-4">
-                            <p class="stack-group-title">{{ group_name }}</p>
-                            <span class="stack-group-line"></span>
-                        </div>
-                        <div class="brand-rail brand-rail--light">
-                            <div class="brand-rail__viewport">
-                                <div class="brand-rail__track brand-rail__track--slow">
-                                    {% for tech in group_items %}
-                                        <article class="brand-rail__item">
-                                            <div class="brand-rail__logo-wrap">
-                                                {% if tech.logo_url %}
-                                                    <img src="{{ tech.logo_url }}" alt="{{ tech.name }}" class="brand-rail__logo">
-                                                {% else %}
-                                                    <span class="brand-rail__logo brand-rail__logo--tech" {% if tech.color %}style="--rail-accent: {{ tech.color }};"{% endif %}>
-                                                        {% if tech.icon_class %}
-                                                            <i class="{{ tech.icon_class }}"></i>
-                                                        {% else %}
-                                                            <i class="fa-solid fa-code"></i>
-                                                        {% endif %}
-                                                    </span>
-                                                {% endif %}
-                                            </div>
-                                            <div class="brand-rail__tooltip">
-                                                <p class="brand-rail__title">{{ tech.name }}</p>
-                                                <p class="brand-rail__meta">{{ group_name }}</p>
-                                            </div>
-                                        </article>
-                                    {% endfor %}
-                                    {% for tech in group_items %}
-                                        <article class="brand-rail__item" aria-hidden="true">
-                                            <div class="brand-rail__logo-wrap">
-                                                {% if tech.logo_url %}
-                                                    <img src="{{ tech.logo_url }}" alt="" class="brand-rail__logo">
-                                                {% else %}
-                                                    <span class="brand-rail__logo brand-rail__logo--tech" {% if tech.color %}style="--rail-accent: {{ tech.color }};"{% endif %}>
-                                                        {% if tech.icon_class %}
-                                                            <i class="{{ tech.icon_class }}"></i>
-                                                        {% else %}
-                                                            <i class="fa-solid fa-code"></i>
-                                                        {% endif %}
-                                                    </span>
-                                                {% endif %}
-                                            </div>
-                                        </article>
-                                    {% endfor %}
+        {% if technologies %}
+            <div class="mt-12 brand-rail brand-rail--light reveal">
+                <div class="brand-rail__viewport">
+                    <div class="brand-rail__track brand-rail__track--slow">
+                        {% for tech in technologies %}
+                            <article class="brand-rail__item">
+                                <div class="brand-rail__logo-wrap">
+                                    {% if tech.logo_url %}
+                                        <img src="{{ tech.logo_url }}" alt="{{ tech.name }}" class="brand-rail__logo">
+                                    {% else %}
+                                        <span class="brand-rail__logo brand-rail__logo--tech" {% if tech.color %}style="--rail-accent: {{ tech.color }};"{% endif %}>
+                                            {% if tech.icon_class %}
+                                                <i class="{{ tech.icon_class }}"></i>
+                                            {% else %}
+                                                <i class="fa-solid fa-code"></i>
+                                            {% endif %}
+                                        </span>
+                                    {% endif %}
                                 </div>
-                            </div>
-                        </div>
+                                <div class="brand-rail__tooltip">
+                                    <p class="brand-rail__title">{{ tech.name }}</p>
+                                    <p class="brand-rail__meta">{{ tech.get_category_display }}</p>
+                                </div>
+                            </article>
+                        {% endfor %}
+                        {% for tech in technologies %}
+                            <article class="brand-rail__item" aria-hidden="true">
+                                <div class="brand-rail__logo-wrap">
+                                    {% if tech.logo_url %}
+                                        <img src="{{ tech.logo_url }}" alt="" class="brand-rail__logo">
+                                    {% else %}
+                                        <span class="brand-rail__logo brand-rail__logo--tech" {% if tech.color %}style="--rail-accent: {{ tech.color }};"{% endif %}>
+                                            {% if tech.icon_class %}
+                                                <i class="{{ tech.icon_class }}"></i>
+                                            {% else %}
+                                                <i class="fa-solid fa-code"></i>
+                                            {% endif %}
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </article>
+                        {% endfor %}
                     </div>
-                {% endfor %}
+                </div>
             </div>
         {% else %}
             <p class="mt-12 text-center text-gray-600">Ajoutez des technologies depuis le dashboard.</p>
