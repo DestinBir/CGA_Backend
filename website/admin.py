@@ -136,9 +136,9 @@ class PartnerAdmin(admin.ModelAdmin):
 
 @admin.register(Technology)
 class TechnologyAdmin(admin.ModelAdmin):
-    list_display = ['name', 'category', 'icon_class', 'order', 'is_active']
+    list_display = ['name', 'category', 'icon_class', 'logo_url', 'order', 'is_active']
     list_filter = ['category', 'is_active']
-    search_fields = ['name']
+    search_fields = ['name', 'logo_url']
     list_editable = ['order', 'is_active', 'category']
 
 

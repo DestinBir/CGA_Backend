@@ -191,11 +191,11 @@ class TeamMemberForm(forms.ModelForm):
 class TechnologyForm(forms.ModelForm):
     class Meta:
         model = Technology
-        fields = ['name', 'icon_class', 'logo', 'category', 'color', 'order', 'is_active']
+        fields = ['name', 'icon_class', 'logo_url', 'category', 'color', 'order', 'is_active']
         widgets = {
             'name': forms.TextInput(attrs={'class': 'form-control'}),
             'icon_class': forms.TextInput(attrs={'class': 'form-control'}),
-            'logo': forms.FileInput(attrs={'class': 'form-control'}),
+            'logo_url': forms.URLInput(attrs={'class': 'form-control', 'placeholder': 'https://.../logo.svg'}),
             'category': forms.Select(attrs={'class': 'form-control'}),
             'color': forms.TextInput(attrs={'class': 'form-control'}),
             'order': forms.NumberInput(attrs={'class': 'form-control'}),

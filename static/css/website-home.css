@@ -245,6 +245,20 @@
     z-index: 2;
 }
 
+.stack-group-title {
+    font-size: .78rem;
+    font-weight: 800;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: #8b98ae;
+}
+
+.stack-group-line {
+    height: 1px;
+    flex: 1;
+    background: linear-gradient(90deg, rgba(148, 163, 184, .4), rgba(148, 163, 184, 0));
+}
+
 @keyframes brand-rail-scroll {
     from { transform: translateX(0); }
     to { transform: translateX(calc(-50% - 2rem)); }

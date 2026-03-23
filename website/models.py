@@ -446,7 +446,7 @@ class Technology(models.Model):
     name = models.CharField(max_length=100, verbose_name='Nom')
     icon_class = models.CharField(max_length=150, blank=True, verbose_name='Icône FontAwesome',
                                    help_text='Ex: fab fa-python, fab fa-react')
-    logo = models.ImageField(upload_to='technologies/', blank=True, null=True, verbose_name='Logo')
+    logo_url = models.URLField(blank=True, verbose_name='URL du logo')
     category = models.CharField(max_length=30, choices=CATEGORY_CHOICES, default='tool', verbose_name='Catégorie')
     color = models.CharField(max_length=20, blank=True, verbose_name='Couleur', help_text='Code hex ex: #3776AB')
     order = models.IntegerField(default=0, verbose_name='Ordre d\'affichage')
