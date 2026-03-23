@@ -30,3 +30,5 @@ Thumbs.db
 # Test reports
 test.http
 test_*.http
+
+.flowbite-admin-dashboard-main/
