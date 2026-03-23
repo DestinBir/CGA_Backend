@@ -1,0 +1,19 @@
+{% for field in form %}
+    <div class="{% if field.field.widget.input_type == 'checkbox' %}rounded-2xl border border-slate-200 bg-slate-50 p-4{% else %}space-y-2{% endif %}">
+        {% if field.field.widget.input_type == 'checkbox' %}
+            <label for="{{ field.id_for_label }}" class="flex items-start gap-3">
+                {{ field }}
+                <span>
+                    <span class="block text-sm font-semibold text-slate-900">{{ field.label }}</span>
+                    {% if field.help_text %}<span class="mt-1 block text-sm text-slate-500">{{ field.help_text }}</span>{% endif %}
+                </span>
+            </label>
+            {{ field.errors }}
+        {% else %}
+            <label for="{{ field.id_for_label }}" class="text-sm font-semibold text-slate-700">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+            {{ field.errors }}
+        {% endif %}
+    </div>
+{% endfor %}

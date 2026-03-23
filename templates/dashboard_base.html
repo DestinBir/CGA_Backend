@@ -36,6 +36,64 @@
         };
     </script>
     <style>
+        .form-control,
+        input[type="text"],
+        input[type="email"],
+        input[type="url"],
+        input[type="number"],
+        input[type="date"],
+        input[type="datetime-local"],
+        input[type="password"],
+        input[type="file"],
+        select,
+        textarea {
+            width: 100%;
+            border: 1px solid #cbd5e1;
+            background: #fff;
+            border-radius: 1rem;
+            padding: 0.875rem 1rem;
+            color: #0f172a;
+            transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+        }
+        .form-control:focus,
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12);
+        }
+        textarea {
+            min-height: 7rem;
+            resize: vertical;
+        }
+        select[multiple] {
+            min-height: 10rem;
+        }
+        .form-check-input,
+        input[type="checkbox"] {
+            height: 1.1rem;
+            width: 1.1rem;
+            border-radius: 0.35rem;
+            border: 1px solid #94a3b8;
+            accent-color: #2563eb;
+        }
+        label {
+            display: block;
+        }
+        .errorlist {
+            margin-top: 0.5rem;
+            list-style: none;
+            padding: 0;
+            color: #b91c1c;
+            font-size: 0.875rem;
+        }
+        .helptext {
+            margin-top: 0.4rem;
+            display: block;
+            font-size: 0.875rem;
+            color: #64748b;
+        }
         .line-clamp-2 {
             display: -webkit-box;
             -webkit-line-clamp: 2;
@@ -88,8 +146,28 @@
                     <div class="space-y-2">
                         <a href="{% url 'dashboard:finance_overview' %}" class="flex items-center gap-3 rounded-2xl px-3 py-3 text-slate-300 hover:bg-white/10 hover:text-white"><i class="fas fa-wallet"></i> Finance</a>
                         <a href="{% url 'dashboard:invoice_list' %}" class="flex items-center gap-3 rounded-2xl px-3 py-3 text-slate-300 hover:bg-white/10 hover:text-white"><i class="fas fa-file-invoice-dollar"></i> Factures</a>
+                        <a href="{% url 'dashboard:payment_list' %}" class="flex items-center gap-3 rounded-2xl px-3 py-3 text-slate-300 hover:bg-white/10 hover:text-white"><i class="fas fa-money-bill-wave"></i> Paiements</a>
+                        <a href="{% url 'dashboard:expense_list' %}" class="flex items-center gap-3 rounded-2xl px-3 py-3 text-slate-300 hover:bg-white/10 hover:text-white"><i class="fas fa-receipt"></i> Dépenses</a>
                         <a href="{% url 'dashboard:risk_alerts' %}" class="flex items-center gap-3 rounded-2xl px-3 py-3 text-slate-300 hover:bg-white/10 hover:text-white"><i class="fas fa-triangle-exclamation"></i> Risques</a>
                         <a href="{% url 'dashboard:ai_analytics' %}" class="flex items-center gap-3 rounded-2xl px-3 py-3 text-slate-300 hover:bg-white/10 hover:text-white"><i class="fas fa-brain"></i> IA & Analytics</a>
+                    </div>
+                </div>
+
+                <div>
+                    <p class="mb-3 px-3 text-xs font-semibold uppercase tracking-[0.22em] text-slate-500">Site Public</p>
+                    <div class="space-y-2">
+                        <a href="{% url 'dashboard:quote_list' %}" class="flex items-center gap-3 rounded-2xl px-3 py-3 text-slate-300 hover:bg-white/10 hover:text-white"><i class="fas fa-file-signature"></i> Devis</a>
+                        <a href="{% url 'dashboard:newsletter_list' %}" class="flex items-center gap-3 rounded-2xl px-3 py-3 text-slate-300 hover:bg-white/10 hover:text-white"><i class="fas fa-envelope-circle-check"></i> Newsletter</a>
+                        <a href="{% url 'dashboard:feedback_list' %}" class="flex items-center gap-3 rounded-2xl px-3 py-3 text-slate-300 hover:bg-white/10 hover:text-white"><i class="fas fa-stars"></i> Feedbacks</a>
+                        <a href="{% url 'dashboard:site_settings' %}" class="flex items-center gap-3 rounded-2xl px-3 py-3 text-slate-300 hover:bg-white/10 hover:text-white"><i class="fas fa-sliders"></i> Paramètres du site</a>
+                    </div>
+                </div>
+
+                <div>
+                    <p class="mb-3 px-3 text-xs font-semibold uppercase tracking-[0.22em] text-slate-500">Administration</p>
+                    <div class="space-y-2">
+                        <a href="{% url 'dashboard:user_list' %}" class="flex items-center gap-3 rounded-2xl px-3 py-3 text-slate-300 hover:bg-white/10 hover:text-white"><i class="fas fa-user-gear"></i> Utilisateurs</a>
+                        <a href="{% url 'dashboard:profile' %}" class="flex items-center gap-3 rounded-2xl px-3 py-3 text-slate-300 hover:bg-white/10 hover:text-white"><i class="fas fa-user-circle"></i> Mon profil</a>
                     </div>
                 </div>
             </nav>
