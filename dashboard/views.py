@@ -5,6 +5,7 @@ from django.urls import reverse_lazy
 from django.contrib import messages
 from django.db.models import Sum, Count, Q, Avg
 from django.utils import timezone
+from django.http import HttpResponse
 from datetime import timedelta
 from decimal import Decimal
 
@@ -23,6 +24,45 @@ from .forms import (ClientForm, ProjectForm, InvoiceForm, PaymentForm, ExpenseFo
                     ServiceForm, ServiceCarouselForm, PartnerForm, UserCreateForm, UserUpdateForm,
                     HomePageForm, TestimonialForm, TeamMemberForm, TechnologyForm,
                     PortfolioProjectForm, LegalPageForm)
+
+
+def _escape_pdf_text(value):
+    return str(value).replace('\\', '\\\\').replace('(', '\\(').replace(')', '\\)')
+
+
+def build_simple_pdf(lines, title='Document'):
+    y = 780
+    content_lines = ['BT', '/F1 12 Tf', '50 800 Td', f'({_escape_pdf_text(title)}) Tj']
+    for line in lines:
+        y -= 18
+        if y < 60:
+            break
+        content_lines.append('T*')
+        content_lines.append(f'({_escape_pdf_text(line)}) Tj')
+    content_lines.append('ET')
+    stream = '\n'.join(content_lines).encode('latin-1', errors='replace')
+
+    objects = []
+    objects.append(b'1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n')
+    objects.append(b'2 0 obj << /Type /Pages /Count 1 /Kids [3 0 R] >> endobj\n')
+    objects.append(b'3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj\n')
+    objects.append(b'4 0 obj << /Length ' + str(len(stream)).encode() + b' >> stream\n' + stream + b'\nendstream endobj\n')
+    objects.append(b'5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj\n')
+
+    result = bytearray(b'%PDF-1.4\n%\xe2\xe3\xcf\xd3\n')
+    offsets = [0]
+    for obj in objects:
+        offsets.append(len(result))
+        result.extend(obj)
+    xref_offset = len(result)
+    result.extend(f'xref\n0 {len(offsets)}\n'.encode())
+    result.extend(b'0000000000 65535 f \n')
+    for offset in offsets[1:]:
+        result.extend(f'{offset:010d} 00000 n \n'.encode())
+    result.extend(
+        f'trailer << /Size {len(offsets)} /Root 1 0 R >>\nstartxref\n{xref_offset}\n%%EOF'.encode()
+    )
+    return bytes(result)
 
 
 class DashboardAccessMixin(LoginRequiredMixin, UserPassesTestMixin):
@@ -338,12 +378,25 @@ class InvoiceCreateView(DashboardAccessMixin, CreateView):
 
 
 class InvoicePDFView(DashboardAccessMixin, View):
-    """Génération PDF de facture - à implémenter avec reportlab ou weasyprint"""
+    """Génération PDF simple sans dépendance externe"""
     def get(self, request, pk):
         invoice = get_object_or_404(Invoice, pk=pk)
-        # TODO: Implémenter la génération PDF
-        messages.info(request, 'Génération PDF - À implémenter')
-        return redirect('dashboard:invoice_detail', pk=pk)
+        pdf = build_simple_pdf([
+            f'Facture: {invoice.invoice_number}',
+            f'Client: {invoice.client.name}',
+            f'Projet: {invoice.project.name if invoice.project else "-"}',
+            f'Statut: {invoice.get_status_display()}',
+            f'Date emission: {invoice.issue_date:%d/%m/%Y}',
+            f'Date limite: {invoice.due_date:%d/%m/%Y}',
+            f'Montant HT: ${invoice.amount}',
+            f'TVA: {invoice.tax_rate}%',
+            f'Montant TVA: ${invoice.tax_amount}',
+            f'Total TTC: ${invoice.total_amount}',
+            f'Notes: {invoice.notes or "Aucune note"}',
+        ], title=f'Facture {invoice.invoice_number}')
+        response = HttpResponse(pdf, content_type='application/pdf')
+        response['Content-Disposition'] = f'attachment; filename="facture-{invoice.invoice_number}.pdf"'
+        return response
 
 
 class PaymentListView(DashboardAccessMixin, ListView):
@@ -419,8 +472,28 @@ class FinancialReportListView(DashboardAccessMixin, ListView):
 class GenerateReportView(DashboardAccessMixin, View):
     """Génération de rapport financier mensuel"""
     def post(self, request):
-        # TODO: Implémenter la génération automatique de rapport
-        messages.info(request, 'Génération de rapport - À implémenter')
+        month_start = timezone.now().date().replace(day=1)
+        total_revenue = Payment.objects.filter(
+            payment_date__year=month_start.year,
+            payment_date__month=month_start.month,
+        ).aggregate(total=Sum('amount'))['total'] or 0
+        total_expenses = Expense.objects.filter(
+            expense_date__year=month_start.year,
+            expense_date__month=month_start.month,
+        ).aggregate(total=Sum('amount'))['total'] or 0
+        report, created = FinancialReport.objects.update_or_create(
+            month=month_start,
+            defaults={
+                'total_revenue': total_revenue,
+                'total_expenses': total_expenses,
+                'net_profit': total_revenue - total_expenses,
+                'generated_by': request.user,
+            }
+        )
+        if created:
+            messages.success(request, f'Rapport financier de {month_start:%m/%Y} généré avec succès.')
+        else:
+            messages.success(request, f'Rapport financier de {month_start:%m/%Y} mis à jour.')
         return redirect('dashboard:report_list')
 
 
