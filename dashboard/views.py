@@ -71,10 +71,10 @@ class DashboardHomeView(DashboardAccessMixin, TemplateView):
         )[:5]
         
         # Alertes de risque
-        risk_alerts = RiskAlert.objects.filter(
+        risk_alerts_qs = RiskAlert.objects.filter(
             is_resolved=False
-        ).order_by('-risk_score')[:4]
-        context['risk_alerts'] = risk_alerts
+        ).order_by('-risk_score')
+        context['risk_alerts'] = risk_alerts_qs[:4]
         
         # Partenaires récents
         context['recent_partners'] = Partner.objects.all().order_by('-created_at')[:3]
@@ -98,7 +98,7 @@ class DashboardHomeView(DashboardAccessMixin, TemplateView):
         context['revenue_chart_data'] = revenue_data
 
         # Santé système
-        critical_alerts = risk_alerts.filter(severity__in=['high', 'critical']).count()
+        critical_alerts = risk_alerts_qs.filter(severity__in=['high', 'critical']).count()
         context['critical_alerts_count'] = critical_alerts
         context['system_status'] = 'Opérationnel' if critical_alerts == 0 else 'Surveillance renforcée'
         context['system_status_tone'] = 'success' if critical_alerts == 0 else 'warning'
