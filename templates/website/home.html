@@ -70,40 +70,42 @@
         </div>
 
         {% if partners %}
-            <div class="mt-12 logo-marquee reveal">
-                <div class="logo-marquee__track">
+            <div class="mt-12 brand-rail reveal">
+                <div class="brand-rail__viewport">
+                    <div class="brand-rail__track">
                     {% for partner in partners|slice:':8' %}
-                        <article class="logo-item">
-                            <div class="logo-item__bubble">
+                        <article class="brand-rail__item">
+                            <div class="brand-rail__logo-wrap">
                                 {% if partner.logo %}
-                                    <img src="{{ partner.logo.url }}" alt="{{ partner.name }}" class="logo-item__image">
+                                    <img src="{{ partner.logo.url }}" alt="{{ partner.name }}" class="brand-rail__logo">
                                 {% else %}
-                                    <span class="logo-item__image logo-item__image--fallback"><i class="fa-solid fa-building"></i></span>
+                                    <span class="brand-rail__logo brand-rail__logo--fallback"><i class="fa-solid fa-building"></i></span>
                                 {% endif %}
                             </div>
-                            <div class="logo-item__tooltip">
-                                <p class="logo-item__title">{{ partner.name }}</p>
-                                <p class="logo-item__subtitle">Partenaire CGA</p>
+                            <div class="brand-rail__tooltip">
+                                <p class="brand-rail__title">{{ partner.name }}</p>
+                                <p class="brand-rail__meta">Partenaire CGA</p>
                                 {% if partner.website_url %}
-                                    <span class="logo-item__hint">Survolez puis cliquez pour visiter</span>
+                                    <span class="brand-rail__hint">Cliquer pour visiter</span>
                                 {% endif %}
                             </div>
                             {% if partner.website_url %}
-                                <a href="{{ partner.website_url }}" target="_blank" rel="noopener noreferrer" class="logo-item__link" aria-label="{{ partner.name }}"></a>
+                                <a href="{{ partner.website_url }}" target="_blank" rel="noopener noreferrer" class="brand-rail__link" aria-label="{{ partner.name }}"></a>
                             {% endif %}
                         </article>
                     {% endfor %}
                     {% for partner in partners|slice:':8' %}
-                        <article class="logo-item" aria-hidden="true">
-                            <div class="logo-item__bubble">
+                        <article class="brand-rail__item" aria-hidden="true">
+                            <div class="brand-rail__logo-wrap">
                                 {% if partner.logo %}
-                                    <img src="{{ partner.logo.url }}" alt="" class="logo-item__image">
+                                    <img src="{{ partner.logo.url }}" alt="" class="brand-rail__logo">
                                 {% else %}
-                                    <span class="logo-item__image logo-item__image--fallback"><i class="fa-solid fa-building"></i></span>
+                                    <span class="brand-rail__logo brand-rail__logo--fallback"><i class="fa-solid fa-building"></i></span>
                                 {% endif %}
                             </div>
                         </article>
                     {% endfor %}
+                    </div>
                 </div>
             </div>
         {% else %}
@@ -121,12 +123,13 @@
         </div>
 
         {% if technologies %}
-            <div class="mt-12 logo-marquee logo-marquee--slow reveal">
-                <div class="logo-marquee__track">
+            <div class="mt-12 brand-rail brand-rail--light reveal">
+                <div class="brand-rail__viewport">
+                    <div class="brand-rail__track brand-rail__track--slow">
                     {% for tech in technologies %}
-                        <article class="logo-item">
-                            <div class="logo-item__bubble">
-                                <span class="logo-item__image logo-item__image--tech" {% if tech.color %}style="--logo-accent: {{ tech.color }};"{% endif %}>
+                        <article class="brand-rail__item">
+                            <div class="brand-rail__logo-wrap">
+                                <span class="brand-rail__logo brand-rail__logo--tech" {% if tech.color %}style="--rail-accent: {{ tech.color }};"{% endif %}>
                                     {% if tech.icon_class %}
                                         <i class="{{ tech.icon_class }}"></i>
                                     {% elif tech.logo %}
@@ -136,16 +139,16 @@
                                     {% endif %}
                                 </span>
                             </div>
-                            <div class="logo-item__tooltip">
-                                <p class="logo-item__title">{{ tech.name }}</p>
-                                <p class="logo-item__subtitle">{{ tech.get_category_display }}</p>
+                            <div class="brand-rail__tooltip">
+                                <p class="brand-rail__title">{{ tech.name }}</p>
+                                <p class="brand-rail__meta">{{ tech.get_category_display }}</p>
                             </div>
                         </article>
                     {% endfor %}
                     {% for tech in technologies %}
-                        <article class="logo-item" aria-hidden="true">
-                            <div class="logo-item__bubble">
-                                <span class="logo-item__image logo-item__image--tech" {% if tech.color %}style="--logo-accent: {{ tech.color }};"{% endif %}>
+                        <article class="brand-rail__item" aria-hidden="true">
+                            <div class="brand-rail__logo-wrap">
+                                <span class="brand-rail__logo brand-rail__logo--tech" {% if tech.color %}style="--rail-accent: {{ tech.color }};"{% endif %}>
                                     {% if tech.icon_class %}
                                         <i class="{{ tech.icon_class }}"></i>
                                     {% elif tech.logo %}
@@ -157,6 +160,7 @@
                             </div>
                         </article>
                     {% endfor %}
+                    </div>
                 </div>
             </div>
         {% else %}

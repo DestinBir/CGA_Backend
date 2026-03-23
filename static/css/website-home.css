@@ -124,114 +124,126 @@
     backdrop-filter: blur(4px);
 }
 
-.logo-marquee {
-    position: relative;
-    overflow: hidden;
-    mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
-    -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+.brand-rail {
+    border-top: 1px solid rgba(148, 163, 184, .22);
+    border-bottom: 1px solid rgba(148, 163, 184, .22);
+    background: rgba(255, 255, 255, .82);
 }
 
-.logo-marquee__track {
+.brand-rail--light {
+    background: rgba(255, 255, 255, .55);
+}
+
+.brand-rail__viewport {
+    overflow: hidden;
+    mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+}
+
+.brand-rail__track {
     display: flex;
     width: max-content;
     align-items: center;
-    gap: 1.1rem;
-    animation: logo-marquee 26s linear infinite;
+    gap: 4rem;
+    padding: 1.2rem 0;
+    animation: brand-rail-scroll 24s linear infinite;
 }
 
-.logo-marquee--slow .logo-marquee__track {
-    animation-duration: 34s;
+.brand-rail__track--slow {
+    animation-duration: 30s;
 }
 
-.logo-item {
+.brand-rail:hover .brand-rail__track {
+    animation-play-state: paused;
+}
+
+.brand-rail__item {
     position: relative;
     flex: 0 0 auto;
 }
 
-.logo-item__bubble {
+.brand-rail__logo-wrap {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 5rem;
-    height: 5rem;
-    border-radius: 1.35rem;
-    border: 1px solid rgba(15, 23, 42, .08);
-    background: rgba(255, 255, 255, .92);
-    box-shadow: 0 10px 24px rgba(15, 23, 42, .05);
-    transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+    min-width: 92px;
+    height: 42px;
 }
 
-.logo-item:hover .logo-item__bubble {
-    transform: translateY(-4px);
-    border-color: rgba(212, 160, 23, .35);
-    box-shadow: 0 16px 28px rgba(15, 23, 42, .08);
+.brand-rail__logo {
+    max-width: 110px;
+    max-height: 34px;
+    object-fit: contain;
+    filter: grayscale(1);
+    opacity: .78;
+    transition: opacity .18s ease, filter .18s ease, transform .18s ease;
+    color: #64748b;
 }
 
-.logo-item__image {
+.brand-rail__item:hover .brand-rail__logo {
+    filter: grayscale(0);
+    opacity: 1;
+    transform: translateY(-1px);
+}
+
+.brand-rail__logo--fallback,
+.brand-rail__logo--tech {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 2.7rem;
-    height: 2.7rem;
-    object-fit: contain;
-    color: #d4a017;
+    width: 2rem;
+    height: 2rem;
+    font-size: 1.15rem;
 }
 
-.logo-item__image--fallback,
-.logo-item__image--tech {
-    border-radius: .95rem;
+.brand-rail__logo--tech {
+    --rail-accent: #d4a017;
+    color: var(--rail-accent);
 }
 
-.logo-item__image--tech {
-    --logo-accent: #d4a017;
-    background: #0f172a;
-    color: var(--logo-accent);
-}
-
-.logo-item__tooltip {
+.brand-rail__tooltip {
     position: absolute;
     left: 50%;
-    bottom: calc(100% + 12px);
-    width: max-content;
+    bottom: calc(100% + 8px);
+    transform: translateX(-50%) translateY(4px);
+    min-width: 120px;
     max-width: 220px;
-    transform: translateX(-50%) translateY(6px);
-    border-radius: .9rem;
+    border-radius: .8rem;
     background: rgba(15, 23, 42, .96);
-    padding: .7rem .85rem;
+    padding: .5rem .7rem;
     text-align: center;
     color: white;
     opacity: 0;
     pointer-events: none;
-    transition: opacity .18s ease, transform .18s ease;
-    box-shadow: 0 18px 30px rgba(15, 23, 42, .18);
-    z-index: 5;
+    transition: opacity .16s ease, transform .16s ease;
+    z-index: 10;
 }
 
-.logo-item:hover .logo-item__tooltip {
+.brand-rail__item:hover .brand-rail__tooltip {
     opacity: 1;
     transform: translateX(-50%) translateY(0);
 }
 
-.logo-item__title {
-    font-size: .88rem;
+.brand-rail__title {
+    font-size: .78rem;
     font-weight: 800;
     line-height: 1.2;
 }
 
-.logo-item__subtitle,
-.logo-item__hint {
-    margin-top: .2rem;
-    font-size: .72rem;
+.brand-rail__meta,
+.brand-rail__hint {
+    margin-top: .12rem;
+    font-size: .66rem;
     color: rgba(226, 232, 240, .8);
 }
 
-.logo-item__link {
+.brand-rail__link {
     position: absolute;
     inset: 0;
     z-index: 2;
 }
 
-@keyframes logo-marquee {
+@keyframes brand-rail-scroll {
     from { transform: translateX(0); }
-    to { transform: translateX(calc(-50% - .55rem)); }
+    to { transform: translateX(calc(-50% - 2rem)); }
 }
