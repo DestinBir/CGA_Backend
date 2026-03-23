@@ -1,7 +1,8 @@
 {% extends 'dashboard_base.html' %}
 
 {% block dashboard_content %}
-{% include 'dashboard/includes/page_header.html' with title=project.name subtitle='Vue détaillée du projet, du budget, des échéances et de la documentation.' action_url='/dashboard/projects/'|add:project.pk|add:'/edit/' action_label='Modifier le projet' action_icon='fas fa-pen' %}
+{% url 'dashboard:project_update' project.pk as edit_project_url %}
+{% include 'dashboard/includes/page_header.html' with title=project.name subtitle='Vue détaillée du projet, du budget, des échéances et de la documentation.' action_url=edit_project_url action_label='Modifier le projet' action_icon='fas fa-pen' %}
 
 <div class="grid gap-6 xl:grid-cols-3">
     <section class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm xl:col-span-2">

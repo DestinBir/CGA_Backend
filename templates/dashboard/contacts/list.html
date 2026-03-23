@@ -1,0 +1,36 @@
+{% extends 'dashboard_base.html' %}
+
+{% block dashboard_content %}
+{% include 'dashboard/includes/page_header.html' with title='Messages' subtitle='Traitement des demandes entrantes issues du formulaire de contact.' %}
+
+<section class="mb-6 grid gap-4 md:grid-cols-3">
+    <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm"><p class="text-sm text-slate-500">Total messages</p><p class="mt-3 text-3xl font-bold text-slate-950">{{ total_contacts }}</p></div>
+    <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm"><p class="text-sm text-slate-500">Nouveaux</p><p class="mt-3 text-3xl font-bold text-slate-950">{{ new_contacts }}</p></div>
+    <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm"><p class="text-sm text-slate-500">En cours</p><p class="mt-3 text-3xl font-bold text-slate-950">{{ in_progress_contacts }}</p></div>
+</section>
+
+<section class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+    {% if contacts %}
+        <div class="space-y-3">
+            {% for contact in contacts %}
+                <a href="{% url 'dashboard:contact_detail' contact.pk %}" class="block rounded-2xl border border-slate-200 p-4 hover:bg-slate-50">
+                    <div class="flex flex-wrap items-start justify-between gap-4">
+                        <div>
+                            <p class="font-semibold text-slate-900">{{ contact.name }} • {{ contact.subject }}</p>
+                            <p class="mt-1 text-sm text-slate-500">{{ contact.email }}</p>
+                            <p class="mt-2 line-clamp-2 text-sm text-slate-600">{{ contact.message }}</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">{{ contact.get_status_display }}</p>
+                            <p class="mt-1 text-xs text-slate-500">{{ contact.created_at|date:"d/m/Y H:i" }}</p>
+                        </div>
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+        {% include 'dashboard/includes/pagination.html' %}
+    {% else %}
+        {% include 'dashboard/includes/empty_state.html' with icon='fas fa-inbox' title='Aucun message trouvé.' text='Les nouveaux contacts du site apparaîtront ici.' %}
+    {% endif %}
+</section>
+{% endblock %}

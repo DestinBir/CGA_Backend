@@ -14,10 +14,15 @@ from finance.models import Invoice, Payment, Expense, FinancialReport
 from services.models import Service, ServiceCarousel
 from dashboard.models import Notification
 from ai_engine.models import RiskAlert
-from website.models import Contact, Quote, SiteSettings, Partner, Feedback, NewsletterSubscription
+from website.models import (
+    Contact, Quote, SiteSettings, Partner, Feedback, NewsletterSubscription,
+    HomePage, Testimonial, TeamMember, Technology, PortfolioProject, LegalPage,
+)
 from accounts.models import User
 from .forms import (ClientForm, ProjectForm, InvoiceForm, PaymentForm, ExpenseForm,
-                    ServiceForm, ServiceCarouselForm, PartnerForm, UserCreateForm, UserUpdateForm)
+                    ServiceForm, ServiceCarouselForm, PartnerForm, UserCreateForm, UserUpdateForm,
+                    HomePageForm, TestimonialForm, TeamMemberForm, TechnologyForm,
+                    PortfolioProjectForm, LegalPageForm)
 
 
 class DashboardAccessMixin(LoginRequiredMixin, UserPassesTestMixin):
@@ -855,6 +860,274 @@ class SiteSettingsView(DashboardAccessMixin, UpdateView):
         form.instance.updated_by = self.request.user
         messages.success(self.request, 'Les paramètres du site ont été mis à jour avec succès.')
         return super().form_valid(form)
+
+
+# ========== SITE CONTENT MANAGEMENT ==========
+
+class HomePageContentView(DashboardAccessMixin, UpdateView):
+    model = HomePage
+    form_class = HomePageForm
+    template_name = 'dashboard/content/homepage_form.html'
+    success_url = reverse_lazy('dashboard:content_homepage')
+
+    def get_object(self, queryset=None):
+        return HomePage.objects.filter(is_active=True).first() or HomePage.objects.create(
+            hero_subtitle='Présentez ici la proposition de valeur principale de CGA.',
+            about_text='Décrivez brièvement la mission, l’équipe et l’impact de CGA.',
+            is_active=True,
+        )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Page d’accueil'
+        return context
+
+    def form_valid(self, form):
+        messages.success(self.request, 'Le contenu de la page d’accueil a été mis à jour.')
+        return super().form_valid(form)
+
+
+class TestimonialListView(DashboardAccessMixin, ListView):
+    model = Testimonial
+    template_name = 'dashboard/content/testimonial_list.html'
+    context_object_name = 'testimonials'
+    paginate_by = 20
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Témoignages'
+        return context
+
+
+class TestimonialCreateView(DashboardAccessMixin, CreateView):
+    model = Testimonial
+    form_class = TestimonialForm
+    template_name = 'dashboard/content/testimonial_form.html'
+    success_url = reverse_lazy('dashboard:testimonial_list')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Nouveau Témoignage'
+        return context
+
+    def form_valid(self, form):
+        messages.success(self.request, 'Témoignage créé avec succès.')
+        return super().form_valid(form)
+
+
+class TestimonialUpdateView(DashboardAccessMixin, UpdateView):
+    model = Testimonial
+    form_class = TestimonialForm
+    template_name = 'dashboard/content/testimonial_form.html'
+    success_url = reverse_lazy('dashboard:testimonial_list')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Modifier Témoignage'
+        return context
+
+    def form_valid(self, form):
+        messages.success(self.request, 'Témoignage modifié avec succès.')
+        return super().form_valid(form)
+
+
+class TestimonialDeleteView(DashboardAccessMixin, DeleteView):
+    model = Testimonial
+    template_name = 'dashboard/content/testimonial_confirm_delete.html'
+    success_url = reverse_lazy('dashboard:testimonial_list')
+
+
+class TeamMemberListView(DashboardAccessMixin, ListView):
+    model = TeamMember
+    template_name = 'dashboard/content/team_list.html'
+    context_object_name = 'members'
+    paginate_by = 20
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Équipe'
+        return context
+
+
+class TeamMemberCreateView(DashboardAccessMixin, CreateView):
+    model = TeamMember
+    form_class = TeamMemberForm
+    template_name = 'dashboard/content/team_form.html'
+    success_url = reverse_lazy('dashboard:team_list')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Nouveau Membre'
+        return context
+
+    def form_valid(self, form):
+        messages.success(self.request, 'Membre ajouté avec succès.')
+        return super().form_valid(form)
+
+
+class TeamMemberUpdateView(DashboardAccessMixin, UpdateView):
+    model = TeamMember
+    form_class = TeamMemberForm
+    template_name = 'dashboard/content/team_form.html'
+    success_url = reverse_lazy('dashboard:team_list')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Modifier Membre'
+        return context
+
+
+class TeamMemberDeleteView(DashboardAccessMixin, DeleteView):
+    model = TeamMember
+    template_name = 'dashboard/content/team_confirm_delete.html'
+    success_url = reverse_lazy('dashboard:team_list')
+
+
+class TechnologyListView(DashboardAccessMixin, ListView):
+    model = Technology
+    template_name = 'dashboard/content/technology_list.html'
+    context_object_name = 'technologies'
+    paginate_by = 30
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Technologies'
+        return context
+
+
+class TechnologyCreateView(DashboardAccessMixin, CreateView):
+    model = Technology
+    form_class = TechnologyForm
+    template_name = 'dashboard/content/technology_form.html'
+    success_url = reverse_lazy('dashboard:technology_list')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Nouvelle Technologie'
+        return context
+
+    def form_valid(self, form):
+        messages.success(self.request, 'Technologie créée avec succès.')
+        return super().form_valid(form)
+
+
+class TechnologyUpdateView(DashboardAccessMixin, UpdateView):
+    model = Technology
+    form_class = TechnologyForm
+    template_name = 'dashboard/content/technology_form.html'
+    success_url = reverse_lazy('dashboard:technology_list')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Modifier Technologie'
+        return context
+
+
+class TechnologyDeleteView(DashboardAccessMixin, DeleteView):
+    model = Technology
+    template_name = 'dashboard/content/technology_confirm_delete.html'
+    success_url = reverse_lazy('dashboard:technology_list')
+
+
+class PortfolioProjectListView(DashboardAccessMixin, ListView):
+    model = PortfolioProject
+    template_name = 'dashboard/content/portfolio_list.html'
+    context_object_name = 'portfolio_projects'
+    paginate_by = 20
+
+    def get_queryset(self):
+        return PortfolioProject.objects.select_related('service').prefetch_related('technologies', 'team_members')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Portfolio'
+        return context
+
+
+class PortfolioProjectCreateView(DashboardAccessMixin, CreateView):
+    model = PortfolioProject
+    form_class = PortfolioProjectForm
+    template_name = 'dashboard/content/portfolio_form.html'
+    success_url = reverse_lazy('dashboard:portfolio_list')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Nouveau Projet Portfolio'
+        return context
+
+    def form_valid(self, form):
+        messages.success(self.request, 'Projet portfolio créé avec succès.')
+        return super().form_valid(form)
+
+
+class PortfolioProjectUpdateView(DashboardAccessMixin, UpdateView):
+    model = PortfolioProject
+    form_class = PortfolioProjectForm
+    template_name = 'dashboard/content/portfolio_form.html'
+    success_url = reverse_lazy('dashboard:portfolio_list')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Modifier Projet Portfolio'
+        return context
+
+
+class PortfolioProjectDeleteView(DashboardAccessMixin, DeleteView):
+    model = PortfolioProject
+    template_name = 'dashboard/content/portfolio_confirm_delete.html'
+    success_url = reverse_lazy('dashboard:portfolio_list')
+
+
+class LegalPageListView(DashboardAccessMixin, ListView):
+    model = LegalPage
+    template_name = 'dashboard/content/legal_list.html'
+    context_object_name = 'legal_pages'
+    paginate_by = 20
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Pages Légales'
+        return context
+
+
+class LegalPageCreateView(DashboardAccessMixin, CreateView):
+    model = LegalPage
+    form_class = LegalPageForm
+    template_name = 'dashboard/content/legal_form.html'
+    success_url = reverse_lazy('dashboard:legal_page_list')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Nouvelle Page Légale'
+        return context
+
+    def form_valid(self, form):
+        form.instance.updated_by = self.request.user
+        messages.success(self.request, 'Page légale créée avec succès.')
+        return super().form_valid(form)
+
+
+class LegalPageUpdateView(DashboardAccessMixin, UpdateView):
+    model = LegalPage
+    form_class = LegalPageForm
+    template_name = 'dashboard/content/legal_form.html'
+    success_url = reverse_lazy('dashboard:legal_page_list')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Modifier Page Légale'
+        return context
+
+    def form_valid(self, form):
+        form.instance.updated_by = self.request.user
+        messages.success(self.request, 'Page légale modifiée avec succès.')
+        return super().form_valid(form)
+
+
+class LegalPageDeleteView(DashboardAccessMixin, DeleteView):
+    model = LegalPage
+    template_name = 'dashboard/content/legal_confirm_delete.html'
+    success_url = reverse_lazy('dashboard:legal_page_list')
 
 
 # ========== PARTNERS ==========

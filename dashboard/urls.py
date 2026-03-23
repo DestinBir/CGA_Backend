@@ -78,6 +78,29 @@ urlpatterns = [
     
     # Site Settings
     path('settings/site/', views.SiteSettingsView.as_view(), name='site_settings'),
+
+    # Site Content
+    path('content/homepage/', views.HomePageContentView.as_view(), name='content_homepage'),
+    path('content/testimonials/', views.TestimonialListView.as_view(), name='testimonial_list'),
+    path('content/testimonials/create/', views.TestimonialCreateView.as_view(), name='testimonial_create'),
+    path('content/testimonials/<int:pk>/edit/', views.TestimonialUpdateView.as_view(), name='testimonial_update'),
+    path('content/testimonials/<int:pk>/delete/', views.TestimonialDeleteView.as_view(), name='testimonial_delete'),
+    path('content/team/', views.TeamMemberListView.as_view(), name='team_list'),
+    path('content/team/create/', views.TeamMemberCreateView.as_view(), name='team_create'),
+    path('content/team/<int:pk>/edit/', views.TeamMemberUpdateView.as_view(), name='team_update'),
+    path('content/team/<int:pk>/delete/', views.TeamMemberDeleteView.as_view(), name='team_delete'),
+    path('content/technologies/', views.TechnologyListView.as_view(), name='technology_list'),
+    path('content/technologies/create/', views.TechnologyCreateView.as_view(), name='technology_create'),
+    path('content/technologies/<int:pk>/edit/', views.TechnologyUpdateView.as_view(), name='technology_update'),
+    path('content/technologies/<int:pk>/delete/', views.TechnologyDeleteView.as_view(), name='technology_delete'),
+    path('content/portfolio/', views.PortfolioProjectListView.as_view(), name='portfolio_list'),
+    path('content/portfolio/create/', views.PortfolioProjectCreateView.as_view(), name='portfolio_create'),
+    path('content/portfolio/<int:pk>/edit/', views.PortfolioProjectUpdateView.as_view(), name='portfolio_update'),
+    path('content/portfolio/<int:pk>/delete/', views.PortfolioProjectDeleteView.as_view(), name='portfolio_delete'),
+    path('content/legal-pages/', views.LegalPageListView.as_view(), name='legal_page_list'),
+    path('content/legal-pages/create/', views.LegalPageCreateView.as_view(), name='legal_page_create'),
+    path('content/legal-pages/<int:pk>/edit/', views.LegalPageUpdateView.as_view(), name='legal_page_update'),
+    path('content/legal-pages/<int:pk>/delete/', views.LegalPageDeleteView.as_view(), name='legal_page_delete'),
     
     # Feedbacks (Avis & évaluations)
     path('feedbacks/', views.FeedbackListView.as_view(), name='feedback_list'),

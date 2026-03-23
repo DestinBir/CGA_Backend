@@ -1,0 +1,57 @@
+{% extends 'dashboard_base.html' %}
+
+{% block dashboard_content %}
+{% include 'dashboard/includes/page_header.html' with title=page_title subtitle='Traitez le message, mettez à jour son statut et affectez-le à un membre de l’équipe.' %}
+
+<div class="grid gap-6 xl:grid-cols-3">
+    <section class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm xl:col-span-2">
+        <h3 class="font-display text-xl font-bold text-slate-950">{{ contact.subject }}</h3>
+        <div class="mt-5 grid gap-4 md:grid-cols-2">
+            <div><p class="text-xs uppercase tracking-wide text-slate-400">Nom</p><p class="mt-1 font-semibold text-slate-900">{{ contact.name }}</p></div>
+            <div><p class="text-xs uppercase tracking-wide text-slate-400">Email</p><p class="mt-1 font-semibold text-slate-900">{{ contact.email }}</p></div>
+            <div><p class="text-xs uppercase tracking-wide text-slate-400">Téléphone</p><p class="mt-1 font-semibold text-slate-900">{{ contact.phone|default:'-' }}</p></div>
+            <div><p class="text-xs uppercase tracking-wide text-slate-400">Date</p><p class="mt-1 font-semibold text-slate-900">{{ contact.created_at|date:"d/m/Y H:i" }}</p></div>
+            <div class="md:col-span-2"><p class="text-xs uppercase tracking-wide text-slate-400">Message</p><p class="mt-1 whitespace-pre-line text-slate-700">{{ contact.message }}</p></div>
+        </div>
+    </section>
+
+    <aside class="space-y-6">
+        <form method="post" class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+            {% csrf_token %}
+            <h3 class="font-display text-lg font-bold text-slate-950">Pilotage</h3>
+            <div class="mt-4 space-y-4">
+                <div>
+                    <label class="text-sm font-semibold text-slate-700">Statut</label>
+                    <select name="status" class="mt-2">
+                        {% for value,label in contact.STATUS_CHOICES %}
+                            <option value="{{ value }}" {% if contact.status == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="text-sm font-semibold text-slate-700">Priorité</label>
+                    <select name="priority" class="mt-2">
+                        {% for value,label in contact.PRIORITY_CHOICES %}
+                            <option value="{{ value }}" {% if contact.priority == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="text-sm font-semibold text-slate-700">Assigné à</label>
+                    <select name="assigned_to" class="mt-2">
+                        <option value="">Non assigné</option>
+                        {% for member in staff_users %}
+                            <option value="{{ member.pk }}" {% if contact.assigned_to_id == member.pk %}selected{% endif %}>{{ member.get_full_name|default:member.username }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="text-sm font-semibold text-slate-700">Notes internes</label>
+                    <textarea name="notes" class="mt-2">{{ contact.notes }}</textarea>
+                </div>
+                <button type="submit" class="w-full rounded-2xl bg-slate-950 px-5 py-3 text-sm font-semibold text-white">Mettre à jour</button>
+            </div>
+        </form>
+    </aside>
+</div>
+{% endblock %}

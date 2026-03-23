@@ -4,7 +4,9 @@ from clients.models import Client, ClientDocument
 from projects.models import Project, ProjectMilestone
 from finance.models import Invoice, Payment, Expense
 from services.models import Service, ServiceCarousel
-from website.models import Partner
+from website.models import (
+    Partner, HomePage, Testimonial, TeamMember, Technology, PortfolioProject, LegalPage
+)
 from accounts.models import User
 
 class ClientForm(forms.ModelForm):
@@ -138,6 +140,114 @@ class PartnerForm(forms.ModelForm):
             'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
             'order': forms.NumberInput(attrs={'class': 'form-control'}),
             'is_featured': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+        }
+
+
+class HomePageForm(forms.ModelForm):
+    class Meta:
+        model = HomePage
+        fields = ['hero_title', 'hero_subtitle', 'hero_image', 'about_title', 'about_text', 'is_active']
+        widgets = {
+            'hero_title': forms.TextInput(attrs={'class': 'form-control'}),
+            'hero_subtitle': forms.Textarea(attrs={'class': 'form-control', 'rows': 4}),
+            'hero_image': forms.FileInput(attrs={'class': 'form-control'}),
+            'about_title': forms.TextInput(attrs={'class': 'form-control'}),
+            'about_text': forms.Textarea(attrs={'class': 'form-control', 'rows': 5}),
+            'is_active': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+        }
+
+
+class TestimonialForm(forms.ModelForm):
+    class Meta:
+        model = Testimonial
+        fields = ['client_name', 'client_company', 'client_position', 'testimonial', 'photo', 'rating', 'is_featured']
+        widgets = {
+            'client_name': forms.TextInput(attrs={'class': 'form-control'}),
+            'client_company': forms.TextInput(attrs={'class': 'form-control'}),
+            'client_position': forms.TextInput(attrs={'class': 'form-control'}),
+            'testimonial': forms.Textarea(attrs={'class': 'form-control', 'rows': 5}),
+            'photo': forms.FileInput(attrs={'class': 'form-control'}),
+            'rating': forms.Select(attrs={'class': 'form-control'}),
+            'is_featured': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+        }
+
+
+class TeamMemberForm(forms.ModelForm):
+    class Meta:
+        model = TeamMember
+        fields = ['name', 'position', 'bio', 'photo', 'email', 'linkedin', 'order', 'is_active']
+        widgets = {
+            'name': forms.TextInput(attrs={'class': 'form-control'}),
+            'position': forms.TextInput(attrs={'class': 'form-control'}),
+            'bio': forms.Textarea(attrs={'class': 'form-control', 'rows': 4}),
+            'photo': forms.FileInput(attrs={'class': 'form-control'}),
+            'email': forms.EmailInput(attrs={'class': 'form-control'}),
+            'linkedin': forms.URLInput(attrs={'class': 'form-control'}),
+            'order': forms.NumberInput(attrs={'class': 'form-control'}),
+            'is_active': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+        }
+
+
+class TechnologyForm(forms.ModelForm):
+    class Meta:
+        model = Technology
+        fields = ['name', 'icon_class', 'logo', 'category', 'color', 'order', 'is_active']
+        widgets = {
+            'name': forms.TextInput(attrs={'class': 'form-control'}),
+            'icon_class': forms.TextInput(attrs={'class': 'form-control'}),
+            'logo': forms.FileInput(attrs={'class': 'form-control'}),
+            'category': forms.Select(attrs={'class': 'form-control'}),
+            'color': forms.TextInput(attrs={'class': 'form-control'}),
+            'order': forms.NumberInput(attrs={'class': 'form-control'}),
+            'is_active': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+        }
+
+
+class PortfolioProjectForm(forms.ModelForm):
+    class Meta:
+        model = PortfolioProject
+        fields = [
+            'title', 'slug', 'category', 'description', 'image', 'client_name', 'year', 'url',
+            'service', 'technologies', 'team_members', 'is_featured', 'order', 'is_active'
+        ]
+        widgets = {
+            'title': forms.TextInput(attrs={'class': 'form-control'}),
+            'slug': forms.TextInput(attrs={'class': 'form-control'}),
+            'category': forms.Select(attrs={'class': 'form-control'}),
+            'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 5}),
+            'image': forms.FileInput(attrs={'class': 'form-control'}),
+            'client_name': forms.TextInput(attrs={'class': 'form-control'}),
+            'year': forms.NumberInput(attrs={'class': 'form-control'}),
+            'url': forms.URLInput(attrs={'class': 'form-control'}),
+            'service': forms.Select(attrs={'class': 'form-control'}),
+            'technologies': forms.SelectMultiple(attrs={'class': 'form-control'}),
+            'team_members': forms.SelectMultiple(attrs={'class': 'form-control'}),
+            'is_featured': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'order': forms.NumberInput(attrs={'class': 'form-control'}),
+            'is_active': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+        }
+
+
+class LegalPageForm(forms.ModelForm):
+    class Meta:
+        model = LegalPage
+        fields = [
+            'title', 'slug', 'page_type', 'content', 'company_name', 'company_form',
+            'registration_number', 'headquarters_address', 'share_capital',
+            'legal_representative', 'is_active'
+        ]
+        widgets = {
+            'title': forms.TextInput(attrs={'class': 'form-control'}),
+            'slug': forms.TextInput(attrs={'class': 'form-control'}),
+            'page_type': forms.Select(attrs={'class': 'form-control'}),
+            'content': forms.Textarea(attrs={'class': 'form-control', 'rows': 8}),
+            'company_name': forms.TextInput(attrs={'class': 'form-control'}),
+            'company_form': forms.TextInput(attrs={'class': 'form-control'}),
+            'registration_number': forms.TextInput(attrs={'class': 'form-control'}),
+            'headquarters_address': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
+            'share_capital': forms.TextInput(attrs={'class': 'form-control'}),
+            'legal_representative': forms.TextInput(attrs={'class': 'form-control'}),
+            'is_active': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
         }
 
 
