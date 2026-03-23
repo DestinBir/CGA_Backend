@@ -8,7 +8,7 @@
     <meta name="description" content="{% block meta_description %}Tableau de bord de gestion interne CGA: clients, projets, finances, services et opérations.{% endblock %}">
     <meta name="author" content="Code, Growth Alive">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="theme-color" content="#D4A017">
+    <meta name="theme-color" content="#ffffff">
     <meta property="og:title" content="{% block og_title %}CGA Dashboard{% endblock %}">
     <meta property="og:description" content="{% block og_description %}Interface interne de pilotage et d'administration CGA.{% endblock %}">
     <meta property="og:type" content="website">
@@ -23,42 +23,38 @@
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="{% static 'js/tailwind-dashboard-config.js' %}"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
 
     <link rel="stylesheet" href="{% static 'css/dashboard-base.css' %}">
     <link rel="stylesheet" href="{% static 'css/dashboard-forms.css' %}">
     {% block extra_head %}{% endblock %}
 </head>
-<body class="h-full bg-slate-950 text-slate-100 font-sans antialiased selection:bg-cga-gold/30 selection:text-white">
+<body class="h-full bg-gray-50 text-gray-900 font-sans antialiased">
 <div class="flex h-full min-h-screen">
-
-    <!-- ═══ SIDEBAR ═══ -->
-    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-72 bg-sidebar flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out overflow-hidden">
-        <div class="pointer-events-none absolute inset-x-0 top-0 h-32 bg-[radial-gradient(circle_at_top,rgba(212,160,23,.18),transparent_72%)]"></div>
-
-        <!-- Logo -->
-        <div class="relative flex-shrink-0 px-5 py-5 border-b border-sidebar-border flex items-center justify-between">
-            <a href="{% url 'dashboard:home' %}" class="flex items-center gap-2.5">
-                <span class="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-slate-900/80 shadow-[0_10px_30px_rgba(0,0,0,.35)]">
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-72 border-r border-gray-200 bg-white flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out shadow-sm">
+        <div class="flex-shrink-0 px-5 py-5 border-b border-gray-200 flex items-center justify-between">
+            <a href="{% url 'dashboard:home' %}" class="flex items-center gap-3">
+                <span class="flex h-11 w-11 items-center justify-center rounded-2xl border border-gray-200 bg-gray-50 shadow-sm">
                     <img src="{% static 'images/logo.png' %}" alt="CGA" class="h-7 w-auto">
                 </span>
                 <div class="leading-tight">
-                    <span class="block text-[10px] font-semibold text-[#7D8590] uppercase tracking-[0.24em]">Admin Workspace</span>
-                    <span class="block text-sm font-bold text-[#E6EDF3]">CGA Platform</span>
+                    <span class="block text-[10px] font-semibold text-gray-400 uppercase tracking-[0.24em]">Admin Workspace</span>
+                    <span class="block text-sm font-bold text-gray-900">CGA Platform</span>
                 </div>
             </a>
-            <button id="closeSidebar" class="lg:hidden p-1.5 rounded-md text-[#8B949E] hover:text-[#E6EDF3] hover:bg-sidebar-hover" aria-label="Fermer">
+            <button id="closeSidebar" class="lg:hidden p-1.5 rounded-md text-gray-500 hover:text-gray-900 hover:bg-gray-100" aria-label="Fermer">
                 <i class="fas fa-times text-sm"></i>
             </button>
         </div>
 
-        <!-- Nav -->
         <nav id="sidebar-nav" class="flex-1 py-4 overflow-y-auto">
             <div class="px-4 mb-4">
-                <div class="rounded-2xl border border-white/8 bg-slate-900/60 px-4 py-3 shadow-[0_18px_40px_rgba(2,6,23,.28)] backdrop-blur">
-                    <p class="text-[11px] uppercase tracking-[0.22em] text-slate-500">Navigation</p>
-                    <p class="mt-1 text-sm font-semibold text-slate-200">Pilotez les pages internes de CGA</p>
+                <div class="rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3">
+                    <p class="text-[11px] uppercase tracking-[0.22em] text-gray-400">Navigation</p>
+                    <p class="mt-1 text-sm font-semibold text-gray-700">Pilotez les pages internes de CGA</p>
                 </div>
             </div>
+
             <div class="px-3 space-y-0.5">
                 <a href="{% url 'dashboard:home' %}" class="nav-item" data-path="{% url 'dashboard:home' %}">
                     <i class="fas fa-house-chimney"></i><span>Tableau de bord</span>
@@ -103,74 +99,68 @@
             </div>
         </nav>
 
-        <!-- Sidebar footer -->
-        <div class="flex-shrink-0 px-3 py-4 border-t border-sidebar-border space-y-1">
-            <a href="{% url 'website:home' %}" target="_blank" class="nav-item hover:!bg-sidebar-hover">
+        <div class="flex-shrink-0 px-3 py-4 border-t border-gray-200 space-y-1">
+            <a href="{% url 'website:home' %}" target="_blank" class="nav-item">
                 <i class="fas fa-arrow-up-right-from-square text-[10px]"></i><span>Site public</span>
             </a>
             <div class="flex items-center gap-2 px-3.5 py-1.5">
                 <span class="status-dot bg-emerald-400"></span>
-                <span class="text-[11px] text-[#484F58]">Système opérationnel</span>
+                <span class="text-[11px] text-gray-500">Système opérationnel</span>
             </div>
         </div>
     </aside>
 
-    <!-- Mobile overlay -->
-    <div id="overlay" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-30 hidden lg:hidden"></div>
+    <div id="overlay" class="fixed inset-0 bg-gray-900/40 backdrop-blur-sm z-30 hidden lg:hidden"></div>
 
-    <!-- ═══ MAIN ═══ -->
     <div class="flex-1 flex flex-col min-w-0 lg:ml-72">
-
-        <!-- Topbar -->
-        <header class="sticky top-0 z-20 border-b border-slate-800 bg-slate-950/90 backdrop-blur shadow-[0_12px_30px_rgba(2,6,23,.45)]">
+        <header class="sticky top-0 z-20 border-b border-gray-200 bg-white/90 backdrop-blur shadow-sm">
             <div class="flex items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 h-[60px]">
-
                 <div class="flex items-center gap-3 min-w-0">
-                    <button id="openSidebar" class="lg:hidden p-2 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white transition-colors" aria-label="Menu">
+                    <button id="openSidebar" class="lg:hidden p-2 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-900 transition-colors" aria-label="Menu">
                         <i class="fas fa-bars-staggered"></i>
                     </button>
                     <div class="min-w-0">
                         <div class="mb-1 flex items-center gap-2">
-                            <span class="inline-flex items-center rounded-full border border-cga-gold/25 bg-cga-gold/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-cga-gold">Control Panel</span>
+                            <span class="inline-flex items-center rounded-full border border-gray-200 bg-gray-50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-gray-500">Control Panel</span>
                         </div>
-                        <h1 class="text-[15px] font-semibold text-slate-100 truncate leading-none">{% block page_title %}Dashboard{% endblock %}</h1>
-                        <p class="text-[12px] text-slate-400 mt-0.5 truncate">{% block page_subtitle %}Gestion de la plateforme CGA{% endblock %}</p>
+                        <h1 class="text-[15px] font-semibold text-gray-900 truncate leading-none">{% block page_title %}Dashboard{% endblock %}</h1>
+                        <p class="text-[12px] text-gray-500 mt-0.5 truncate">{% block page_subtitle %}Gestion de la plateforme CGA{% endblock %}</p>
                     </div>
                 </div>
 
                 <div class="flex items-center gap-2">
-                    <div class="hidden xl:flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/80 px-3 py-2 text-xs text-slate-400">
+                    <div class="hidden xl:flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-500">
                         <i class="fas fa-calendar-days text-cga-gold"></i>
                         <span>{% now "d M Y" %}</span>
                     </div>
-                    <a href="{% url 'dashboard:notifications' %}" class="p-2 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white transition-colors" title="Notifications">
+                    <a href="{% url 'dashboard:notifications' %}" class="p-2 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-900 transition-colors" title="Notifications">
                         <i class="fas fa-bell text-sm"></i>
                     </a>
-                    <div class="w-px h-5 bg-slate-800 mx-1"></div>
+                    <div class="w-px h-5 bg-gray-200 mx-1"></div>
                     <div class="relative group">
-                        <button class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-800 transition-colors">
+                        <button class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-gray-100 transition-colors">
                             {% if user.avatar %}
                                 <img src="{{ user.avatar.url }}" alt="{{ user.get_full_name|default:user.username }}" class="w-7 h-7 rounded-full object-cover ring-2 ring-cga-gold/40">
                             {% else %}
                                 <span class="w-7 h-7 rounded-full bg-cga-gold text-[#111827] text-[11px] font-bold flex items-center justify-center">{{ user.username|first|upper }}</span>
                             {% endif %}
-                            <span class="hidden md:block text-sm font-semibold text-slate-200">{{ user.get_full_name|default:user.username }}</span>
-                            <i class="fas fa-chevron-down text-[10px] text-slate-500 hidden md:block"></i>
+                            <span class="hidden md:block text-sm font-semibold text-gray-700">{{ user.get_full_name|default:user.username }}</span>
+                            <i class="fas fa-chevron-down text-[10px] text-gray-400 hidden md:block"></i>
                         </button>
-                        <div class="absolute right-0 mt-2 w-52 bg-slate-900 border border-slate-800 rounded-xl shadow-xl shadow-black/40 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150 overflow-hidden">
-                            <div class="px-4 py-3 border-b border-slate-800">
-                                <p class="text-sm font-semibold text-slate-100 truncate">{{ user.get_full_name|default:user.username }}</p>
-                                <p class="text-xs text-slate-400 truncate">{{ user.email }}</p>
+                        <div class="absolute right-0 mt-2 w-52 bg-white border border-gray-200 rounded-xl shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150 overflow-hidden">
+                            <div class="px-4 py-3 border-b border-gray-200">
+                                <p class="text-sm font-semibold text-gray-900 truncate">{{ user.get_full_name|default:user.username }}</p>
+                                <p class="text-xs text-gray-500 truncate">{{ user.email }}</p>
                             </div>
                             <div class="py-1">
-                                <a href="{% url 'dashboard:profile' %}" class="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-200 hover:bg-slate-800"><i class="fas fa-user-circle w-4 text-slate-500"></i>Profil</a>
-                                <a href="{% url 'dashboard:site_settings' %}" class="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-200 hover:bg-slate-800"><i class="fas fa-sliders w-4 text-slate-500"></i>Paramètres</a>
-                                <a href="{% url 'website:home' %}" target="_blank" class="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-200 hover:bg-slate-800"><i class="fas fa-globe w-4 text-slate-500"></i>Site public</a>
+                                <a href="{% url 'dashboard:profile' %}" class="flex items-center gap-2.5 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"><i class="fas fa-user-circle w-4 text-gray-400"></i>Profil</a>
+                                <a href="{% url 'dashboard:site_settings' %}" class="flex items-center gap-2.5 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"><i class="fas fa-sliders w-4 text-gray-400"></i>Paramètres</a>
+                                <a href="{% url 'website:home' %}" target="_blank" class="flex items-center gap-2.5 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"><i class="fas fa-globe w-4 text-gray-400"></i>Site public</a>
                             </div>
-                            <div class="border-t border-slate-800 py-1">
+                            <div class="border-t border-gray-200 py-1">
                                 <form method="post" action="{% url 'accounts:logout' %}">
                                     {% csrf_token %}
-                                    <button type="submit" class="w-full text-left flex items-center gap-2.5 px-4 py-2 text-sm text-red-400 hover:bg-red-950/40">
+                                    <button type="submit" class="w-full text-left flex items-center gap-2.5 px-4 py-2 text-sm text-red-600 hover:bg-red-50">
                                         <i class="fas fa-right-from-bracket w-4"></i>Déconnexion
                                     </button>
                                 </form>
@@ -181,17 +171,16 @@
             </div>
         </header>
 
-        <!-- Content -->
-        <main class="dashboard-theme flex-1 px-4 sm:px-6 lg:px-8 py-7 bg-gradient-to-b from-slate-950 via-slate-950 to-slate-900">
+        <main class="dashboard-theme flex-1 px-4 sm:px-6 lg:px-8 py-7 bg-gray-50">
             {% if messages %}
             <div class="space-y-2 mb-6">
                 {% for message in messages %}
                 <div class="flex items-start gap-3 rounded-xl border px-4 py-3 text-sm shadow-sm backdrop-blur
-                    {% if message.tags == 'error' %}border-red-900 bg-red-950/50 text-red-200
-                    {% elif message.tags == 'success' %}border-emerald-900 bg-emerald-950/40 text-emerald-200
-                    {% elif message.tags == 'warning' %}border-amber-900 bg-amber-950/40 text-amber-200
-                    {% else %}border-blue-900 bg-blue-950/40 text-blue-200{% endif %}">
-                    <i class="mt-0.5 flex-shrink-0 {% if message.tags == 'error' %}fas fa-circle-xmark text-red-400{% elif message.tags == 'success' %}fas fa-circle-check text-emerald-400{% elif message.tags == 'warning' %}fas fa-triangle-exclamation text-amber-400{% else %}fas fa-circle-info text-blue-400{% endif %}"></i>
+                    {% if message.tags == 'error' %}border-red-200 bg-red-50 text-red-700
+                    {% elif message.tags == 'success' %}border-emerald-200 bg-emerald-50 text-emerald-700
+                    {% elif message.tags == 'warning' %}border-amber-200 bg-amber-50 text-amber-700
+                    {% else %}border-blue-200 bg-blue-50 text-blue-700{% endif %}">
+                    <i class="mt-0.5 flex-shrink-0 {% if message.tags == 'error' %}fas fa-circle-xmark text-red-500{% elif message.tags == 'success' %}fas fa-circle-check text-emerald-500{% elif message.tags == 'warning' %}fas fa-triangle-exclamation text-amber-500{% else %}fas fa-circle-info text-blue-500{% endif %}"></i>
                     <span>{{ message }}</span>
                 </div>
                 {% endfor %}
@@ -205,9 +194,9 @@
             </div>
         </main>
 
-        <footer class="flex-shrink-0 px-4 sm:px-6 lg:px-8 py-3 border-t border-slate-800 flex items-center justify-between bg-slate-950">
-            <span class="text-xs text-slate-500">&copy; {{ current_year }} CGA Platform</span>
-            <span class="text-xs text-slate-600 font-mono">v2.0</span>
+        <footer class="flex-shrink-0 px-4 sm:px-6 lg:px-8 py-3 border-t border-gray-200 flex items-center justify-between bg-white">
+            <span class="text-xs text-gray-500">&copy; {{ current_year }} CGA Platform</span>
+            <span class="text-xs text-gray-400 font-mono">v2.0</span>
         </footer>
     </div>
 </div>

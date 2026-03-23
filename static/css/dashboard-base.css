@@ -1,117 +1,117 @@
 .nav-item {
     display: flex;
     align-items: center;
-    gap: .625rem;
-    padding: .62rem .95rem;
-    border-radius: 1rem;
-    font-size: .8125rem;
-    font-weight: 500;
-    color: #8B949E;
+    gap: .75rem;
+    padding: .7rem .95rem;
     border: 1px solid transparent;
-    transition: background .18s, color .18s, border-color .18s, box-shadow .18s, transform .18s;
+    border-radius: .85rem;
+    color: #4b5563;
+    font-size: .875rem;
+    font-weight: 500;
+    transition: background .18s ease, border-color .18s ease, color .18s ease;
     position: relative;
-    overflow: hidden;
 }
+
 .nav-item:hover {
-    background: linear-gradient(180deg, rgba(30, 41, 59, .95), rgba(15, 23, 42, .95));
-    color: #F8FAFC;
-    border-color: rgba(148, 163, 184, .14);
-    box-shadow: 0 16px 30px rgba(2, 6, 23, .28);
-    transform: translateY(-1px);
+    background: #f3f4f6;
+    border-color: #e5e7eb;
+    color: #111827;
 }
+
 .nav-item.active {
-    background:
-        linear-gradient(135deg, rgba(212, 160, 23, .24), rgba(146, 64, 14, .14)),
-        linear-gradient(180deg, rgba(30, 41, 59, .94), rgba(15, 23, 42, .96));
-    color: #F8FAFC;
-    border-color: rgba(212, 160, 23, .28);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04), 0 14px 32px rgba(0, 0, 0, .34);
+    background: #f3f4f6;
+    border-color: #e5e7eb;
+    color: #111827;
     font-weight: 600;
 }
+
 .nav-item.active::before {
-    content: '';
+    content: "";
     position: absolute;
-    left: 8px;
-    top: 18%;
-    bottom: 18%;
-    width: 3px;
-    border-radius: 2px;
-    background: #D4A017;
-    box-shadow: 0 0 16px rgba(212, 160, 23, .6);
+    left: -1px;
+    top: 14%;
+    bottom: 14%;
+    width: 4px;
+    border-radius: 0 999px 999px 0;
+    background: #d4a017;
 }
+
 .nav-item:focus-visible {
-    outline: 2px solid rgba(212, 160, 23, .6);
+    outline: 2px solid rgba(212, 160, 23, .45);
     outline-offset: 2px;
 }
-.nav-item::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, rgba(255, 255, 255, .05), transparent 40%);
-    opacity: 0;
-    transition: opacity .18s ease;
-}
-.nav-item:hover::after,
-.nav-item.active::after {
-    opacity: 1;
-}
+
 .nav-item i {
     width: 1rem;
-    text-align: center;
     flex-shrink: 0;
-    color: #6B7280;
-    transition: color .18s ease, transform .18s ease;
+    text-align: center;
+    color: #9ca3af;
+    transition: color .18s ease;
 }
+
 .nav-item:hover i,
 .nav-item.active i {
-    color: #F8FAFC;
-    transform: scale(1.04);
+    color: #111827;
 }
-.nav-item span {
-    position: relative;
-    z-index: 1;
-}
+
 .nav-section {
-    padding: 1.1rem 1rem .45rem;
+    padding: 1rem 1rem .45rem;
+    color: #9ca3af;
     font-size: .6875rem;
-    font-weight: 600;
+    font-weight: 700;
     letter-spacing: .14em;
     text-transform: uppercase;
-    color: #6B7280;
 }
-.dash-card {
-    background: #fff;
-    border: 1px solid #E5E7EB;
-    border-radius: .875rem;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, .06);
+
+#sidebar-nav::-webkit-scrollbar {
+    width: 6px;
 }
-#sidebar-nav::-webkit-scrollbar { width: 4px; }
-#sidebar-nav::-webkit-scrollbar-track { background: transparent; }
-#sidebar-nav::-webkit-scrollbar-thumb { background: #21262D; border-radius: 4px; }
-main { animation: dashFade .22s ease-out; }
+
+#sidebar-nav::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+#sidebar-nav::-webkit-scrollbar-thumb {
+    background: #d1d5db;
+    border-radius: 999px;
+}
+
+main {
+    animation: dashFade .22s ease-out;
+}
+
 @keyframes dashFade {
-    from { opacity: .5; transform: translateY(5px); }
-    to { opacity: 1; transform: none; }
+    from {
+        opacity: .5;
+        transform: translateY(5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
 }
-.status-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+
+.status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
 .dashboard-content-shell {
     position: relative;
 }
 
 .dashboard-theme .bg-white,
 .dashboard-theme .rounded-lg.bg-white,
-.dashboard-theme .rounded-xl.bg-white {
-    background:
-        linear-gradient(180deg, rgba(15, 23, 42, .96), rgba(15, 23, 42, .88)) !important;
-    border: 1px solid rgba(51, 65, 85, .88) !important;
-    color: #e2e8f0 !important;
-}
-
+.dashboard-theme .rounded-xl.bg-white,
 .dashboard-theme .bg-slate-800,
 .dashboard-theme .bg-slate-700 {
-    background:
-        linear-gradient(180deg, rgba(17, 24, 39, .95), rgba(15, 23, 42, .9)) !important;
-    border-color: rgba(51, 65, 85, .88) !important;
+    background: #fff !important;
+    border-color: #e5e7eb !important;
+    color: #111827 !important;
 }
 
 .dashboard-theme .bg-gray-50,
@@ -122,8 +122,8 @@ main { animation: dashFade .22s ease-out; }
 .dashboard-theme .bg-purple-50,
 .dashboard-theme .bg-orange-50,
 .dashboard-theme .bg-red-50 {
-    background-color: rgba(30, 41, 59, .72) !important;
-    color: #cbd5e1 !important;
+    background: #f9fafb !important;
+    color: #374151 !important;
 }
 
 .dashboard-theme .bg-blue-100,
@@ -132,7 +132,7 @@ main { animation: dashFade .22s ease-out; }
 .dashboard-theme .bg-purple-100,
 .dashboard-theme .bg-orange-100,
 .dashboard-theme .bg-red-100 {
-    background-color: rgba(51, 65, 85, .92) !important;
+    background: #f3f4f6 !important;
 }
 
 .dashboard-theme .border-gray-100,
@@ -140,15 +140,16 @@ main { animation: dashFade .22s ease-out; }
 .dashboard-theme .border-gray-300,
 .dashboard-theme .border-slate-600,
 .dashboard-theme .border-slate-700 {
-    border-color: rgba(51, 65, 85, .9) !important;
+    border-color: #e5e7eb !important;
 }
 
+.dashboard-theme .text-white,
 .dashboard-theme .text-cga-dark,
 .dashboard-theme .text-gray-900,
 .dashboard-theme .text-gray-800,
 .dashboard-theme .text-gray-700,
 .dashboard-theme .text-slate-900 {
-    color: #f8fafc !important;
+    color: #111827 !important;
 }
 
 .dashboard-theme .text-gray-600,
@@ -156,24 +157,53 @@ main { animation: dashFade .22s ease-out; }
 .dashboard-theme .text-gray-400,
 .dashboard-theme .text-slate-500,
 .dashboard-theme .text-slate-400 {
-    color: #94a3b8 !important;
+    color: #6b7280 !important;
 }
 
-.dashboard-theme .text-blue-700 { color: #93c5fd !important; }
-.dashboard-theme .text-blue-600 { color: #60a5fa !important; }
-.dashboard-theme .text-green-700 { color: #86efac !important; }
+.dashboard-theme .text-blue-700 {
+    color: #1d4ed8 !important;
+}
+
+.dashboard-theme .text-blue-600 {
+    color: #2563eb !important;
+}
+
+.dashboard-theme .text-green-700 {
+    color: #15803d !important;
+}
+
 .dashboard-theme .text-green-600,
-.dashboard-theme .text-green-500 { color: #4ade80 !important; }
+.dashboard-theme .text-green-500 {
+    color: #16a34a !important;
+}
+
 .dashboard-theme .text-yellow-900,
-.dashboard-theme .text-yellow-800 { color: #fde68a !important; }
+.dashboard-theme .text-yellow-800 {
+    color: #854d0e !important;
+}
+
 .dashboard-theme .text-yellow-600,
-.dashboard-theme .text-yellow-500 { color: #facc15 !important; }
-.dashboard-theme .text-red-700 { color: #fca5a5 !important; }
+.dashboard-theme .text-yellow-500 {
+    color: #ca8a04 !important;
+}
+
+.dashboard-theme .text-red-700 {
+    color: #b91c1c !important;
+}
+
 .dashboard-theme .text-red-600,
-.dashboard-theme .text-red-500 { color: #f87171 !important; }
-.dashboard-theme .text-purple-600 { color: #c4b5fd !important; }
+.dashboard-theme .text-red-500 {
+    color: #dc2626 !important;
+}
+
+.dashboard-theme .text-purple-600 {
+    color: #7c3aed !important;
+}
+
 .dashboard-theme .text-orange-600,
-.dashboard-theme .text-orange-500 { color: #fdba74 !important; }
+.dashboard-theme .text-orange-500 {
+    color: #ea580c !important;
+}
 
 .dashboard-theme .hover\:bg-gray-50:hover,
 .dashboard-theme .hover\:bg-gray-100:hover,
@@ -184,60 +214,36 @@ main { animation: dashFade .22s ease-out; }
 .dashboard-theme .hover\:bg-orange-100:hover,
 .dashboard-theme .hover\:bg-purple-100:hover,
 .dashboard-theme .hover\:bg-red-100:hover {
-    background-color: rgba(51, 65, 85, .78) !important;
+    background: #f3f4f6 !important;
 }
 
 .dashboard-theme .hover\:text-gray-900:hover,
 .dashboard-theme .hover\:text-gray-800:hover {
-    color: #ffffff !important;
+    color: #111827 !important;
 }
 
+.dashboard-theme .shadow-sm,
 .dashboard-theme .shadow-md,
 .dashboard-theme .shadow-lg,
-.dashboard-theme .shadow-xl,
-.dashboard-theme .shadow-sm {
-    box-shadow: 0 18px 40px rgba(2, 6, 23, .32) !important;
-}
-
-.dashboard-theme .bg-gradient-to-r.from-cga-dark.to-gray-800,
-.dashboard-theme .bg-gradient-to-r.from-cga-dark.to-slate-800 {
-    background-image:
-        radial-gradient(circle at top right, rgba(212, 160, 23, .2), transparent 32%),
-        linear-gradient(135deg, rgba(15, 23, 42, .98), rgba(17, 24, 39, .95)) !important;
-    border: 1px solid rgba(71, 85, 105, .65);
+.dashboard-theme .shadow-xl {
+    box-shadow: 0 1px 3px rgba(16, 24, 40, .08) !important;
 }
 
 .dashboard-theme input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
 .dashboard-theme select,
 .dashboard-theme textarea,
 .dashboard-theme .form-control {
-    background: rgba(2, 6, 23, .72) !important;
-    color: #e2e8f0 !important;
-    border-color: rgba(71, 85, 105, .9) !important;
+    background: #fff !important;
+    color: #111827 !important;
+    border-color: #d1d5db !important;
 }
 
 .dashboard-theme input::placeholder,
 .dashboard-theme textarea::placeholder {
-    color: #64748b !important;
-}
-
-.dashboard-theme table thead,
-.dashboard-theme table tbody tr:hover,
-.dashboard-theme .divide-y > :not([hidden]) ~ :not([hidden]) {
-    background-color: rgba(15, 23, 42, .72) !important;
+    color: #9ca3af !important;
 }
 
 .dashboard-theme .divide-gray-200 > :not([hidden]) ~ :not([hidden]),
 .dashboard-theme .divide-slate-700 > :not([hidden]) ~ :not([hidden]) {
-    border-color: rgba(51, 65, 85, .82) !important;
-}
-
-.dashboard-theme .bg-opacity-20 {
-    --tw-bg-opacity: .18 !important;
-}
-
-.dashboard-theme a.bg-white:hover,
-.dashboard-theme .bg-white.hover\:shadow-xl:hover {
-    border-color: rgba(212, 160, 23, .22) !important;
-    box-shadow: 0 22px 44px rgba(2, 6, 23, .42) !important;
+    border-color: #e5e7eb !important;
 }
