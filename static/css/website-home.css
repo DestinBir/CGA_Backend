@@ -136,6 +136,8 @@
 
 .brand-rail__viewport {
     overflow: hidden;
+    width: 100%;
+    display: block;
     mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
     -webkit-mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
 }
