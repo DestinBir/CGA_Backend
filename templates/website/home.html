@@ -65,23 +65,50 @@
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="reveal text-center max-w-3xl mx-auto">
             <p class="text-cga-gold text-xs font-bold tracking-[0.2em] uppercase">Ils nous font confiance</p>
-            <h2 class="text-3xl sm:text-4xl font-black mt-3">Équipes et institutions qui buildent avec CGA</h2>
+            <h2 class="text-3xl sm:text-4xl font-black mt-3">Équipes et institutions qui construisent avec CGA</h2>
+            <p class="mt-4 text-base text-slate-600">Un réseau d'acteurs ambitieux qui nous confient leur présence digitale, leurs produits et leurs systèmes opérationnels.</p>
         </div>
 
-        <div class="mt-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {% for partner in partners|slice:':8' %}
-                <article class="reveal stripe-card p-4 flex items-center gap-3 hover-rise" data-delay="{{ forloop.counter0|add:1 }}0ms">
-                    {% if partner.logo %}
-                        <img src="{{ partner.logo.url }}" alt="{{ partner.name }}" class="w-10 h-10 object-contain rounded bg-gray-50 p-1">
-                    {% else %}
-                        <span class="w-10 h-10 rounded bg-cga-light flex items-center justify-center"><i class="fa-solid fa-building text-cga-gold"></i></span>
-                    {% endif %}
-                    <p class="text-sm font-semibold text-cga-dark">{{ partner.name }}</p>
-                </article>
-            {% empty %}
-                <p class="col-span-full text-center text-gray-500">Ajoutez des partenaires depuis le dashboard.</p>
-            {% endfor %}
-        </div>
+        {% if partners %}
+            <div class="mt-12 logo-marquee reveal">
+                <div class="logo-marquee__track">
+                    {% for partner in partners|slice:':8' %}
+                        <article class="logo-item">
+                            <div class="logo-item__bubble">
+                                {% if partner.logo %}
+                                    <img src="{{ partner.logo.url }}" alt="{{ partner.name }}" class="logo-item__image">
+                                {% else %}
+                                    <span class="logo-item__image logo-item__image--fallback"><i class="fa-solid fa-building"></i></span>
+                                {% endif %}
+                            </div>
+                            <div class="logo-item__tooltip">
+                                <p class="logo-item__title">{{ partner.name }}</p>
+                                <p class="logo-item__subtitle">Partenaire CGA</p>
+                                {% if partner.website_url %}
+                                    <span class="logo-item__hint">Survolez puis cliquez pour visiter</span>
+                                {% endif %}
+                            </div>
+                            {% if partner.website_url %}
+                                <a href="{{ partner.website_url }}" target="_blank" rel="noopener noreferrer" class="logo-item__link" aria-label="{{ partner.name }}"></a>
+                            {% endif %}
+                        </article>
+                    {% endfor %}
+                    {% for partner in partners|slice:':8' %}
+                        <article class="logo-item" aria-hidden="true">
+                            <div class="logo-item__bubble">
+                                {% if partner.logo %}
+                                    <img src="{{ partner.logo.url }}" alt="" class="logo-item__image">
+                                {% else %}
+                                    <span class="logo-item__image logo-item__image--fallback"><i class="fa-solid fa-building"></i></span>
+                                {% endif %}
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            </div>
+        {% else %}
+            <p class="mt-12 text-center text-gray-500">Ajoutez des partenaires depuis le dashboard.</p>
+        {% endif %}
     </div>
 </section>
 
@@ -90,18 +117,51 @@
         <div class="reveal text-center max-w-3xl mx-auto">
             <p class="text-cga-gold text-xs font-bold tracking-[0.2em] uppercase">Technologies utilisées</p>
             <h2 class="text-3xl sm:text-4xl font-black mt-3">Stack moderne, architecture pragmatique</h2>
+            <p class="mt-4 text-base text-slate-600">Nous combinons des briques fiables, lisibles et adaptées au terrain pour livrer vite sans sacrifier la maintenabilité.</p>
         </div>
 
-        <div class="mt-10 flex flex-wrap justify-center gap-3">
-            {% for tech in technologies %}
-                <span class="reveal tech-chip" data-delay="{{ forloop.counter0|add:1 }}0ms">
-                    {% if tech.icon_class %}<i class="{{ tech.icon_class }} text-cga-gold"></i>{% elif tech.logo %}<img src="{{ tech.logo.url }}" alt="{{ tech.name }}" class="w-4 h-4 object-contain">{% else %}<i class="fa-solid fa-code text-cga-gold"></i>{% endif %}
-                    {{ tech.name }}
-                </span>
-            {% empty %}
-                <p class="text-gray-600">Ajoutez des technologies depuis le dashboard.</p>
-            {% endfor %}
-        </div>
+        {% if technologies %}
+            <div class="mt-12 logo-marquee logo-marquee--slow reveal">
+                <div class="logo-marquee__track">
+                    {% for tech in technologies %}
+                        <article class="logo-item">
+                            <div class="logo-item__bubble">
+                                <span class="logo-item__image logo-item__image--tech" {% if tech.color %}style="--logo-accent: {{ tech.color }};"{% endif %}>
+                                    {% if tech.icon_class %}
+                                        <i class="{{ tech.icon_class }}"></i>
+                                    {% elif tech.logo %}
+                                        <img src="{{ tech.logo.url }}" alt="{{ tech.name }}" class="h-6 w-6 object-contain">
+                                    {% else %}
+                                        <i class="fa-solid fa-code"></i>
+                                    {% endif %}
+                                </span>
+                            </div>
+                            <div class="logo-item__tooltip">
+                                <p class="logo-item__title">{{ tech.name }}</p>
+                                <p class="logo-item__subtitle">{{ tech.get_category_display }}</p>
+                            </div>
+                        </article>
+                    {% endfor %}
+                    {% for tech in technologies %}
+                        <article class="logo-item" aria-hidden="true">
+                            <div class="logo-item__bubble">
+                                <span class="logo-item__image logo-item__image--tech" {% if tech.color %}style="--logo-accent: {{ tech.color }};"{% endif %}>
+                                    {% if tech.icon_class %}
+                                        <i class="{{ tech.icon_class }}"></i>
+                                    {% elif tech.logo %}
+                                        <img src="{{ tech.logo.url }}" alt="" class="h-6 w-6 object-contain">
+                                    {% else %}
+                                        <i class="fa-solid fa-code"></i>
+                                    {% endif %}
+                                </span>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            </div>
+        {% else %}
+            <p class="mt-12 text-center text-gray-600">Ajoutez des technologies depuis le dashboard.</p>
+        {% endif %}
     </div>
 </section>
 
