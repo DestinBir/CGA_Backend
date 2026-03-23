@@ -6,6 +6,7 @@ from django.contrib import messages
 from django.db.models import Sum, Count, Q, Avg
 from django.utils import timezone
 from datetime import timedelta
+from decimal import Decimal
 
 from clients.models import Client
 from projects.models import Project
@@ -32,10 +33,10 @@ class DashboardHomeView(DashboardAccessMixin, TemplateView):
         context = super().get_context_data(**kwargs)
         context['page_title'] = 'Tableau de Bord'
         
-        # Get current month and year
         now = timezone.now()
         current_month = now.month
         current_year = now.year
+        today = now.date()
         
         # Statistiques générales
         context['total_clients'] = Client.objects.filter(status='active').count()
@@ -43,6 +44,12 @@ class DashboardHomeView(DashboardAccessMixin, TemplateView):
         context['active_projects'] = Project.objects.filter(status='active').count()
         context['pending_invoices'] = Invoice.objects.filter(status='sent').count()
         context['total_revenue'] = Invoice.objects.aggregate(total=Sum('amount'))['total'] or 0
+        context['monthly_revenue'] = Payment.objects.filter(
+            payment_date__month=current_month,
+            payment_date__year=current_year
+        ).aggregate(total=Sum('amount'))['total'] or 0
+        context['total_partners'] = Partner.objects.count()
+        context['total_services'] = Service.objects.filter(is_active=True).count()
         
         context['monthly_expenses'] = Expense.objects.filter(
             expense_date__month=current_month,
@@ -50,10 +57,10 @@ class DashboardHomeView(DashboardAccessMixin, TemplateView):
         ).aggregate(total=Sum('amount'))['total'] or 0
         
         # Projets récents
-        context['recent_projects'] = Project.objects.all().order_by('-created_at')[:5]
+        context['recent_projects'] = Project.objects.select_related('client').all().order_by('-created_at')[:5]
         
         # Nouveaux messages
-        context['new_contacts'] = Contact.objects.filter(status='new').order_by('-created_at')[:5]
+        context['new_contacts'] = Contact.objects.filter(status='new').order_by('-created_at')[:4]
         context['newsletter_subscribers'] = NewsletterSubscription.objects.filter(is_active=True).count()
         context['recent_newsletter_subscribers'] = NewsletterSubscription.objects.filter(is_active=True)[:5]
         
@@ -64,12 +71,38 @@ class DashboardHomeView(DashboardAccessMixin, TemplateView):
         )[:5]
         
         # Alertes de risque
-        context['risk_alerts'] = RiskAlert.objects.filter(
+        risk_alerts = RiskAlert.objects.filter(
             is_resolved=False
-        ).order_by('-risk_score')[:5]
+        ).order_by('-risk_score')[:4]
+        context['risk_alerts'] = risk_alerts
         
         # Partenaires récents
         context['recent_partners'] = Partner.objects.all().order_by('-created_at')[:3]
+
+        # Répartition des statuts projets
+        context['project_status_counts'] = {
+            'active': Project.objects.filter(status='active').count(),
+            'completed': Project.objects.filter(status='completed').count(),
+            'pending': Project.objects.filter(status='pending').count(),
+        }
+
+        # Série de revenus sur 7 jours
+        revenue_labels = []
+        revenue_data = []
+        for days_ago in range(6, -1, -1):
+            day = today - timedelta(days=days_ago)
+            day_total = Payment.objects.filter(payment_date=day).aggregate(total=Sum('amount'))['total'] or Decimal('0')
+            revenue_labels.append(day.strftime('%a'))
+            revenue_data.append(float(day_total))
+        context['revenue_chart_labels'] = revenue_labels
+        context['revenue_chart_data'] = revenue_data
+
+        # Santé système
+        critical_alerts = risk_alerts.filter(severity__in=['high', 'critical']).count()
+        context['critical_alerts_count'] = critical_alerts
+        context['system_status'] = 'Opérationnel' if critical_alerts == 0 else 'Surveillance renforcée'
+        context['system_status_tone'] = 'success' if critical_alerts == 0 else 'warning'
+        context['today'] = today
         
         return context
 
