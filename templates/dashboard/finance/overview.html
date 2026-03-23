@@ -1,0 +1,51 @@
+{% extends 'dashboard_base.html' %}
+
+{% block dashboard_content %}
+{% include 'dashboard/includes/page_header.html' with title='Finance' subtitle='Vue consolidée sur les revenus, dépenses et encours de facturation.' %}
+
+<section class="mb-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+    <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm"><p class="text-sm text-slate-500">Revenus totaux</p><p class="mt-3 text-3xl font-bold text-slate-950">${{ total_revenue }}</p></div>
+    <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm"><p class="text-sm text-slate-500">Dépenses totales</p><p class="mt-3 text-3xl font-bold text-slate-950">${{ total_expenses }}</p></div>
+    <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm"><p class="text-sm text-slate-500">Résultat net</p><p class="mt-3 text-3xl font-bold text-slate-950">${{ net_profit }}</p></div>
+    <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm"><p class="text-sm text-slate-500">Factures en attente</p><p class="mt-3 text-3xl font-bold text-slate-950">${{ pending_amount }}</p></div>
+</section>
+
+<div class="grid gap-6 xl:grid-cols-3">
+    <section class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm xl:col-span-2">
+        <div class="mb-4 flex items-center justify-between">
+            <h3 class="font-display text-lg font-bold text-slate-950">Derniers paiements</h3>
+            <a href="{% url 'dashboard:payment_list' %}" class="text-sm font-semibold text-blue-600">Voir tout</a>
+        </div>
+        <div class="space-y-3">
+            {% for payment in recent_payments %}
+                <div class="rounded-2xl border border-slate-200 p-4">
+                    <div class="flex items-center justify-between gap-4">
+                        <div><p class="font-semibold text-slate-900">{{ payment.client.name }}</p><p class="mt-1 text-sm text-slate-500">{{ payment.get_payment_method_display }}</p></div>
+                        <div class="text-right"><p class="font-semibold text-slate-900">${{ payment.amount }}</p><p class="mt-1 text-sm text-slate-500">{{ payment.payment_date|date:"d/m/Y" }}</p></div>
+                    </div>
+                </div>
+            {% empty %}
+                <p class="text-sm text-slate-500">Aucun paiement enregistré.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+        <div class="mb-4 flex items-center justify-between">
+            <h3 class="font-display text-lg font-bold text-slate-950">Dernières dépenses</h3>
+            <a href="{% url 'dashboard:expense_list' %}" class="text-sm font-semibold text-blue-600">Voir tout</a>
+        </div>
+        <div class="space-y-3">
+            {% for expense in recent_expenses %}
+                <div class="rounded-2xl border border-slate-200 p-4">
+                    <p class="font-semibold text-slate-900">{{ expense.description }}</p>
+                    <p class="mt-1 text-sm text-slate-500">{{ expense.get_category_display }}</p>
+                    <p class="mt-3 font-semibold text-slate-900">${{ expense.amount }}</p>
+                </div>
+            {% empty %}
+                <p class="text-sm text-slate-500">Aucune dépense enregistrée.</p>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends 'dashboard_base.html' %}
+
+{% block dashboard_content %}
+{% include 'dashboard/includes/page_header.html' with title=client.name subtitle='Vue détaillée de la fiche client, de ses projets et de son activité financière.' action_url='/dashboard/clients/'|add:client.pk|add:'/edit/' action_label='Modifier le client' action_icon='fas fa-pen' %}
+
+<div class="grid gap-6 xl:grid-cols-3">
+    <section class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm xl:col-span-2">
+        <h3 class="font-display text-xl font-bold text-slate-950">Informations générales</h3>
+        <div class="mt-6 grid gap-4 md:grid-cols-2">
+            <div><p class="text-xs uppercase tracking-wide text-slate-400">Entreprise</p><p class="mt-1 font-semibold text-slate-900">{{ client.name }}</p></div>
+            <div><p class="text-xs uppercase tracking-wide text-slate-400">Type</p><p class="mt-1 font-semibold text-slate-900">{{ client.get_client_type_display }}</p></div>
+            <div><p class="text-xs uppercase tracking-wide text-slate-400">Email</p><p class="mt-1 font-semibold text-slate-900">{{ client.email }}</p></div>
+            <div><p class="text-xs uppercase tracking-wide text-slate-400">Téléphone</p><p class="mt-1 font-semibold text-slate-900">{{ client.phone }}</p></div>
+            <div><p class="text-xs uppercase tracking-wide text-slate-400">Personne de contact</p><p class="mt-1 font-semibold text-slate-900">{{ client.contact_person }}</p></div>
+            <div><p class="text-xs uppercase tracking-wide text-slate-400">Fonction</p><p class="mt-1 font-semibold text-slate-900">{{ client.contact_position|default:'-' }}</p></div>
+            <div><p class="text-xs uppercase tracking-wide text-slate-400">Ville</p><p class="mt-1 font-semibold text-slate-900">{{ client.city }}, {{ client.country }}</p></div>
+            <div><p class="text-xs uppercase tracking-wide text-slate-400">Statut</p><p class="mt-1 font-semibold text-slate-900">{{ client.get_status_display }}</p></div>
+            <div class="md:col-span-2"><p class="text-xs uppercase tracking-wide text-slate-400">Adresse</p><p class="mt-1 text-slate-700">{{ client.address|default:'-' }}</p></div>
+            <div class="md:col-span-2"><p class="text-xs uppercase tracking-wide text-slate-400">Notes</p><p class="mt-1 text-slate-700">{{ client.notes|default:'Aucune note.' }}</p></div>
+        </div>
+    </section>
+
+    <aside class="space-y-6">
+        <section class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+            <h3 class="font-display text-lg font-bold text-slate-950">Indicateurs</h3>
+            <div class="mt-4 space-y-4">
+                <div class="rounded-2xl bg-slate-50 p-4"><p class="text-sm text-slate-500">Projets</p><p class="mt-1 text-2xl font-bold text-slate-900">{{ projects.count }}</p></div>
+                <div class="rounded-2xl bg-slate-50 p-4"><p class="text-sm text-slate-500">Factures</p><p class="mt-1 text-2xl font-bold text-slate-900">{{ invoices.count }}</p></div>
+                <div class="rounded-2xl bg-slate-50 p-4"><p class="text-sm text-slate-500">Paiements</p><p class="mt-1 text-2xl font-bold text-slate-900">{{ payments.count }}</p></div>
+            </div>
+        </section>
+    </aside>
+</div>
+
+<div class="mt-6 grid gap-6 xl:grid-cols-2">
+    <section class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+        <h3 class="font-display text-lg font-bold text-slate-950">Projets</h3>
+        <div class="mt-4 space-y-3">
+            {% for project in projects %}
+                <a href="{% url 'dashboard:project_detail' project.pk %}" class="block rounded-2xl border border-slate-200 p-4 hover:bg-slate-50">
+                    <p class="font-semibold text-slate-900">{{ project.name }}</p>
+                    <p class="mt-1 text-sm text-slate-500">{{ project.get_status_display }}</p>
+                </a>
+            {% empty %}
+                <p class="text-sm text-slate-500">Aucun projet lié à ce client.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+        <h3 class="font-display text-lg font-bold text-slate-950">Facturation</h3>
+        <div class="mt-4 space-y-3">
+            {% for invoice in invoices %}
+                <a href="{% url 'dashboard:invoice_detail' invoice.pk %}" class="block rounded-2xl border border-slate-200 p-4 hover:bg-slate-50">
+                    <p class="font-semibold text-slate-900">{{ invoice.invoice_number }}</p>
+                    <p class="mt-1 text-sm text-slate-500">${{ invoice.amount }} • {{ invoice.get_status_display }}</p>
+                </a>
+            {% empty %}
+                <p class="text-sm text-slate-500">Aucune facture liée à ce client.</p>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

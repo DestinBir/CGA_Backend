@@ -1,0 +1,21 @@
+{% extends 'dashboard_base.html' %}
+
+{% block dashboard_content %}
+{% include 'dashboard/includes/page_header.html' with title=page_title subtitle='Détail de la facture, du client lié et des montants calculés.' action_url='/dashboard/finance/invoices/'|add:invoice.pk|add:'/pdf/' action_label='Exporter PDF' action_icon='fas fa-file-pdf' %}
+
+<section class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+    <div class="grid gap-4 md:grid-cols-2">
+        <div><p class="text-xs uppercase tracking-wide text-slate-400">Numéro</p><p class="mt-1 font-semibold text-slate-900">{{ invoice.invoice_number }}</p></div>
+        <div><p class="text-xs uppercase tracking-wide text-slate-400">Client</p><p class="mt-1 font-semibold text-slate-900">{{ invoice.client.name }}</p></div>
+        <div><p class="text-xs uppercase tracking-wide text-slate-400">Projet</p><p class="mt-1 font-semibold text-slate-900">{{ invoice.project.name|default:'-' }}</p></div>
+        <div><p class="text-xs uppercase tracking-wide text-slate-400">Statut</p><p class="mt-1 font-semibold text-slate-900">{{ invoice.get_status_display }}</p></div>
+        <div><p class="text-xs uppercase tracking-wide text-slate-400">Montant HT</p><p class="mt-1 font-semibold text-slate-900">${{ invoice.amount }}</p></div>
+        <div><p class="text-xs uppercase tracking-wide text-slate-400">TVA</p><p class="mt-1 font-semibold text-slate-900">{{ invoice.tax_rate }}%</p></div>
+        <div><p class="text-xs uppercase tracking-wide text-slate-400">Montant TVA</p><p class="mt-1 font-semibold text-slate-900">${{ invoice.tax_amount }}</p></div>
+        <div><p class="text-xs uppercase tracking-wide text-slate-400">Total TTC</p><p class="mt-1 text-2xl font-bold text-slate-950">${{ invoice.total_amount }}</p></div>
+        <div><p class="text-xs uppercase tracking-wide text-slate-400">Date émission</p><p class="mt-1 font-semibold text-slate-900">{{ invoice.issue_date|date:"d/m/Y" }}</p></div>
+        <div><p class="text-xs uppercase tracking-wide text-slate-400">Date limite</p><p class="mt-1 font-semibold text-slate-900">{{ invoice.due_date|date:"d/m/Y" }}</p></div>
+        <div class="md:col-span-2"><p class="text-xs uppercase tracking-wide text-slate-400">Notes</p><p class="mt-1 text-slate-700">{{ invoice.notes|default:'Aucune note.' }}</p></div>
+    </div>
+</section>
+{% endblock %}
