@@ -18,12 +18,13 @@ from ai_engine.models import RiskAlert
 from website.models import (
     Contact, Quote, SiteSettings, Partner, Feedback, NewsletterSubscription,
     HomePage, Testimonial, TeamMember, Technology, PortfolioProject, LegalPage,
+    Newsletter, NewsletterLog,
 )
 from accounts.models import User
 from .forms import (ClientForm, ProjectForm, InvoiceForm, PaymentForm, ExpenseForm,
                     ServiceForm, ServiceCarouselForm, PartnerForm, UserCreateForm, UserUpdateForm,
                     HomePageForm, TestimonialForm, TeamMemberForm, TechnologyForm,
-                    PortfolioProjectForm, LegalPageForm)
+                    PortfolioProjectForm, LegalPageForm, NewsletterForm)
 
 
 def _escape_pdf_text(value):
@@ -887,6 +888,170 @@ class NewsletterSubscriberListView(ContentAccessMixin, DashboardAccessMixin, Lis
         context['page_title'] = 'Newsletter'
         context['total_subscribers'] = NewsletterSubscription.objects.count()
         context['active_subscribers'] = NewsletterSubscription.objects.filter(is_active=True).count()
+        return context
+
+
+# ==================== NEWSLETTER MANAGEMENT ====================
+
+class NewsletterListView(ContentAccessMixin, DashboardAccessMixin, ListView):
+    """Liste de toutes les newsletters"""
+    model = Newsletter
+    template_name = 'dashboard/newsletter/newsletter_list.html'
+    context_object_name = 'newsletters'
+    paginate_by = 25
+    
+    def get_queryset(self):
+        queryset = Newsletter.objects.all().order_by('-created_at')
+        status = self.request.GET.get('status')
+        if status:
+            queryset = queryset.filter(status=status)
+        return queryset
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Newsletters'
+        context['total_newsletters'] = Newsletter.objects.count()
+        context['sent_newsletters'] = Newsletter.objects.filter(status='sent').count()
+        context['draft_newsletters'] = Newsletter.objects.filter(status='draft').count()
+        context['active_subscribers'] = NewsletterSubscription.objects.filter(is_active=True).count()
+        return context
+
+
+class NewsletterCreateView(ContentAccessMixin, DashboardAccessMixin, CreateView):
+    """Créer une nouvelle newsletter"""
+    model = Newsletter
+    form_class = NewsletterForm
+    template_name = 'dashboard/newsletter/newsletter_form.html'
+    
+    def form_valid(self, form):
+        form.instance.created_by = self.request.user
+        form.instance.update_recipient_count()
+        messages.success(self.request, '✅ Newsletter créée avec succès!')
+        return super().form_valid(form)
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Créer une Newsletter'
+        context['active_subscribers'] = NewsletterSubscription.objects.filter(is_active=True).count()
+        return context
+    
+    def get_success_url(self):
+        return reverse_lazy('dashboard:newsletter_detail', kwargs={'pk': self.object.pk})
+
+
+class NewsletterEditView(ContentAccessMixin, DashboardAccessMixin, UpdateView):
+    """Éditer une newsletter (seulement si brouillon)"""
+    model = Newsletter
+    form_class = NewsletterForm
+    template_name = 'dashboard/newsletter/newsletter_form.html'
+    
+    def get_queryset(self):
+        # Empêcher la modification des newsletters envoyées
+        return Newsletter.objects.filter(status__in=['draft', 'failed'])
+    
+    def form_valid(self, form):
+        form.instance.update_recipient_count()
+        messages.success(self.request, '✅ Newsletter mise à jour!')
+        return super().form_valid(form)
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = f'Éditer: {self.object.title}'
+        context['active_subscribers'] = NewsletterSubscription.objects.filter(is_active=True).count()
+        return context
+    
+    def get_success_url(self):
+        return reverse_lazy('dashboard:newsletter_detail', kwargs={'pk': self.object.pk})
+
+
+class NewsletterDetailView(ContentAccessMixin, DashboardAccessMixin, DetailView):
+    """Détails d'une newsletter et ses logs d'envoi"""
+    model = Newsletter
+    template_name = 'dashboard/newsletter/newsletter_detail.html'
+    context_object_name = 'newsletter'
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = self.object.title
+        context['logs'] = NewsletterLog.objects.filter(newsletter=self.object).order_by('-sent_at')
+        context['success_logs'] = context['logs'].filter(status='success').count()
+        context['failed_logs'] = context['logs'].filter(status='failed').count()
+        return context
+
+
+class NewsletterSendView(ContentAccessMixin, DashboardAccessMixin, View):
+    """Action pour envoyer une newsletter"""
+    
+    def post(self, request, pk):
+        from core.notifications import send_newsletter_to_subscribers
+        
+        newsletter = get_object_or_404(Newsletter, pk=pk)
+        
+        # Vérifier que c'est un brouillon ou un envoi échoué
+        if newsletter.status not in ['draft', 'failed']:
+            messages.error(request, f'❌ Impossible d\'envoyer une newsletter {newsletter.get_status_display()}')
+            return redirect('dashboard:newsletter_detail', pk=pk)
+        
+        # Vérifier qu'il y a des abonnés
+        active_subs = NewsletterSubscription.objects.filter(is_active=True).count()
+        if active_subs == 0:
+            messages.error(request, '❌ Aucun abonné actif trouvé!')
+            return redirect('dashboard:newsletter_detail', pk=pk)
+        
+        try:
+            sent_count = send_newsletter_to_subscribers(newsletter)
+            messages.success(
+                request,
+                f'✅ Newsletter envoyée avec succès!\n'
+                f'📧 {sent_count} emails envoyés sur {active_subs} abonnés'
+            )
+        except Exception as e:
+            messages.error(request, f'❌ Erreur lors de l\'envoi: {str(e)}')
+        
+        return redirect('dashboard:newsletter_detail', pk=pk)
+
+
+class NewsletterDeleteView(ContentAccessMixin, DashboardAccessMixin, DeleteView):
+    """Supprimer une newsletter"""
+    model = Newsletter
+    template_name = 'dashboard/newsletter/newsletter_confirm_delete.html'
+    
+    def get_queryset(self):
+        # Empêcher la suppression des newsletters envoyées
+        return Newsletter.objects.filter(status__in=['draft', 'failed'])
+    
+    def delete(self, request, *args, **kwargs):
+        messages.success(request, '✅ Newsletter supprimée!')
+        return super().delete(request, *args, **kwargs)
+    
+    def get_success_url(self):
+        return reverse_lazy('dashboard:newsletter_list')
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Confirmer la suppression'
+        return context
+
+
+class NewsletterLogListView(ContentAccessMixin, DashboardAccessMixin, ListView):
+    """Liste des logs d'une newsletter"""
+    model = NewsletterLog
+    template_name = 'dashboard/newsletter/newsletter_log_list.html'
+    context_object_name = 'logs'
+    paginate_by = 50
+    
+    def get_queryset(self):
+        newsletter_id = self.kwargs.get('newsletter_id')
+        return NewsletterLog.objects.filter(newsletter_id=newsletter_id).order_by('-sent_at')
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        newsletter_id = self.kwargs.get('newsletter_id')
+        newsletter = get_object_or_404(Newsletter, pk=newsletter_id)
+        context['page_title'] = f'Logs: {newsletter.title}'
+        context['newsletter'] = newsletter
+        context['success_count'] = context['logs'].filter(status='success').count()
+        context['failed_count'] = context['logs'].filter(status='failed').count()
         return context
 
 

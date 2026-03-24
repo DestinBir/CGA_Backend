@@ -52,7 +52,19 @@ urlpatterns = [
     # Contacts & Quotes
     path('contacts/', views.ContactListView.as_view(), name='contact_list'),
     path('contacts/<int:pk>/', views.ContactDetailView.as_view(), name='contact_detail'),
-    path('newsletter/', views.NewsletterSubscriberListView.as_view(), name='newsletter_list'),
+    
+    # Newsletter - Abonnés
+    path('newsletter/subscribers/', views.NewsletterSubscriberListView.as_view(), name='newsletter_subscribers'),
+    
+    # Newsletter - Gestion des newsletters
+    path('newsletter/', views.NewsletterListView.as_view(), name='newsletter_list'),
+    path('newsletter/create/', views.NewsletterCreateView.as_view(), name='newsletter_create'),
+    path('newsletter/<int:pk>/', views.NewsletterDetailView.as_view(), name='newsletter_detail'),
+    path('newsletter/<int:pk>/edit/', views.NewsletterEditView.as_view(), name='newsletter_edit'),
+    path('newsletter/<int:pk>/delete/', views.NewsletterDeleteView.as_view(), name='newsletter_delete'),
+    path('newsletter/<int:pk>/send/', views.NewsletterSendView.as_view(), name='newsletter_send'),
+    path('newsletter/<int:newsletter_id>/logs/', views.NewsletterLogListView.as_view(), name='newsletter_logs'),
+    
     path('quotes/', views.QuoteListView.as_view(), name='quote_list'),
     path('quotes/<int:pk>/', views.QuoteDetailView.as_view(), name='quote_detail'),
     
