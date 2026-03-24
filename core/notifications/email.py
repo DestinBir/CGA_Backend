@@ -110,11 +110,21 @@ def send_email_with_template(
         return msg.send(fail_silently=fail_silently)
     
     # Fallback to simple email
+    connection = get_connection(
+        host=email_config['host'],
+        port=email_config['port'],
+        username=email_config['username'],
+        password=email_config['password'],
+        use_tls=email_config['use_tls'],
+        use_ssl=email_config['use_ssl'],
+        timeout=email_config['timeout'],
+    )
     return send_mail(
         subject,
         '',  # No message body; template should be used
         from_email,
         recipient_list,
+        connection=connection,
         fail_silently=fail_silently,
     )
 
