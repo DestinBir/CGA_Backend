@@ -147,12 +147,10 @@ LOGOUT_REDIRECT_URL = '/'
 # EMAIL CONFIGURATION
 # ========================
 
-# Mailbox configuration for CGA.
-# Keep EMAIL_HOST_PASSWORD in this file on the server when you are ready to send real emails.
 EMAIL_HOST = 's1027.use1.mysecurecloudhost.com'
 EMAIL_PORT = 465
-EMAIL_HOST_USER = 'info@codegrowthalive.com'
-EMAIL_HOST_PASSWORD = ''
+EMAIL_HOST_USER = 'newsletter@codegrowthalive.com'
+EMAIL_HOST_PASSWORD = 'codegrowthalive@2026'
 EMAIL_USE_TLS = False
 EMAIL_USE_SSL = True
 EMAIL_TIMEOUT = 20
@@ -161,12 +159,12 @@ EMAIL_BACKEND = (
     if EMAIL_HOST_PASSWORD else
     'django.core.mail.backends.console.EmailBackend'
 )
-DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
-SERVER_EMAIL = EMAIL_HOST_USER
+DEFAULT_FROM_EMAIL = 'newsletter@codegrowthalive.com'
+SERVER_EMAIL = 'info@codegrowthalive.com'
 
 # Email recipients for notifications
 INFO_EMAIL = 'info@codegrowthalive.com'
-NEWSLETTER_EMAIL = 'info@codegrowthalive.com'
+NEWSLETTER_EMAIL = 'newsletter@codegrowthalive.com'
 
 # Dashboard URL (used in email notifications and redirects)
 # For emails sent outside request context, this provides a fallback

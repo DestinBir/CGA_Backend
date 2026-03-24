@@ -108,7 +108,14 @@ class SiteSettingsAdmin(admin.ModelAdmin):
             'fields': ('facebook_url', 'twitter_url', 'linkedin_url', 'instagram_url', 'youtube_url', 'github_url'),
         }),
         ('Newsletter', {
-            'fields': ('newsletter_description',),
+            'fields': ('newsletter_description', 'newsletter_email'),
+        }),
+        ('Email SMTP', {
+            'fields': (
+                'smtp_host', 'smtp_port', 'smtp_username', 'smtp_password',
+                'smtp_use_tls', 'smtp_use_ssl', 'smtp_timeout',
+                'default_from_email', 'server_email', 'info_email',
+            ),
         }),
         ('SEO', {
             'fields': ('meta_description', 'meta_keywords'),

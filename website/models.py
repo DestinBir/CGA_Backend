@@ -397,6 +397,19 @@ class SiteSettings(models.Model):
     
     # Newsletter et marketing
     newsletter_description = models.TextField(blank=True, verbose_name='Description newsletter')
+
+    # Configuration email dynamique
+    smtp_host = models.CharField(max_length=255, blank=True, verbose_name='Serveur SMTP')
+    smtp_port = models.PositiveIntegerField(default=465, verbose_name='Port SMTP')
+    smtp_username = models.CharField(max_length=255, blank=True, verbose_name='Utilisateur SMTP')
+    smtp_password = models.CharField(max_length=255, blank=True, verbose_name='Mot de passe SMTP')
+    smtp_use_tls = models.BooleanField(default=False, verbose_name='Utiliser TLS')
+    smtp_use_ssl = models.BooleanField(default=True, verbose_name='Utiliser SSL')
+    smtp_timeout = models.PositiveIntegerField(default=20, verbose_name='Timeout SMTP (secondes)')
+    default_from_email = models.EmailField(blank=True, verbose_name='Email expéditeur par défaut')
+    server_email = models.EmailField(blank=True, verbose_name='Email système')
+    info_email = models.EmailField(blank=True, verbose_name='Email info')
+    newsletter_email = models.EmailField(blank=True, verbose_name='Email newsletter')
     
     # SEO
     meta_description = models.TextField(blank=True, verbose_name='Meta description')
@@ -461,6 +474,10 @@ class SiteSettings(models.Model):
     @property
     def newsletter_description_en(self):
         return self.newsletter_description
+
+    @property
+    def email_delivery_enabled(self):
+        return bool(self.smtp_host and self.smtp_username and self.smtp_password)
 
     @property
     def meta_description_fr(self):

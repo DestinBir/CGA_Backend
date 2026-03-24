@@ -17,6 +17,7 @@
                         {% if object.status == 'draft' %}bg-amber-100 text-amber-700
                         {% elif object.status == 'sent' %}bg-emerald-100 text-emerald-700
                         {% elif object.status == 'sending' %}bg-blue-100 text-blue-700
+                        {% elif object.status == 'scheduled' %}bg-violet-100 text-violet-700
                         {% elif object.status == 'failed' %}bg-red-100 text-red-700
                         {% else %}bg-slate-100 text-slate-700
                         {% endif %}
@@ -84,12 +85,12 @@
         <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm space-y-3">
             <h3 class="font-semibold text-slate-900 text-sm mb-4">Actions</h3>
             
-            {% if object.status == 'draft' or object.status == 'failed' %}
+            {% if object.status == 'draft' or object.status == 'failed' or object.status == 'scheduled' %}
                 <!-- Envoyer -->
                 <form method="post" action="{% url 'dashboard:newsletter_send' object.pk %}" onsubmit="return confirm('Êtes-vous sûr? Cette action ne peut pas être annulée.');">
                     {% csrf_token %}
                     <button type="submit" class="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-3 text-sm font-semibold text-white hover:bg-emerald-700">
-                        <i class="fas fa-paper-plane"></i> Envoyer
+                        <i class="fas fa-paper-plane"></i> Envoyer maintenant
                     </button>
                 </form>
 
@@ -115,6 +116,24 @@
                 <p class="text-xs text-slate-700">
                     <i class="fas fa-lock mr-2 text-blue-600"></i>
                     Cette newsletter a été envoyée et ne peut plus être modifiée.
+                </p>
+            </div>
+        {% endif %}
+
+        {% if object.status == 'scheduled' and object.scheduled_at %}
+            <div class="rounded-[2rem] border border-violet-200 bg-violet-50 p-6 shadow-sm">
+                <p class="text-xs text-violet-900">
+                    <i class="fas fa-clock mr-2 text-violet-600"></i>
+                    Envoi automatique prévu le {{ object.scheduled_at|date:"d/m/Y H:i" }}.
+                </p>
+            </div>
+        {% endif %}
+
+        {% if uses_console_email_backend %}
+            <div class="rounded-[2rem] border border-amber-200 bg-amber-50 p-6 shadow-sm">
+                <p class="text-xs text-amber-900">
+                    <i class="fas fa-triangle-exclamation mr-2 text-amber-600"></i>
+                    Le backend email actif est la console Django. Configurez `EMAIL_HOST_PASSWORD` sur le serveur pour un envoi réel.
                 </p>
             </div>
         {% endif %}

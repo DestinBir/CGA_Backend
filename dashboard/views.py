@@ -3,6 +3,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.views.generic import TemplateView, ListView, DetailView, CreateView, UpdateView, DeleteView, View
 from django.urls import reverse_lazy
 from django.contrib import messages
+from django.conf import settings
 from django.db.models import Sum, Count, Q, Avg
 from django.utils import timezone
 from django.http import HttpResponse
@@ -913,7 +914,9 @@ class NewsletterListView(ContentAccessMixin, DashboardAccessMixin, ListView):
         context['total_newsletters'] = Newsletter.objects.count()
         context['sent_newsletters'] = Newsletter.objects.filter(status='sent').count()
         context['draft_newsletters'] = Newsletter.objects.filter(status='draft').count()
+        context['scheduled_newsletters'] = Newsletter.objects.filter(status='scheduled').count()
         context['active_subscribers'] = NewsletterSubscription.objects.filter(is_active=True).count()
+        context['uses_console_email_backend'] = settings.EMAIL_BACKEND == 'django.core.mail.backends.console.EmailBackend'
         return context
 
 
@@ -924,15 +927,19 @@ class NewsletterCreateView(ContentAccessMixin, DashboardAccessMixin, CreateView)
     template_name = 'dashboard/newsletter/newsletter_form.html'
     
     def form_valid(self, form):
-        form.instance.created_by = self.request.user
-        form.instance.update_recipient_count()
+        self.object = form.save(commit=False)
+        self.object.created_by = self.request.user
+        self.object.recipient_count = NewsletterSubscription.objects.filter(is_active=True).count()
+        self.object.status = 'scheduled' if self.object.scheduled_at else 'draft'
+        self.object.save()
         messages.success(self.request, '✅ Newsletter créée avec succès!')
-        return super().form_valid(form)
+        return redirect(self.get_success_url())
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['page_title'] = 'Créer une Newsletter'
         context['active_subscribers'] = NewsletterSubscription.objects.filter(is_active=True).count()
+        context['uses_console_email_backend'] = settings.EMAIL_BACKEND == 'django.core.mail.backends.console.EmailBackend'
         return context
     
     def get_success_url(self):
@@ -950,14 +957,18 @@ class NewsletterEditView(ContentAccessMixin, DashboardAccessMixin, UpdateView):
         return Newsletter.objects.filter(status__in=['draft', 'failed'])
     
     def form_valid(self, form):
-        form.instance.update_recipient_count()
+        self.object = form.save(commit=False)
+        self.object.recipient_count = NewsletterSubscription.objects.filter(is_active=True).count()
+        self.object.status = 'scheduled' if self.object.scheduled_at else 'draft'
+        self.object.save()
         messages.success(self.request, '✅ Newsletter mise à jour!')
-        return super().form_valid(form)
+        return redirect(self.get_success_url())
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['page_title'] = f'Éditer: {self.object.title}'
         context['active_subscribers'] = NewsletterSubscription.objects.filter(is_active=True).count()
+        context['uses_console_email_backend'] = settings.EMAIL_BACKEND == 'django.core.mail.backends.console.EmailBackend'
         return context
     
     def get_success_url(self):
@@ -976,6 +987,7 @@ class NewsletterDetailView(ContentAccessMixin, DashboardAccessMixin, DetailView)
         context['logs'] = NewsletterLog.objects.filter(newsletter=self.object).order_by('-sent_at')
         context['success_logs'] = context['logs'].filter(status='success').count()
         context['failed_logs'] = context['logs'].filter(status='failed').count()
+        context['uses_console_email_backend'] = settings.EMAIL_BACKEND == 'django.core.mail.backends.console.EmailBackend'
         return context
 
 
@@ -988,7 +1000,7 @@ class NewsletterSendView(ContentAccessMixin, DashboardAccessMixin, View):
         newsletter = get_object_or_404(Newsletter, pk=pk)
         
         # Vérifier que c'est un brouillon ou un envoi échoué
-        if newsletter.status not in ['draft', 'failed']:
+        if newsletter.status not in ['draft', 'failed', 'scheduled']:
             messages.error(request, f'❌ Impossible d\'envoyer une newsletter {newsletter.get_status_display()}')
             return redirect('dashboard:newsletter_detail', pk=pk)
         
@@ -1139,6 +1151,9 @@ class SiteSettingsView(UserManagementMixin, DashboardAccessMixin, UpdateView):
         'facebook_url', 'twitter_url', 'linkedin_url', 
         'instagram_url', 'youtube_url', 'github_url',
         'newsletter_description',
+        'smtp_host', 'smtp_port', 'smtp_username', 'smtp_password',
+        'smtp_use_tls', 'smtp_use_ssl', 'smtp_timeout',
+        'default_from_email', 'server_email', 'info_email', 'newsletter_email',
         'meta_description', 'meta_keywords'
     ]
     success_url = reverse_lazy('dashboard:site_settings')
