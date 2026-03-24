@@ -11,6 +11,53 @@ from django.utils import timezone
 from django.db import transaction
 
 
+def get_email_runtime_config():
+    """
+    Retourne la configuration email active, prioritairement depuis la base.
+    """
+    config = {
+        'host': settings.EMAIL_HOST,
+        'port': settings.EMAIL_PORT,
+        'username': settings.EMAIL_HOST_USER,
+        'password': settings.EMAIL_HOST_PASSWORD,
+        'use_tls': settings.EMAIL_USE_TLS,
+        'use_ssl': settings.EMAIL_USE_SSL,
+        'timeout': getattr(settings, 'EMAIL_TIMEOUT', None),
+        'default_from_email': settings.DEFAULT_FROM_EMAIL,
+        'server_email': getattr(settings, 'SERVER_EMAIL', settings.DEFAULT_FROM_EMAIL),
+        'info_email': getattr(settings, 'INFO_EMAIL', settings.DEFAULT_FROM_EMAIL),
+        'newsletter_email': getattr(settings, 'NEWSLETTER_EMAIL', settings.DEFAULT_FROM_EMAIL),
+    }
+
+    try:
+        from website.models import SiteSettings
+
+        site_settings = SiteSettings.get_settings()
+        if site_settings.smtp_host:
+            config.update({
+                'host': site_settings.smtp_host,
+                'port': site_settings.smtp_port,
+                'username': site_settings.smtp_username,
+                'password': site_settings.smtp_password,
+                'use_tls': site_settings.smtp_use_tls,
+                'use_ssl': site_settings.smtp_use_ssl,
+                'timeout': site_settings.smtp_timeout,
+                'default_from_email': site_settings.default_from_email or config['default_from_email'],
+                'server_email': site_settings.server_email or config['server_email'],
+                'info_email': site_settings.info_email or config['info_email'],
+                'newsletter_email': site_settings.newsletter_email or config['newsletter_email'],
+            })
+    except Exception:
+        pass
+
+    return config
+
+
+def email_delivery_is_configured():
+    config = get_email_runtime_config()
+    return bool(config['host'] and config['username'] and config['password'])
+
+
 def send_email_with_template(
     subject,
     recipient_list,
@@ -35,18 +82,29 @@ def send_email_with_template(
     Returns:
         Number of messages sent
     """
-    from_email = from_email or settings.DEFAULT_FROM_EMAIL
+    email_config = get_email_runtime_config()
+    from_email = from_email or email_config['default_from_email']
     
     if template_name and context:
         html_message = render_to_string(f'emails/{template_name}', context)
     
     if html_message:
         text_message = strip_tags(html_message)
+        connection = get_connection(
+            host=email_config['host'],
+            port=email_config['port'],
+            username=email_config['username'],
+            password=email_config['password'],
+            use_tls=email_config['use_tls'],
+            use_ssl=email_config['use_ssl'],
+            timeout=email_config['timeout'],
+        )
         msg = EmailMultiAlternatives(
             subject=subject,
             body=text_message,
             from_email=from_email,
             to=recipient_list,
+            connection=connection,
         )
         msg.attach_alternative(html_message, 'text/html')
         return msg.send(fail_silently=fail_silently)
@@ -63,7 +121,7 @@ def send_email_with_template(
 
 def send_new_client_notification(client):
     """Send notification when new client is created"""
-    info_email = getattr(settings, 'INFO_EMAIL', settings.DEFAULT_FROM_EMAIL)
+    info_email = get_email_runtime_config()['info_email']
     
     send_email_with_template(
         subject=f'[CGA] New Client: {client.name}',
@@ -78,7 +136,7 @@ def send_new_client_notification(client):
 
 def send_new_project_notification(project):
     """Send notification when new project is created"""
-    info_email = getattr(settings, 'INFO_EMAIL', settings.DEFAULT_FROM_EMAIL)
+    info_email = get_email_runtime_config()['info_email']
     
     send_email_with_template(
         subject=f'[CGA] New Project: {project.name}',
@@ -120,7 +178,7 @@ def send_newsletter_confirmation(email):
 
 def notify_newsletter_system(email, name=''):
     """Notify newsletter system of new subscription"""
-    newsletter_email = getattr(settings, 'NEWSLETTER_EMAIL', settings.DEFAULT_FROM_EMAIL)
+    newsletter_email = get_email_runtime_config()['newsletter_email']
     
     send_email_with_template(
         subject='[Newsletter] New Subscriber',
@@ -146,7 +204,7 @@ def send_contact_form_confirmation(contact_message):
 
 def notify_contact_received(contact_message):
     """Notify admin that contact form was received"""
-    info_email = getattr(settings, 'INFO_EMAIL', settings.DEFAULT_FROM_EMAIL)
+    info_email = get_email_runtime_config()['info_email']
     
     send_email_with_template(
         subject=f'[Contact] New message from {contact_message.name}',
@@ -187,8 +245,17 @@ def send_newsletter_to_subscribers(newsletter):
     newsletter.sent_at = None
     newsletter.save(update_fields=['status', 'recipient_count', 'sent_count', 'failed_count', 'sent_at', 'updated_at'])
 
-    from_email = settings.DEFAULT_FROM_EMAIL
-    connection = get_connection()
+    email_config = get_email_runtime_config()
+    from_email = email_config['default_from_email']
+    connection = get_connection(
+        host=email_config['host'],
+        port=email_config['port'],
+        username=email_config['username'],
+        password=email_config['password'],
+        use_tls=email_config['use_tls'],
+        use_ssl=email_config['use_ssl'],
+        timeout=email_config['timeout'],
+    )
     sent_count = 0
     failed_count = 0
 

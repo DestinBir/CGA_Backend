@@ -26,6 +26,7 @@ from .forms import (ClientForm, ProjectForm, InvoiceForm, PaymentForm, ExpenseFo
                     ServiceForm, ServiceCarouselForm, PartnerForm, UserCreateForm, UserUpdateForm,
                     HomePageForm, TestimonialForm, TeamMemberForm, TechnologyForm,
                     PortfolioProjectForm, LegalPageForm, NewsletterForm)
+from core.notifications.email import email_delivery_is_configured
 
 
 def _escape_pdf_text(value):
@@ -916,7 +917,7 @@ class NewsletterListView(ContentAccessMixin, DashboardAccessMixin, ListView):
         context['draft_newsletters'] = Newsletter.objects.filter(status='draft').count()
         context['scheduled_newsletters'] = Newsletter.objects.filter(status='scheduled').count()
         context['active_subscribers'] = NewsletterSubscription.objects.filter(is_active=True).count()
-        context['uses_console_email_backend'] = settings.EMAIL_BACKEND == 'django.core.mail.backends.console.EmailBackend'
+        context['uses_console_email_backend'] = not email_delivery_is_configured()
         return context
 
 
@@ -939,7 +940,7 @@ class NewsletterCreateView(ContentAccessMixin, DashboardAccessMixin, CreateView)
         context = super().get_context_data(**kwargs)
         context['page_title'] = 'Créer une Newsletter'
         context['active_subscribers'] = NewsletterSubscription.objects.filter(is_active=True).count()
-        context['uses_console_email_backend'] = settings.EMAIL_BACKEND == 'django.core.mail.backends.console.EmailBackend'
+        context['uses_console_email_backend'] = not email_delivery_is_configured()
         return context
     
     def get_success_url(self):
@@ -968,7 +969,7 @@ class NewsletterEditView(ContentAccessMixin, DashboardAccessMixin, UpdateView):
         context = super().get_context_data(**kwargs)
         context['page_title'] = f'Éditer: {self.object.title}'
         context['active_subscribers'] = NewsletterSubscription.objects.filter(is_active=True).count()
-        context['uses_console_email_backend'] = settings.EMAIL_BACKEND == 'django.core.mail.backends.console.EmailBackend'
+        context['uses_console_email_backend'] = not email_delivery_is_configured()
         return context
     
     def get_success_url(self):
@@ -987,7 +988,7 @@ class NewsletterDetailView(ContentAccessMixin, DashboardAccessMixin, DetailView)
         context['logs'] = NewsletterLog.objects.filter(newsletter=self.object).order_by('-sent_at')
         context['success_logs'] = context['logs'].filter(status='success').count()
         context['failed_logs'] = context['logs'].filter(status='failed').count()
-        context['uses_console_email_backend'] = settings.EMAIL_BACKEND == 'django.core.mail.backends.console.EmailBackend'
+        context['uses_console_email_backend'] = not email_delivery_is_configured()
         return context
 
 

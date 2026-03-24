@@ -1,8 +1,8 @@
 from django.core.management.base import BaseCommand, CommandError
-from django.conf import settings
 from django.utils import timezone
 
 from core.notifications import send_due_newsletters
+from core.notifications.email import email_delivery_is_configured
 
 
 class Command(BaseCommand):
@@ -37,9 +37,9 @@ class Command(BaseCommand):
                 )
             return
 
-        if settings.EMAIL_BACKEND == 'django.core.mail.backends.console.EmailBackend':
+        if not email_delivery_is_configured():
             raise CommandError(
-                "L'envoi réel est désactivé: configurez EMAIL_HOST_PASSWORD ou EMAIL_BACKEND avant de lancer cette commande."
+                "L'envoi réel est désactivé: configurez le SMTP dans les paramètres du site avant de lancer cette commande."
             )
 
         processed = send_due_newsletters(now=now)
