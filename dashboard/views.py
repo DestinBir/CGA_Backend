@@ -71,6 +71,64 @@ class DashboardAccessMixin(LoginRequiredMixin, UserPassesTestMixin):
         return self.request.user.is_authenticated
 
 
+class AdminOnlyMixin(UserPassesTestMixin):
+    """Accès réservé aux administrateurs"""
+    def test_func(self):
+        return self.request.user.is_authenticated and self.request.user.role == 'admin'
+
+    def handle_no_permission(self):
+        messages.error(self.request, "Seuls les administrateurs peuvent effectuer cette action.")
+        return redirect('dashboard:user_list')
+
+
+class RoleRequiredMixin(UserPassesTestMixin):
+    allowed_roles = ()
+    permission_denied_message = "Vous n'avez pas l'autorisation d'accéder à cette section."
+    permission_redirect = 'dashboard:home'
+
+    def test_func(self):
+        return self.request.user.is_authenticated and self.request.user.role in self.allowed_roles
+
+    def handle_no_permission(self):
+        messages.error(self.request, self.permission_denied_message)
+        return redirect(self.permission_redirect)
+
+
+class CRMAccessMixin(RoleRequiredMixin):
+    allowed_roles = ('admin', 'direction', 'project_manager', 'finance', 'marketing')
+    permission_denied_message = "Accès réservé aux rôles CRM, pilotage, finance ou marketing."
+
+
+class ProjectAccessMixin(RoleRequiredMixin):
+    allowed_roles = ('admin', 'direction', 'project_manager')
+    permission_denied_message = "Accès réservé aux responsables projet, à la direction et aux administrateurs."
+
+
+class FinanceAccessMixin(RoleRequiredMixin):
+    allowed_roles = ('admin', 'direction', 'finance')
+    permission_denied_message = "Accès réservé à la finance, à la direction et aux administrateurs."
+
+
+class ServiceAccessMixin(RoleRequiredMixin):
+    allowed_roles = ('admin', 'direction', 'project_manager', 'marketing')
+    permission_denied_message = "Accès réservé aux rôles projet, marketing, direction ou administration."
+
+
+class ContentAccessMixin(RoleRequiredMixin):
+    allowed_roles = ('admin', 'direction', 'marketing')
+    permission_denied_message = "Accès réservé au marketing, à la direction et aux administrateurs."
+
+
+class AIAccessMixin(RoleRequiredMixin):
+    allowed_roles = ('admin', 'direction', 'project_manager', 'finance')
+    permission_denied_message = "Accès réservé aux rôles IA/pilotage, finance, direction ou administration."
+
+
+class UserManagementMixin(RoleRequiredMixin):
+    allowed_roles = ('admin', 'direction')
+    permission_denied_message = "Accès réservé à la direction et aux administrateurs."
+
+
 class DashboardHomeView(DashboardAccessMixin, TemplateView):
     template_name = 'dashboard/dashboard.html'
     
@@ -154,7 +212,7 @@ class DashboardHomeView(DashboardAccessMixin, TemplateView):
 
 # ========== CLIENTS ==========
 
-class ClientListView(DashboardAccessMixin, ListView):
+class ClientListView(CRMAccessMixin, DashboardAccessMixin, ListView):
     model = Client
     template_name = 'dashboard/clients/list.html'
     context_object_name = 'clients'
@@ -175,7 +233,7 @@ class ClientListView(DashboardAccessMixin, ListView):
         return context
 
 
-class ClientDetailView(DashboardAccessMixin, DetailView):
+class ClientDetailView(CRMAccessMixin, DashboardAccessMixin, DetailView):
     model = Client
     template_name = 'dashboard/clients/detail.html'
     context_object_name = 'client'
@@ -189,7 +247,7 @@ class ClientDetailView(DashboardAccessMixin, DetailView):
         return context
 
 
-class ClientCreateView(DashboardAccessMixin, CreateView):
+class ClientCreateView(CRMAccessMixin, DashboardAccessMixin, CreateView):
     model = Client
     form_class = ClientForm
     template_name = 'dashboard/clients/form.html'
@@ -207,7 +265,7 @@ class ClientCreateView(DashboardAccessMixin, CreateView):
         return context
 
 
-class ClientUpdateView(DashboardAccessMixin, UpdateView):
+class ClientUpdateView(CRMAccessMixin, DashboardAccessMixin, UpdateView):
     model = Client
     form_class = ClientForm
     template_name = 'dashboard/clients/form.html'
@@ -224,7 +282,7 @@ class ClientUpdateView(DashboardAccessMixin, UpdateView):
         return context
 
 
-class ClientDeleteView(DashboardAccessMixin, DeleteView):
+class ClientDeleteView(CRMAccessMixin, DashboardAccessMixin, DeleteView):
     model = Client
     success_url = reverse_lazy('dashboard:client_list')
     
@@ -235,7 +293,7 @@ class ClientDeleteView(DashboardAccessMixin, DeleteView):
 
 # ========== PROJECTS ==========
 
-class ProjectListView(DashboardAccessMixin, ListView):
+class ProjectListView(ProjectAccessMixin, DashboardAccessMixin, ListView):
     model = Project
     template_name = 'dashboard/projects/list.html'
     context_object_name = 'projects'
@@ -254,7 +312,7 @@ class ProjectListView(DashboardAccessMixin, ListView):
         return context
 
 
-class ProjectDetailView(DashboardAccessMixin, DetailView):
+class ProjectDetailView(ProjectAccessMixin, DashboardAccessMixin, DetailView):
     model = Project
     template_name = 'dashboard/projects/detail.html'
     context_object_name = 'project'
@@ -267,7 +325,7 @@ class ProjectDetailView(DashboardAccessMixin, DetailView):
         return context
 
 
-class ProjectCreateView(DashboardAccessMixin, CreateView):
+class ProjectCreateView(ProjectAccessMixin, DashboardAccessMixin, CreateView):
     model = Project
     form_class = ProjectForm
     template_name = 'dashboard/projects/form.html'
@@ -284,7 +342,7 @@ class ProjectCreateView(DashboardAccessMixin, CreateView):
         return context
 
 
-class ProjectUpdateView(DashboardAccessMixin, UpdateView):
+class ProjectUpdateView(ProjectAccessMixin, DashboardAccessMixin, UpdateView):
     model = Project
     form_class = ProjectForm
     template_name = 'dashboard/projects/form.html'
@@ -301,7 +359,7 @@ class ProjectUpdateView(DashboardAccessMixin, UpdateView):
         return context
 
 
-class ProjectDeleteView(DashboardAccessMixin, DeleteView):
+class ProjectDeleteView(ProjectAccessMixin, DashboardAccessMixin, DeleteView):
     model = Project
     success_url = reverse_lazy('dashboard:project_list')
     
@@ -312,7 +370,7 @@ class ProjectDeleteView(DashboardAccessMixin, DeleteView):
 
 # ========== FINANCE ==========
 
-class FinanceOverviewView(DashboardAccessMixin, TemplateView):
+class FinanceOverviewView(FinanceAccessMixin, DashboardAccessMixin, TemplateView):
     template_name = 'dashboard/finance/overview.html'
     
     def get_context_data(self, **kwargs):
@@ -337,7 +395,7 @@ class FinanceOverviewView(DashboardAccessMixin, TemplateView):
         return context
 
 
-class InvoiceListView(DashboardAccessMixin, ListView):
+class InvoiceListView(FinanceAccessMixin, DashboardAccessMixin, ListView):
     model = Invoice
     template_name = 'dashboard/finance/invoice_list.html'
     context_object_name = 'invoices'
@@ -349,7 +407,7 @@ class InvoiceListView(DashboardAccessMixin, ListView):
         return context
 
 
-class InvoiceDetailView(DashboardAccessMixin, DetailView):
+class InvoiceDetailView(FinanceAccessMixin, DashboardAccessMixin, DetailView):
     model = Invoice
     template_name = 'dashboard/finance/invoice_detail.html'
     context_object_name = 'invoice'
@@ -360,7 +418,7 @@ class InvoiceDetailView(DashboardAccessMixin, DetailView):
         return context
 
 
-class InvoiceCreateView(DashboardAccessMixin, CreateView):
+class InvoiceCreateView(FinanceAccessMixin, DashboardAccessMixin, CreateView):
     model = Invoice
     form_class = InvoiceForm
     template_name = 'dashboard/finance/invoice_form.html'
@@ -377,7 +435,7 @@ class InvoiceCreateView(DashboardAccessMixin, CreateView):
         return context
 
 
-class InvoicePDFView(DashboardAccessMixin, View):
+class InvoicePDFView(FinanceAccessMixin, DashboardAccessMixin, View):
     """Génération PDF simple sans dépendance externe"""
     def get(self, request, pk):
         invoice = get_object_or_404(Invoice, pk=pk)
@@ -399,7 +457,7 @@ class InvoicePDFView(DashboardAccessMixin, View):
         return response
 
 
-class PaymentListView(DashboardAccessMixin, ListView):
+class PaymentListView(FinanceAccessMixin, DashboardAccessMixin, ListView):
     model = Payment
     template_name = 'dashboard/finance/payment_list.html'
     context_object_name = 'payments'
@@ -411,7 +469,7 @@ class PaymentListView(DashboardAccessMixin, ListView):
         return context
 
 
-class PaymentCreateView(DashboardAccessMixin, CreateView):
+class PaymentCreateView(FinanceAccessMixin, DashboardAccessMixin, CreateView):
     model = Payment
     form_class = PaymentForm
     template_name = 'dashboard/finance/payment_form.html'
@@ -428,7 +486,7 @@ class PaymentCreateView(DashboardAccessMixin, CreateView):
         return context
 
 
-class ExpenseListView(DashboardAccessMixin, ListView):
+class ExpenseListView(FinanceAccessMixin, DashboardAccessMixin, ListView):
     model = Expense
     template_name = 'dashboard/finance/expense_list.html'
     context_object_name = 'expenses'
@@ -440,7 +498,7 @@ class ExpenseListView(DashboardAccessMixin, ListView):
         return context
 
 
-class ExpenseCreateView(DashboardAccessMixin, CreateView):
+class ExpenseCreateView(FinanceAccessMixin, DashboardAccessMixin, CreateView):
     model = Expense
     form_class = ExpenseForm
     template_name = 'dashboard/finance/expense_form.html'
@@ -457,7 +515,7 @@ class ExpenseCreateView(DashboardAccessMixin, CreateView):
         return context
 
 
-class FinancialReportListView(DashboardAccessMixin, ListView):
+class FinancialReportListView(FinanceAccessMixin, DashboardAccessMixin, ListView):
     model = FinancialReport
     template_name = 'dashboard/finance/report_list.html'
     context_object_name = 'reports'
@@ -469,7 +527,7 @@ class FinancialReportListView(DashboardAccessMixin, ListView):
         return context
 
 
-class GenerateReportView(DashboardAccessMixin, View):
+class GenerateReportView(FinanceAccessMixin, DashboardAccessMixin, View):
     """Génération de rapport financier mensuel"""
     def post(self, request):
         month_start = timezone.now().date().replace(day=1)
@@ -499,7 +557,7 @@ class GenerateReportView(DashboardAccessMixin, View):
 
 # ========== SERVICES ==========
 
-class ServiceListView(DashboardAccessMixin, ListView):
+class ServiceListView(ServiceAccessMixin, DashboardAccessMixin, ListView):
     model = Service
     template_name = 'dashboard/services/list.html'
     context_object_name = 'services'
@@ -510,7 +568,7 @@ class ServiceListView(DashboardAccessMixin, ListView):
         return context
 
 
-class ServiceCreateView(DashboardAccessMixin, CreateView):
+class ServiceCreateView(ServiceAccessMixin, DashboardAccessMixin, CreateView):
     model = Service
     form_class = ServiceForm
     template_name = 'dashboard/services/form.html'
@@ -526,7 +584,7 @@ class ServiceCreateView(DashboardAccessMixin, CreateView):
         return context
 
 
-class ServiceUpdateView(DashboardAccessMixin, UpdateView):
+class ServiceUpdateView(ServiceAccessMixin, DashboardAccessMixin, UpdateView):
     model = Service
     form_class = ServiceForm
     template_name = 'dashboard/services/form.html'
@@ -542,7 +600,7 @@ class ServiceUpdateView(DashboardAccessMixin, UpdateView):
         return context
 
 
-class ServiceDetailView(DashboardAccessMixin, DetailView):
+class ServiceDetailView(ServiceAccessMixin, DashboardAccessMixin, DetailView):
     model = Service
     template_name = 'dashboard/services/detail.html'
     context_object_name = 'service'
@@ -561,7 +619,7 @@ class ServiceDetailView(DashboardAccessMixin, DetailView):
         return context
 
 
-class ServiceDeleteView(DashboardAccessMixin, DeleteView):
+class ServiceDeleteView(ServiceAccessMixin, DashboardAccessMixin, DeleteView):
     model = Service
     template_name = 'dashboard/services/confirm_delete.html'
     success_url = reverse_lazy('dashboard:service_list')
@@ -580,7 +638,7 @@ class ServiceDeleteView(DashboardAccessMixin, DeleteView):
 
 # ========== CAROUSEL SERVICES ==========
 
-class ServiceCarouselCreateView(DashboardAccessMixin, CreateView):
+class ServiceCarouselCreateView(ServiceAccessMixin, DashboardAccessMixin, CreateView):
     model = ServiceCarousel
     form_class = ServiceCarouselForm
     template_name = 'dashboard/services/carousel_form.html'
@@ -604,7 +662,7 @@ class ServiceCarouselCreateView(DashboardAccessMixin, CreateView):
         return context
 
 
-class ServiceCarouselUpdateView(DashboardAccessMixin, UpdateView):
+class ServiceCarouselUpdateView(ServiceAccessMixin, DashboardAccessMixin, UpdateView):
     model = ServiceCarousel
     form_class = ServiceCarouselForm
     template_name = 'dashboard/services/carousel_form.html'
@@ -626,7 +684,7 @@ class ServiceCarouselUpdateView(DashboardAccessMixin, UpdateView):
         return context
 
 
-class ServiceCarouselDeleteView(DashboardAccessMixin, DeleteView):
+class ServiceCarouselDeleteView(ServiceAccessMixin, DashboardAccessMixin, DeleteView):
     model = ServiceCarousel
     template_name = 'dashboard/services/carousel_confirm_delete.html'
 
@@ -649,7 +707,7 @@ class ServiceCarouselDeleteView(DashboardAccessMixin, DeleteView):
 
 # ========== AI & ANALYTICS ==========
 
-class AIAnalyticsView(DashboardAccessMixin, TemplateView):
+class AIAnalyticsView(AIAccessMixin, DashboardAccessMixin, TemplateView):
     template_name = 'dashboard/ai/analytics.html'
     
     def get_context_data(self, **kwargs):
@@ -659,7 +717,7 @@ class AIAnalyticsView(DashboardAccessMixin, TemplateView):
         return context
 
 
-class RiskAlertListView(DashboardAccessMixin, ListView):
+class RiskAlertListView(AIAccessMixin, DashboardAccessMixin, ListView):
     model = RiskAlert
     template_name = 'dashboard/ai/risk_alerts.html'
     context_object_name = 'alerts'
@@ -673,7 +731,7 @@ class RiskAlertListView(DashboardAccessMixin, ListView):
 
 # ========== CONTACTS & QUOTES ==========
 
-class ContactListView(DashboardAccessMixin, ListView):
+class ContactListView(CRMAccessMixin, DashboardAccessMixin, ListView):
     model = Contact
     template_name = 'dashboard/contacts/list.html'
     context_object_name = 'contacts'
@@ -712,7 +770,7 @@ class ContactListView(DashboardAccessMixin, ListView):
         return context
 
 
-class ContactDetailView(DashboardAccessMixin, DetailView):
+class ContactDetailView(CRMAccessMixin, DashboardAccessMixin, DetailView):
     model = Contact
     template_name = 'dashboard/contacts/detail.html'
     context_object_name = 'contact'
@@ -759,7 +817,7 @@ class ContactDetailView(DashboardAccessMixin, DetailView):
         return redirect('dashboard:contact_detail', pk=pk)
 
 
-class QuoteListView(DashboardAccessMixin, ListView):
+class QuoteListView(CRMAccessMixin, DashboardAccessMixin, ListView):
     model = Quote
     template_name = 'dashboard/quotes/list.html'
     context_object_name = 'quotes'
@@ -799,7 +857,7 @@ class QuoteListView(DashboardAccessMixin, ListView):
         return context
 
 
-class NewsletterSubscriberListView(DashboardAccessMixin, ListView):
+class NewsletterSubscriberListView(ContentAccessMixin, DashboardAccessMixin, ListView):
     model = NewsletterSubscription
     template_name = 'dashboard/newsletter/list.html'
     context_object_name = 'subscribers'
@@ -832,7 +890,7 @@ class NewsletterSubscriberListView(DashboardAccessMixin, ListView):
         return context
 
 
-class QuoteDetailView(DashboardAccessMixin, DetailView):
+class QuoteDetailView(CRMAccessMixin, DashboardAccessMixin, DetailView):
     model = Quote
     template_name = 'dashboard/quotes/detail.html'
     context_object_name = 'quote'
@@ -904,7 +962,7 @@ class MarkNotificationReadView(DashboardAccessMixin, View):
 
 # ========== SITE SETTINGS ==========
 
-class SiteSettingsView(DashboardAccessMixin, UpdateView):
+class SiteSettingsView(UserManagementMixin, DashboardAccessMixin, UpdateView):
     """Vue pour gérer les paramètres et statistiques du site"""
     model = SiteSettings
     template_name = 'dashboard/settings/site_settings.html'
@@ -937,7 +995,7 @@ class SiteSettingsView(DashboardAccessMixin, UpdateView):
 
 # ========== SITE CONTENT MANAGEMENT ==========
 
-class HomePageContentView(DashboardAccessMixin, UpdateView):
+class HomePageContentView(ContentAccessMixin, DashboardAccessMixin, UpdateView):
     model = HomePage
     form_class = HomePageForm
     template_name = 'dashboard/content/homepage_form.html'
@@ -960,7 +1018,7 @@ class HomePageContentView(DashboardAccessMixin, UpdateView):
         return super().form_valid(form)
 
 
-class TestimonialListView(DashboardAccessMixin, ListView):
+class TestimonialListView(ContentAccessMixin, DashboardAccessMixin, ListView):
     model = Testimonial
     template_name = 'dashboard/content/testimonial_list.html'
     context_object_name = 'testimonials'
@@ -972,7 +1030,7 @@ class TestimonialListView(DashboardAccessMixin, ListView):
         return context
 
 
-class TestimonialCreateView(DashboardAccessMixin, CreateView):
+class TestimonialCreateView(ContentAccessMixin, DashboardAccessMixin, CreateView):
     model = Testimonial
     form_class = TestimonialForm
     template_name = 'dashboard/content/testimonial_form.html'
@@ -988,7 +1046,7 @@ class TestimonialCreateView(DashboardAccessMixin, CreateView):
         return super().form_valid(form)
 
 
-class TestimonialUpdateView(DashboardAccessMixin, UpdateView):
+class TestimonialUpdateView(ContentAccessMixin, DashboardAccessMixin, UpdateView):
     model = Testimonial
     form_class = TestimonialForm
     template_name = 'dashboard/content/testimonial_form.html'
@@ -1004,13 +1062,13 @@ class TestimonialUpdateView(DashboardAccessMixin, UpdateView):
         return super().form_valid(form)
 
 
-class TestimonialDeleteView(DashboardAccessMixin, DeleteView):
+class TestimonialDeleteView(ContentAccessMixin, DashboardAccessMixin, DeleteView):
     model = Testimonial
     template_name = 'dashboard/content/testimonial_confirm_delete.html'
     success_url = reverse_lazy('dashboard:testimonial_list')
 
 
-class TeamMemberListView(DashboardAccessMixin, ListView):
+class TeamMemberListView(ContentAccessMixin, DashboardAccessMixin, ListView):
     model = TeamMember
     template_name = 'dashboard/content/team_list.html'
     context_object_name = 'members'
@@ -1022,7 +1080,7 @@ class TeamMemberListView(DashboardAccessMixin, ListView):
         return context
 
 
-class TeamMemberCreateView(DashboardAccessMixin, CreateView):
+class TeamMemberCreateView(ContentAccessMixin, DashboardAccessMixin, CreateView):
     model = TeamMember
     form_class = TeamMemberForm
     template_name = 'dashboard/content/team_form.html'
@@ -1038,7 +1096,7 @@ class TeamMemberCreateView(DashboardAccessMixin, CreateView):
         return super().form_valid(form)
 
 
-class TeamMemberUpdateView(DashboardAccessMixin, UpdateView):
+class TeamMemberUpdateView(ContentAccessMixin, DashboardAccessMixin, UpdateView):
     model = TeamMember
     form_class = TeamMemberForm
     template_name = 'dashboard/content/team_form.html'
@@ -1050,13 +1108,13 @@ class TeamMemberUpdateView(DashboardAccessMixin, UpdateView):
         return context
 
 
-class TeamMemberDeleteView(DashboardAccessMixin, DeleteView):
+class TeamMemberDeleteView(ContentAccessMixin, DashboardAccessMixin, DeleteView):
     model = TeamMember
     template_name = 'dashboard/content/team_confirm_delete.html'
     success_url = reverse_lazy('dashboard:team_list')
 
 
-class TechnologyListView(DashboardAccessMixin, ListView):
+class TechnologyListView(ContentAccessMixin, DashboardAccessMixin, ListView):
     model = Technology
     template_name = 'dashboard/content/technology_list.html'
     context_object_name = 'technologies'
@@ -1068,7 +1126,7 @@ class TechnologyListView(DashboardAccessMixin, ListView):
         return context
 
 
-class TechnologyCreateView(DashboardAccessMixin, CreateView):
+class TechnologyCreateView(ContentAccessMixin, DashboardAccessMixin, CreateView):
     model = Technology
     form_class = TechnologyForm
     template_name = 'dashboard/content/technology_form.html'
@@ -1084,7 +1142,7 @@ class TechnologyCreateView(DashboardAccessMixin, CreateView):
         return super().form_valid(form)
 
 
-class TechnologyUpdateView(DashboardAccessMixin, UpdateView):
+class TechnologyUpdateView(ContentAccessMixin, DashboardAccessMixin, UpdateView):
     model = Technology
     form_class = TechnologyForm
     template_name = 'dashboard/content/technology_form.html'
@@ -1096,13 +1154,13 @@ class TechnologyUpdateView(DashboardAccessMixin, UpdateView):
         return context
 
 
-class TechnologyDeleteView(DashboardAccessMixin, DeleteView):
+class TechnologyDeleteView(ContentAccessMixin, DashboardAccessMixin, DeleteView):
     model = Technology
     template_name = 'dashboard/content/technology_confirm_delete.html'
     success_url = reverse_lazy('dashboard:technology_list')
 
 
-class PortfolioProjectListView(DashboardAccessMixin, ListView):
+class PortfolioProjectListView(ContentAccessMixin, DashboardAccessMixin, ListView):
     model = PortfolioProject
     template_name = 'dashboard/content/portfolio_list.html'
     context_object_name = 'portfolio_projects'
@@ -1117,7 +1175,7 @@ class PortfolioProjectListView(DashboardAccessMixin, ListView):
         return context
 
 
-class PortfolioProjectCreateView(DashboardAccessMixin, CreateView):
+class PortfolioProjectCreateView(ContentAccessMixin, DashboardAccessMixin, CreateView):
     model = PortfolioProject
     form_class = PortfolioProjectForm
     template_name = 'dashboard/content/portfolio_form.html'
@@ -1133,7 +1191,7 @@ class PortfolioProjectCreateView(DashboardAccessMixin, CreateView):
         return super().form_valid(form)
 
 
-class PortfolioProjectUpdateView(DashboardAccessMixin, UpdateView):
+class PortfolioProjectUpdateView(ContentAccessMixin, DashboardAccessMixin, UpdateView):
     model = PortfolioProject
     form_class = PortfolioProjectForm
     template_name = 'dashboard/content/portfolio_form.html'
@@ -1145,13 +1203,13 @@ class PortfolioProjectUpdateView(DashboardAccessMixin, UpdateView):
         return context
 
 
-class PortfolioProjectDeleteView(DashboardAccessMixin, DeleteView):
+class PortfolioProjectDeleteView(ContentAccessMixin, DashboardAccessMixin, DeleteView):
     model = PortfolioProject
     template_name = 'dashboard/content/portfolio_confirm_delete.html'
     success_url = reverse_lazy('dashboard:portfolio_list')
 
 
-class LegalPageListView(DashboardAccessMixin, ListView):
+class LegalPageListView(ContentAccessMixin, DashboardAccessMixin, ListView):
     model = LegalPage
     template_name = 'dashboard/content/legal_list.html'
     context_object_name = 'legal_pages'
@@ -1163,7 +1221,7 @@ class LegalPageListView(DashboardAccessMixin, ListView):
         return context
 
 
-class LegalPageCreateView(DashboardAccessMixin, CreateView):
+class LegalPageCreateView(ContentAccessMixin, DashboardAccessMixin, CreateView):
     model = LegalPage
     form_class = LegalPageForm
     template_name = 'dashboard/content/legal_form.html'
@@ -1180,7 +1238,7 @@ class LegalPageCreateView(DashboardAccessMixin, CreateView):
         return super().form_valid(form)
 
 
-class LegalPageUpdateView(DashboardAccessMixin, UpdateView):
+class LegalPageUpdateView(ContentAccessMixin, DashboardAccessMixin, UpdateView):
     model = LegalPage
     form_class = LegalPageForm
     template_name = 'dashboard/content/legal_form.html'
@@ -1197,7 +1255,7 @@ class LegalPageUpdateView(DashboardAccessMixin, UpdateView):
         return super().form_valid(form)
 
 
-class LegalPageDeleteView(DashboardAccessMixin, DeleteView):
+class LegalPageDeleteView(ContentAccessMixin, DashboardAccessMixin, DeleteView):
     model = LegalPage
     template_name = 'dashboard/content/legal_confirm_delete.html'
     success_url = reverse_lazy('dashboard:legal_page_list')
@@ -1205,7 +1263,7 @@ class LegalPageDeleteView(DashboardAccessMixin, DeleteView):
 
 # ========== PARTNERS ==========
 
-class PartnerListView(DashboardAccessMixin, ListView):
+class PartnerListView(ContentAccessMixin, DashboardAccessMixin, ListView):
     model = Partner
     template_name = 'dashboard/partners/list.html'
     context_object_name = 'partners'
@@ -1227,7 +1285,7 @@ class PartnerListView(DashboardAccessMixin, ListView):
         return context
 
 
-class PartnerCreateView(DashboardAccessMixin, CreateView):
+class PartnerCreateView(ContentAccessMixin, DashboardAccessMixin, CreateView):
     model = Partner
     form_class = PartnerForm
     template_name = 'dashboard/partners/form.html'
@@ -1243,7 +1301,7 @@ class PartnerCreateView(DashboardAccessMixin, CreateView):
         return super().form_valid(form)
 
 
-class PartnerUpdateView(DashboardAccessMixin, UpdateView):
+class PartnerUpdateView(ContentAccessMixin, DashboardAccessMixin, UpdateView):
     model = Partner
     form_class = PartnerForm
     template_name = 'dashboard/partners/form.html'
@@ -1259,7 +1317,7 @@ class PartnerUpdateView(DashboardAccessMixin, UpdateView):
         return super().form_valid(form)
 
 
-class PartnerDeleteView(DashboardAccessMixin, DeleteView):
+class PartnerDeleteView(ContentAccessMixin, DashboardAccessMixin, DeleteView):
     model = Partner
     template_name = 'dashboard/partners/confirm_delete.html'
     success_url = reverse_lazy('dashboard:partner_list')
@@ -1293,7 +1351,7 @@ class ProfileView(DashboardAccessMixin, UpdateView):
 
 # ========== USER MANAGEMENT ==========
 
-class UserListView(DashboardAccessMixin, ListView):
+class UserListView(UserManagementMixin, DashboardAccessMixin, ListView):
     """Liste des utilisateurs"""
     model = User
     template_name = 'dashboard/users/list.html'
@@ -1331,10 +1389,11 @@ class UserListView(DashboardAccessMixin, ListView):
         context['active_users'] = User.objects.filter(is_active=True).count()
         context['staff_users'] = User.objects.filter(is_staff=True).count()
         context['roles'] = User.ROLE_CHOICES
+        context['can_delete_users'] = self.request.user.role == 'admin'
         return context
 
 
-class UserDetailView(DashboardAccessMixin, DetailView):
+class UserDetailView(UserManagementMixin, DashboardAccessMixin, DetailView):
     """Détails d'un utilisateur"""
     model = User
     template_name = 'dashboard/users/detail.html'
@@ -1345,10 +1404,11 @@ class UserDetailView(DashboardAccessMixin, DetailView):
         context['page_title'] = self.object.get_full_name() or self.object.username
         context['projects_managed'] = Project.objects.filter(project_manager=self.object)
         context['projects_member'] = Project.objects.filter(team_members=self.object)
+        context['can_delete_user'] = self.request.user.role == 'admin' and self.request.user.pk != self.object.pk
         return context
 
 
-class UserCreateView(DashboardAccessMixin, CreateView):
+class UserCreateView(UserManagementMixin, DashboardAccessMixin, CreateView):
     """Création d'un nouvel utilisateur"""
     model = User
     form_class = UserCreateForm
@@ -1366,7 +1426,7 @@ class UserCreateView(DashboardAccessMixin, CreateView):
         return super().form_valid(form)
 
 
-class UserUpdateView(DashboardAccessMixin, UpdateView):
+class UserUpdateView(UserManagementMixin, DashboardAccessMixin, UpdateView):
     """Modification d'un utilisateur"""
     model = User
     form_class = UserUpdateForm
@@ -1384,20 +1444,27 @@ class UserUpdateView(DashboardAccessMixin, UpdateView):
         return super().form_valid(form)
 
 
-class UserDeleteView(DashboardAccessMixin, DeleteView):
+class UserDeleteView(AdminOnlyMixin, DashboardAccessMixin, DeleteView):
     """Suppression d'un utilisateur"""
     model = User
     template_name = 'dashboard/users/confirm_delete.html'
     success_url = reverse_lazy('dashboard:user_list')
-    
-    def delete(self, request, *args, **kwargs):
-        messages.success(request, 'Utilisateur supprimé avec succès.')
-        return super().delete(request, *args, **kwargs)
+
+    def dispatch(self, request, *args, **kwargs):
+        target = self.get_object()
+        if request.user.pk == target.pk:
+            messages.error(request, "Vous ne pouvez pas supprimer votre propre compte.")
+            return redirect('dashboard:user_detail', pk=target.pk)
+        return super().dispatch(request, *args, **kwargs)
+
+    def form_valid(self, form):
+        messages.success(self.request, 'Utilisateur supprimé avec succès.')
+        return super().form_valid(form)
 
 
 # ========== FEEDBACKS (Avis & Évaluations) ==========
 
-class FeedbackListView(DashboardAccessMixin, ListView):
+class FeedbackListView(ContentAccessMixin, DashboardAccessMixin, ListView):
     """Liste de tous les feedbacks avec filtrage par statut"""
     model = Feedback
     template_name = 'dashboard/feedbacks/list.html'
@@ -1430,7 +1497,7 @@ class FeedbackListView(DashboardAccessMixin, ListView):
         return context
 
 
-class FeedbackDetailView(DashboardAccessMixin, DetailView):
+class FeedbackDetailView(ContentAccessMixin, DashboardAccessMixin, DetailView):
     """Vue détail d'un feedback"""
     model = Feedback
     template_name = 'dashboard/feedbacks/detail.html'
@@ -1442,7 +1509,7 @@ class FeedbackDetailView(DashboardAccessMixin, DetailView):
         return context
 
 
-class FeedbackApproveView(DashboardAccessMixin, View):
+class FeedbackApproveView(ContentAccessMixin, DashboardAccessMixin, View):
     """Approuver un feedback"""
     def post(self, request, pk):
         feedback = get_object_or_404(Feedback, pk=pk)
@@ -1451,7 +1518,7 @@ class FeedbackApproveView(DashboardAccessMixin, View):
         return redirect('dashboard:feedback_detail', pk=pk)
 
 
-class FeedbackRejectView(DashboardAccessMixin, View):
+class FeedbackRejectView(ContentAccessMixin, DashboardAccessMixin, View):
     """Rejeter un feedback"""
     def post(self, request, pk):
         reason = request.POST.get('reason', '')
@@ -1461,7 +1528,7 @@ class FeedbackRejectView(DashboardAccessMixin, View):
         return redirect('dashboard:feedback_detail', pk=pk)
 
 
-class FeedbackFeatureView(DashboardAccessMixin, View):
+class FeedbackFeatureView(ContentAccessMixin, DashboardAccessMixin, View):
     """Marquer/désmarquer un feedback comme mis en avant"""
     def post(self, request, pk):
         feedback = get_object_or_404(Feedback, pk=pk)

@@ -75,6 +75,30 @@ class User(AbstractUser):
         return self.role in ['admin', 'direction', 'finance']
 
     @property
+    def can_manage_crm(self):
+        return self.role in ['admin', 'direction', 'project_manager', 'finance', 'marketing']
+
+    @property
+    def can_manage_services(self):
+        return self.role in ['admin', 'direction', 'project_manager', 'marketing']
+
+    @property
+    def can_manage_content(self):
+        return self.role in ['admin', 'direction', 'marketing']
+
+    @property
+    def can_manage_users(self):
+        return self.role in ['admin', 'direction']
+
+    @property
+    def can_manage_settings(self):
+        return self.role in ['admin', 'direction']
+
+    @property
+    def can_manage_ai(self):
+        return self.role in ['admin', 'direction', 'project_manager', 'finance']
+
+    @property
     def position_fr(self):
         return self.position
 

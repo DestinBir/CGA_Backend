@@ -29,7 +29,12 @@
                             <td class="px-4 py-4 text-slate-700">{{ user_item.get_role_display }}</td>
                             <td class="px-4 py-4 text-slate-700">{{ user_item.email }}</td>
                             <td class="px-4 py-4"><span class="rounded-full {% if user_item.is_active %}bg-emerald-100 text-emerald-700{% else %}bg-slate-100 text-slate-600{% endif %} px-3 py-1 text-xs font-semibold">{% if user_item.is_active %}Actif{% else %}Inactif{% endif %}</span></td>
-                            <td class="px-4 py-4 text-right"><a href="{% url 'dashboard:user_update' user_item.pk %}" class="text-sm font-medium text-blue-600 hover:text-blue-700">Modifier</a></td>
+                            <td class="px-4 py-4 text-right">
+                                <a href="{% url 'dashboard:user_update' user_item.pk %}" class="text-sm font-medium text-blue-600 hover:text-blue-700">Modifier</a>
+                                {% if can_delete_users and request.user.pk != user_item.pk %}
+                                    <a href="{% url 'dashboard:user_delete' user_item.pk %}" class="ml-3 text-sm font-medium text-red-600 hover:text-red-700">Supprimer</a>
+                                {% endif %}
+                            </td>
                         </tr>
                     {% endfor %}
                 </tbody>
