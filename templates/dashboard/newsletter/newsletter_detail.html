@@ -84,7 +84,7 @@
         <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm space-y-3">
             <h3 class="font-semibold text-slate-900 text-sm mb-4">Actions</h3>
             
-            {% if object.status in 'draft,failed' %}
+            {% if object.status == 'draft' or object.status == 'failed' %}
                 <!-- Envoyer -->
                 <form method="post" action="{% url 'dashboard:newsletter_send' object.pk %}" onsubmit="return confirm('Êtes-vous sûr? Cette action ne peut pas être annulée.');">
                     {% csrf_token %}
