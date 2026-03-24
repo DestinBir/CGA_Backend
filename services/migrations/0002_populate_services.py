@@ -67,13 +67,13 @@ SERVICES = [
         "order": 3,
         "description_fr": (
             "Nous digitalisez vos processus métier avec des ERP et CRM adaptés à vos besoins. "
-            "Gestion des stocks, facturation, RH, relation client, comptabilité — nous déployons Odoo, "
+            "Gestion des stocks, facturation, RH, relation client, comptabilité: nous déployons Odoo, "
             "développons des solutions personnalisées et intégrons vos outils existants pour une vue "
             "unifiée de votre entreprise en temps réel."
         ),
         "description_en": (
             "We digitize your business processes with ERPs and CRMs tailored to your needs. "
-            "Stock management, invoicing, HR, customer relations — we deploy Odoo and develop custom solutions."
+            "Stock management, invoicing, HR, customer relations: we deploy Odoo and develop custom solutions."
         ),
         "features": [
             "Déploiement & personnalisation Odoo ERP",
@@ -95,13 +95,13 @@ SERVICES = [
         "order": 4,
         "description_fr": (
             "Nous architecturons et opérons des infrastructures cloud robustes, sécurisées et rentables. "
-            "AWS, GCP, Azure, OVH — nous choisissons la meilleure stack pour votre charge. "
+            "AWS, GCP, Azure, OVH: nous choisissons la meilleure stack pour votre charge. "
             "Docker, Kubernetes, Terraform, GitHub Actions : notre équipe DevOps délivre des pipelines "
             "automatisés qui réduisent vos délais de mise en production de 80%."
         ),
         "description_en": (
             "We architect and operate robust, secure and cost-effective cloud infrastructures. "
-            "AWS, GCP, Azure — our DevOps team delivers automated pipelines that reduce your time to market."
+            "AWS, GCP, Azure: our DevOps team delivers automated pipelines that reduce your time to market."
         ),
         "features": [
             "Architecture cloud AWS / GCP / Azure",

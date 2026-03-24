@@ -11,6 +11,7 @@ from .email import (
     notify_newsletter_system,
     send_contact_form_confirmation,
     notify_contact_received,
+    send_newsletter_to_subscribers,
 )
 from .events import (
     emit_new_client_event,

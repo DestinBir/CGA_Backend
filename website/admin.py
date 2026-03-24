@@ -2,6 +2,7 @@ from django.contrib import admin
 from .models import (
     HomePage, Testimonial, TeamMember, NewsletterSubscription, Contact,
     Quote, SiteSettings, Partner, LegalPage, Technology, PortfolioProject,
+    Newsletter, NewsletterLog,
 )
 
 @admin.register(HomePage)
@@ -198,3 +199,70 @@ class LegalPageAdmin(admin.ModelAdmin):
     def save_model(self, request, obj, form, change):
         obj.updated_by = request.user
         super().save_model(request, obj, form, change)
+
+
+@admin.register(Newsletter)
+class NewsletterAdmin(admin.ModelAdmin):
+    list_display = ['title', 'status', 'recipient_count', 'sent_count', 'failed_count', 'sent_at', 'created_at']
+    list_filter = ['status', 'created_at', 'sent_at']
+    search_fields = ['title', 'subject', 'content_html']
+    readonly_fields = ['created_at', 'updated_at', 'sent_at', 'sent_count', 'failed_count', 'recipient_count']
+    
+    fieldsets = (
+        ('Informations', {
+            'fields': ('title', 'subject', 'created_by', 'status')
+        }),
+        ('Contenu', {
+            'fields': ('content_html',),
+            'description': 'Le contenu supporte le HTML (l\'éditeur visuel peut être utilisé)'
+        }),
+        ('Programmation', {
+            'fields': ('scheduled_at',),
+        }),
+        ('Statistiques', {
+            'fields': ('recipient_count', 'sent_count', 'failed_count'),
+            'classes': ('collapse',),
+            'description': 'Stats mises à jour automatiquement lors de l\'envoi'
+        }),
+        ('Dates', {
+            'fields': ('created_at', 'updated_at', 'sent_at'),
+            'classes': ('collapse',)
+        }),
+    )
+    
+    actions = ['send_newsletter']
+    
+    def send_newsletter(self, request, queryset):
+        """Action pour envoyer une newsletter"""
+        from core.notifications import send_newsletter_to_subscribers
+        
+        for newsletter in queryset.filter(status__in=['draft', 'failed']):
+            try:
+                send_newsletter_to_subscribers(newsletter)
+                self.message_user(request, f"Newsletter '{newsletter.title}' envoyée avec succès!")
+            except Exception as e:
+                self.message_user(request, f"Erreur lors de l'envoi: {str(e)}", level='error')
+    
+    send_newsletter.short_description = "Envoyer la newsletter sélectionnée"
+    
+    def save_model(self, request, obj, form, change):
+        if not obj.created_by:
+            obj.created_by = request.user
+        obj.update_recipient_count()
+        super().save_model(request, obj, form, change)
+
+
+@admin.register(NewsletterLog)
+class NewsletterLogAdmin(admin.ModelAdmin):
+    list_display = ['email', 'newsletter', 'status', 'sent_at']
+    list_filter = ['status', 'sent_at', 'newsletter']
+    search_fields = ['email', 'newsletter__title']
+    readonly_fields = ['newsletter', 'email', 'status', 'error_message', 'sent_at']
+    
+    def has_add_permission(self, request):
+        # Les logs sont créés automatiquement, pas d'ajout manuel
+        return False
+    
+    def has_delete_permission(self, request, obj=None):
+        # Empêcher la suppression des logs
+        return False

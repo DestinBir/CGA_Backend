@@ -60,8 +60,8 @@ L'équipe CGA
 SERVICE_POLES = {
     'codega': {
         'slug': 'codega',
-        'name': 'CODEGA — Développement & Ingénierie',
-        'hero_title': 'CODEGA — Le cœur technique de CGA',
+        'name': 'CODEGA: Développement & Ingénierie',
+        'hero_title': 'CODEGA: Le cœur technique de CGA',
         'hero_subtitle': 'Des solutions logicielles sur mesure qui résolvent de vrais problèmes opérationnels',
         'stack': ['React', 'Django', 'Flutter', 'Python', 'Node.js', 'PostgreSQL', 'AI/ML'],
         'sections': [
@@ -111,8 +111,8 @@ SERVICE_POLES = {
     },
     'cga-design': {
         'slug': 'cga-design',
-        'name': 'CGA DESIGN — Création Graphique & Multimédia',
-        'hero_title': 'CGA DESIGN — L\'image compte autant que la fonction',
+        'name': 'CGA DESIGN: Création Graphique & Multimédia',
+        'hero_title': 'CGA DESIGN: L\'image compte autant que la fonction',
         'hero_subtitle': 'Votre identité visuelle, pensée pour marquer les esprits et renforcer votre crédibilité',
         'stack': ['Branding', 'Motion', 'Photo/Video', 'Creative Suite'],
         'sections': [
@@ -153,7 +153,7 @@ SERVICE_POLES = {
     'formation': {
         'slug': 'formation',
         'name': 'ÉDUCATION & FORMATION',
-        'hero_title': 'Formation — Nourrir les esprits par le code',
+        'hero_title': 'Formation: Nourrir les esprits par le code',
         'hero_subtitle': 'Des formations pratiques pour maîtriser les compétences du futur',
         'stack': ['HTML/CSS/JS', 'React', 'Python', 'Pandas', 'Scikit-learn'],
         'audience': 'Entreprises · Équipes · Particuliers · Étudiants',
@@ -202,8 +202,8 @@ SERVICE_POLES = {
     },
     'cga-network': {
         'slug': 'cga-network',
-        'name': 'CGA NETWORK — Réseaux, Sécurité & Connectivité',
-        'hero_title': 'CGA NETWORK — Votre infrastructure, notre priorité',
+        'name': 'CGA NETWORK: Réseaux, Sécurité & Connectivité',
+        'hero_title': 'CGA NETWORK: Votre infrastructure, notre priorité',
         'hero_subtitle': 'Connectivité stable, sécurité garantie pour maisons et bureaux',
         'stack': ['LAN/WLAN', 'VLAN', 'CCTV', 'Cloud', 'Infra IT'],
         'sections': [
@@ -415,7 +415,7 @@ class PortfolioView(TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['page_title'] = 'Portfolio — Nos Réalisations'
+        context['page_title'] = 'Portfolio: Nos Réalisations'
         category = self.request.GET.get('category', '')
         projects = PortfolioProject.objects.filter(is_active=True).prefetch_related('technologies', 'team_members')
         if category:

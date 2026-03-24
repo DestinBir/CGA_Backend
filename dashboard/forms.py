@@ -5,7 +5,7 @@ from projects.models import Project, ProjectMilestone
 from finance.models import Invoice, Payment, Expense
 from services.models import Service, ServiceCarousel
 from website.models import (
-    Partner, HomePage, Testimonial, TeamMember, Technology, PortfolioProject, LegalPage
+    Partner, HomePage, Testimonial, TeamMember, Technology, PortfolioProject, LegalPage, Newsletter
 )
 from accounts.models import User
 
@@ -302,4 +302,31 @@ class UserUpdateForm(forms.ModelForm):
             'twitter': forms.URLInput(attrs={'class': 'form-control'}),
             'github': forms.URLInput(attrs={'class': 'form-control'}),
             'display_order': forms.NumberInput(attrs={'class': 'form-control'}),
+        }
+
+
+class NewsletterForm(forms.ModelForm):
+    """Formulaire pour composer et envoyer une newsletter"""
+    class Meta:
+        model = Newsletter
+        fields = ['title', 'subject', 'content_html', 'scheduled_at']
+        widgets = {
+            'title': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Titre de la newsletter'
+            }),
+            'subject': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Objet du mail (visible dans la boîte de réception)'
+            }),
+            'content_html': forms.Textarea(attrs={
+                'class': 'form-control',
+                'rows': 15,
+                'placeholder': 'Contenu HTML de la newsletter...'
+            }),
+            'scheduled_at': forms.DateTimeInput(attrs={
+                'class': 'form-control',
+                'type': 'datetime-local',
+                'placeholder': 'Programmer l\'envoi (optionnel)'
+            }),
         }

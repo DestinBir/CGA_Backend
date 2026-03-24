@@ -298,6 +298,76 @@ class Quote(models.Model):
             )
 
 
+class Newsletter(models.Model):
+    """
+    Newsletters envoyées aux abonnés
+    """
+    STATUS_CHOICES = [
+        ('draft', 'Brouillon'),
+        ('scheduled', 'Programmée'),
+        ('sending', 'En envoi'),
+        ('sent', 'Envoyée'),
+        ('failed', 'Échouée'),
+    ]
+    
+    title = models.CharField(max_length=300, verbose_name='Titre')
+    subject = models.CharField(max_length=300, verbose_name='Objet Email')
+    content_html = models.TextField(verbose_name='Contenu (HTML)')
+    
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='draft', verbose_name='Statut')
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, verbose_name='Créée par')
+    
+    # Destination
+    recipient_count = models.IntegerField(default=0, verbose_name='Nombre de destinataires')
+    sent_count = models.IntegerField(default=0, verbose_name='Nombre d\'envois réussis')
+    failed_count = models.IntegerField(default=0, verbose_name='Nombre d\'échecs')
+    
+    # Dates
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='Créée le')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='Mise à jour le')
+    scheduled_at = models.DateTimeField(null=True, blank=True, verbose_name='Programmée pour')
+    sent_at = models.DateTimeField(null=True, blank=True, verbose_name='Envoyée le')
+    
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'Newsletter'
+        verbose_name_plural = 'Newsletters'
+    
+    def __str__(self):
+        return f"{self.title} - {self.get_status_display()}"
+    
+    def get_active_subscribers(self):
+        """Retourne les abonnés actifs"""
+        return NewsletterSubscription.objects.filter(is_active=True)
+    
+    def update_recipient_count(self):
+        """Met à jour le nombre de destinataires"""
+        self.recipient_count = self.get_active_subscribers().count()
+        self.save()
+
+
+class NewsletterLog(models.Model):
+    """
+    Log d'envoi des newsletters (pour suivi/débogage)
+    """
+    newsletter = models.ForeignKey(Newsletter, on_delete=models.CASCADE, related_name='logs')
+    email = models.EmailField()
+    status = models.CharField(
+        max_length=20,
+        choices=[('success', 'Succès'), ('failed', 'Échoué')],
+        default='failed'
+    )
+    error_message = models.TextField(blank=True)
+    sent_at = models.DateTimeField(auto_now_add=True)
+    
+    class Meta:
+        verbose_name = 'Log Newsletter'
+        verbose_name_plural = 'Logs Newsletter'
+    
+    def __str__(self):
+        return f"{self.newsletter.title} -> {self.email}"
+
+
 class SiteSettings(models.Model):
     """
     Paramètres et statistiques du site web (modifiables depuis le dashboard)
@@ -432,7 +502,7 @@ class Partner(models.Model):
 
 class Technology(models.Model):
     """
-    Technologies maîtrisées par CGA — affichées sur la page d'accueil (section Technos)
+    Technologies maîtrisées par CGA: affichées sur la page d'accueil (section Technos)
     """
     CATEGORY_CHOICES = [
         ('language', 'Langage'),
