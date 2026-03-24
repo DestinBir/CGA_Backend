@@ -3,11 +3,12 @@ Centralized email and notification utilities.
 All email sending should go through here for consistent formatting and tracking.
 """
 
-from django.core.mail import send_mail, EmailMultiAlternatives
+from django.core.mail import send_mail, EmailMultiAlternatives, get_connection
 from django.template.loader import render_to_string
 from django.utils.html import strip_tags
 from django.conf import settings
 from django.utils import timezone
+from django.db import transaction
 
 
 def send_email_with_template(
@@ -166,73 +167,96 @@ def send_newsletter_to_subscribers(newsletter):
         newsletter: Instance Newsletter à envoyer
     """
     from website.models import NewsletterLog
-    from django.core.mail import send_mass_mail
-    
-    newsletter.status = 'sending'
-    newsletter.save()
-    
+
     subscribers = newsletter.get_active_subscribers()
+    recipient_count = subscribers.count()
+    newsletter.recipient_count = recipient_count
+
     if not subscribers.exists():
         newsletter.status = 'failed'
-        newsletter.save()
+        newsletter.recipient_count = 0
+        newsletter.sent_count = 0
+        newsletter.failed_count = 0
+        newsletter.save(update_fields=['status', 'recipient_count', 'sent_count', 'failed_count', 'updated_at'])
         raise ValueError("Aucun abonné actif trouvé")
-    
-    # Construire les emails
-    emails_to_send = []
+
+    newsletter.logs.all().delete()
+    newsletter.status = 'sending'
+    newsletter.sent_count = 0
+    newsletter.failed_count = 0
+    newsletter.sent_at = None
+    newsletter.save(update_fields=['status', 'recipient_count', 'sent_count', 'failed_count', 'sent_at', 'updated_at'])
+
     from_email = settings.DEFAULT_FROM_EMAIL
-    
-    for subscriber in subscribers:
-        try:
-            # Créer le contexte
-            context = {
-                'subscriber_name': subscriber.name or subscriber.email.split('@')[0],
-                'subscriber_email': subscriber.email,
-                'content_html': newsletter.content_html,
-            }
-            
-            # Renrer le template
-            html_message = render_to_string('emails/newsletter_send.html', context)
-            text_message = strip_tags(html_message)
-            
-            # Créer le message
-            msg = EmailMultiAlternatives(
-                subject=newsletter.subject,
-                body=text_message,
-                from_email=from_email,
-                to=[subscriber.email],
-            )
-            msg.attach_alternative(html_message, 'text/html')
-            
-            emails_to_send.append(msg)
-            
-        except Exception as e:
-            # Enregistrer l'erreur pour cet abonné
-            NewsletterLog.objects.create(
-                newsletter=newsletter,
-                email=subscriber.email,
-                status='failed',
-                error_message=str(e),
-            )
-    
-    # Envoyer tous les emails
-    from django.core.mail import get_connection
     connection = get_connection()
-    connection.send_messages(emails_to_send)
-    
-    # Mettre à jour les stats
-    newsletter.sent_count = len(emails_to_send)
-    newsletter.failed_count = subscribers.count() - len(emails_to_send)
+    sent_count = 0
+    failed_count = 0
+
+    with connection:
+        for subscriber in subscribers.iterator():
+            try:
+                context = {
+                    'subscriber_name': subscriber.name or subscriber.email.split('@')[0],
+                    'subscriber_email': subscriber.email,
+                    'content_html': newsletter.content_html,
+                }
+                html_message = render_to_string('emails/newsletter_send.html', context)
+                text_message = strip_tags(html_message)
+
+                msg = EmailMultiAlternatives(
+                    subject=newsletter.subject,
+                    body=text_message,
+                    from_email=from_email,
+                    to=[subscriber.email],
+                    connection=connection,
+                )
+                msg.attach_alternative(html_message, 'text/html')
+                msg.send(fail_silently=False)
+
+                sent_count += 1
+                NewsletterLog.objects.create(
+                    newsletter=newsletter,
+                    email=subscriber.email,
+                    status='success',
+                )
+            except Exception as exc:
+                failed_count += 1
+                NewsletterLog.objects.create(
+                    newsletter=newsletter,
+                    email=subscriber.email,
+                    status='failed',
+                    error_message=str(exc),
+                )
+
+    newsletter.sent_count = sent_count
+    newsletter.failed_count = failed_count
     newsletter.sent_at = timezone.now()
-    newsletter.status = 'sent'
-    newsletter.save()
-    
-    # Créer les logs de succès
-    for subscriber in subscribers:
-        if not NewsletterLog.objects.filter(newsletter=newsletter, email=subscriber.email).exists():
-            NewsletterLog.objects.create(
-                newsletter=newsletter,
-                email=subscriber.email,
-                status='success',
-            )
-    
-    return len(emails_to_send)
+    newsletter.status = 'sent' if failed_count == 0 else 'failed'
+    newsletter.save(update_fields=['sent_count', 'failed_count', 'sent_at', 'status', 'updated_at'])
+
+    return sent_count
+
+
+def send_due_newsletters(now=None):
+    """
+    Envoie toutes les newsletters programmées arrivées à échéance.
+    """
+    from website.models import Newsletter
+
+    now = now or timezone.now()
+    due_newsletters = Newsletter.objects.filter(
+        status='scheduled',
+        scheduled_at__isnull=False,
+        scheduled_at__lte=now,
+    ).order_by('scheduled_at', 'created_at')
+
+    processed = []
+    for newsletter in due_newsletters:
+        with transaction.atomic():
+            locked_newsletter = Newsletter.objects.select_for_update().get(pk=newsletter.pk)
+            if locked_newsletter.status != 'scheduled':
+                continue
+            sent_count = send_newsletter_to_subscribers(locked_newsletter)
+            processed.append((locked_newsletter, sent_count))
+
+    return processed

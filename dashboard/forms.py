@@ -330,3 +330,12 @@ class NewsletterForm(forms.ModelForm):
                 'placeholder': 'Programmer l\'envoi (optionnel)'
             }),
         }
+
+    def clean_scheduled_at(self):
+        scheduled_at = self.cleaned_data.get('scheduled_at')
+        if scheduled_at:
+            from django.utils import timezone
+
+            if timezone.is_naive(scheduled_at):
+                scheduled_at = timezone.make_aware(scheduled_at, timezone.get_current_timezone())
+        return scheduled_at
