@@ -85,7 +85,7 @@
             <ul class="space-y-3 text-sm text-slate-600">
                 <li>
                     <strong class="text-slate-900">Abonnés actifs:</strong>
-                    <br>{{ context.active_subscribers }}
+                    <br>{{ active_subscribers }}
                 </li>
                 <li>
                     <strong class="text-slate-900">Format:</strong>
@@ -126,17 +126,15 @@
     </aside>
 </div>
 
-<style>
-    input[type="text"],
-    input[type="datetime-local"],
-    textarea,
-    select {
-        @apply w-full px-4 py-2 rounded-lg border border-slate-200 bg-white text-slate-900 placeholder-slate-400 focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-200;
-    }
-
-    textarea {
-        @apply font-mono text-xs;
-        min-height: 300px;
-    }
-</style>
+<script>
+    // Apply Tailwind classes to form fields
+    document.querySelectorAll('input[type="text"], input[type="datetime-local"], textarea, select').forEach(el => {
+        el.classList.add('w-full', 'px-4', 'py-2', 'rounded-lg', 'border', 'border-slate-200', 'bg-white', 'text-slate-900', 'placeholder-slate-400', 'focus:border-slate-400', 'focus:outline-none', 'focus:ring-2', 'focus:ring-slate-200');
+    });
+    
+    document.querySelectorAll('textarea').forEach(el => {
+        el.classList.add('font-mono', 'text-xs');
+        el.style.minHeight = '300px';
+    });
+</script>
 {% endblock %}
