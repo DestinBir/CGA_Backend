@@ -1,0 +1,672 @@
+{% extends 'dashboard_base.html' %}
+
+{% block title %}Proforma {{ proforma.proforma_number }} - Finance{% endblock %}
+
+{% block content %}
+<div class="finance-container">
+    <!-- Header -->
+    <div class="finance-header">
+        <div class="finance-header-left">
+            <h1 class="finance-title">{{ proforma.proforma_number }}</h1>
+            <p class="finance-subtitle">Proforma Invoice Details</p>
+        </div>
+        <div class="finance-header-right">
+            <a href="{% url 'finance:proforma_list' %}" class="btn btn-secondary">
+                <span>←</span> Back to Proformas
+            </a>
+        </div>
+    </div>
+
+    <div class="proforma-detail-grid">
+        <!-- Main Proforma Card -->
+        <div class="proforma-main">
+            <div class="finance-card proforma-card">
+                <!-- Proforma Header -->
+                <div class="proforma-header">
+                    <div class="proforma-header-left">
+                        <div class="proforma-badge">★ PROFORMA INVOICE ★</div>
+                        <p class="doc-number">{{ proforma.proforma_number }}</p>
+                    </div>
+                    <div class="proforma-header-right">
+                        <div class="status-info">
+                            <span class="status-label">Status</span>
+                            <span class="status-badge status-{{ proforma.status|lower }}">
+                                {{ proforma.get_status_display }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Warning Box -->
+                {% if proforma.is_expired %}
+                    <div class="warning-box warning-expired">
+                        <span class="warning-icon">⚠️</span>
+                        <span class="warning-text">This proforma invoice has expired ({{ proforma.expiry_date|date:"d M Y" }})</span>
+                    </div>
+                {% elif proforma.is_overdue %}
+                    <div class="warning-box warning-overdue">
+                        <span class="warning-icon">⏰</span>
+                        <span class="warning-text">This proforma invoice expires on {{ proforma.expiry_date|date:"d M Y" }}</span>
+                    </div>
+                {% else %}
+                    <div class="info-box">
+                        <span class="info-icon">ℹ️</span>
+                        <span class="info-text">This is a preliminary invoice - an official invoice will be issued after confirmation</span>
+                    </div>
+                {% endif %}
+
+                <!-- Dates Section -->
+                <div class="proforma-dates">
+                    <div class="date-box">
+                        <span class="date-label">Issue Date</span>
+                        <span class="date-value">{{ proforma.issue_date|date:"d M Y" }}</span>
+                    </div>
+                    <div class="date-box">
+                        <span class="date-label">Expiry Date</span>
+                        <span class="date-value">{{ proforma.expiry_date|date:"d M Y" }}</span>
+                    </div>
+                </div>
+
+                <!-- Company Info -->
+                <div class="proforma-info">
+                    <div class="info-box">
+                        <h4>From</h4>
+                        <p class="company-name">{{ company_name|default:"Your Company" }}</p>
+                        <p class="company-detail">{{ company_address|default:"" }}</p>
+                        <p class="company-detail">{{ company_email|default:"" }}</p>
+                    </div>
+                    <div class="info-box">
+                        <h4>Bill To</h4>
+                        <p class="company-name">{{ proforma.client.name }}</p>
+                        <p class="company-detail">{{ proforma.client.email }}</p>
+                        {% if proforma.client.phone %}
+                            <p class="company-detail">{{ proforma.client.phone }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Line Items -->
+                <div class="proforma-items">
+                    <table class="items-table">
+                        <thead>
+                            <tr>
+                                <th>Description</th>
+                                <th class="text-right">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if proforma.description %}
+                                <tr>
+                                    <td>
+                                        <p class="item-description">{{ proforma.description }}</p>
+                                    </td>
+                                    <td class="text-right">{{ proforma.currency }} {{ proforma.amount|floatformat:2 }}</td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Totals -->
+                <div class="proforma-totals">
+                    <div class="total-row">
+                        <span>Subtotal</span>
+                        <span>{{ proforma.currency }} {{ proforma.amount|floatformat:2 }}</span>
+                    </div>
+                    <div class="total-row">
+                        <span>Tax ({{ proforma.tax_rate|floatformat:0 }}%)</span>
+                        <span>{{ proforma.currency }} {{ proforma.tax_amount|floatformat:2 }}</span>
+                    </div>
+                    <div class="total-row total-final">
+                        <span>Total Amount</span>
+                        <span>{{ proforma.currency }} {{ proforma.total_amount|floatformat:2 }}</span>
+                    </div>
+                </div>
+
+                <!-- Notes -->
+                {% if proforma.notes %}
+                    <div class="proforma-notes">
+                        <h4>Notes</h4>
+                        <p>{{ proforma.notes|linebreaks }}</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="proforma-actions">
+                <a href="{% url 'finance:proforma_pdf' proforma.id %}" class="btn btn-primary">
+                    <span>📥</span> Download PDF
+                </a>
+                {% if not proforma.converted_to_invoice and not proforma.is_expired %}
+                    <a href="{% url 'finance:convert_proforma' proforma.id %}" class="btn btn-success">
+                        <span>✓</span> Convert to Invoice
+                    </a>
+                {% endif %}
+                {% if proforma.converted_to_invoice %}
+                    <a href="{% url 'finance:invoice_detail' proforma.converted_to_invoice.id %}" class="btn btn-info">
+                        <span>📄</span> View Invoice
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="proforma-sidebar">
+            <!-- Quick Info Card -->
+            <div class="finance-card info-card">
+                <h4>Proforma Summary</h4>
+                <div class="info-item">
+                    <span class="info-label">Client</span>
+                    <span class="info-value">{{ proforma.client.name }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Amount</span>
+                    <span class="info-value">{{ proforma.currency }} {{ proforma.total_amount|floatformat:2 }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Status</span>
+                    <span class="info-value">
+                        <span class="status-badge status-{{ proforma.status|lower }}">
+                            {{ proforma.get_status_display }}
+                        </span>
+                    </span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Created</span>
+                    <span class="info-value">{{ proforma.created_at|date:"d M Y" }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Expires</span>
+                    <span class="info-value {% if proforma.is_expired %}expired{% elif proforma.is_overdue %}overdue{% endif %}">
+                        {{ proforma.expiry_date|date:"d M Y" }}
+                    </span>
+                </div>
+            </div>
+
+            <!-- Conversion Status -->
+            {% if proforma.converted_to_invoice %}
+                <div class="finance-card">
+                    <h4>Conversion Status</h4>
+                    <div class="conversion-info">
+                        <div class="conversion-icon">✓</div>
+                        <div class="conversion-details">
+                            <p class="conversion-label">Converted to Invoice</p>
+                            <p class="conversion-number">
+                                <a href="{% url 'finance:invoice_detail' proforma.converted_to_invoice.id %}">
+                                    {{ proforma.converted_to_invoice.invoice_number }}
+                                </a>
+                            </p>
+                            <p class="conversion-date">{{ proforma.converted_to_invoice.created_at|date:"d M Y" }}</p>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    .finance-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .finance-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        border-bottom: 2px solid #E5E7EB;
+        padding-bottom: 20px;
+    }
+
+    .finance-header-left h1.finance-title {
+        font-size: 32px;
+        font-weight: bold;
+        color: #1F2937;
+        margin: 0;
+    }
+
+    .finance-subtitle {
+        color: #6B7280;
+        font-size: 14px;
+        margin-top: 5px;
+    }
+
+    .proforma-detail-grid {
+        display: grid;
+        grid-template-columns: 1fr 350px;
+        gap: 30px;
+    }
+
+    @media (max-width: 1024px) {
+        .proforma-detail-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .finance-card {
+        background: white;
+        border: 1px solid #E5E7EB;
+        border-radius: 8px;
+        padding: 26px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .proforma-card {
+        margin-bottom: 20px;
+    }
+
+    .proforma-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        border-bottom: 2px solid #E5E7EB;
+        padding-bottom: 20px;
+        margin-bottom: 20px;
+    }
+
+    .proforma-badge {
+        font-size: 14px;
+        color: #DC2626;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .doc-number {
+        font-size: 24px;
+        font-weight: bold;
+        color: #1F2937;
+        margin: 0;
+    }
+
+    .status-info {
+        text-align: right;
+    }
+
+    .status-label {
+        display: block;
+        font-size: 11px;
+        color: #6B7280;
+        text-transform: uppercase;
+        margin-bottom: 5px;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .status-draft {
+        background: #F3F4F6;
+        color: #6B7280;
+    }
+
+    .status-sent {
+        background: #DBEAFE;
+        color: #1E40AF;
+    }
+
+    .status-accepted {
+        background: #D1FAE5;
+        color: #065F46;
+    }
+
+    .status-rejected {
+        background: #FEE2E2;
+        color: #991B1B;
+    }
+
+    .status-converted {
+        background: #D1FAE5;
+        color: #065F46;
+    }
+
+    .warning-box {
+        padding: 14px 16px;
+        border-radius: 6px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .warning-expired {
+        background: #FEE2E2;
+        border-left: 4px solid #DC2626;
+        color: #991B1B;
+    }
+
+    .warning-overdue {
+        background: #FEF3C7;
+        border-left: 4px solid #F59E0B;
+        color: #92400E;
+    }
+
+    .info-box {
+        padding: 14px 16px;
+        border-radius: 6px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: #DBEAFE;
+        border-left: 4px solid #0EA5E9;
+        color: #1E40AF;
+    }
+
+    .warning-icon,
+    .info-icon {
+        font-size: 18px;
+    }
+
+    .warning-text,
+    .info-text {
+        font-size: 14px;
+        margin: 0;
+    }
+
+    .proforma-dates {
+        display: flex;
+        gap: 30px;
+        margin-bottom: 25px;
+    }
+
+    .date-box {
+        flex: 1;
+    }
+
+    .date-label {
+        display: block;
+        font-size: 11px;
+        color: #6B7280;
+        text-transform: uppercase;
+        margin-bottom: 5px;
+    }
+
+    .date-value {
+        font-size: 16px;
+        font-weight: 600;
+        color: #1F2937;
+    }
+
+    .proforma-info {
+        display: flex;
+        gap: 40px;
+        margin-bottom: 30px;
+    }
+
+    .proforma-info .info-box {
+        background: transparent;
+        border: none;
+        padding: 0;
+        margin-bottom: 0;
+    }
+
+    .proforma-info h4 {
+        font-size: 11px;
+        font-weight: 600;
+        color: #6B7280;
+        text-transform: uppercase;
+        margin: 0 0 10px 0;
+        letter-spacing: 0.5px;
+    }
+
+    .company-name {
+        font-size: 14px;
+        font-weight: 600;
+        color: #1F2937;
+        margin: 0;
+    }
+
+    .company-detail {
+        font-size: 13px;
+        color: #6B7280;
+        margin: 4px 0;
+    }
+
+    .proforma-items {
+        margin-bottom: 30px;
+    }
+
+    .items-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .items-table thead {
+        background: #F9FAFB;
+        border-bottom: 1px solid #E5E7EB;
+    }
+
+    .items-table th {
+        padding: 12px;
+        text-align: left;
+        font-weight: 600;
+        color: #6B7280;
+        font-size: 12px;
+        text-transform: uppercase;
+    }
+
+    .items-table td {
+        padding: 14px 12px;
+        border-bottom: 1px solid #E5E7EB;
+        color: #1F2937;
+    }
+
+    .item-description {
+        margin: 0;
+        font-size: 14px;
+    }
+
+    .text-right {
+        text-align: right;
+    }
+
+    .proforma-totals {
+        border-top: 2px solid #E5E7EB;
+        padding-top: 20px;
+        margin-bottom: 20px;
+    }
+
+    .total-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        color: #1F2937;
+        font-size: 14px;
+    }
+
+    .total-row.total-final {
+        border-top: 1px solid #E5E7EB;
+        padding-top: 15px;
+        margin-top: 10px;
+        font-weight: 600;
+        font-size: 16px;
+        color: #1F2937;
+    }
+
+    .proforma-notes {
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid #E5E7EB;
+    }
+
+    .proforma-notes h4 {
+        font-size: 12px;
+        color: #6B7280;
+        text-transform: uppercase;
+        margin: 0 0 10px 0;
+    }
+
+    .proforma-notes p {
+        font-size: 13px;
+        color: #1F2937;
+        margin: 0;
+        white-space: pre-wrap;
+    }
+
+    .proforma-actions {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .btn {
+        padding: 10px 16px;
+        border: none;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        text-decoration: none;
+        transition: all 0.2s;
+        flex: 1;
+        justify-content: center;
+    }
+
+    .btn-primary {
+        background: #0EA5E9;
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: #0284C7;
+    }
+
+    .btn-success {
+        background: #10B981;
+        color: white;
+    }
+
+    .btn-success:hover {
+        background: #059669;
+    }
+
+    .btn-info {
+        background: #8B5CF6;
+        color: white;
+    }
+
+    .btn-info:hover {
+        background: #7C3AED;
+    }
+
+    .btn-secondary {
+        background: #E5E7EB;
+        color: #1F2937;
+    }
+
+    .btn-secondary:hover {
+        background: #D1D5DB;
+    }
+
+    .proforma-sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .info-card h4 {
+        margin-top: 0;
+        color: #1F2937;
+        border-bottom: 1px solid #E5E7EB;
+        padding-bottom: 12px;
+    }
+
+    .info-item {
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 15px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #F3F4F6;
+    }
+
+    .info-item:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+        padding-bottom: 0;
+    }
+
+    .info-label {
+        font-size: 12px;
+        color: #6B7280;
+        text-transform: uppercase;
+        margin-bottom: 4px;
+    }
+
+    .info-value {
+        font-size: 14px;
+        font-weight: 600;
+        color: #1F2937;
+    }
+
+    .info-value.expired {
+        color: #DC2626;
+    }
+
+    .info-value.overdue {
+        color: #EA580C;
+    }
+
+    .conversion-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .conversion-icon {
+        font-size: 32px;
+        color: #10B981;
+    }
+
+    .conversion-details {
+        flex: 1;
+    }
+
+    .conversion-label {
+        font-size: 12px;
+        color: #6B7280;
+        margin: 0;
+        text-transform: uppercase;
+    }
+
+    .conversion-number {
+        font-size: 14px;
+        font-weight: 600;
+        color: #0EA5E9;
+        margin: 4px 0;
+    }
+
+    .conversion-number a {
+        color: #0EA5E9;
+        text-decoration: none;
+    }
+
+    .conversion-number a:hover {
+        text-decoration: underline;
+    }
+
+    .conversion-date {
+        font-size: 12px;
+        color: #6B7280;
+        margin: 4px 0 0 0;
+    }
+
+    .finance-card h4 {
+        margin-top: 0;
+        color: #1F2937;
+        font-size: 14px;
+    }
+</style>
+{% endblock %}

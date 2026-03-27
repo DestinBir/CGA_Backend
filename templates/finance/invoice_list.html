@@ -1,0 +1,388 @@
+{% extends 'dashboard_base.html' %}
+
+{% block title %}Invoices - Finance{% endblock %}
+
+{% block content %}
+<div class="finance-container">
+    <!-- Header -->
+    <div class="finance-header">
+        <div class="finance-header-left">
+            <h1 class="finance-title">Invoices</h1>
+            <p class="finance-subtitle">Manage and track your invoices</p>
+        </div>
+        <div class="finance-header-right">
+            <a href="{% url 'finance:dashboard' %}" class="btn btn-secondary">
+                <span class="icon">📊</span> Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="finance-filters">
+        <form method="get" class="filter-form">
+            <div class="filter-group">
+                <label for="status">Status</label>
+                <select name="status" id="status" class="form-control">
+                    <option value="">All Statuses</option>
+                    <option value="DRAFT" {% if request.GET.status == 'DRAFT' %}selected{% endif %}>Draft</option>
+                    <option value="ISSUED" {% if request.GET.status == 'ISSUED' %}selected{% endif %}>Issued</option>
+                    <option value="ACCEPTED" {% if request.GET.status == 'ACCEPTED' %}selected{% endif %}>Accepted</option>
+                    <option value="PAID" {% if request.GET.status == 'PAID' %}selected{% endif %}>Paid</option>
+                    <option value="CANCELLED" {% if request.GET.status == 'CANCELLED' %}selected{% endif %}>Cancelled</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="search">Search</label>
+                <input type="text" name="search" id="search" class="form-control" placeholder="Invoice # or client name..." value="{{ request.GET.search }}">
+            </div>
+            <button type="submit" class="btn btn-primary">Filter</button>
+        </form>
+    </div>
+
+    <!-- Invoices Table -->
+    <div class="finance-card">
+        {% if object_list %}
+            <table class="finance-table">
+                <thead>
+                    <tr>
+                        <th>Invoice #</th>
+                        <th>Client</th>
+                        <th>Date</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for invoice in object_list %}
+                        <tr class="invoice-row">
+                            <td class="invoice-number">
+                                <a href="{% url 'finance:invoice_detail' invoice.id %}">
+                                    {{ invoice.invoice_number }}
+                                </a>
+                            </td>
+                            <td>{{ invoice.client.name }}</td>
+                            <td class="date-cell">{{ invoice.issue_date|date:"d M Y" }}</td>
+                            <td class="amount-cell">
+                                <strong>{{ invoice.currency }} {{ invoice.total_amount|floatformat:2 }}</strong>
+                            </td>
+                            <td class="status-cell">
+                                <span class="status-badge status-{{ invoice.status|lower }}">
+                                    {{ invoice.get_status_display }}
+                                </span>
+                            </td>
+                            <td class="actions-cell">
+                                <div class="action-buttons">
+                                    <a href="{% url 'finance:invoice_detail' invoice.id %}" class="btn-icon" title="View">👁️</a>
+                                    <a href="{% url 'finance:invoice_pdf' invoice.id %}" class="btn-icon" title="Download PDF">📥</a>
+                                    <a href="{% url 'finance:send_invoice' invoice.id %}" class="btn-icon" title="Send Email">📧</a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <!-- Pagination -->
+            {% if is_paginated %}
+                <div class="pagination">
+                    <div class="pagination-info">
+                        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                    </div>
+                    <div class="pagination-buttons">
+                        {% if page_obj.has_previous %}
+                            <a href="?page=1" class="btn btn-sm">First</a>
+                            <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-sm">Previous</a>
+                        {% endif %}
+                        {% if page_obj.has_next %}
+                            <a href="?page={{ page_obj.next_page_number }}" class="btn btn-sm">Next</a>
+                            <a href="?page={{ page_obj.paginator.num_pages }}" class="btn btn-sm">Last</a>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endif %}
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">📄</div>
+                <h3>No invoices found</h3>
+                <p>Create your first invoice to get started</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .finance-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .finance-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        border-bottom: 2px solid #E5E7EB;
+        padding-bottom: 20px;
+    }
+
+    .finance-header-left h1.finance-title {
+        font-size: 32px;
+        font-weight: bold;
+        color: #1F2937;
+        margin: 0;
+    }
+
+    .finance-subtitle {
+        color: #6B7280;
+        font-size: 14px;
+        margin-top: 5px;
+    }
+
+    .finance-filters {
+        background: #F9FAFB;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 30px;
+    }
+
+    .filter-form {
+        display: flex;
+        gap: 15px;
+        align-items: flex-end;
+    }
+
+    .filter-group {
+        flex: 1;
+    }
+
+    .filter-group label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: #6B7280;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #D1D5DB;
+        border-radius: 6px;
+        font-size: 14px;
+        color: #1F2937;
+    }
+
+    .finance-card {
+        background: white;
+        border: 1px solid #E5E7EB;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .finance-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+    }
+
+    .finance-table thead {
+        background: #F9FAFB;
+        border-bottom: 1px solid #E5E7EB;
+    }
+
+    .finance-table th {
+        padding: 12px 16px;
+        text-align: left;
+        font-weight: 600;
+        color: #6B7280;
+        text-transform: uppercase;
+        font-size: 12px;
+        letter-spacing: 0.5px;
+    }
+
+    .finance-table tbody tr {
+        border-bottom: 1px solid #E5E7EB;
+    }
+
+    .finance-table tbody tr:hover {
+        background: #F9FAFB;
+    }
+
+    .finance-table td {
+        padding: 14px 16px;
+        color: #1F2937;
+    }
+
+    .invoice-number a {
+        color: #0EA5E9;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .invoice-number a:hover {
+        color: #0284C7;
+        text-decoration: underline;
+    }
+
+    .date-cell {
+        color: #6B7280;
+    }
+
+    .amount-cell {
+        color: #059669;
+        font-weight: 600;
+    }
+
+    .status-cell {
+        text-align: center;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .status-draft {
+        background: #F3F4F6;
+        color: #6B7280;
+    }
+
+    .status-issued {
+        background: #DBEAFE;
+        color: #1E40AF;
+    }
+
+    .status-accepted {
+        background: #D1FAE5;
+        color: #065F46;
+    }
+
+    .status-paid {
+        background: #D1FAE5;
+        color: #065F46;
+    }
+
+    .status-cancelled {
+        background: #FEE2E2;
+        color: #991B1B;
+    }
+
+    .actions-cell {
+        text-align: right;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+    }
+
+    .btn-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 6px;
+        background: #F3F4F6;
+        color: #1F2937;
+        text-decoration: none;
+        font-size: 16px;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .btn-icon:hover {
+        background: #E5E7EB;
+        color: #0EA5E9;
+    }
+
+    .btn {
+        padding: 10px 16px;
+        border: none;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+
+    .btn-primary {
+        background: #0EA5E9;
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: #0284C7;
+    }
+
+    .btn-secondary {
+        background: #E5E7EB;
+        color: #1F2937;
+    }
+
+    .btn-secondary:hover {
+        background: #D1D5DB;
+    }
+
+    .btn-sm {
+        padding: 6px 12px;
+        font-size: 12px;
+    }
+
+    .pagination {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px;
+        border-top: 1px solid #E5E7EB;
+        background: #F9FAFB;
+    }
+
+    .pagination-info {
+        font-size: 14px;
+        color: #6B7280;
+    }
+
+    .pagination-buttons {
+        display: flex;
+        gap: 8px;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+    }
+
+    .empty-icon {
+        font-size: 64px;
+        margin-bottom: 20px;
+    }
+
+    .empty-state h3 {
+        font-size: 20px;
+        color: #1F2937;
+        margin-bottom: 8px;
+    }
+
+    .empty-state p {
+        color: #6B7280;
+    }
+
+    .icon {
+        margin-right: 4px;
+    }
+</style>
+{% endblock %}

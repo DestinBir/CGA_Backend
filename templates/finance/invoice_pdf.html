@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ doc_type }} {{ doc_number }}</title>
+    <title>Invoice {{ document.invoice_number }}</title>
     <style>
         * {
             margin: 0;
@@ -11,37 +11,47 @@
             box-sizing: border-box;
         }
         
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+        
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             color: #1F2937;
-            line-height: 1.6;
+            line-height: 1.4;
             background: white;
-            padding: 20px;
         }
         
         .container {
-            max-width: 8.5in;
-            height: 11in;
+            width: A4;
+            height: A4;
             background: white;
-            padding: 40px;
-            margin: 0 auto;
-            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            padding: 30px;
+            margin: 0;
+            box-sizing: border-box;
+            overflow: hidden;
+            display: block;
         }
         
         /* Header */
         .header {
             display: flex;
             justify-content: space-between;
-            align-items: start;
+            align-items: flex-start;
             border-bottom: 2px solid #E5E7EB;
-            padding-bottom: 20px;
+            padding-bottom: 15px;
             margin-bottom: 20px;
         }
         
         .header-left h1 {
-            font-size: 28px;
+            font-size: 24px;
             font-weight: bold;
             color: #1F2937;
+            margin: 0;
+            margin-bottom: 5px;
         }
         
         .header-right {
@@ -49,75 +59,72 @@
         }
         
         .header-right .doc-type {
-            font-size: 12px;
+            font-size: 11px;
             color: #6B7280;
             text-transform: uppercase;
-            letter-spacing: 1px;
+            letter-spacing: 0.5px;
+            margin: 0;
+            margin-bottom: 3px;
         }
         
         .header-right .doc-number {
-            font-size: 20px;
+            font-size: 18px;
             font-weight: bold;
             color: #1F2937;
-            margin-top: 5px;
+            margin: 0;
         }
         
         /* Company Info */
         .info-section {
             display: flex;
             justify-content: space-between;
-            margin-bottom: 30px;
+            margin-bottom: 20px;
+            gap: 30px;
         }
         
         .info-box {
             flex: 1;
-            margin-right: 30px;
-        }
-        
-        .info-box:last-child {
-            margin-right: 0;
         }
         
         .info-box h3 {
-            font-size: 11px;
-            font-weight: bold;
+            font-size: 10px;
+            font-weight: 600;
             color: #6B7280;
             text-transform: uppercase;
             letter-spacing: 0.5px;
-            margin-bottom: 8px;
+            margin-bottom: 6px;
         }
         
         .info-box p {
-            font-size: 13px;
+            font-size: 12px;
             color: #1F2937;
-            margin-bottom: 4px;
-        }
-        
-        .company-info {
-            font-size: 13px;
-            color: #1F2937;
+            margin-bottom: 2px;
         }
         
         .company-info p {
-            margin-bottom: 3px;
+            margin-bottom: 2px;
+        }
+        
+        .company-info strong {
+            font-weight: 600;
         }
         
         /* Dates Table */
         .dates-table {
             width: 100%;
-            margin-bottom: 30px;
+            margin-bottom: 20px;
             border-collapse: collapse;
         }
         
         .dates-table td {
-            padding: 8px 0;
-            font-size: 13px;
+            padding: 6px 0;
+            font-size: 12px;
             border-bottom: 1px solid #F3F4F6;
         }
         
         .dates-table td:first-child {
-            font-weight: bold;
-            width: 120px;
+            font-weight: 600;
+            width: 100px;
             color: #6B7280;
         }
         
@@ -129,27 +136,28 @@
         .items-table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 20px;
+            margin-bottom: 15px;
+            font-size: 12px;
         }
         
         .items-table thead {
-            background-color: #F3F4F6;
-        }
-        
-        .items-table th {
-            padding: 12px;
-            text-align: left;
-            font-size: 12px;
-            font-weight: bold;
-            color: #1F2937;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
+            background-color: #F9FAFB;
             border-bottom: 2px solid #E5E7EB;
         }
         
+        .items-table th {
+            padding: 8px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 600;
+            color: #1F2937;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        
         .items-table tbody td {
-            padding: 12px;
-            font-size: 13px;
+            padding: 8px;
+            font-size: 12px;
             color: #1F2937;
             border-bottom: 1px solid #F3F4F6;
         }
@@ -166,32 +174,33 @@
         .totals-section {
             display: flex;
             justify-content: flex-end;
-            margin-bottom: 30px;
+            margin-bottom: 20px;
         }
         
         .totals-box {
-            width: 300px;
+            width: 280px;
         }
         
         .total-row {
             display: flex;
             justify-content: space-between;
-            padding: 10px 0;
-            font-size: 13px;
+            padding: 6px 0;
+            font-size: 12px;
             border-bottom: 1px solid #F3F4F6;
-        }
-        
-        .total-row.total-line {
-            border-top: 2px solid #1F2937;
-            border-bottom: 2px solid #1F2937;
-            padding: 12px 0;
-            font-weight: bold;
-            font-size: 14px;
-            color: #1F2937;
         }
         
         .total-row label {
             color: #6B7280;
+        }
+        
+        .total-row.total-line {
+            border-top: 2px solid #E5E7EB;
+            border-bottom: 2px solid #E5E7EB;
+            padding: 8px 0;
+            font-weight: 600;
+            font-size: 13px;
+            color: #1F2937;
+            margin-top: 4px;
         }
         
         .total-row value {
@@ -200,87 +209,61 @@
         
         /* Notes */
         .notes-section {
-            margin-bottom: 30px;
+            margin-bottom: 15px;
+            page-break-inside: avoid;
         }
         
         .notes-section h4 {
-            font-size: 12px;
-            font-weight: bold;
+            font-size: 10px;
+            font-weight: 600;
             color: #1F2937;
-            margin-bottom: 8px;
+            margin-bottom: 5px;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.3px;
         }
         
         .notes-section p {
-            font-size: 12px;
+            font-size: 11px;
             color: #4B5563;
-            line-height: 1.5;
-            padding: 10px;
+            line-height: 1.3;
+            padding: 8px;
             background-color: #F9FAFB;
-            border-left: 4px solid #3B82F6;
+            border-left: 3px solid #0EA5E9;
+            margin: 0;
         }
         
         /* Footer */
         .footer {
             border-top: 1px solid #E5E7EB;
-            padding-top: 15px;
-            margin-top: 30px;
-            font-size: 11px;
+            padding-top: 10px;
+            margin-top: 15px;
+            font-size: 10px;
             color: #6B7280;
             text-align: center;
         }
         
         .footer p {
-            margin-bottom: 5px;
-        }
-        
-        /* Status Badge */
-        .status-badge {
-            display: inline-block;
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 11px;
-            font-weight: bold;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        
-        .status-draft {
-            background-color: #FEE2E2;
-            color: #DC2626;
-        }
-        
-        .status-issued {
-            background-color: #DBEAFE;
-            color: #2563EB;
-        }
-        
-        .status-accepted {
-            background-color: #D1FAE5;
-            color: #059669;
-        }
-        
-        .status-paid {
-            background-color: #DCFCE7;
-            color: #16A34A;
-        }
-        
-        .status-cancelled {
-            background-color: #E5E7EB;
-            color: #374151;
+            margin-bottom: 2px;
         }
         
         /* Print Styles */
         @media print {
+            * {
+                margin: 0;
+                padding: 0;
+            }
+            
             body {
                 padding: 0;
+                margin: 0;
             }
             
             .container {
                 box-shadow: none;
-                max-width: 100%;
                 margin: 0;
+                padding: 20px;
+                width: 100%;
+                height: auto;
             }
         }
     </style>
@@ -290,11 +273,11 @@
         <!-- Header -->
         <div class="header">
             <div class="header-left">
-                <h1>{{ company_name }}</h1>
+                <h1>{{ company_name|default:"Invoice" }}</h1>
             </div>
             <div class="header-right">
-                <p class="doc-type">{{ doc_type }}</p>
-                <p class="doc-number">#{{ doc_number }}</p>
+                <p class="doc-type">Invoice</p>
+                <p class="doc-number">#{{ document.invoice_number }}</p>
             </div>
         </div>
         
@@ -303,51 +286,30 @@
             <div class="info-box">
                 <h3>From:</h3>
                 <div class="company-info">
-                    <p><strong>{{ company_name }}</strong></p>
-                    {% if company_address %}
-                        <p>{{ company_address }}</p>
-                    {% endif %}
-                    {% if company_email %}
-                        <p>{{ company_email }}</p>
-                    {% endif %}
-                    {% if company_website %}
-                        <p>{{ company_website }}</p>
-                    {% endif %}
+                    <p><strong>{{ company_name|default:"Your Company" }}</strong></p>
+                    {% if company_address %}<p>{{ company_address }}</p>{% endif %}
+                    {% if company_email %}<p>{{ company_email }}</p>{% endif %}
                 </div>
             </div>
             
             <div class="info-box">
                 <h3>Bill To:</h3>
                 <p><strong>{{ document.client.name }}</strong></p>
-                {% if document.client.email %}
-                    <p>{{ document.client.email }}</p>
-                {% endif %}
-                {% if document.client.phone %}
-                    <p>{{ document.client.phone }}</p>
-                {% endif %}
-                {% if document.client.country %}
-                    <p>{{ document.client.country }}</p>
-                {% endif %}
+                {% if document.client.email %}<p>{{ document.client.email }}</p>{% endif %}
+                {% if document.client.phone %}<p>{{ document.client.phone }}</p>{% endif %}
             </div>
         </div>
         
         <!-- Dates -->
         <table class="dates-table">
             <tr>
-                <td>Date:</td>
-                <td>{{ document.issue_date|date:"d/m/Y" }}</td>
+                <td>Issue Date:</td>
+                <td>{{ document.issue_date|date:"d M Y" }}</td>
             </tr>
-            {% if is_proforma %}
-                <tr>
-                    <td>Expiry Date:</td>
-                    <td>{{ document.expiry_date|date:"d/m/Y" }}</td>
-                </tr>
-            {% else %}
-                <tr>
-                    <td>Due Date:</td>
-                    <td>{{ document.due_date|date:"d/m/Y" }}</td>
-                </tr>
-            {% endif %}
+            <tr>
+                <td>Due Date:</td>
+                <td>{{ document.due_date|date:"d M Y" }}</td>
+            </tr>
         </table>
         
         <!-- Items -->
@@ -356,18 +318,16 @@
                 <tr>
                     <th style="text-align: left;">Description</th>
                     <th class="amount-col">Amount</th>
-                    <th class="amount-col">Tax Rate</th>
                     <th class="amount-col">Tax</th>
                     <th class="amount-col">Total</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
-                    <td>{% if is_proforma %}{{ document.description|truncatewords:20 }}{% else %}Service/Product{% endif %}</td>
-                    <td class="amount-col">{{ document.amount|floatformat:2 }} {{ currency }}</td>
-                    <td class="amount-col">{{ document.tax_rate }}%</td>
-                    <td class="amount-col">{{ document.tax_amount|floatformat:2 }} {{ currency }}</td>
-                    <td class="amount-col"><strong>{{ document.total_amount|floatformat:2 }} {{ currency }}</strong></td>
+                    <td>Invoice Item</td>
+                    <td class="amount-col">{{ document.amount|floatformat:2 }}</td>
+                    <td class="amount-col">{{ document.tax_amount|floatformat:2 }}</td>
+                    <td class="amount-col"><strong>{{ document.total_amount|floatformat:2 }}</strong></td>
                 </tr>
             </tbody>
         </table>
@@ -377,32 +337,33 @@
             <div class="totals-box">
                 <div class="total-row">
                     <label>Subtotal:</label>
-                    <value>{{ document.amount|floatformat:2 }} {{ currency }}</value>
+                    <value>{{ document.amount|floatformat:2 }}</value>
                 </div>
                 <div class="total-row">
                     <label>Tax ({{ document.tax_rate }}%):</label>
-                    <value>{{ document.tax_amount|floatformat:2 }} {{ currency }}</value>
+                    <value>{{ document.tax_amount|floatformat:2 }}</value>
                 </div>
                 <div class="total-row total-line">
-                    <label>Total Amount:</label>
-                    <value>{{ document.total_amount|floatformat:2 }} {{ currency }}</value>
+                    <label>Total:</label>
+                    <value>{{ document.total_amount|floatformat:2 }}</value>
                 </div>
             </div>
         </div>
         
         <!-- Notes -->
         {% if document.notes %}
-            <div class="notes-section">
-                <h4>Notes & Terms</h4>
-                <p>{{ document.notes|linebreaks }}</p>
-            </div>
+        <div class="notes-section">
+            <h4>Notes</h4>
+            <p>{{ document.notes|truncatewords:50 }}</p>
+        </div>
         {% endif %}
         
         <!-- Footer -->
         <div class="footer">
-            <p>Generated on {{ generated_date }}</p>
-            <p>This document is a legally valid {{ "proforma invoice" if is_proforma else "invoice" }}.</p>
+            <p>Generated: {{ generated_date|date:"d M Y H:i" }}</p>
+            <p>{{ currency }} {{ document.total_amount|floatformat:2 }}</p>
         </div>
     </div>
 </body>
 </html>
+
