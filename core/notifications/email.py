@@ -139,8 +139,8 @@ def send_new_client_notification(client):
         template_name='new_client.html',
         context={
             'client': client,
-            'dashboard_url': getattr(settings, 'DASHBOARD_URL', 'http://localhost:8000/dashboard/'),
-        },_dashboard_url(f'clients/{client.id}
+            'dashboard_url': get_dashboard_url(f'clients/{client.id}'),
+        }
     )
 
 
