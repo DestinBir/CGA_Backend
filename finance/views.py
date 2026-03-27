@@ -56,14 +56,14 @@ class InvoiceListView(LoginRequiredMixin, ListView):
         context['stats'] = {
             'total': Invoice.objects.count(),
             'paid': Invoice.objects.filter(status=InvoiceStatus.PAID).count(),
-            'pending': Invoice.objects.filter(status=InvoiceStatus.ISSUED).count(),
+            'pending': Invoice.objects.filter(status=InvoiceStatus.SENT).count(),
             'overdue': len(InvoiceService.get_ovverdue_invoices()),
         }
         
         # Add revenue data
         context['revenue'] = {
             'total': sum(inv.amount for inv in Invoice.objects.filter(status=InvoiceStatus.PAID)),
-            'pending': sum(inv.amount for inv in Invoice.objects.filter(status=InvoiceStatus.ISSUED)),
+            'pending': sum(inv.amount for inv in Invoice.objects.filter(status=InvoiceStatus.SENT)),
         }
         
         return context
@@ -151,7 +151,7 @@ def send_invoice_email(request, invoice_id):
         email.send()
         
         # Mark as sent
-        invoice.status = InvoiceStatus.ISSUED
+        invoice.status = InvoiceStatus.SENT
         invoice.save()
         
         return JsonResponse({'success': True, 'message': 'Invoice sent successfully'})
@@ -194,8 +194,8 @@ class ProformaListView(LoginRequiredMixin, ListView):
         # Add statistics
         context['stats'] = {
             'total': Proforma.objects.count(),
-            'sent': Proforma.objects.filter(status=InvoiceStatus.ISSUED).count(),
-            'accepted': Proforma.objects.filter(status=InvoiceStatus.ACCEPTED).count(),
+            'sent': Proforma.objects.filter(status=InvoiceStatus.SENT).count(),
+            'active': Proforma.objects.exclude(status=InvoiceStatus.CANCELLED).count(),
             'expired': len(ProformaService.get_expired_proformas()),
         }
         
