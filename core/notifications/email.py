@@ -223,7 +223,7 @@ def notify_contact_received(contact_message):
         context={
             'message': contact_message,
             'dashboard_url': getattr(settings, 'DASHBOARD_URL', 'http://localhost:8000/dashboard/'),
-        },_dashboard_url(f'contacts/{contact_message.id}
+        }
     )
 
 
