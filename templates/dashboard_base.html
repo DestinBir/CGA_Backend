@@ -154,6 +154,7 @@
                         {% if request.user.can_manage_finance %}
                             <a href="{% url 'dashboard:finance_overview' %}" class="flex items-center gap-3 rounded-2xl px-3 py-3 text-slate-300 hover:bg-white/10 hover:text-white"><i class="fas fa-wallet"></i> Finance</a>
                             <a href="{% url 'dashboard:invoice_list' %}" class="flex items-center gap-3 rounded-2xl px-3 py-3 text-slate-300 hover:bg-white/10 hover:text-white"><i class="fas fa-file-invoice-dollar"></i> Factures</a>
+                            <a href="{% url 'finance:proforma_list' %}" class="flex items-center gap-3 rounded-2xl px-3 py-3 text-slate-300 hover:bg-white/10 hover:text-white"><i class="fas fa-file-invoice"></i> Proformas</a>
                             <a href="{% url 'dashboard:payment_list' %}" class="flex items-center gap-3 rounded-2xl px-3 py-3 text-slate-300 hover:bg-white/10 hover:text-white"><i class="fas fa-money-bill-wave"></i> Paiements</a>
                             <a href="{% url 'dashboard:expense_list' %}" class="flex items-center gap-3 rounded-2xl px-3 py-3 text-slate-300 hover:bg-white/10 hover:text-white"><i class="fas fa-receipt"></i> Dépenses</a>
                         {% endif %}
