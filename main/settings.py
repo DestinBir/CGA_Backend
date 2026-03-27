@@ -168,7 +168,7 @@ NEWSLETTER_EMAIL = 'newsletter@codegrowthalive.com'
 
 # Dashboard URL (used in email notifications and redirects)
 # For emails sent outside request context, this provides a fallback
-DASHBOARD_URL = 'http://localhost:8000/dashboard/'
+DASHBOARD_URL = 'http://localhost:8000/dashboard/' or 'https://dashboard.codegrowthalive.com/'  # Update for production
 
 # ========================
 # LOGGING

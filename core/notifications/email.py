@@ -140,7 +140,7 @@ def send_new_client_notification(client):
         context={
             'client': client,
             'dashboard_url': getattr(settings, 'DASHBOARD_URL', 'http://localhost:8000/dashboard/'),
-        },
+        },_dashboard_url(f'clients/{client.id}
     )
 
 
@@ -156,7 +156,7 @@ def send_new_project_notification(project):
             'project': project,
             'client': project.client,
             'dashboard_url': getattr(settings, 'DASHBOARD_URL', 'http://localhost:8000/dashboard/'),
-        },
+        },_dashboard_url(f'projects/{project.id}
     )
 
 
@@ -172,7 +172,7 @@ def send_new_invoice_notification(invoice):
             'invoice': invoice,
             'project': invoice.project if hasattr(invoice, 'project') else None,
             'dashboard_url': getattr(settings, 'DASHBOARD_URL', 'http://localhost:8000/dashboard/'),
-        },
+        },_dashboard_url(f'invoices/{invoice.id}
     )
 
 
@@ -223,7 +223,7 @@ def notify_contact_received(contact_message):
         context={
             'message': contact_message,
             'dashboard_url': getattr(settings, 'DASHBOARD_URL', 'http://localhost:8000/dashboard/'),
-        },
+        },_dashboard_url(f'contacts/{contact_message.id}
     )
 
 
