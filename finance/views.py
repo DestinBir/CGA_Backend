@@ -205,7 +205,7 @@ class ProformaListView(LoginRequiredMixin, ListView):
 class ProformaDetailView(LoginRequiredMixin, DetailView):
     """Display proforma details"""
     model = Proforma
-    template_name = 'finance/proforma_detail.html'
+    template_name = 'dashboard/finance/proforma_detail.html'
     context_object_name = 'proforma'
     
     def get_context_data(self, **kwargs):
