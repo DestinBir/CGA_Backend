@@ -72,7 +72,7 @@ class InvoiceListView(LoginRequiredMixin, ListView):
 class InvoiceDetailView(LoginRequiredMixin, DetailView):
     """Display invoice details with PDF download option"""
     model = Invoice
-    template_name = 'finance/invoice_detail.html'
+    template_name = 'dashboard/finance/invoice_detail.html'
     context_object_name = 'invoice'
     
     def get_context_data(self, **kwargs):
@@ -166,7 +166,7 @@ def send_invoice_email(request, invoice_id):
 class ProformaListView(LoginRequiredMixin, ListView):
     """List all proformas"""
     model = Proforma
-    template_name = 'finance/proforma_list.html'
+    template_name = 'dashboard/finance/proforma_list.html'
     context_object_name = 'proformas'
     paginate_by = 20
     
