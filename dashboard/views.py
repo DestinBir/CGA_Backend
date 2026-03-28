@@ -607,6 +607,34 @@ class ProformaStatusUpdateView(FinanceAccessMixin, DashboardAccessMixin, View):
         return redirect('dashboard:proforma_detail', pk=proforma.pk)
 
 
+class ProformaPDFView(FinanceAccessMixin, DashboardAccessMixin, View):
+    """Génération PDF professionnelle de proforma"""
+    def get(self, request, pk):
+        proforma = get_object_or_404(Proforma, pk=pk)
+        html_string = render_to_string('pdf/proforma_pdf.html', {
+            'proforma': proforma,
+            'company': {
+                'name': 'Code Growth Alive',
+                'address': 'Kinshasa, Democratic Republic of Congo',
+                'email': 'info@codegrowthalive.com',
+                'phone': '+243 XXX XXX XXX',
+            }
+        })
+        
+        # Try to use WeasyPrint if available, otherwise return HTML for browser printing
+        try:
+            from weasyprint import WeasyPrint
+            pdf = WeasyPrint(string=html_string)
+            pdf_bytes = pdf.write_pdf()
+            response = HttpResponse(pdf_bytes, content_type='application/pdf')
+            response['Content-Disposition'] = f'attachment; filename="proforma-{proforma.proforma_number}.pdf"'
+            return response
+        except ImportError:
+            # Fallback: return HTML with print stylesheet
+            response = HttpResponse(html_string, content_type='text/html; charset=utf-8')
+            return response
+
+
 class PaymentListView(FinanceAccessMixin, DashboardAccessMixin, ListView):
     model = Payment
     template_name = 'dashboard/finance/payment_list.html'
