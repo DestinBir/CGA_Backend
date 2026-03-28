@@ -101,10 +101,9 @@ class ExpenseForm(forms.ModelForm):
 class ProformaForm(forms.ModelForm):
     class Meta:
         model = Proforma
-        fields = ['proforma_number', 'client', 'project', 'amount', 'tax_rate', 
+        fields = ['client', 'project', 'amount', 'tax_rate', 
                   'currency', 'issue_date', 'expiry_date', 'description', 'status', 'notes']
         widgets = {
-            'proforma_number': forms.TextInput(attrs={'class': 'form-control'}),
             'client': forms.Select(attrs={'class': 'form-control'}),
             'project': forms.Select(attrs={'class': 'form-control'}),
             'amount': forms.NumberInput(attrs={'class': 'form-control'}),
