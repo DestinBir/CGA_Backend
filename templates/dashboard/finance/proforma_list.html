@@ -1,7 +1,8 @@
 {% extends 'dashboard_base.html' %}
 
 {% block dashboard_content %}
-{% include 'dashboard/includes/page_header.html' with title='Proformas' subtitle='Suivi des proformas et de leur conversion en factures.' action_url='dashboard:proforma_create' action_label='Nouveau proforma' action_icon='fas fa-plus' %}
+{% url 'dashboard:proforma_create' as proforma_create_url %}
+{% include 'dashboard/includes/page_header.html' with title='Proformas' subtitle='Suivi des proformas et de leur conversion en factures.' action_url=proforma_create_url action_label='Nouveau proforma' action_icon='fas fa-plus' %}
 
 <section class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
     {% if object_list %}
