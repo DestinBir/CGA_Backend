@@ -17,26 +17,6 @@
         </div>
     </div>
 
-    <!-- Statistics -->
-    <div class="stats-grid">
-        <div class="stat-card">
-            <div class="stat-value">{{ stats.total }}</div>
-            <div class="stat-label">Total Proformas</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-value">{{ stats.sent }}</div>
-            <div class="stat-label">Sent</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-value">{{ stats.active }}</div>
-            <div class="stat-label">Active</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-value">{{ stats.expired }}</div>
-            <div class="stat-label">Expired</div>
-        </div>
-    </div>
-
     <!-- Filters -->
     <div class="finance-filters">
         <form method="get" class="filter-form">
@@ -46,9 +26,9 @@
                     <option value="">All Statuses</option>
                     <option value="DRAFT" {% if request.GET.status == 'DRAFT' %}selected{% endif %}>Draft</option>
                     <option value="SENT" {% if request.GET.status == 'SENT' %}selected{% endif %}>Sent</option>
-                    <option value="ACCEPTED" {% if request.GET.status == 'ACCEPTED' %}selected{% endif %}>Accepted</option>
-                    <option value="REJECTED" {% if request.GET.status == 'REJECTED' %}selected{% endif %}>Rejected</option>
-                    <option value="CONVERTED" {% if request.GET.status == 'CONVERTED' %}selected{% endif %}>Converted</option>
+                    <option value="PAID" {% if request.GET.status == 'PAID' %}selected{% endif %}>Paid</option>
+                    <option value="OVERDUE" {% if request.GET.status == 'OVERDUE' %}selected{% endif %}>Overdue</option>
+                    <option value="CANCELLED" {% if request.GET.status == 'CANCELLED' %}selected{% endif %}>Cancelled</option>
                 </select>
             </div>
             <div class="filter-group">
@@ -134,9 +114,6 @@
                 <div class="empty-icon">📋</div>
                 <h3>No proformas found</h3>
                 <p>Create your first proforma invoice to get started</p>
-                <a href="{% url 'finance:proforma_list' %}" class="btn-create-proforma">
-                    <span>+</span> Create New Proforma
-                </a>
             </div>
         {% endif %}
     </div>
@@ -169,37 +146,6 @@
         color: #6B7280;
         font-size: 14px;
         margin-top: 5px;
-    }
-
-    .stats-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-        gap: 16px;
-        margin-bottom: 30px;
-    }
-
-    .stat-card {
-        background: white;
-        border: 1px solid #E5E7EB;
-        border-radius: 8px;
-        padding: 20px;
-        text-align: center;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-    }
-
-    .stat-value {
-        font-size: 32px;
-        font-weight: bold;
-        color: #0EA5E9;
-        margin-bottom: 8px;
-    }
-
-    .stat-label {
-        font-size: 14px;
-        color: #6B7280;
-        text-transform: uppercase;
-        font-weight: 600;
-        letter-spacing: 0.5px;
     }
 
     .finance-filters {
@@ -336,19 +282,19 @@
         color: #1E40AF;
     }
 
-    .status-accepted {
+    .status-paid {
         background: #D1FAE5;
         color: #065F46;
     }
 
-    .status-rejected {
+    .status-overdue {
         background: #FEE2E2;
         color: #991B1B;
     }
 
-    .status-converted {
-        background: #D1FAE5;
-        color: #065F46;
+    .status-cancelled {
+        background: #FEE2E2;
+        color: #991B1B;
     }
 
     .actions-cell {
@@ -455,33 +401,6 @@
 
     .empty-state p {
         color: #6B7280;
-        font-size: 14px;
-        margin-bottom: 32px;
-    }
-
-    .btn-create-proforma {
-        display: inline-block;
-        padding: 10px 20px;
-        background-color: #0EA5E9;
-        color: white;
-        border-radius: 6px;
-        text-decoration: none;
-        font-weight: 600;
-        font-size: 14px;
-        transition: all 0.3s ease;
-        border: 1px solid #0EA5E9;
-    }
-
-    .btn-create-proforma:hover {
-        background-color: #0284C7;
-        border-color: #0284C7;
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
-    }
-
-    .btn-create-proforma span {
-        margin-right: 6px;
-        font-weight: bold;
     }
 
     .icon {

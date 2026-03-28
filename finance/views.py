@@ -22,7 +22,7 @@ from core.status import InvoiceStatus
 class InvoiceListView(LoginRequiredMixin, ListView):
     """List all invoices with filtering and statistics"""
     model = Invoice
-    template_name = 'finance/invoice_list.html'
+    template_name = 'dashboard/finance/invoice_list.html'
     context_object_name = 'invoices'
     paginate_by = 20
     
