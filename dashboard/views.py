@@ -412,12 +412,18 @@ class InvoiceListView(FinanceAccessMixin, DashboardAccessMixin, ListView):
 
 class InvoiceDetailView(FinanceAccessMixin, DashboardAccessMixin, DetailView):
     model = Invoice
-    template_name = 'dashboard/finance/invoice_detail.html'
+    template_name = 'dashboard/finance/invoice_view.html'
     context_object_name = 'invoice'
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['page_title'] = f"Facture {self.object.invoice_number}"
+        
+        # Calculer les jours en retard
+        if self.object.is_overdue:
+            days_overdue = (timezone.now().date() - self.object.due_date).days
+            context['days_overdue'] = days_overdue
+        
         return context
 
 
@@ -438,6 +444,49 @@ class InvoiceCreateView(FinanceAccessMixin, DashboardAccessMixin, CreateView):
         context = super().get_context_data(**kwargs)
         context['page_title'] = 'Nouvelle Facture'
         return context
+
+
+class InvoiceUpdateView(FinanceAccessMixin, DashboardAccessMixin, UpdateView):
+    model = Invoice
+    form_class = InvoiceForm
+    template_name = 'dashboard/finance/invoice_form.html'
+    success_url = reverse_lazy('dashboard:invoice_list')
+    
+    def form_valid(self, form):
+        messages.success(self.request, f'Facture {self.object.invoice_number} mise à jour avec succès.')
+        return super().form_valid(form)
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = f"Modifier {self.object.invoice_number}"
+        return context
+
+
+class InvoiceDeleteView(FinanceAccessMixin, DashboardAccessMixin, DeleteView):
+    model = Invoice
+    template_name = 'dashboard/finance/invoice_confirm_delete.html'
+    success_url = reverse_lazy('dashboard:invoice_list')
+    
+    def delete(self, request, *args, **kwargs):
+        invoice_number = self.get_object().invoice_number
+        messages.success(request, f'Facture {invoice_number} supprimée avec succès.')
+        return super().delete(request, *args, **kwargs)
+
+
+class InvoiceStatusUpdateView(FinanceAccessMixin, DashboardAccessMixin, View):
+    """Update du statut d'une facture"""
+    def post(self, request, pk, new_status):
+        invoice = get_object_or_404(Invoice, pk=pk)
+        from core.status import InvoiceStatus
+        
+        if new_status in [status[0] for status in InvoiceStatus.choices]:
+            invoice.status = new_status
+            invoice.save()
+            messages.success(request, f'Statut de la facture {invoice.invoice_number} changé en {invoice.get_status_display()}.')
+        else:
+            messages.error(request, 'Statut invalide.')
+        
+        return redirect('dashboard:invoice_detail', pk=invoice.pk)
 
 
 class InvoicePDFView(FinanceAccessMixin, DashboardAccessMixin, View):
@@ -476,12 +525,18 @@ class ProformaListView(FinanceAccessMixin, DashboardAccessMixin, ListView):
 
 class ProformaDetailView(FinanceAccessMixin, DashboardAccessMixin, DetailView):
     model = Proforma
-    template_name = 'dashboard/finance/proforma_detail.html'
+    template_name = 'dashboard/finance/proforma_view.html'
     context_object_name = 'proforma'
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['page_title'] = f"Proforma {self.object.proforma_number}"
+        
+        # Calculer les jours restants jusqu'à expiration
+        if not self.object.is_expired:
+            days_remaining = (self.object.expiry_date - timezone.now().date()).days
+            context['days_remaining'] = max(0, days_remaining)
+        
         return context
 
 
