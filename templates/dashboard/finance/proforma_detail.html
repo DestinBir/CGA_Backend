@@ -1,11 +1,10 @@
 {% extends 'dashboard_base.html' %}
 
 {% block dashboard_content %}
-{% url 'finance:proforma_pdf' proforma.id as proforma_pdf_url %}
-{% include 'dashboard/includes/page_header.html' with title=page_title subtitle='Détail du proforma, du client lié et des montants calculés.' action_url=proforma_pdf_url action_label='Exporter PDF' action_icon='fas fa-file-pdf' %}
+{% include 'dashboard/includes/page_header.html' with title=page_title subtitle='Détail du proforma, du client lié et des montants calculés.' %}
 
 <section class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
-    <div class="grid gap-4 md:grid-cols-2">
+    <div class="mb-6 grid gap-4 md:grid-cols-2">
         <div><p class="text-xs uppercase tracking-wide text-slate-400">Numéro</p><p class="mt-1 font-semibold text-slate-900">{{ proforma.proforma_number }}</p></div>
         <div><p class="text-xs uppercase tracking-wide text-slate-400">Client</p><p class="mt-1 font-semibold text-slate-900">{{ proforma.client.name }}</p></div>
         <div><p class="text-xs uppercase tracking-wide text-slate-400">Projet</p><p class="mt-1 font-semibold text-slate-900">{{ proforma.project.name|default:'-' }}</p></div>
@@ -18,7 +17,7 @@
                 {% endif %}
             </p>
         </div>
-        <div><p class="text-xs uppercase tracking-wide text-slate-400">Montant HT</p><p class="mt-1 font-semibold text-slate-900">{{ proforma.currency }} {{ proforma.base_amount|floatformat:2 }}</p></div>
+        <div><p class="text-xs uppercase tracking-wide text-slate-400">Montant HT</p><p class="mt-1 font-semibold text-slate-900">{{ proforma.currency }} {{ proforma.amount|floatformat:2 }}</p></div>
         <div><p class="text-xs uppercase tracking-wide text-slate-400">TVA</p><p class="mt-1 font-semibold text-slate-900">{{ proforma.tax_rate }}%</p></div>
         <div><p class="text-xs uppercase tracking-wide text-slate-400">Montant TVA</p><p class="mt-1 font-semibold text-slate-900">{{ proforma.currency }} {{ proforma.tax_amount|floatformat:2 }}</p></div>
         <div><p class="text-xs uppercase tracking-wide text-slate-400">Total TTC</p><p class="mt-1 text-2xl font-bold text-slate-950">{{ proforma.currency }} {{ proforma.total_amount|floatformat:2 }}</p></div>
@@ -28,6 +27,14 @@
         <div><p class="text-xs uppercase tracking-wide text-slate-400">Facture liée</p><p class="mt-1 font-semibold text-slate-900"><a href="{% url 'dashboard:invoice_detail' proforma.converted_to_invoice.id %}" class="text-blue-600 hover:text-blue-700">{{ proforma.converted_to_invoice.invoice_number }}</a></p></div>
         {% endif %}
         <div class="md:col-span-2"><p class="text-xs uppercase tracking-wide text-slate-400">Notes</p><p class="mt-1 text-slate-700">{{ proforma.notes|default:'Aucune note.' }}</p></div>
+    </div>
+    
+    <div class="border-t border-slate-200 pt-6">
+        <div class="flex flex-wrap gap-3">
+            <a href="{% url 'dashboard:proforma_update' proforma.id %}" class="rounded-2xl bg-slate-950 px-5 py-3 text-sm font-semibold text-white">Modifier</a>
+            <a href="{% url 'dashboard:proforma_delete' proforma.id %}" class="rounded-2xl border border-red-200 bg-red-50 px-5 py-3 text-sm font-semibold text-red-600 hover:bg-red-100">Supprimer</a>
+            <a href="{% url 'dashboard:proforma_list' %}" class="rounded-2xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700">Retour</a>
+        </div>
     </div>
 </section>
 {% endblock %}
