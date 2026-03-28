@@ -12,6 +12,7 @@ from decimal import Decimal
 from clients.models import Client
 from projects.models import Project
 from finance.models import Invoice, Payment, Expense, FinancialReport
+from finance.proforma import Proforma
 from services.models import Service, ServiceCarousel
 from dashboard.models import Notification
 from ai_engine.models import RiskAlert
@@ -21,7 +22,7 @@ from website.models import (
     Newsletter, NewsletterLog,
 )
 from accounts.models import User
-from .forms import (ClientForm, ProjectForm, InvoiceForm, PaymentForm, ExpenseForm,
+from .forms import (ClientForm, ProjectForm, InvoiceForm, PaymentForm, ExpenseForm, ProformaForm,
                     ServiceForm, ServiceCarouselForm, PartnerForm, UserCreateForm, UserUpdateForm,
                     HomePageForm, TestimonialForm, TeamMemberForm, TechnologyForm,
                     PortfolioProjectForm, LegalPageForm, NewsletterForm)
@@ -457,6 +458,71 @@ class InvoicePDFView(FinanceAccessMixin, DashboardAccessMixin, View):
         response = HttpResponse(pdf, content_type='application/pdf')
         response['Content-Disposition'] = f'attachment; filename="facture-{invoice.invoice_number}.pdf"'
         return response
+
+
+class ProformaListView(FinanceAccessMixin, DashboardAccessMixin, ListView):
+    model = Proforma
+    template_name = 'dashboard/finance/proforma_list.html'
+    context_object_name = 'object_list'
+    paginate_by = 20
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Proformas'
+        return context
+
+
+class ProformaDetailView(FinanceAccessMixin, DashboardAccessMixin, DetailView):
+    model = Proforma
+    template_name = 'dashboard/finance/proforma_detail.html'
+    context_object_name = 'proforma'
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = f"Proforma {self.object.proforma_number}"
+        return context
+
+
+class ProformaCreateView(FinanceAccessMixin, DashboardAccessMixin, CreateView):
+    model = Proforma
+    form_class = ProformaForm
+    template_name = 'dashboard/finance/proforma_form.html'
+    success_url = reverse_lazy('dashboard:proforma_list')
+    
+    def form_valid(self, form):
+        messages.success(self.request, 'Proforma créé avec succès.')
+        return super().form_valid(form)
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Nouveau Proforma'
+        return context
+
+
+class ProformaUpdateView(FinanceAccessMixin, DashboardAccessMixin, UpdateView):
+    model = Proforma
+    form_class = ProformaForm
+    template_name = 'dashboard/finance/proforma_form.html'
+    success_url = reverse_lazy('dashboard:proforma_list')
+    
+    def form_valid(self, form):
+        messages.success(self.request, 'Proforma mis à jour avec succès.')
+        return super().form_valid(form)
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = f"Modifier {self.object.proforma_number}"
+        return context
+
+
+class ProformaDeleteView(FinanceAccessMixin, DashboardAccessMixin, DeleteView):
+    model = Proforma
+    template_name = 'dashboard/finance/proforma_confirm_delete.html'
+    success_url = reverse_lazy('dashboard:proforma_list')
+    
+    def delete(self, request, *args, **kwargs):
+        messages.success(request, 'Proforma supprimé avec succès.')
+        return super().delete(request, *args, **kwargs)
 
 
 class PaymentListView(FinanceAccessMixin, DashboardAccessMixin, ListView):

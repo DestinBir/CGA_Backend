@@ -27,6 +27,14 @@ urlpatterns = [
     path('finance/invoices/create/', views.InvoiceCreateView.as_view(), name='invoice_create'),
     path('finance/invoices/<int:pk>/', views.InvoiceDetailView.as_view(), name='invoice_detail'),
     path('finance/invoices/<int:pk>/pdf/', views.InvoicePDFView.as_view(), name='invoice_pdf'),
+    
+    # Proformas
+    path('finance/proformas/', views.ProformaListView.as_view(), name='proforma_list'),
+    path('finance/proformas/create/', views.ProformaCreateView.as_view(), name='proforma_create'),
+    path('finance/proformas/<int:pk>/', views.ProformaDetailView.as_view(), name='proforma_detail'),
+    path('finance/proformas/<int:pk>/edit/', views.ProformaUpdateView.as_view(), name='proforma_update'),
+    path('finance/proformas/<int:pk>/delete/', views.ProformaDeleteView.as_view(), name='proforma_delete'),
+    
     path('finance/payments/', views.PaymentListView.as_view(), name='payment_list'),
     path('finance/payments/create/', views.PaymentCreateView.as_view(), name='payment_create'),
     path('finance/expenses/', views.ExpenseListView.as_view(), name='expense_list'),
