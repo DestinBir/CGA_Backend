@@ -3,6 +3,7 @@ from django.utils import timezone
 from core.status import InvoiceStatus, HasStatusMixin
 from core.notifications import emit_new_invoice_event
 
+
 class Invoice(HasStatusMixin):
     """
     Factures
@@ -12,7 +13,7 @@ class Invoice(HasStatusMixin):
     # Reference to the central status enum
     STATUS_ENUM = InvoiceStatus
     
-    invoice_number = models.CharField(max_length=50, unique=True)
+    invoice_number = models.CharField(max_length=50, unique=True, blank=True, null=True)
     client = models.ForeignKey('clients.Client', on_delete=models.CASCADE, related_name='invoices')
     project = models.ForeignKey('projects.Project', on_delete=models.SET_NULL, null=True, blank=True, related_name='invoices')
     
@@ -49,7 +50,13 @@ class Invoice(HasStatusMixin):
         return self.status != InvoiceStatus.PAID and self.due_date < timezone.now().date()
     
     def save(self, *args, **kwargs):
-        """Emit event when invoice is created"""
+        """Auto-generate invoice number and emit event when invoice is created"""
+        from finance.numbering import generate_invoice_number
+        
+        # Auto-generate invoice number if not provided
+        if not self.invoice_number:
+            self.invoice_number = generate_invoice_number()
+        
         is_new = self.pk is None
         super().save(*args, **kwargs)
         if is_new:
