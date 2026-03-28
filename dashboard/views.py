@@ -6,6 +6,7 @@ from django.contrib import messages
 from django.db.models import Sum, Count, Q, Avg
 from django.utils import timezone
 from django.http import HttpResponse
+from django.template.loader import render_to_string
 from datetime import timedelta
 from decimal import Decimal
 
@@ -490,25 +491,31 @@ class InvoiceStatusUpdateView(FinanceAccessMixin, DashboardAccessMixin, View):
 
 
 class InvoicePDFView(FinanceAccessMixin, DashboardAccessMixin, View):
-    """Génération PDF simple sans dépendance externe"""
+    """Génération PDF professionnelle de facture"""
     def get(self, request, pk):
         invoice = get_object_or_404(Invoice, pk=pk)
-        pdf = build_simple_pdf([
-            f'Facture: {invoice.invoice_number}',
-            f'Client: {invoice.client.name}',
-            f'Projet: {invoice.project.name if invoice.project else "-"}',
-            f'Statut: {invoice.get_status_display()}',
-            f'Date emission: {invoice.issue_date:%d/%m/%Y}',
-            f'Date limite: {invoice.due_date:%d/%m/%Y}',
-            f'Montant HT: ${invoice.amount}',
-            f'TVA: {invoice.tax_rate}%',
-            f'Montant TVA: ${invoice.tax_amount}',
-            f'Total TTC: ${invoice.total_amount}',
-            f'Notes: {invoice.notes or "Aucune note"}',
-        ], title=f'Facture {invoice.invoice_number}')
-        response = HttpResponse(pdf, content_type='application/pdf')
-        response['Content-Disposition'] = f'attachment; filename="facture-{invoice.invoice_number}.pdf"'
-        return response
+        html_string = render_to_string('pdf/invoice_pdf.html', {
+            'invoice': invoice,
+            'company': {
+                'name': 'Code Growth Alive',
+                'address': 'Kinshasa, Democratic Republic of Congo',
+                'email': 'info@codegrowthalive.com',
+                'phone': '+243 XXX XXX XXX',
+            }
+        })
+        
+        # Try to use WeasyPrint if available, otherwise return HTML for browser printing
+        try:
+            from weasyprint import WeasyPrint
+            pdf = WeasyPrint(string=html_string)
+            pdf_bytes = pdf.write_pdf()
+            response = HttpResponse(pdf_bytes, content_type='application/pdf')
+            response['Content-Disposition'] = f'attachment; filename="facture-{invoice.invoice_number}.pdf"'
+            return response
+        except ImportError:
+            # Fallback: return HTML with print stylesheet
+            response = HttpResponse(html_string, content_type='text/html; charset=utf-8')
+            return response
 
 
 class ProformaListView(FinanceAccessMixin, DashboardAccessMixin, ListView):
