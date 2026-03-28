@@ -429,8 +429,10 @@ class InvoiceCreateView(FinanceAccessMixin, DashboardAccessMixin, CreateView):
     
     def form_valid(self, form):
         form.instance.created_by = self.request.user
-        messages.success(self.request, 'Facture créée avec succès.')
-        return super().form_valid(form)
+        response = super().form_valid(form)
+        invoice_number = self.object.invoice_number
+        messages.success(self.request, f'Facture {invoice_number} créée avec succès.')
+        return response
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -490,8 +492,10 @@ class ProformaCreateView(FinanceAccessMixin, DashboardAccessMixin, CreateView):
     success_url = reverse_lazy('dashboard:proforma_list')
     
     def form_valid(self, form):
-        messages.success(self.request, 'Proforma créé avec succès.')
-        return super().form_valid(form)
+        response = super().form_valid(form)
+        proforma_number = self.object.proforma_number
+        messages.success(self.request, f'Proforma {proforma_number} créé avec succès.')
+        return response
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
