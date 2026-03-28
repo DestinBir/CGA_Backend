@@ -11,8 +11,8 @@
         </div>
         <div class="flex gap-3">
             {% url 'dashboard:invoice_pdf' invoice.pk as invoice_pdf_url %}
-            <a href="{{ invoice_pdf_url }}" class="inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700">
-                <i class="fas fa-file-pdf"></i> Télécharger PDF
+            <a href="{{ invoice_pdf_url }}" target="_blank" class="inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700">
+                <i class="fas fa-file-pdf"></i> Voir PDF
             </a>
             <a href="{% url 'dashboard:invoice_update' invoice.id %}" class="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800">
                 <i class="fas fa-edit"></i> Modifier
