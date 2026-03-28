@@ -37,6 +37,7 @@ urlpatterns = [
     path('finance/proformas/<int:pk>/', views.ProformaDetailView.as_view(), name='proforma_detail'),
     path('finance/proformas/<int:pk>/edit/', views.ProformaUpdateView.as_view(), name='proforma_update'),
     path('finance/proformas/<int:pk>/delete/', views.ProformaDeleteView.as_view(), name='proforma_delete'),
+    path('finance/proformas/<int:pk>/status/<str:new_status>/', views.ProformaStatusUpdateView.as_view(), name='proforma_status_update'),
     
     path('finance/payments/', views.PaymentListView.as_view(), name='payment_list'),
     path('finance/payments/create/', views.PaymentCreateView.as_view(), name='payment_create'),

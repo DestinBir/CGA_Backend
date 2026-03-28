@@ -584,6 +584,22 @@ class ProformaDeleteView(FinanceAccessMixin, DashboardAccessMixin, DeleteView):
         return super().delete(request, *args, **kwargs)
 
 
+class ProformaStatusUpdateView(FinanceAccessMixin, DashboardAccessMixin, View):
+    """Update du statut d'un proforma"""
+    def post(self, request, pk, new_status):
+        proforma = get_object_or_404(Proforma, pk=pk)
+        from core.status import InvoiceStatus
+        
+        if new_status in [status[0] for status in InvoiceStatus.choices]:
+            proforma.status = new_status
+            proforma.save()
+            messages.success(request, f'Statut du proforma {proforma.proforma_number} changé en {proforma.get_status_display()}.')
+        else:
+            messages.error(request, 'Statut invalide.')
+        
+        return redirect('dashboard:proforma_detail', pk=proforma.pk)
+
+
 class PaymentListView(FinanceAccessMixin, DashboardAccessMixin, ListView):
     model = Payment
     template_name = 'dashboard/finance/payment_list.html'
