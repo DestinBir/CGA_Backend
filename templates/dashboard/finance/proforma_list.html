@@ -1,0 +1,49 @@
+{% extends 'dashboard_base.html' %}
+
+{% block dashboard_content %}
+{% include 'dashboard/includes/page_header.html' with title='Proformas' subtitle='Suivi des proformas et de leur conversion en factures.' action_url='/finance/proformas/create/' action_label='Nouveau proforma' action_icon='fas fa-plus' %}
+
+<section class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+    {% if object_list %}
+        <div class="overflow-x-auto">
+            <table class="min-w-full text-left text-sm">
+                <thead class="border-b border-slate-200 text-slate-500">
+                    <tr>
+                        <th class="px-4 py-3 font-semibold">Proforma</th>
+                        <th class="px-4 py-3 font-semibold">Client</th>
+                        <th class="px-4 py-3 font-semibold">Montant</th>
+                        <th class="px-4 py-3 font-semibold">Expiration</th>
+                        <th class="px-4 py-3 font-semibold">Statut</th>
+                        <th class="px-4 py-3 font-semibold text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for proforma in object_list %}
+                        <tr class="hover:bg-slate-50">
+                            <td class="px-4 py-4"><a href="{% url 'finance:proforma_detail' proforma.id %}" class="font-semibold text-slate-900">{{ proforma.proforma_number }}</a></td>
+                            <td class="px-4 py-4 text-slate-700">{{ proforma.client.name }}</td>
+                            <td class="px-4 py-4 text-slate-700">{{ proforma.currency }} {{ proforma.total_amount|floatformat:2 }}</td>
+                            <td class="px-4 py-4 text-slate-500">{{ proforma.expiry_date|date:"d/m/Y" }}</td>
+                            <td class="px-4 py-4">
+                                <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
+                                    {% if proforma.is_expired %}
+                                        Expiré
+                                    {% else %}
+                                        {{ proforma.get_status_display }}
+                                    {% endif %}
+                                </span>
+                            </td>
+                            <td class="px-4 py-4 text-right"><a href="{% url 'finance:proforma_detail' proforma.id %}" class="text-sm font-medium text-blue-600 hover:text-blue-700">Ouvrir</a></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if is_paginated %}
+            {% include 'dashboard/includes/pagination.html' %}
+        {% endif %}
+    {% else %}
+        {% include 'dashboard/includes/empty_state.html' with icon='fas fa-file-invoice' title='Aucun proforma trouvé.' text='Commencez par générer un proforma.' %}
+    {% endif %}
+</section>
+{% endblock %}

@@ -15,6 +15,9 @@ urlpatterns = [
     
     # Internal dashboard (système de gestion)
     path('dashboard/', include('dashboard.urls')),
+    
+    # Finance module (proformas and other finance models)
+    path('finance/', include('finance.urls')),
 ]
 
 if settings.DEBUG or 'runserver' in sys.argv:
