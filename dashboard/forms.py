@@ -3,6 +3,7 @@ from django.contrib.auth.forms import UserCreationForm, UserChangeForm
 from clients.models import Client, ClientDocument
 from projects.models import Project, ProjectMilestone
 from finance.models import Invoice, Payment, Expense
+from finance.proforma import Proforma
 from services.models import Service, ServiceCarousel
 from website.models import (
     Partner, HomePage, Testimonial, TeamMember, Technology, PortfolioProject, LegalPage, Newsletter
@@ -95,6 +96,25 @@ class ExpenseForm(forms.ModelForm):
             'expense_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
             'project': forms.Select(attrs={'class': 'form-control'}),
             'receipt': forms.FileInput(attrs={'class': 'form-control'}),
+            'notes': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
+        }
+
+class ProformaForm(forms.ModelForm):
+    class Meta:
+        model = Proforma
+        fields = ['proforma_number', 'client', 'project', 'amount', 'tax_rate', 
+                  'currency', 'issue_date', 'expiry_date', 'description', 'status', 'notes']
+        widgets = {
+            'proforma_number': forms.TextInput(attrs={'class': 'form-control'}),
+            'client': forms.Select(attrs={'class': 'form-control'}),
+            'project': forms.Select(attrs={'class': 'form-control'}),
+            'amount': forms.NumberInput(attrs={'class': 'form-control'}),
+            'tax_rate': forms.NumberInput(attrs={'class': 'form-control'}),
+            'currency': forms.TextInput(attrs={'class': 'form-control'}),
+            'issue_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
+            'expiry_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
+            'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
+            'status': forms.Select(attrs={'class': 'form-control'}),
             'notes': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
         }
 
