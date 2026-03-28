@@ -48,7 +48,7 @@ class InvoiceService:
         today = timezone.now().date()
         return Invoice.objects.filter(
             due_date__lt=today,
-            status__in=[InvoiceStatus.ISSUED, InvoiceStatus.PARTIALLY_PAID]
+            status=InvoiceStatus.SENT
         )
     
     @staticmethod
@@ -75,11 +75,11 @@ class InvoiceService:
         stats = {
             'total_invoices': invoices.count(),
             'paid_invoices': invoices.filter(status=InvoiceStatus.PAID).count(),
-            'pending_invoices': invoices.filter(status=InvoiceStatus.ISSUED).count(),
+            'pending_invoices': invoices.filter(status=InvoiceStatus.SENT).count(),
             'draft_invoices': invoices.filter(status=InvoiceStatus.DRAFT).count(),
             'total_amount': invoices.aggregate(Sum('amount'))['amount__sum'] or 0,
             'paid_amount': invoices.filter(status=InvoiceStatus.PAID).aggregate(Sum('amount'))['amount__sum'] or 0,
-            'pending_amount': invoices.filter(status=InvoiceStatus.ISSUED).aggregate(Sum('amount'))['amount__sum'] or 0,
+            'pending_amount': invoices.filter(status=InvoiceStatus.SENT).aggregate(Sum('amount'))['amount__sum'] or 0,
             'overdue_amount': 0,
         }
         
@@ -87,7 +87,7 @@ class InvoiceService:
         today = timezone.now().date()
         overdue = invoices.filter(
             due_date__lt=today,
-            status__in=[InvoiceStatus.ISSUED, InvoiceStatus.PARTIALLY_PAID]
+            status=InvoiceStatus.SENT
         ).aggregate(Sum('amount'))['amount__sum'] or 0
         stats['overdue_amount'] = overdue
         
@@ -214,7 +214,7 @@ class ProformaService:
         
         query = Proforma.objects.filter(
             converted_to_invoice__isnull=True,
-            status__in=[InvoiceStatus.DRAFT, InvoiceStatus.ISSUED]
+            status__in=[InvoiceStatus.DRAFT, InvoiceStatus.SENT]
         )
         
         if client:
@@ -246,8 +246,8 @@ class ProformaService:
         
         stats = {
             'total_proformas': proformas.count(),
-            'sent_proformas': proformas.filter(status=InvoiceStatus.ISSUED).count(),
-            'converted_proformas': proformas.filter(status=InvoiceStatus.ACCEPTED).count(),
+            'sent_proformas': proformas.filter(status=InvoiceStatus.SENT).count(),
+            'converted_proformas': proformas.filter(converted_to_invoice__isnull=False).count(),
             'rejected_proformas': proformas.filter(status=InvoiceStatus.CANCELLED).count(),
             'draft_proformas': proformas.filter(status=InvoiceStatus.DRAFT).count(),
             'expired_proformas': proformas.filter(
@@ -273,10 +273,10 @@ class FinanceReportService:
         
         # Invoices
         paid_invoices = Invoice.objects.filter(status=InvoiceStatus.PAID)
-        pending_invoices = Invoice.objects.filter(status=InvoiceStatus.ISSUED)
+        pending_invoices = Invoice.objects.filter(status=InvoiceStatus.SENT)
         overdue_invoices = Invoice.objects.filter(
             due_date__lt=today,
-            status__in=[InvoiceStatus.ISSUED, InvoiceStatus.PARTIALLY_PAID]
+            status=InvoiceStatus.SENT
         )
         
         summary = {
