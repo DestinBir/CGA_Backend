@@ -55,10 +55,9 @@ class ProjectForm(forms.ModelForm):
 class InvoiceForm(forms.ModelForm):
     class Meta:
         model = Invoice
-        fields = ['invoice_number', 'client', 'project', 'amount', 'tax_rate', 
+        fields = ['client', 'project', 'amount', 'tax_rate', 
                   'issue_date', 'due_date', 'status', 'notes']
         widgets = {
-            'invoice_number': forms.TextInput(attrs={'class': 'form-control'}),
             'client': forms.Select(attrs={'class': 'form-control'}),
             'project': forms.Select(attrs={'class': 'form-control'}),
             'amount': forms.NumberInput(attrs={'class': 'form-control'}),

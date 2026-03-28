@@ -17,7 +17,7 @@ class Proforma(HasStatusMixin):
     # Reference to the central status enum
     STATUS_ENUM = InvoiceStatus
     
-    proforma_number = models.CharField(max_length=50, unique=True, db_index=True)
+    proforma_number = models.CharField(max_length=50, unique=True, db_index=True, blank=True, null=True)
     client = models.ForeignKey('clients.Client', on_delete=models.CASCADE, related_name='proformas')
     project = models.ForeignKey('projects.Project', on_delete=models.SET_NULL, null=True, blank=True, related_name='proformas')
     
@@ -82,6 +82,16 @@ class Proforma(HasStatusMixin):
     def is_overdue(self):
         """Check if proforma is past expiry date"""
         return timezone.now().date() > self.expiry_date
+    
+    def save(self, *args, **kwargs):
+        """Auto-generate proforma number on creation"""
+        from finance.numbering import generate_proforma_number
+        
+        # Auto-generate proforma number if not provided
+        if not self.proforma_number:
+            self.proforma_number = generate_proforma_number()
+        
+        super().save(*args, **kwargs)
     
     def convert_to_invoice(self, user=None):
         """
