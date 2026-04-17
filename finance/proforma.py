@@ -3,6 +3,7 @@ Proforma Invoice Model for Finance Module
 Proformas are preliminary invoices sent before delivery
 """
 
+from datetime import timedelta
 from django.db import models
 from django.utils import timezone
 from core.status import InvoiceStatus, HasStatusMixin
@@ -115,7 +116,7 @@ class Proforma(HasStatusMixin):
             amount=self.amount,
             tax_rate=self.tax_rate,
             issue_date=timezone.now().date(),
-            due_date=timezone.now().date() + timezone.timedelta(days=30),
+            due_date=timezone.now().date() + timedelta(days=30),
             status=InvoiceStatus.ISSUED,
             notes=f'Converted from Proforma {self.proforma_number}\n\n{self.notes}',
             created_by=user or self.created_by,

@@ -31,9 +31,16 @@
                 <i class="fas fa-download"></i>
             </a>
             {% if not proforma.converted_to_invoice %}
-            <a href="#" class="inline-flex items-center justify-center rounded-lg bg-green-600 px-3 py-2 text-white hover:bg-green-700" title="Convertir en facture">
-                <i class="fas fa-check"></i>
-            </a>
+            <form method="post" action="{% url 'dashboard:proforma_convert' proforma.id %}" class="inline">
+                {% csrf_token %}
+                <button type="submit" class="inline-flex items-center justify-center rounded-lg bg-green-600 px-3 py-2 text-white hover:bg-green-700" title="Convertir en facture">
+                    <i class="fas fa-check"></i>
+                </button>
+            </form>
+            {% else %}
+            <span class="inline-flex items-center justify-center rounded-lg bg-green-100 px-3 py-2 text-green-700" title="Convertie en facture">
+                <i class="fas fa-check-circle"></i>
+            </span>
             {% endif %}
             <a href="{% url 'dashboard:proforma_delete' proforma.id %}" class="inline-flex items-center justify-center rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-red-600 hover:bg-red-100" title="Supprimer">
                 <i class="fas fa-trash"></i>

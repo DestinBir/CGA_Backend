@@ -685,6 +685,31 @@ class ProformaSendView(FinanceAccessMixin, DashboardAccessMixin, View):
         return redirect('dashboard:proforma_detail', pk=proforma.pk)
 
 
+class ProformaConvertToInvoiceView(FinanceAccessMixin, DashboardAccessMixin, View):
+    """Convert proforma to invoice"""
+    def post(self, request, pk):
+        proforma = get_object_or_404(Proforma, pk=pk)
+        
+        try:
+            # Check if already converted
+            if proforma.converted_to_invoice:
+                messages.info(
+                    request,
+                    f'Ce proforma a déjà été converti en facture: {proforma.converted_to_invoice.invoice_number}'
+                )
+            else:
+                # Convert proforma to invoice
+                invoice = proforma.convert_to_invoice(user=request.user)
+                messages.success(
+                    request,
+                    f'✅ Proforma {proforma.proforma_number} converti en facture {invoice.invoice_number}'
+                )
+        except Exception as e:
+            messages.error(request, f'❌ Erreur lors de la conversion: {str(e)}')
+        
+        return redirect('dashboard:proforma_detail', pk=proforma.pk)
+
+
 class PaymentListView(FinanceAccessMixin, DashboardAccessMixin, ListView):
     model = Payment
     template_name = 'dashboard/finance/payment_list.html'

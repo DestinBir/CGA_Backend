@@ -40,6 +40,7 @@ urlpatterns = [
     path('finance/proformas/<int:pk>/status/<str:new_status>/', views.ProformaStatusUpdateView.as_view(), name='proforma_status_update'),
     path('finance/proformas/<int:pk>/pdf/', views.ProformaPDFView.as_view(), name='proforma_pdf'),
     path('finance/proformas/<int:pk>/send/', views.ProformaSendView.as_view(), name='proforma_send'),
+    path('finance/proformas/<int:pk>/convert/', views.ProformaConvertToInvoiceView.as_view(), name='proforma_convert'),
     
     path('finance/payments/', views.PaymentListView.as_view(), name='payment_list'),
     path('finance/payments/create/', views.PaymentCreateView.as_view(), name='payment_create'),
