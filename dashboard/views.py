@@ -494,7 +494,7 @@ class InvoicePDFView(FinanceAccessMixin, DashboardAccessMixin, View):
     """Génération PDF professionnelle de facture"""
     def get(self, request, pk):
         invoice = get_object_or_404(Invoice, pk=pk)
-        html_string = render_to_string('pdf/invoice_pdf.html', {
+        html_string = render_to_string('pdf/invoice_professional.html', {
             'invoice': invoice,
             'company': {
                 'name': 'Code Growth Alive',
@@ -507,7 +507,7 @@ class InvoicePDFView(FinanceAccessMixin, DashboardAccessMixin, View):
         # Try to use WeasyPrint if available, otherwise return HTML for browser printing
         try:
             from weasyprint import WeasyPrint
-            pdf = WeasyPrint(string=html_string)
+            pdf = WeasyPrint(string=html_string, base_url=request.build_absolute_uri('/'))
             pdf_bytes = pdf.write_pdf()
             response = HttpResponse(pdf_bytes, content_type='application/pdf')
             response['Content-Disposition'] = f'attachment; filename="facture-{invoice.invoice_number}.pdf"'
