@@ -611,7 +611,7 @@ class ProformaPDFView(FinanceAccessMixin, DashboardAccessMixin, View):
     """Génération PDF professionnelle de proforma"""
     def get(self, request, pk):
         proforma = get_object_or_404(Proforma, pk=pk)
-        html_string = render_to_string('pdf/proforma_pdf.html', {
+        html_string = render_to_string('pdf/proforma_professional.html', {
             'proforma': proforma,
             'company': {
                 'name': 'Code Growth Alive',
@@ -624,7 +624,7 @@ class ProformaPDFView(FinanceAccessMixin, DashboardAccessMixin, View):
         # Try to use WeasyPrint if available, otherwise return HTML for browser printing
         try:
             from weasyprint import WeasyPrint
-            pdf = WeasyPrint(string=html_string)
+            pdf = WeasyPrint(string=html_string, base_url=request.build_absolute_uri('/'))
             pdf_bytes = pdf.write_pdf()
             response = HttpResponse(pdf_bytes, content_type='application/pdf')
             response['Content-Disposition'] = f'attachment; filename="proforma-{proforma.proforma_number}.pdf"'
