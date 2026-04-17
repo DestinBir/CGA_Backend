@@ -7,18 +7,22 @@
     <div class="flex items-center justify-between">
         <div>
             <h1 class="text-3xl font-bold text-slate-900">{{ invoice.invoice_number }}</h1>
-            <p class="mt-1 text-slate-600">{{ invoice.get_status_display }}</p>
+            <p class="mt-1 text-slate-600">
+                {{ invoice.get_status_display }}
+            </p>
         </div>
         <div class="flex gap-3">
-            {% url 'dashboard:invoice_pdf' invoice.pk as invoice_pdf_url %}
-            <a href="{{ invoice_pdf_url }}" target="_blank" class="inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700">
-                <i class="fas fa-file-pdf"></i> Voir PDF
+            <a href="{% url 'dashboard:invoice_update' invoice.id %}" class="inline-flex items-center justify-center rounded-lg bg-slate-900 px-3 py-2 text-white hover:bg-slate-800" title="Modifier">
+                <i class="fas fa-edit"></i>
             </a>
-            <a href="{% url 'dashboard:invoice_update' invoice.id %}" class="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800">
-                <i class="fas fa-edit"></i> Modifier
+            <a href="{% url 'dashboard:invoice_pdf' invoice.pk %}" class="inline-flex items-center justify-center rounded-lg bg-purple-600 px-3 py-2 text-white hover:bg-purple-700" title="Télécharger">
+                <i class="fas fa-download"></i>
             </a>
-            <a href="{% url 'dashboard:invoice_list' %}" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
-                <i class="fas fa-arrow-left"></i> Retour
+            <a href="{% url 'dashboard:invoice_delete' invoice.id %}" class="inline-flex items-center justify-center rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-red-600 hover:bg-red-100" title="Supprimer">
+                <i class="fas fa-trash"></i>
+            </a>
+            <a href="{% url 'dashboard:invoice_list' %}" class="inline-flex items-center justify-center rounded-lg border border-slate-300 px-3 py-2 text-slate-700 hover:bg-slate-50" title="Retour">
+                <i class="fas fa-arrow-left"></i>
             </a>
         </div>
     </div>
@@ -38,9 +42,10 @@
                     </div>
                     <div class="space-y-1 text-sm text-slate-600">
                         <p class="font-semibold text-slate-900">Code Growth Alive</p>
-                        <p>Kinshasa, Democratic Republic of Congo</p>
+                        <p>Bukavu, Democratic Republic of Congo</p>
                         <p>Email: info@codegrowthalive.com</p>
-                        <p>Phone: +243 XXX XXX XXX</p>
+                        <p>Phone: +243 983 728 624</p>
+                        <p>Website: www.codegrowthalive.com</p>
                     </div>
                 </div>
                 
@@ -152,18 +157,7 @@
                 <!-- Payment Terms -->
                 <div>
                     <p class="mb-2 text-xs uppercase tracking-widest font-semibold text-slate-500">Conditions de paiement</p>
-                    <p class="text-sm text-slate-700">Le paiement est dû à la date limite indiquée ci-dessus. Veuillez libeller le chèque à l'ordre de Code Growth Alive ou effectuer un virement bancaire.</p>
-                </div>
-
-                <!-- Bank Details -->
-                <div>
-                    <p class="mb-2 text-xs uppercase tracking-widest font-semibold text-slate-500">Détails bancaires</p>
-                    <div class="space-y-1 text-sm text-slate-700">
-                        <p><span class="font-semibold">Bénéficiaire:</span> Code Growth Alive</p>
-                        <p><span class="font-semibold">Banque:</span> Banque Africaine</p>
-                        <p><span class="font-semibold">IBAN:</span> XX XXXX XXXX XXXX</p>
-                        <p><span class="font-semibold">SWIFT:</span> XXXXX</p>
-                    </div>
+                    <p class="text-sm text-slate-700">Le paiement est dû à la date limite indiquée ci-dessus.</p>
                 </div>
             </div>
 

@@ -132,7 +132,7 @@ class Proforma(HasStatusMixin):
     def mark_as_sent(self, save=True):
         """Mark proforma as sent to client"""
         self.sent_date = timezone.now()
-        self.status = InvoiceStatus.ISSUED
+        self.status = InvoiceStatus.SENT
         if save:
             self.save(update_fields=['sent_date', 'status', 'updated_at'])
     
