@@ -89,10 +89,10 @@
               </a>
               <div class="w-7/10 flex flex-col">
                   <div class="p-3 flex-grow">
-                      <h3 class="text-lg font-bold text-gray-900 dark:text-white leading-tight">
+                      <h3 class="text-lg font-bold text-gray-900 dark:text-white leading-tight line-clamp-2">
                           <a href="{% url 'website:team_member' slug=member.slug %}">{{ member.get_full_name|default:member.username }}</a>
                       </h3>
-                      <span class="text-xs text-gray-500 dark:text-gray-400 block">{{ member.position|default:member.get_role_display }}</span>
+                      <span class="text-xs text-gray-500 dark:text-gray-400 block line-clamp-2">{{ member.position|default:member.get_role_display }}</span>
                       <p class="mt-2 text-xs text-gray-500 dark:text-gray-400 line-clamp-4">{{ member.bio|default:'Membre de la core team CGA.'|truncatewords:30 }}</p>
                   </div>
                   <div class="bg-gray-900 dark:bg-gray-700 px-2 py-1.5 flex justify-center gap-2">
