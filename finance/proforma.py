@@ -100,12 +100,12 @@ class Proforma(HasStatusMixin):
         Returns the created Invoice instance.
         """
         from .models import Invoice
+        from .numbering import generate_invoice_number
         
         if self.converted_to_invoice:
             return self.converted_to_invoice
         
         # Generate invoice number
-        from .services import generate_invoice_number
         invoice_number = generate_invoice_number()
         
         # Create invoice from proforma
@@ -117,14 +117,14 @@ class Proforma(HasStatusMixin):
             tax_rate=self.tax_rate,
             issue_date=timezone.now().date(),
             due_date=timezone.now().date() + timedelta(days=30),
-            status=InvoiceStatus.ISSUED,
+            status=InvoiceStatus.SENT,
             notes=f'Converted from Proforma {self.proforma_number}\n\n{self.notes}',
             created_by=user or self.created_by,
         )
         
         # Link proforma to invoice
         self.converted_to_invoice = invoice
-        self.status = InvoiceStatus.ACCEPTED
+        self.status = InvoiceStatus.SENT
         self.save(update_fields=['converted_to_invoice', 'status', 'updated_at'])
         
         return invoice
