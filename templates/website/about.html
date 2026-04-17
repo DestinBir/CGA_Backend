@@ -79,12 +79,12 @@
       </div> 
       <div class="grid gap-4 md:grid-cols-3">
           {% for member in core_team %}
-          <div class="bg-gray-50 rounded-lg shadow dark:bg-gray-800 dark:border-gray-700 overflow-hidden flex flex-row h-48">
-              <a href="{% url 'website:team_member' slug=member.slug %}" class="w-3/10 flex-shrink-0">
+          <div class="bg-gray-50 rounded-lg shadow dark:bg-gray-800 dark:border-gray-700 overflow-hidden flex flex-row h-48 group">
+              <a href="{% url 'website:team_member' slug=member.slug %}" class="w-3/10 flex-shrink-0 overflow-hidden">
                   {% if member.avatar %}
-                      <img class="w-full h-full object-cover object-top" src="{{ member.avatar.url }}" alt="{{ member.get_full_name|default:member.username }}">
+                      <img class="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-110" src="{{ member.avatar.url }}" alt="{{ member.get_full_name|default:member.username }}">
                   {% else %}
-                      <img class="w-full h-full object-cover object-top bg-white p-2" src="{% static 'images/logo dark.png' %}" alt="Avatar par défaut CGA">
+                      <img class="w-full h-full object-cover object-top bg-white p-2 transition-transform duration-300 group-hover:scale-110" src="{% static 'images/logo dark.png' %}" alt="Avatar par défaut CGA">
                   {% endif %}
               </a>
               <div class="w-7/10 flex flex-col">
