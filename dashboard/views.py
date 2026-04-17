@@ -635,6 +635,56 @@ class ProformaPDFView(FinanceAccessMixin, DashboardAccessMixin, View):
             return response
 
 
+class ProformaSendView(FinanceAccessMixin, DashboardAccessMixin, View):
+    """Send proforma by email to client"""
+    def post(self, request, pk):
+        proforma = get_object_or_404(Proforma, pk=pk)
+        
+        try:
+            from core.notifications import send_email_with_template
+            from django.utils import timezone
+            
+            # Prepare email context
+            context = {
+                'proforma': proforma,
+                'client': proforma.client,
+                'company': {
+                    'name': 'Code Growth Alive',
+                    'address': 'Kinshasa, Democratic Republic of Congo',
+                    'email': 'info@codegrowthalive.com',
+                    'phone': '+243 XXX XXX XXX',
+                }
+            }
+            
+            # Send email
+            sent = send_email_with_template(
+                subject=f'Proforma {proforma.proforma_number} - {proforma.client.name}',
+                recipient_list=[proforma.client.email],
+                template_name='proforma_email.html',
+                context=context,
+                from_email='info@codegrowthalive.com'
+            )
+            
+            # Update sent_date if email was sent successfully
+            if sent > 0:
+                proforma.sent_date = timezone.now()
+                proforma.save(update_fields=['sent_date', 'updated_at'])
+                messages.success(
+                    request, 
+                    f'Proforma {proforma.proforma_number} envoyé à {proforma.client.email}'
+                )
+            else:
+                messages.warning(
+                    request, 
+                    f'Le proforma n\'a pas pu être envoyé. Vérifiez la configuration email.'
+                )
+        
+        except Exception as e:
+            messages.error(request, f'Erreur lors de l\'envoi: {str(e)}')
+        
+        return redirect('dashboard:proforma_detail', pk=proforma.pk)
+
+
 class PaymentListView(FinanceAccessMixin, DashboardAccessMixin, ListView):
     model = Payment
     template_name = 'dashboard/finance/payment_list.html'
