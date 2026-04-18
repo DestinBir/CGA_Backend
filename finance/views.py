@@ -455,15 +455,113 @@ def record_payment(request, invoice_id):
 
 @login_required
 def finance_dashboard(request):
-    """Finance module dashboard with key metrics"""
-    context = {
-        'summary': FinanceReportService.get_dashboard_summary(),
-        'monthly_revenue': FinanceReportService.get_monthly_revenue(),
-        'top_clients': FinanceReportService.get_top_clients(5),
-        'recent_invoices': Invoice.objects.all().order_by('-issue_date')[:10],
-        'pending_proformas': ProformaService.get_pending_proformas()[:10],
-        'overdue_invoices': InvoiceService.get_ovverdue_invoices()[:10],
+    """Finance module dashboard with comprehensive status grouping and statistics"""
+    
+    # ========== INVOICES BY STATUS ==========
+    invoices_draft = Invoice.objects.filter(status=InvoiceStatus.DRAFT).order_by('-issue_date')
+    invoices_sent = Invoice.objects.filter(status=InvoiceStatus.SENT).order_by('-issue_date')
+    invoices_paid = Invoice.objects.filter(status=InvoiceStatus.PAID).order_by('-issued_date')
+    invoices_canceled = Invoice.objects.filter(status=InvoiceStatus.CANCELLED).order_by('-issue_date')
+    
+    # Calculate invoice statistics
+    invoice_stats = {
+        'draft': {
+            'count': invoices_draft.count(),
+            'amount': sum(inv.total_amount or inv.amount for inv in invoices_draft) or 0,
+        },
+        'sent': {
+            'count': invoices_sent.count(),
+            'amount': sum(inv.total_amount or inv.amount for inv in invoices_sent) or 0,
+            'sent_status': {
+                'sent': invoices_sent.exclude(sent_date__isnull=True).count(),
+                'unsent': invoices_sent.filter(sent_date__isnull=True).count(),
+            }
+        },
+        'paid': {
+            'count': invoices_paid.count(),
+            'amount': sum(inv.total_amount or inv.amount for inv in invoices_paid) or 0,
+        },
+        'canceled': {
+            'count': invoices_canceled.count(),
+            'amount': sum(inv.total_amount or inv.amount for inv in invoices_canceled) or 0,
+        },
     }
     
-    return render(request, 'finance/dashboard.html', context)
+    # ========== PROFORMAS BY STATUS ==========
+    proformas_draft = Proforma.objects.filter(status=InvoiceStatus.DRAFT).order_by('-issue_date')
+    proformas_sent = Proforma.objects.filter(status=InvoiceStatus.SENT).order_by('-issue_date')
+    proformas_canceled = Proforma.objects.filter(status=InvoiceStatus.CANCELLED).order_by('-issue_date')
+    
+    # Calculate proforma statistics
+    expired_proformas = []
+    proforma_stats = {
+        'draft': {
+            'count': proformas_draft.count(),
+            'amount': sum(pf.total_amount or pf.amount for pf in proformas_draft) or 0,
+        },
+        'sent': {
+            'count': proformas_sent.count(),
+            'amount': sum(pf.total_amount or pf.amount for pf in proformas_sent) or 0,
+            'sent_status': {
+                'sent': proformas_sent.exclude(sent_date__isnull=True).count(),
+                'unsent': proformas_sent.filter(sent_date__isnull=True).count(),
+            },
+            'expired': 0,
+        },
+        'canceled': {
+            'count': proformas_canceled.count(),
+            'amount': sum(pf.total_amount or pf.amount for pf in proformas_canceled) or 0,
+        },
+    }
+    
+    # Check for expired proformas
+    for pf in proformas_sent:
+        if pf.is_expired:
+            expired_proformas.append(pf)
+            proforma_stats['sent']['expired'] += 1
+    
+    # ========== OVERDUE INVOICES ==========
+    overdue_invoices = []
+    for invoice in invoices_sent:
+        if invoice.due_date and invoice.due_date < timezone.now().date():
+            overdue_invoices.append(invoice)
+    
+    # ========== SUMMARY STATISTICS ==========
+    all_invoices = Invoice.objects.exclude(status=InvoiceStatus.CANCELLED)
+    all_proformas = Proforma.objects.exclude(status=InvoiceStatus.CANCELLED)
+    
+    summary = {
+        'total_revenue': sum(inv.total_amount or inv.amount for inv in invoices_paid) or 0,
+        'pending_revenue': sum(inv.total_amount or inv.amount for inv in invoices_sent) or 0,
+        'overdue_revenue': sum(inv.total_amount or inv.amount for inv in overdue_invoices) or 0,
+        'invoice_count': {
+            'total': all_invoices.count(),
+            'paid': invoices_paid.count(),
+            'pending': invoices_sent.count(),
+        },
+    }
+    
+    context = {
+        # Summary statistics
+        'summary': summary,
+        
+        # Invoice data
+        'invoice_stats': invoice_stats,
+        'invoices_draft': invoices_draft[:5],
+        'invoices_sent': invoices_sent[:5],
+        'invoices_paid': invoices_paid[:5],
+        'invoices_canceled': invoices_canceled[:5],
+        
+        # Proforma data
+        'proforma_stats': proforma_stats,
+        'proformas_draft': proformas_draft[:5],
+        'proformas_sent': proformas_sent[:5],
+        'proformas_canceled': proformas_canceled[:5],
+        
+        # Alerts
+        'overdue_invoices': overdue_invoices[:10],
+        'expired_proformas': expired_proformas[:10],
+    }
+    
+    return render(request, 'dashboard/finance/dashboard.html', context)
 

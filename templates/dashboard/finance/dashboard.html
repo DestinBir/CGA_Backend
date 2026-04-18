@@ -1,0 +1,289 @@
+{% extends 'dashboard_base.html' %}
+{% load static %}
+
+{% block dashboard_content %}
+<div class="space-y-6">
+    <!-- Page Header -->
+    <div>
+        <h1 class="text-3xl font-bold text-slate-900">Finance Dashboard</h1>
+        <p class="mt-1 text-slate-600">Vue consolidée des factures, devis et finances</p>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <!-- Total Revenue -->
+        <div class="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-slate-600">Revenus Totaux</p>
+                    <p class="mt-2 text-2xl font-bold text-slate-900">${{ summary.total_revenue|floatformat:2 }}</p>
+                </div>
+                <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-green-100">
+                    <i class="fas fa-check-circle text-green-600"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pending Revenue -->
+        <div class="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-slate-600">En Attente</p>
+                    <p class="mt-2 text-2xl font-bold text-slate-900">${{ summary.pending_revenue|floatformat:2 }}</p>
+                    <p class="mt-1 text-xs text-slate-500">
+                        <span class="text-green-600">{{ summary.invoice_count.pending }}</span> factures
+                    </p>
+                </div>
+                <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-yellow-100">
+                    <i class="fas fa-clock text-yellow-600"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Overdue Revenue -->
+        <div class="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-slate-600">Impayés</p>
+                    <p class="mt-2 text-2xl font-bold text-slate-900">${{ summary.overdue_revenue|floatformat:2 }}</p>
+                </div>
+                <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-red-100">
+                    <i class="fas fa-exclamation-circle text-red-600"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Invoices -->
+        <div class="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-slate-600">Total Factures</p>
+                    <p class="mt-2 text-2xl font-bold text-slate-900">{{ summary.invoice_count.total }}</p>
+                    <p class="mt-1 text-xs text-slate-500">
+                        <span class="text-green-600">{{ summary.invoice_count.paid }}</span> payées,
+                        <span class="text-yellow-600">{{ summary.invoice_count.pending }}</span> en attente
+                    </p>
+                </div>
+                <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-blue-100">
+                    <i class="fas fa-file-invoice text-blue-600"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Invoices by Status -->
+    <div class="rounded-lg border border-slate-200 bg-white shadow-sm">
+        <div class="border-b border-slate-200 px-6 py-4">
+            <div class="flex items-center justify-between">
+                <h2 class="text-lg font-bold text-slate-900">Factures par Statut</h2>
+                <a href="{% url 'finance:invoice_list' %}" class="text-sm font-medium text-blue-600 hover:text-blue-700">Voir tout</a>
+            </div>
+        </div>
+        <div class="grid grid-cols-1 gap-4 p-6 sm:grid-cols-2 lg:grid-cols-4">
+            <!-- Draft Invoices -->
+            <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-semibold text-slate-900">Brouillons</h3>
+                    <span class="rounded-full bg-slate-100 px-3 py-1 text-sm font-medium text-slate-700">{{ invoice_stats.draft.count }}</span>
+                </div>
+                <p class="text-sm text-slate-600">${{ invoice_stats.draft.amount|floatformat:2 }}</p>
+                <div class="space-y-1">
+                    {% for invoice in invoices_draft %}
+                    <a href="{% url 'finance:invoice_detail' invoice.pk %}" class="flex items-center justify-between rounded-lg border border-slate-200 p-2 text-sm hover:bg-slate-50">
+                        <span>{{ invoice.invoice_number }}</span>
+                        <span class="text-slate-500">{{ invoice.client.name|truncatewords:2 }}</span>
+                    </a>
+                    {% endfor %}
+                </div>
+                <!-- Canceled Invoices -->
+            </div>
+            <!-- Sent Invoices -->
+            <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-semibold text-slate-900">Envoyés</h3>
+                    <span class="rounded-full bg-yellow-100 px-3 py-1 text-sm font-medium text-yellow-700">{{ invoice_stats.sent.count }}</span>
+                </div>
+                <p class="text-sm text-slate-600">${{ invoice_stats.sent.amount|floatformat:2 }}</p>
+                <p class="text-xs text-slate-500">
+                    <span class="text-green-600">{{ invoice_stats.sent.sent_status.sent }}</span> envoyés /
+                    <span class="text-orange-600">{{ invoice_stats.sent.sent_status.unsent }}</span> non envoyés
+                </p>
+                <div class="space-y-1">
+                    {% for invoice in invoices_sent %}
+                    <a href="{% url 'finance:invoice_detail' invoice.pk %}" class="flex items-center justify-between rounded-lg border border-slate-200 p-2 text-sm hover:bg-slate-50">
+                        <span>{{ invoice.invoice_number }}</span>
+                        {% if invoice.is_sent %}<i class="fas fa-paper-plane text-blue-500"></i>{% endif %}
+                        <span class="text-slate-500">{{ invoice.client.name|truncatewords:2 }}</span>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            <!-- Paid Invoices -->
+            <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-semibold text-slate-900">Payées</h3>
+                    <span class="rounded-full bg-green-100 px-3 py-1 text-sm font-medium text-green-700">{{ invoice_stats.paid.count }}</span>
+                </div>
+                <p class="text-sm text-slate-600">${{ invoice_stats.paid.amount|floatformat:2 }}</p>
+                <div class="space-y-1">
+                    {% for invoice in invoices_paid %}
+                    <a href="{% url 'finance:invoice_detail' invoice.pk %}" class="flex items-center justify-between rounded-lg border border-slate-200 p-2 text-sm hover:bg-slate-50">
+                        <span>{{ invoice.invoice_number }}</span>
+                        <i class="fas fa-check text-green-500"></i>
+                        <span class="text-slate-500">{{ invoice.client.name|truncatewords:2 }}</span>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            <!-- Canceled Invoices -->
+            <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-semibold text-slate-900">Annulées</h3>
+                    <span class="rounded-full bg-red-100 px-3 py-1 text-sm font-medium text-red-700">{{ invoice_stats.canceled.count }}</span>
+                </div>
+                <p class="text-sm text-slate-600">${{ invoice_stats.canceled.amount|floatformat:2 }}</p>
+                <div class="space-y-1">
+                    {% for invoice in invoices_canceled %}
+                    <a href="{% url 'finance:invoice_detail' invoice.pk %}" class="flex items-center justify-between rounded-lg border border-slate-200 p-2 text-sm hover:bg-slate-50">
+                        <span>{{ invoice.invoice_number }}</span>
+                        <span class="text-slate-500">{{ invoice.client.name|truncatewords:2 }}</span>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Proformas by Status -->
+    <div class="rounded-lg border border-slate-200 bg-white shadow-sm">
+        <div class="border-b border-slate-200 px-6 py-4">
+            <div class="flex items-center justify-between">
+                <h2 class="text-lg font-bold text-slate-900">Proformas/Devis par Statut</h2>
+                <a href="{% url 'finance:proforma_list' %}" class="text-sm font-medium text-blue-600 hover:text-blue-700">Voir tout</a>
+            </div>
+        </div>
+        <div class="grid grid-cols-1 gap-4 p-6 sm:grid-cols-2 lg:grid-cols-3">
+            <!-- Draft Proformas -->
+            <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-semibold text-slate-900">Brouillons</h3>
+                    <span class="rounded-full bg-slate-100 px-3 py-1 text-sm font-medium text-slate-700">{{ proforma_stats.draft.count }}</span>
+                </div>
+                <p class="text-sm text-slate-600">${{ proforma_stats.draft.amount|floatformat:2 }}</p>
+                <div class="space-y-1">
+                    {% for proforma in proformas_draft %}
+                    <a href="{% url 'finance:proforma_detail' proforma.pk %}" class="flex items-center justify-between rounded-lg border border-slate-200 p-2 text-sm hover:bg-slate-50">
+                        <span>{{ proforma.proforma_number }}</span>
+                        <span class="text-slate-500">{{ proforma.client.name|truncatewords:2 }}</span>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            <!-- Sent Proformas -->
+            <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-semibold text-slate-900">Envoyés</h3>
+                    <span class="rounded-full bg-yellow-100 px-3 py-1 text-sm font-medium text-yellow-700">{{ proforma_stats.sent.count }}</span>
+                </div>
+                <p class="text-sm text-slate-600">${{ proforma_stats.sent.amount|floatformat:2 }}</p>
+                <p class="text-xs text-slate-500">
+                    <span class="text-green-600">{{ proforma_stats.sent.sent_status.sent }}</span> envoyés /
+                    <span class="text-orange-600">{{ proforma_stats.sent.sent_status.unsent }}</span> non envoyés
+                    {% if proforma_stats.sent.expired > 0 %}
+                    / <span class="text-red-600">{{ proforma_stats.sent.expired }} expirés</span>
+                    {% endif %}
+                    </p>
+                <div class="space-y-1">
+                    {% for proforma in proformas_sent %}
+                    <a href="{% url 'finance:proforma_detail' proforma.pk %}" class="flex items-center justify-between rounded-lg border border-slate-200 p-2 text-sm hover:bg-slate-50">
+                        <span>{{ proforma.proforma_number }}</span>
+                        {% if proforma.is_sent %}<i class="fas fa-paper-plane text-blue-500"></i>{% endif %}
+                        <span class="text-slate-500">{{ proforma.client.name|truncatewords:2 }}</span>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            <!-- Canceled Proformas -->
+            <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-semibold text-slate-900">Annulés</h3>
+                    <span class="rounded-full bg-red-100 px-3 py-1 text-sm font-medium text-red-700">{{ proforma_stats.canceled.count }}</span>
+                </div>
+                <p class="text-sm text-slate-600">${{ proforma_stats.canceled.amount|floatformat:2 }}</p>
+                <div class="space-y-1">
+                    {% for proforma in proformas_canceled %}
+                    <a href="{% url 'finance:proforma_detail' proforma.pk %}" class="flex items-center justify-between rounded-lg border border-slate-200 p-2 text-sm hover:bg-slate-50">
+                        <span>{{ proforma.proforma_number }}</span>
+                        <span class="text-slate-500">{{ proforma.client.name|truncatewords:2 }}</span>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alerts Section -->
+    <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <!-- Overdue Invoices -->
+        {% if overdue_invoices %}
+        <div class="rounded-lg border-2 border-red-200 bg-red-50 p-4">
+            <div class="flex items-center gap-3">
+                <i class="fas fa-exclamation-triangle text-red-600"></i>
+                <div class="flex-1">
+                    <h3 class="font-semibold text-red-900">⚠️ {{ overdue_invoices|length }} Facture(s) Impayée(s)</h3>
+                    <ul class="mt-2 space-y-1">
+                        {% for invoice in overdue_invoices %}
+                        <li class="text-sm">
+                            <a href="{% url 'finance:invoice_detail' invoice.pk %}" class="text-red-700 hover:underline">
+                                {{ invoice.invoice_number }} - {{ invoice.client.name }} (Échéance: {{ invoice.due_date|date:"d/m" }})
+                            </a>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Expired Proformas -->
+        {% if expired_proformas %}
+        <div class="rounded-lg border-2 border-orange-200 bg-orange-50 p-4">
+            <div class="flex items-center gap-3">
+                <i class="fas fa-calendar-times text-orange-600"></i>
+                <div class="flex-1">
+                    <h3 class="font-semibold text-orange-900">⏰ {{ expired_proformas|length }} Proforma(s) Expiré(s)</h3>
+                    <ul class="mt-2 space-y-1">
+                        {% for proforma in expired_proformas %}
+                        <li class="text-sm">
+                            <a href="{% url 'finance:proforma_detail' proforma.pk %}" class="text-orange-700 hover:underline">
+                                {{ proforma.proforma_number }} - {{ proforma.client.name }} (Expiré: {{ proforma.expiry_date|date:"d/m" }})
+                            </a>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+        <h3 class="mb-4 text-lg font-bold text-slate-900">Actions Rapides</h3>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <a href="{% url 'finance:invoice_create' %}" class="rounded-lg bg-blue-600 px-4 py-2 text-center font-medium text-white hover:bg-blue-700">
+                <i class="fas fa-file-invoice-dollar"></i> Nouvelle Facture
+            </a>
+            <a href="{% url 'finance:proforma_create' %}" class="rounded-lg bg-amber-600 px-4 py-2 text-center font-medium text-white hover:bg-amber-700">
+                <i class="fas fa-file-lines"></i> Nouveau Devis
+            </a>
+            <a href="{% url 'finance:invoice_list' %}" class="rounded-lg bg-slate-600 px-4 py-2 text-center font-medium text-white hover:bg-slate-700">
+                <i class="fas fa-list"></i> Toutes Factures
+            </a>
+            <a href="{% url 'finance:proforma_list' %}" class="rounded-lg bg-slate-600 px-4 py-2 text-center font-medium text-white hover:bg-slate-700">
+                <i class="fas fa-list"></i> Tous Devis
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
