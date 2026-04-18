@@ -11,7 +11,7 @@ from core.status import InvoiceStatus, HasStatusMixin
 
 class Proforma(HasStatusMixin):
     """
-    Factures pro-forma
+    Factures pro-forma avec gestion des lignes
     Preliminary invoices sent before project delivery
     """
     
@@ -22,8 +22,8 @@ class Proforma(HasStatusMixin):
     client = models.ForeignKey('clients.Client', on_delete=models.CASCADE, related_name='proformas')
     project = models.ForeignKey('projects.Project', on_delete=models.SET_NULL, null=True, blank=True, related_name='proformas')
     
-    # Financial details
-    amount = models.DecimalField(max_digits=12, decimal_places=2, help_text='Montant HT')
+    # Financial details - kept for backward compatibility
+    amount = models.DecimalField(max_digits=12, decimal_places=2, blank=True, null=True, help_text='Montant HT')
     tax_rate = models.DecimalField(max_digits=5, decimal_places=2, default=0, help_text='Taux de TVA en %')
     currency = models.CharField(max_length=3, default='USD', help_text='Devise (USD, EUR, etc)')
     
@@ -42,7 +42,7 @@ class Proforma(HasStatusMixin):
     )
     
     # Details
-    description = models.TextField(help_text='Description du travail/service')
+    description = models.TextField(blank=True, help_text='Description du travail/service')
     notes = models.TextField(blank=True, help_text='Conditions générales, notes particulières')
     pdf_file = models.FileField(upload_to='documents/proformas/', blank=True, null=True)
     
@@ -65,14 +65,20 @@ class Proforma(HasStatusMixin):
         return f"Proforma {self.proforma_number} - {self.client.name}"
     
     @property
+    def subtotal(self):
+        """Calculate subtotal from line items"""
+        from decimal import Decimal
+        return sum(line.total for line in self.line_items.all()) or self.amount or Decimal('0')
+    
+    @property
     def tax_amount(self):
         """Calculate tax amount"""
-        return (self.amount * self.tax_rate) / 100
+        return (self.subtotal * self.tax_rate) / 100
     
     @property
     def total_amount(self):
         """Calculate total amount including tax"""
-        return self.amount + self.tax_amount
+        return self.subtotal + self.tax_amount
     
     @property
     def is_expired(self):
@@ -83,6 +89,11 @@ class Proforma(HasStatusMixin):
     def is_overdue(self):
         """Check if proforma is past expiry date"""
         return timezone.now().date() > self.expiry_date
+    
+    @property
+    def is_sent(self):
+        """Check if proforma has been sent to client"""
+        return self.sent_date is not None
     
     def save(self, *args, **kwargs):
         """Auto-generate proforma number on creation"""
@@ -97,9 +108,9 @@ class Proforma(HasStatusMixin):
     def convert_to_invoice(self, user=None):
         """
         Convert this proforma to an actual invoice.
-        Returns the created Invoice instance.
+        Returns the created Invoice instance and copies line items.
         """
-        from .models import Invoice
+        from .models import Invoice, InvoiceLineItem
         from .numbering import generate_invoice_number
         
         if self.converted_to_invoice:
@@ -121,6 +132,21 @@ class Proforma(HasStatusMixin):
             notes=f'Converted from Proforma {self.proforma_number}\n\n{self.notes}',
             created_by=user or self.created_by,
         )
+        
+        # Copy line items from proforma to invoice
+        from .models import ProformaLineItem
+        proforma_lines = ProformaLineItem.objects.filter(proforma=self)
+        for pline in proforma_lines:
+            InvoiceLineItem.objects.create(
+                invoice=invoice,
+                libelle=pline.libelle,
+                description=pline.description,
+                quantity=pline.quantity,
+                unit=pline.unit,
+                unit_price=pline.unit_price,
+                discount_percent=pline.discount_percent,
+                order=pline.order,
+            )
         
         # Link proforma to invoice
         self.converted_to_invoice = invoice
