@@ -163,6 +163,95 @@ class InvoiceService:
             stats['average_invoice'] = stats['total_revenue'] / stats['invoice_count']
         
         return stats
+    
+    @staticmethod
+    def send_invoice_to_client(invoice, send_pdf=True):
+        """
+        Send invoice to client via email
+        
+        Args:
+            invoice: Invoice instance
+            send_pdf: Whether to attach PDF (requires WeasyPrint)
+            
+        Returns:
+            Tuple (success: bool, message: str)
+        """
+        from django.core.mail import EmailMessage
+        from .pdf_service import InvoicePDFGenerator
+        
+        # Check if client has email
+        if not invoice.client.email:
+            return False, 'Client has no email address'
+        
+        try:
+            subject = f'Invoice {invoice.invoice_number} - {timezone.now().year}'
+            
+            # Email HTML body
+            html_body = f"""
+            <html>
+                <body style="font-family: Arial, sans-serif;">
+                    <p>Dear {invoice.client.contact_person or invoice.client.name},</p>
+                    <p>Please find attached your invoice <strong>{invoice.invoice_number}</strong>.</p>
+                    <p><strong>Invoice Details:</strong></p>
+                    <ul>
+                        <li>Amount: ${invoice.subtotal}</li>
+                        <li>Tax: ${invoice.tax_amount}</li>
+                        <li>Total: ${invoice.total_amount}</li>
+                        <li>Due Date: {invoice.due_date}</li>
+                    </ul>
+                    <p>If you have any questions, please don't hesitate to contact us.</p>
+                    <p>Thank you!</p>
+                </body>
+            </html>
+            """
+            
+            # Create email
+            email = EmailMessage(
+                subject=subject,
+                body=html_body,
+                from_email=getattr(settings, 'DEFAULT_FROM_EMAIL', 'noreply@codegrowthalive.com'),
+                to=[invoice.client.email],
+            )
+            email.content_subtype = 'html'
+            
+            # Attach PDF if requested
+            if send_pdf:
+                try:
+                    generator = InvoicePDFGenerator()
+                    pdf_content = generator.generate_invoice_pdf(invoice)
+                    email.attach(
+                        f'invoice_{invoice.invoice_number}.pdf',
+                        pdf_content.getvalue() if hasattr(pdf_content, 'getvalue') else pdf_content,
+                        'application/pdf'
+                    )
+                except Exception as pdf_error:
+                    # Continue without PDF if generation fails
+                    pass
+            
+            # Send email
+            email.send()
+            
+            # Mark as sent
+            invoice.sent_date = timezone.now()
+            invoice.save(update_fields=['sent_date', 'updated_at'])
+            
+            return True, f'Invoice {invoice.invoice_number} sent successfully to {invoice.client.email}'
+        
+        except Exception as e:
+            return False, f'Error sending invoice: {str(e)}'
+    
+    @staticmethod
+    def mark_invoice_as_sent(invoice):
+        """
+        Mark an invoice as sent (without sending email)
+        
+        Args:
+            invoice: Invoice instance
+        """
+        invoice.sent_date = timezone.now()
+        from core.status import InvoiceStatus
+        invoice.status = InvoiceStatus.SENT
+        invoice.save(update_fields=['sent_date', 'status', 'updated_at'])
 
 
 class ProformaService:
@@ -258,6 +347,81 @@ class ProformaService:
         }
         
         return stats
+    
+    @staticmethod
+    def send_proforma_to_client(proforma, send_pdf=True):
+        """
+        Send proforma to client via email
+        
+        Args:
+            proforma: Proforma instance
+            send_pdf: Whether to attach PDF (requires WeasyPrint)
+            
+        Returns:
+            Tuple (success: bool, message: str)
+        """
+        from django.core.mail import EmailMessage
+        from .pdf_service import ProformaPDFGenerator
+        
+        # Check if client has email
+        if not proforma.client.email:
+            return False, 'Client has no email address'
+        
+        try:
+            subject = f'Proforma {proforma.proforma_number} - {timezone.now().year}'
+            
+            # Email HTML body
+            html_body = f"""
+            <html>
+                <body style="font-family: Arial, sans-serif;">
+                    <p>Dear {proforma.client.contact_person or proforma.client.name},</p>
+                    <p>Please find attached our proforma/quote <strong>{proforma.proforma_number}</strong>.</p>
+                    <p><strong>Proforma Details:</strong></p>
+                    <ul>
+                        <li>Amount: ${proforma.subtotal}</li>
+                        <li>Tax: ${proforma.tax_amount}</li>
+                        <li>Total: ${proforma.total_amount}</li>
+                        <li>Valid Until: {proforma.expiry_date}</li>
+                    </ul>
+                    <p>Please review and let us know if you have any questions.</p>
+                    <p>Thank you!</p>
+                </body>
+            </html>
+            """
+            
+            # Create email
+            email = EmailMessage(
+                subject=subject,
+                body=html_body,
+                from_email=getattr(settings, 'DEFAULT_FROM_EMAIL', 'noreply@codegrowthalive.com'),
+                to=[proforma.client.email],
+            )
+            email.content_subtype = 'html'
+            
+            # Attach PDF if requested
+            if send_pdf:
+                try:
+                    generator = ProformaPDFGenerator()
+                    pdf_content = generator.generate_proforma_pdf(proforma)
+                    email.attach(
+                        f'proforma_{proforma.proforma_number}.pdf',
+                        pdf_content.getvalue() if hasattr(pdf_content, 'getvalue') else pdf_content,
+                        'application/pdf'
+                    )
+                except Exception as pdf_error:
+                    # Continue without PDF if generation fails
+                    pass
+            
+            # Send email
+            email.send()
+            
+            # Mark as sent
+            proforma.mark_as_sent()
+            
+            return True, f'Proforma {proforma.proforma_number} sent successfully to {proforma.client.email}'
+        
+        except Exception as e:
+            return False, f'Error sending proforma: {str(e)}'
 
 
 class FinanceReportService:

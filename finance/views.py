@@ -1,18 +1,22 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.http import FileResponse, HttpResponse, JsonResponse
 from django.contrib.auth.decorators import login_required
-from django.views.generic import ListView, DetailView, CreateView, UpdateView
+from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse_lazy
 from django.db.models import Q, Sum, Count
 from django.utils import timezone
+from django.views.decorators.http import require_http_methods
 from datetime import timedelta
 
-from .models import Invoice, Payment
+from .models import Invoice, Payment, InvoiceLineItem
 from finance.proforma import Proforma
+from finance.models import ProformaLineItem
+from .forms import InvoiceForm, InvoiceLineItemFormSet, ProformaForm, ProformaLineItemFormSet, PaymentForm
 from .pdf_generator import InvoicePDFGenerator, BulkPDFGenerator
 from .services import InvoiceService, ProformaService, FinanceReportService
 from core.status import InvoiceStatus
+from clients.models import Client
 
 
 # ============================================================================
@@ -38,6 +42,13 @@ class InvoiceListView(LoginRequiredMixin, ListView):
         client_id = self.request.GET.get('client')
         if client_id:
             queryset = queryset.filter(client_id=client_id)
+        
+        # Filter by sent status
+        sent = self.request.GET.get('sent')
+        if sent == 'yes':
+            queryset = queryset.exclude(sent_date__isnull=True)
+        elif sent == 'no':
+            queryset = queryset.filter(sent_date__isnull=True)
         
         # Search
         search = self.request.GET.get('search')
@@ -88,7 +99,81 @@ class InvoiceDetailView(LoginRequiredMixin, DetailView):
             'remaining': invoice.total_amount - sum(p.amount for p in invoice.payments.all()),
         }
         
+        # Add line items
+        context['line_items'] = invoice.line_items.all().order_by('order')
+        
         return context
+
+
+class InvoiceCreateView(LoginRequiredMixin, CreateView):
+    """Create a new invoice with line items"""
+    model = Invoice
+    form_class = InvoiceForm
+    template_name = 'dashboard/finance/invoice_form.html'
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        if 'formset' not in context:
+            context['formset'] = InvoiceLineItemFormSet(self.request.POST or None, instance=self.object)
+        return context
+    
+    def form_valid(self, form):
+        context = self.get_context_data()
+        formset = context['formset']
+        
+        # Handle client creation
+        if form.cleaned_data.get('create_new_client'):
+            client, created = Client.objects.get_or_create(
+                email=form.cleaned_data.get('client_email'),
+                defaults={
+                    'name': form.cleaned_data.get('client_name'),
+                    'phone': form.cleaned_data.get('client_phone'),
+                    'contact_person': form.cleaned_data.get('client_name'),
+                    'created_by': self.request.user,
+                }
+            )
+            form.instance.client = client
+        
+        form.instance.created_by = self.request.user
+        
+        if formset.is_valid():
+            self.object = form.save()
+            formset.instance = self.object
+            formset.save()
+            return redirect(self.get_success_url())
+        else:
+            return self.form_invalid(form)
+    
+    def get_success_url(self):
+        return reverse_lazy('finance:invoice_detail', kwargs={'pk': self.object.pk})
+
+
+class InvoiceUpdateView(LoginRequiredMixin, UpdateView):
+    """Update an invoice with line items"""
+    model = Invoice
+    form_class = InvoiceForm
+    template_name = 'dashboard/finance/invoice_form.html'
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        if 'formset' not in context:
+            context['formset'] = InvoiceLineItemFormSet(self.request.POST or None, instance=self.object)
+        return context
+    
+    def form_valid(self, form):
+        context = self.get_context_data()
+        formset = context['formset']
+        
+        if formset.is_valid():
+            self.object = form.save()
+            formset.instance = self.object
+            formset.save()
+            return redirect(self.get_success_url())
+        else:
+            return self.form_invalid(form)
+    
+    def get_success_url(self):
+        return reverse_lazy('finance:invoice_detail', kwargs={'pk': self.object.pk})
 
 
 @login_required
@@ -128,35 +213,53 @@ def download_proforma_pdf(request, proforma_id):
 @login_required
 def send_invoice_email(request, invoice_id):
     """Send invoice via email to client"""
-    from core.notifications.email import send_email_with_template
-    
     invoice = get_object_or_404(Invoice, id=invoice_id)
     
     try:
-        # Generate PDF
-        generator = InvoicePDFGenerator()
-        pdf = generator.generate_invoice_pdf(invoice)
+        success, message = InvoiceService.send_invoice_to_client(invoice, send_pdf=True)
         
-        # Send email with PDF attachment
-        from django.core.mail import EmailMessage
-        
-        email = EmailMessage(
-            subject=f'Invoice {invoice.invoice_number} from {invoice.client.name}',
-            body=f'Dear {invoice.client.name},\n\nPlease find attached your invoice {invoice.invoice_number}.\n\nThank you!',
-            from_email='newsletter@codegrowthalive.com',
-            to=[invoice.client.email if invoice.client.email else 'contact@example.com'],
-        )
-        
-        email.attach(f'invoice_{invoice.invoice_number}.pdf', pdf.getvalue(), 'application/pdf')
-        email.send()
-        
-        # Mark as sent
-        invoice.status = InvoiceStatus.SENT
-        invoice.save()
-        
-        return JsonResponse({'success': True, 'message': 'Invoice sent successfully'})
+        if success:
+            return JsonResponse({
+                'success': True,
+                'message': message,
+                'sent_date': invoice.sent_date.isoformat() if invoice.sent_date else None
+            })
+        else:
+            return JsonResponse({
+                'success': False,
+                'error': message
+            }, status=400)
     except Exception as e:
-        return JsonResponse({'success': False, 'error': str(e)}, status=400)
+        return JsonResponse({
+            'success': False,
+            'error': f'Error sending invoice: {str(e)}'
+        }, status=400)
+
+
+@login_required
+def send_proforma_email(request, proforma_id):
+    """Send proforma via email to client"""
+    proforma = get_object_or_404(Proforma, id=proforma_id)
+    
+    try:
+        success, message = ProformaService.send_proforma_to_client(proforma, send_pdf=True)
+        
+        if success:
+            return JsonResponse({
+                'success': True,
+                'message': message,
+                'sent_date': proforma.sent_date.isoformat() if proforma.sent_date else None
+            })
+        else:
+            return JsonResponse({
+                'success': False,
+                'error': message
+            }, status=400)
+    except Exception as e:
+        return JsonResponse({
+            'success': False,
+            'error': f'Error sending proforma: {str(e)}'
+        }, status=400)
 
 
 # ============================================================================
@@ -216,9 +319,83 @@ class ProformaDetailView(LoginRequiredMixin, DetailView):
         if proforma.converted_to_invoice:
             context['invoice'] = proforma.converted_to_invoice
         
+        # Add line items
+        context['line_items'] = proforma.line_items.all().order_by('order')
+        
         context['is_expired'] = proforma.is_expired
         
         return context
+
+
+class ProformaCreateView(LoginRequiredMixin, CreateView):
+    """Create a new proforma with line items"""
+    model = Proforma
+    form_class = ProformaForm
+    template_name = 'dashboard/finance/proforma_form.html'
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        if 'formset' not in context:
+            context['formset'] = ProformaLineItemFormSet(self.request.POST or None, instance=self.object)
+        return context
+    
+    def form_valid(self, form):
+        context = self.get_context_data()
+        formset = context['formset']
+        
+        # Handle client creation
+        if form.cleaned_data.get('create_new_client'):
+            client, created = Client.objects.get_or_create(
+                email=form.cleaned_data.get('client_email'),
+                defaults={
+                    'name': form.cleaned_data.get('client_name'),
+                    'phone': form.cleaned_data.get('client_phone'),
+                    'contact_person': form.cleaned_data.get('client_name'),
+                    'created_by': self.request.user,
+                }
+            )
+            form.instance.client = client
+        
+        form.instance.created_by = self.request.user
+        
+        if formset.is_valid():
+            self.object = form.save()
+            formset.instance = self.object
+            formset.save()
+            return redirect(self.get_success_url())
+        else:
+            return self.form_invalid(form)
+    
+    def get_success_url(self):
+        return reverse_lazy('finance:proforma_detail', kwargs={'pk': self.object.pk})
+
+
+class ProformaUpdateView(LoginRequiredMixin, UpdateView):
+    """Update a proforma with line items"""
+    model = Proforma
+    form_class = ProformaForm
+    template_name = 'dashboard/finance/proforma_form.html'
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        if 'formset' not in context:
+            context['formset'] = ProformaLineItemFormSet(self.request.POST or None, instance=self.object)
+        return context
+    
+    def form_valid(self, form):
+        context = self.get_context_data()
+        formset = context['formset']
+        
+        if formset.is_valid():
+            self.object = form.save()
+            formset.instance = self.object
+            formset.save()
+            return redirect(self.get_success_url())
+        else:
+            return self.form_invalid(form)
+    
+    def get_success_url(self):
+        return reverse_lazy('finance:proforma_detail', kwargs={'pk': self.object.pk})
 
 
 @login_required
