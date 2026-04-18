@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Facture {{ document.invoice_number }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #374151;
+            line-height: 1.6;
+        }
+        
+        .page {
+            width: 210mm;
+            height: 297mm;
+            padding: 20mm;
+            margin: 0 auto;
+            background: white;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 3px solid #1e40af;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+        }
+        
+        .company-info {
+            flex: 1;
+        }
+        
+        .company-info h1 {
+            font-size: 24px;
+            color: #111827;
+            margin-bottom: 5px;
+        }
+        
+        .company-info p {
+            font-size: 11px;
+            color: #6b7280;
+            margin: 2px 0;
+        }
+        
+        .invoice-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #1e40af, #0369a1);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+        
+        .invoice-details {
+            text-align: right;
+        }
+        
+        .invoice-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #1e40af;
+            margin-bottom: 10px;
+        }
+        
+        .invoice-dates {
+            display: flex;
+            gap: 30px;
+            justify-content: flex-end;
+            font-size: 11px;
+        }
+        
+        .date-item {
+            text-align: right;
+        }
+        
+        .date-label {
+            font-size: 9px;
+            color: #9ca3af;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .date-value {
+            font-weight: 600;
+            color: #111827;
+            margin-top: 2px;
+        }
+        
+        /* Billing Info */
+        .billing-info {
+            display: flex;
+            gap: 40px;
+            margin-bottom: 30px;
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 20px;
+        }
+        
+        .billing-section {
+            flex: 1;
+        }
+        
+        .billing-section h3 {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #6b7280;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .billing-section p {
+            font-size: 11px;
+            margin: 3px 0;
+            color: #374151;
+        }
+        
+        .client-name {
+            font-size: 13px;
+            font-weight: bold;
+            color: #111827;
+            margin-bottom: 5px;
+        }
+        
+        /* Line Items Table */
+        .line-items {
+            margin-bottom: 30px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+        }
+        
+        thead {
+            background: #f9fafb;
+            border-bottom: 2px solid #d1d5db;
+        }
+        
+        th {
+            padding: 10px;
+            text-align: left;
+            font-weight: 600;
+            color: #4b5563;
+            text-transform: uppercase;
+            font-size: 9px;
+            letter-spacing: 0.5px;
+        }
+        
+        th.text-right {
+            text-align: right;
+        }
+        
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .text-right {
+            text-align: right;
+        }
+        
+        .libelle {
+            font-weight: 600;
+            color: #111827;
+        }
+        
+        .description {
+            font-size: 10px;
+            color: #6b7280;
+            margin-top: 2px;
+        }
+        
+        .amount {
+            font-weight: 600;
+            color: #111827;
+        }
+        
+        .discount {
+            color: #dc2626;
+            font-size: 9px;
+        }
+        
+        /* Totals */
+        .totals {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 30px;
+        }
+        
+        .totals-box {
+            width: 300px;
+        }
+        
+        .totals-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 11px;
+        }
+        
+        .totals-row.total {
+            border: none;
+            border-top: 2px solid #1e40af;
+            padding-top: 10px;
+            padding-bottom: 10px;
+            background: #eff6ff;
+            padding-left: 10px;
+            padding-right: 10px;
+            margin-left: -10px;
+            margin-right: -10px;
+            font-weight: bold;
+            font-size: 14px;
+            color: #1e40af;
+        }
+        
+        .label {
+            color: #6b7280;
+        }
+        
+        .value {
+            color: #111827;
+            font-weight: 600;
+        }
+        
+        /* Footer */
+        .footer-section {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e5e7eb;
+            font-size: 10px;
+        }
+        
+        .payment-terms {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 12px;
+            margin-bottom: 15px;
+        }
+        
+        .payment-terms h4 {
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #b45309;
+        }
+        
+        .payment-terms p {
+            font-size: 10px;
+            color: #78350f;
+            line-height: 1.5;
+        }
+        
+        .footer-text {
+            text-align: center;
+            color: #9ca3af;
+            font-size: 9px;
+            margin-top: 20px;
+            border-top: 1px solid #e5e7eb;
+            padding-top: 10px;
+        }
+        
+        .page-break {
+            page-break-after: always;
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <!-- Header -->
+        <div class="header">
+            <div class="company-info">
+                <div class="invoice-badge">FACTURE</div>
+                <h1>{{ company_name }}</h1>
+                <p>{{ company_address }}</p>
+                <p>Email: {{ company_email }}</p>
+                {% if company_website %}
+                <p>Web: {{ company_website }}</p>
+                {% endif %}
+            </div>
+            <div class="invoice-details">
+                <div class="invoice-number">{{ document.invoice_number }}</div>
+                <div class="invoice-dates">
+                    <div class="date-item">
+                        <div class="date-label">Date émission</div>
+                        <div class="date-value">{{ document.issue_date|date:"d/m/Y" }}</div>
+                    </div>
+                    <div class="date-item">
+                        <div class="date-label">Date limite</div>
+                        <div class="date-value">{{ document.due_date|date:"d/m/Y" }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Billing Info -->
+        <div class="billing-info">
+            <div class="billing-section">
+                <h3>Facturé à</h3>
+                <p class="client-name">{{ document.client.name }}</p>
+                {% if document.client.contact_person %}
+                <p>{{ document.client.contact_person }}</p>
+                {% endif %}
+                {% if document.client.email %}
+                <p>{{ document.client.email }}</p>
+                {% endif %}
+                {% if document.client.phone %}
+                <p>{{ document.client.phone }}</p>
+                {% endif %}
+                {% if document.client.address %}
+                <p>{{ document.client.address }}<br>{{ document.client.city }}, {{ document.client.country }}</p>
+                {% endif %}
+            </div>
+            {% if document.project %}
+            <div class="billing-section">
+                <h3>Projet</h3>
+                <p class="client-name">{{ document.project.name }}</p>
+                {% if document.project.description %}
+                <p>{{ document.project.description|truncatewords:20 }}</p>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Line Items -->
+        <div class="line-items">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Libellé / Description</th>
+                        <th class="text-right" style="width: 80px;">Quantité</th>
+                        <th class="text-right" style="width: 80px;">P.U.</th>
+                        <th class="text-right" style="width: 60px;">Remise</th>
+                        <th class="text-right" style="width: 80px;">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for line in document.line_items.all %}
+                    <tr>
+                        <td>
+                            <div class="libelle">{{ line.libelle }}</div>
+                            {% if line.description %}
+                            <div class="description">{{ line.description }}</div>
+                            {% endif %}
+                        </td>
+                        <td class="text-right">{{ line.quantity|floatformat:2 }} {{ line.get_unit_display|default:line.unit }}</td>
+                        <td class="text-right">${{ line.unit_price|floatformat:2 }}</td>
+                        <td class="text-right">
+                            {% if line.discount_percent > 0 %}
+                            <span class="discount">-{{ line.discount_percent }}%</span>
+                            {% else %}
+                            —
+                            {% endif %}
+                        </td>
+                        <td class="text-right amount">${{ line.total|floatformat:2 }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 20px;">
+                            Aucun article
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Totals -->
+        <div class="totals">
+            <div class="totals-box">
+                <div class="totals-row">
+                    <span class="label">Montant HT</span>
+                    <span class="value">${{ document.subtotal|floatformat:2 }}</span>
+                </div>
+                <div class="totals-row">
+                    <span class="label">TVA ({{ document.tax_rate }}%)</span>
+                    <span class="value">${{ document.tax_amount|floatformat:2 }}</span>
+                </div>
+                <div class="totals-row total">
+                    <span>Total TTC</span>
+                    <span>${{ document.total_amount|floatformat:2 }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer-section">
+            <div class="payment-terms">
+                <h4>💳 Conditions de paiement</h4>
+                <p>
+                    {% if document.notes %}
+                        {{ document.notes }}
+                    {% else %}
+                        Paiement à la réception. Merci pour votre confiance.
+                    {% endif %}
+                </p>
+            </div>
+            <div class="footer-text">
+                <p>Généré le {{ generated_date }} — Document confidentiel</p>
+                <p style="margin-top: 5px;">Merci de nous avoir choisi pour vos services informatiques.</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
