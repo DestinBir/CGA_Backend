@@ -1,16 +1,205 @@
 {% extends 'dashboard_base.html' %}
+{% load static %}
 
 {% block dashboard_content %}
-{% include 'dashboard/includes/page_header.html' with title=page_title subtitle='Préparez une facture exploitable par la finance et par les équipes projet.' %}
+<div class="space-y-6">
+    <!-- Page Header -->
+    <div>
+        <h1 class="text-3xl font-bold text-slate-900">
+            {% if form.instance.pk %}Modifier la Facture{% else %}Créer une Facture{% endif %}
+        </h1>
+        <p class="mt-1 text-slate-600">Préparez une facture exploitable par la finance et les équipes projet</p>
+    </div>
 
-<form method="post" class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
-    {% csrf_token %}
-    <div class="grid gap-5 md:grid-cols-2">
-        {% include 'dashboard/includes/form_fields.html' %}
-    </div>
-    <div class="mt-6 flex flex-wrap items-center gap-3">
-        <button type="submit" class="rounded-2xl bg-slate-950 px-5 py-3 text-sm font-semibold text-white">Enregistrer</button>
-        <a href="{% url 'dashboard:invoice_list' %}" class="rounded-2xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700">Annuler</a>
-    </div>
-</form>
+    <form method="post" class="space-y-6">
+        {% csrf_token %}
+        
+        <!-- Client Information Section -->
+        <div class="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+            <h2 class="mb-4 text-xl font-semibold text-slate-900">Informations Client</h2>
+            <div class="grid gap-4 md:grid-cols-2">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700">Client</label>
+                    {{ form.client }}
+                    {% if form.client.errors %}
+                        <p class="mt-1 text-xs text-red-600">{{ form.client.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                
+                <!-- Create New Client Checkbox -->
+                <div class="flex items-end">
+                    <label class="flex items-center gap-2">
+                        {{ form.create_new_client }}
+                        <span class="text-sm font-medium text-slate-700">Créer un nouveau client</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- New Client Fields (shown when checkbox is checked) -->
+            <div id="new-client-fields" class="mt-4 hidden grid gap-4 md:grid-cols-3 border-t border-slate-200 pt-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700">Nom du Client</label>
+                    {{ form.client_name }}
+                    {% if form.client_name.errors %}
+                        <p class="mt-1 text-xs text-red-600">{{ form.client_name.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700">Email</label>
+                    {{ form.client_email }}
+                    {% if form.client_email.errors %}
+                        <p class="mt-1 text-xs text-red-600">{{ form.client_email.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700">Téléphone</label>
+                    {{ form.client_phone }}
+                    {% if form.client_phone.errors %}
+                        <p class="mt-1 text-xs text-red-600">{{ form.client_phone.errors.0 }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Invoice Details Section -->
+        <div class="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+            <h2 class="mb-4 text-xl font-semibold text-slate-900">Détails de la Facture</h2>
+            <div class="grid gap-4 md:grid-cols-3">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700">Numéro</label>
+                    {{ form.invoice_number }}
+                    {% if form.invoice_number.errors %}
+                        <p class="mt-1 text-xs text-red-600">{{ form.invoice_number.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700">Date d'Émission</label>
+                    {{ form.issue_date }}
+                    {% if form.issue_date.errors %}
+                        <p class="mt-1 text-xs text-red-600">{{ form.issue_date.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700">Date d'Échéance</label>
+                    {{ form.due_date }}
+                    {% if form.due_date.errors %}
+                        <p class="mt-1 text-xs text-red-600">{{ form.due_date.errors.0 }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="mt-4">
+                <label class="block text-sm font-medium text-slate-700">Projet (Optionnel)</label>
+                {{ form.project }}
+                {% if form.project.errors %}
+                    <p class="mt-1 text-xs text-red-600">{{ form.project.errors.0 }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Line Items Section -->
+        <div class="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+            <div class="mb-4 flex items-center justify-between">
+                <h2 class="text-xl font-semibold text-slate-900">Articles/Lignes</h2>
+                <button type="button" id="add-line-item" class="text-sm font-medium text-blue-600 hover:text-blue-700">
+                    + Ajouter une ligne
+                </button>
+            </div>
+
+            <div class="space-y-3" id="formset-container">
+                {{ formset.management_form }}
+                {% for form in formset %}
+                    <div class="line-item grid gap-3 md:grid-cols-6 rounded-lg border border-slate-200 p-3">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-700">Libellé</label>
+                            {{ form.label }}
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-700">Quantité</label>
+                            {{ form.quantity }}
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-700">Unité</label>
+                            {{ form.unit }}
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-700">Prix Unitaire</label>
+                            {{ form.unit_price }}
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-700">Remise %</label>
+                            {{ form.discount_percent }}
+                        </div>
+                        <div class="flex items-end">
+                            <button type="button" class="remove-line-item text-red-600 hover:text-red-700" title="Supprimer">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Additional Settings -->
+        <div class="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+            <h2 class="mb-4 text-xl font-semibold text-slate-900">Paramètres</h2>
+            <div class="grid gap-4 md:grid-cols-2">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700">Taux TVA (%)</label>
+                    {{ form.tax_rate }}
+                    {% if form.tax_rate.errors %}
+                        <p class="mt-1 text-xs text-red-600">{{ form.tax_rate.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700">Condition de Paiement</label>
+                    {{ form.payment_terms }}
+                    {% if form.payment_terms.errors %}
+                        <p class="mt-1 text-xs text-red-600">{{ form.payment_terms.errors.0 }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="mt-4">
+                <label class="block text-sm font-medium text-slate-700">Notes</label>
+                {{ form.notes }}
+                {% if form.notes.errors %}
+                    <p class="mt-1 text-xs text-red-600">{{ form.notes.errors.0 }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="flex flex-wrap items-center gap-3">
+            <button type="submit" class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-2 font-medium text-white hover:bg-blue-700">
+                <i class="fas fa-save"></i> Enregistrer
+            </button>
+            {% if form.instance.pk %}
+                <a href="{% url 'finance:invoice_detail' form.instance.pk %}" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-6 py-2 font-medium text-slate-700 hover:bg-slate-50">
+                    <i class="fas fa-eye"></i> Aperçu
+                </a>
+            {% endif %}
+            <a href="{% url 'finance:invoice_list' %}" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-6 py-2 font-medium text-slate-700 hover:bg-slate-50">
+                <i class="fas fa-times"></i> Annuler
+            </a>
+        </div>
+    </form>
+</div>
+
+<script>
+// Toggle new client fields
+document.addEventListener('DOMContentLoaded', function() {
+    const checkbox = document.querySelector('input[name="create_new_client"]');
+    const fieldsDiv = document.getElementById('new-client-fields');
+    
+    function toggleFields() {
+        if (checkbox.checked) {
+            fieldsDiv.classList.remove('hidden');
+        } else {
+            fieldsDiv.classList.add('hidden');
+        }
+    }
+    
+    checkbox.addEventListener('change', toggleFields);
+    toggleFields(); // Initial state
+});
+</script>
 {% endblock %}
