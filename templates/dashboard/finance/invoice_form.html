@@ -64,21 +64,7 @@
         <!-- Invoice Details Section -->
         <div class="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
             <h2 class="mb-4 text-xl font-semibold text-slate-900">Détails de la Facture</h2>
-            <div class="grid gap-4 md:grid-cols-3">
-                <div>
-                    <label for="{{ form.invoice_number.id_for_label }}" class="block text-sm font-medium text-slate-700 mb-1">Numéro</label>
-                    {{ form.invoice_number }}
-                    {% if form.invoice_number.errors %}
-                        <p class="mt-1 text-xs text-red-600">{{ form.invoice_number.errors.0 }}</p>
-                    {% endif %}
-                </div>
-                <div>
-                    <label for="{{ form.issue_date.id_for_label }}" class="block text-sm font-medium text-slate-700 mb-1">Date d'Émission</label>
-                    {{ form.issue_date }}
-                    {% if form.issue_date.errors %}
-                        <p class="mt-1 text-xs text-red-600">{{ form.issue_date.errors.0 }}</p>
-                    {% endif %}
-                </div>
+            <div class="grid gap-4 md:grid-cols-2">
                 <div>
                     <label for="{{ form.due_date.id_for_label }}" class="block text-sm font-medium text-slate-700 mb-1">Date d'Échéance</label>
                     {{ form.due_date }}
@@ -86,13 +72,13 @@
                         <p class="mt-1 text-xs text-red-600">{{ form.due_date.errors.0 }}</p>
                     {% endif %}
                 </div>
-            </div>
-            <div class="mt-4">
-                <label for="{{ form.project.id_for_label }}" class="block text-sm font-medium text-slate-700 mb-1">Projet (Optionnel)</label>
-                {{ form.project }}
-                {% if form.project.errors %}
-                    <p class="mt-1 text-xs text-red-600">{{ form.project.errors.0 }}</p>
-                {% endif %}
+                <div>
+                    <label for="{{ form.project.id_for_label }}" class="block text-sm font-medium text-slate-700 mb-1">Projet (Optionnel)</label>
+                    {{ form.project }}
+                    {% if form.project.errors %}
+                        <p class="mt-1 text-xs text-red-600">{{ form.project.errors.0 }}</p>
+                    {% endif %}
+                </div>
             </div>
         </div>
 
@@ -149,6 +135,9 @@
                             {{ item_form.order }}
                         </div>
                         <div class="flex gap-2">
+                            <style>
+                                .line-item input[type="checkbox"][name*="DELETE"] { display: none; }
+                            </style>
                             {{ item_form.DELETE }}
                             <button type="button" class="remove-line-item flex-shrink-0 text-red-600 hover:text-red-700 transition" title="Supprimer">
                                 <i class="fas fa-trash"></i>

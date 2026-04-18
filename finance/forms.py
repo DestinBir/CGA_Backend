@@ -17,6 +17,12 @@ class ClientChoiceField(forms.ModelChoiceField):
         self.queryset = Client.objects.all().order_by('name')
 
 
+TAILWIND_TEXT_INPUT = 'w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder-slate-400 transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none'
+TAILWIND_SELECT = 'w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none appearance-none bg-white pr-10'
+TAILWIND_CHECKBOX = 'rounded border-slate-300 text-blue-600 transition focus:ring-2 focus:ring-blue-200'
+TAILWIND_TEXTAREA = 'w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder-slate-400 transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none resize-vertical min-h-[100px]'
+
+
 class QuickClientCreationForm(forms.ModelForm):
     """Form to quickly create a client if it doesn't exist"""
     
@@ -24,11 +30,11 @@ class QuickClientCreationForm(forms.ModelForm):
         model = Client
         fields = ['name', 'email', 'phone', 'contact_person', 'client_type']
         widgets = {
-            'name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nom du client'}),
-            'email': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Email'}),
-            'phone': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Téléphone'}),
-            'contact_person': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Personne de contact'}),
-            'client_type': forms.Select(attrs={'class': 'form-control'}),
+            'name': forms.TextInput(attrs={'class': TAILWIND_TEXT_INPUT, 'placeholder': 'Nom du client'}),
+            'email': forms.EmailInput(attrs={'class': TAILWIND_TEXT_INPUT, 'placeholder': 'Email'}),
+            'phone': forms.TextInput(attrs={'class': TAILWIND_TEXT_INPUT, 'placeholder': 'Téléphone'}),
+            'contact_person': forms.TextInput(attrs={'class': TAILWIND_TEXT_INPUT, 'placeholder': 'Personne de contact'}),
+            'client_type': forms.Select(attrs={'class': TAILWIND_SELECT}),
         }
 
 
@@ -40,32 +46,36 @@ class InvoiceLineItemForm(forms.ModelForm):
         fields = ['libelle', 'description', 'quantity', 'unit', 'unit_price', 'discount_percent', 'order']
         widgets = {
             'libelle': forms.TextInput(attrs={
-                'class': 'form-control',
+                'class': TAILWIND_TEXT_INPUT,
                 'placeholder': 'Description/Libellé'
             }),
             'description': forms.Textarea(attrs={
-                'class': 'form-control',
-                'rows': 2,
+                'class': TAILWIND_TEXTAREA,
                 'placeholder': 'Description détaillée (optionnel)'
             }),
             'quantity': forms.NumberInput(attrs={
-                'class': 'form-control',
+                'class': TAILWIND_TEXT_INPUT,
                 'placeholder': 'Quantité',
                 'step': '0.01'
             }),
+            'unit': forms.Select(attrs={
+                'class': TAILWIND_SELECT
+            }),
             'unit_price': forms.NumberInput(attrs={
-                'class': 'form-control',
-                'placeholder': 'Prix unitaire',
+                'class': TAILWIND_TEXT_INPUT,
+                'placeholder': '0.00',
                 'step': '0.01'
             }),
             'discount_percent': forms.NumberInput(attrs={
-                'class': 'form-control',
-                'placeholder': 'Remise %',
-                'step': '0.01'
+                'class': TAILWIND_TEXT_INPUT,
+                'placeholder': '0',
+                'step': '0.01',
+                'value': '0'
             }),
             'order': forms.NumberInput(attrs={
-                'class': 'form-control',
-                'placeholder': 'Ordre'
+                'class': TAILWIND_TEXT_INPUT,
+                'placeholder': '1',
+                'step': '1'
             }),
         }
 
@@ -78,32 +88,36 @@ class ProformaLineItemForm(forms.ModelForm):
         fields = ['libelle', 'description', 'quantity', 'unit', 'unit_price', 'discount_percent', 'order']
         widgets = {
             'libelle': forms.TextInput(attrs={
-                'class': 'form-control',
+                'class': TAILWIND_TEXT_INPUT,
                 'placeholder': 'Description/Libellé'
             }),
             'description': forms.Textarea(attrs={
-                'class': 'form-control',
-                'rows': 2,
+                'class': TAILWIND_TEXTAREA,
                 'placeholder': 'Description détaillée (optionnel)'
             }),
             'quantity': forms.NumberInput(attrs={
-                'class': 'form-control',
+                'class': TAILWIND_TEXT_INPUT,
                 'placeholder': 'Quantité',
                 'step': '0.01'
             }),
+            'unit': forms.Select(attrs={
+                'class': TAILWIND_SELECT
+            }),
             'unit_price': forms.NumberInput(attrs={
-                'class': 'form-control',
-                'placeholder': 'Prix unitaire',
+                'class': TAILWIND_TEXT_INPUT,
+                'placeholder': '0.00',
                 'step': '0.01'
             }),
             'discount_percent': forms.NumberInput(attrs={
-                'class': 'form-control',
-                'placeholder': 'Remise %',
-                'step': '0.01'
+                'class': TAILWIND_TEXT_INPUT,
+                'placeholder': '0',
+                'step': '0.01',
+                'value': '0'
             }),
             'order': forms.NumberInput(attrs={
-                'class': 'form-control',
-                'placeholder': 'Ordre'
+                'class': TAILWIND_TEXT_INPUT,
+                'placeholder': '1',
+                'step': '1'
             }),
         }
 
@@ -114,21 +128,22 @@ class InvoiceForm(forms.ModelForm):
     # Client selection with option to create new
     client = forms.ModelChoiceField(
         queryset=Client.objects.all().order_by('name'),
-        widget=forms.Select(attrs={'class': 'form-control'}),
+        widget=forms.Select(attrs={'class': TAILWIND_SELECT}),
+        required=False,
         label='Client'
     )
     
     create_new_client = forms.BooleanField(
         required=False,
         label='Créer un nouveau client?',
-        widget=forms.CheckboxInput(attrs={'class': 'form-check-input'})
+        widget=forms.CheckboxInput(attrs={'class': TAILWIND_CHECKBOX})
     )
     
     client_name = forms.CharField(
         required=False,
         label='Nom du client',
         widget=forms.TextInput(attrs={
-            'class': 'form-control',
+            'class': TAILWIND_TEXT_INPUT,
             'placeholder': 'Nom du client'
         })
     )
@@ -137,7 +152,7 @@ class InvoiceForm(forms.ModelForm):
         required=False,
         label='Email',
         widget=forms.EmailInput(attrs={
-            'class': 'form-control',
+            'class': TAILWIND_TEXT_INPUT,
             'placeholder': 'Email du client'
         })
     )
@@ -146,7 +161,7 @@ class InvoiceForm(forms.ModelForm):
         required=False,
         label='Téléphone',
         widget=forms.TextInput(attrs={
-            'class': 'form-control',
+            'class': TAILWIND_TEXT_INPUT,
             'placeholder': 'Téléphone'
         })
     )
@@ -155,20 +170,19 @@ class InvoiceForm(forms.ModelForm):
         model = Invoice
         fields = ['client', 'project', 'tax_rate', 'due_date', 'notes']
         widgets = {
-            'project': forms.Select(attrs={'class': 'form-control'}),
+            'project': forms.Select(attrs={'class': TAILWIND_SELECT}),
             'tax_rate': forms.NumberInput(attrs={
-                'class': 'form-control',
+                'class': TAILWIND_TEXT_INPUT,
                 'placeholder': 'Taux TVA %',
                 'step': '0.01',
                 'value': '0'
             }),
             'due_date': forms.DateInput(attrs={
-                'class': 'form-control',
+                'class': TAILWIND_TEXT_INPUT,
                 'type': 'date'
             }),
             'notes': forms.Textarea(attrs={
-                'class': 'form-control',
-                'rows': 3,
+                'class': TAILWIND_TEXTAREA,
                 'placeholder': 'Notes/Conditions'
             }),
         }
@@ -199,7 +213,7 @@ class ProformaForm(forms.ModelForm):
     # Client selection with option to create new
     client = forms.ModelChoiceField(
         queryset=Client.objects.all().order_by('name'),
-        widget=forms.Select(attrs={'class': 'form-control'}),
+        widget=forms.Select(attrs={'class': TAILWIND_SELECT}),
         required=False,
         label='Client'
     )
@@ -207,14 +221,14 @@ class ProformaForm(forms.ModelForm):
     create_new_client = forms.BooleanField(
         required=False,
         label='Créer un nouveau client?',
-        widget=forms.CheckboxInput(attrs={'class': 'form-check-input'})
+        widget=forms.CheckboxInput(attrs={'class': TAILWIND_CHECKBOX})
     )
     
     client_name = forms.CharField(
         required=False,
         label='Nom du client',
         widget=forms.TextInput(attrs={
-            'class': 'form-control',
+            'class': TAILWIND_TEXT_INPUT,
             'placeholder': 'Nom du client'
         })
     )
@@ -223,7 +237,7 @@ class ProformaForm(forms.ModelForm):
         required=False,
         label='Email',
         widget=forms.EmailInput(attrs={
-            'class': 'form-control',
+            'class': TAILWIND_TEXT_INPUT,
             'placeholder': 'Email du client'
         })
     )
@@ -232,7 +246,7 @@ class ProformaForm(forms.ModelForm):
         required=False,
         label='Téléphone',
         widget=forms.TextInput(attrs={
-            'class': 'form-control',
+            'class': TAILWIND_TEXT_INPUT,
             'placeholder': 'Téléphone'
         })
     )
@@ -241,21 +255,20 @@ class ProformaForm(forms.ModelForm):
         model = Proforma
         fields = ['client', 'project', 'tax_rate', 'expiry_date', 'currency', 'notes']
         widgets = {
-            'project': forms.Select(attrs={'class': 'form-control'}),
+            'project': forms.Select(attrs={'class': TAILWIND_SELECT}),
             'tax_rate': forms.NumberInput(attrs={
-                'class': 'form-control',
+                'class': TAILWIND_TEXT_INPUT,
                 'placeholder': 'Taux TVA %',
                 'step': '0.01',
                 'value': '0'
             }),
             'expiry_date': forms.DateInput(attrs={
-                'class': 'form-control',
+                'class': TAILWIND_TEXT_INPUT,
                 'type': 'date'
             }),
-            'currency': forms.Select(attrs={'class': 'form-control'}),
+            'currency': forms.Select(attrs={'class': TAILWIND_SELECT}),
             'notes': forms.Textarea(attrs={
-                'class': 'form-control',
-                'rows': 3,
+                'class': TAILWIND_TEXTAREA,
                 'placeholder': 'Conditions générales'
             }),
         }
