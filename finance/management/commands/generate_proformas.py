@@ -5,7 +5,7 @@ Management command to generate proformas in bulk
 from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
 from datetime import timedelta
-from finance.proforma import Proforma
+from finance.models import Proforma
 from finance.pdf_generator import BulkPDFGenerator
 from django.conf import settings
 

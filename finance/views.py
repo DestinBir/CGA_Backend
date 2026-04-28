@@ -10,7 +10,7 @@ from django.views.decorators.http import require_http_methods
 from datetime import timedelta
 
 from .models import Invoice, Payment, InvoiceLineItem
-from finance.proforma import Proforma
+from finance.models import Proforma
 from finance.models import ProformaLineItem
 from .forms import InvoiceForm, InvoiceLineItemFormSet, ProformaForm, ProformaLineItemFormSet, PaymentForm
 from .pdf_generator import InvoicePDFGenerator, BulkPDFGenerator

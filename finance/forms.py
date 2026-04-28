@@ -5,7 +5,7 @@ Finance Forms - Create/Edit invoices, proformas with line items and client manag
 from django import forms
 from django.forms import inlineformset_factory, modelformset_factory
 from .models import Invoice, InvoiceLineItem, Payment
-from finance.proforma import Proforma
+from finance.models import Proforma
 from finance.models import ProformaLineItem
 from clients.models import Client
 

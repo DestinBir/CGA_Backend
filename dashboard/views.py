@@ -13,7 +13,7 @@ from decimal import Decimal
 from clients.models import Client
 from projects.models import Project
 from finance.models import Invoice, Payment, Expense, FinancialReport
-from finance.proforma import Proforma
+from finance.models import Proforma
 from services.models import Service, ServiceCarousel
 from dashboard.models import Notification
 from ai_engine.models import RiskAlert

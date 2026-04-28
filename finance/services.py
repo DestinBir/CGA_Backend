@@ -263,7 +263,7 @@ class ProformaService:
         Generate a unique proforma number with format: PF-YYYY-MM-XXXXX
         Example: PF-2026-03-00001
         """
-        from finance.proforma import Proforma
+        from finance.models import Proforma
         
         current_date = timezone.now()
         year = current_date.year
@@ -287,7 +287,7 @@ class ProformaService:
     @staticmethod
     def get_expired_proformas():
         """Get all expired proformas that haven't been converted to invoices"""
-        from finance.proforma import Proforma
+        from finance.models import Proforma
         
         today = timezone.now().date()
         return Proforma.objects.filter(
@@ -298,7 +298,7 @@ class ProformaService:
     @staticmethod
     def get_pending_proformas(client=None):
         """Get pending (not yet converted) proformas"""
-        from finance.proforma import Proforma
+        from finance.models import Proforma
         from core.status import InvoiceStatus
         
         query = Proforma.objects.filter(
@@ -328,7 +328,7 @@ class ProformaService:
     @staticmethod
     def get_client_proforma_statistics(client):
         """Get proforma statistics for a client"""
-        from finance.proforma import Proforma
+        from finance.models import Proforma
         from core.status import InvoiceStatus
         
         proformas = Proforma.objects.filter(client=client)
