@@ -131,7 +131,7 @@
                                 <div class="flex items-end justify-end gap-2">
                                     {{ item_form.order.as_hidden }}
                                     <span class="line-total min-w-24 rounded-lg border border-slate-200 bg-white px-3 py-2 text-right text-sm font-semibold text-slate-900">0.00</span>
-                                    {{ item_form.DELETE }}
+                                    <div class="hidden">{{ item_form.DELETE }}</div>
                                     <button type="button" class="remove-line-item rounded-lg border border-red-200 bg-white px-3 py-2 text-red-600 hover:bg-red-50" title="Supprimer">
                                         <i class="fas fa-trash"></i>
                                     </button>
@@ -174,7 +174,7 @@
                                 <div class="flex items-end justify-end gap-2">
                                     {{ formset.empty_form.order.as_hidden }}
                                     <span class="line-total min-w-24 rounded-lg border border-slate-200 bg-white px-3 py-2 text-right text-sm font-semibold text-slate-900">0.00</span>
-                                    {{ formset.empty_form.DELETE }}
+                                    <div class="hidden">{{ formset.empty_form.DELETE }}</div>
                                     <button type="button" class="remove-line-item rounded-lg border border-red-200 bg-white px-3 py-2 text-red-600 hover:bg-red-50" title="Supprimer">
                                         <i class="fas fa-trash"></i>
                                     </button>

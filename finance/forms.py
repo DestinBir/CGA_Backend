@@ -207,6 +207,9 @@ class InvoiceForm(forms.ModelForm):
         
         if create_new_client and not client_name:
             raise forms.ValidationError('Client name is required if creating a new client.')
+
+        if create_new_client and not cleaned_data.get('client_email'):
+            raise forms.ValidationError("L'email du client est requis pour créer un nouveau client.")
         
         return cleaned_data
 
@@ -311,6 +314,9 @@ class ProformaForm(forms.ModelForm):
         
         if create_new_client and not client_name:
             raise forms.ValidationError('Client name is required if creating a new client.')
+
+        if create_new_client and not cleaned_data.get('client_email'):
+            raise forms.ValidationError("L'email du client est requis pour créer un nouveau client.")
         
         return cleaned_data
 

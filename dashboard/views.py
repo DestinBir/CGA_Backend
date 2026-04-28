@@ -36,6 +36,7 @@ from finance.forms import (
     ProformaLineItemFormSet,
 )
 from core.status import InvoiceStatus
+from core.status.enums import get_allowed_transitions
 
 
 def _escape_pdf_text(value):
@@ -99,7 +100,7 @@ def _create_or_select_client(cleaned_data, user):
 
     return Client.objects.create(
         name=name,
-        email=email or None,
+        email=email,
         phone=phone,
         contact_person=name,
         created_by=user,

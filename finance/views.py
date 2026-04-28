@@ -16,6 +16,7 @@ from .forms import InvoiceForm, InvoiceLineItemFormSet, ProformaForm, ProformaLi
 from .pdf_generator import InvoicePDFGenerator, BulkPDFGenerator
 from .services import InvoiceService, ProformaService, FinanceReportService
 from core.status import InvoiceStatus
+from core.status.enums import get_allowed_transitions
 from clients.models import Client
 
 
@@ -83,7 +84,7 @@ class InvoiceListView(LoginRequiredMixin, ListView):
 class InvoiceDetailView(LoginRequiredMixin, DetailView):
     """Display invoice details with PDF download option"""
     model = Invoice
-    template_name = 'dashboard/finance/invoice_detail.html'
+    template_name = 'dashboard/finance/invoice_view.html'
     context_object_name = 'invoice'
     
     def get_context_data(self, **kwargs):
@@ -101,6 +102,9 @@ class InvoiceDetailView(LoginRequiredMixin, DetailView):
         
         # Add line items
         context['line_items'] = invoice.line_items.all().order_by('order')
+        context['allowed_statuses'] = get_allowed_transitions(InvoiceStatus, invoice.status)
+        if invoice.is_overdue:
+            context['days_overdue'] = (timezone.now().date() - invoice.due_date).days
         
         return context
 
@@ -314,7 +318,7 @@ class ProformaListView(LoginRequiredMixin, ListView):
 class ProformaDetailView(LoginRequiredMixin, DetailView):
     """Display proforma details"""
     model = Proforma
-    template_name = 'dashboard/finance/proforma_detail.html'
+    template_name = 'dashboard/finance/proforma_view.html'
     context_object_name = 'proforma'
     
     def get_context_data(self, **kwargs):
@@ -329,6 +333,9 @@ class ProformaDetailView(LoginRequiredMixin, DetailView):
         context['line_items'] = proforma.line_items.all().order_by('order')
         
         context['is_expired'] = proforma.is_expired
+        context['allowed_statuses'] = get_allowed_transitions(InvoiceStatus, proforma.status)
+        if not proforma.is_expired:
+            context['days_remaining'] = max(0, (proforma.expiry_date - timezone.now().date()).days)
         
         return context
 
@@ -570,4 +577,3 @@ def finance_dashboard(request):
     }
     
     return render(request, 'dashboard/finance/dashboard.html', context)
-

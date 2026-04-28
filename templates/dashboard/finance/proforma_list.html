@@ -1,174 +1,120 @@
 {% extends 'dashboard_base.html' %}
-{% load static %}
 
 {% block dashboard_content %}
 <div class="space-y-6">
-    <!-- Page Header -->
-    <div class="flex items-center justify-between">
+    <div class="flex flex-wrap items-start justify-between gap-4">
         <div>
-            <h1 class="text-3xl font-bold text-slate-900">Proformas / Devis</h1>
-            <p class="mt-1 text-slate-600">Gestion des prévisions et des devis clients</p>
+            <h1 class="text-3xl font-bold text-slate-900">Proformas</h1>
+            <p class="mt-1 text-slate-600">Cadrez vos offres commerciales avant conversion en facture.</p>
         </div>
-        <a href="{% url 'finance:proforma_create' %}" class="inline-flex items-center gap-2 rounded-lg bg-amber-600 px-4 py-2 font-medium text-white hover:bg-amber-700">
-            <i class="fas fa-plus"></i> Nouveau Devis
+        <a href="{% url 'dashboard:proforma_create' %}" class="inline-flex items-center gap-2 rounded-lg bg-amber-600 px-4 py-2 font-medium text-white hover:bg-amber-700">
+            <i class="fas fa-plus"></i> Nouveau proforma
         </a>
     </div>
 
-    <!-- Statistics Cards -->
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-            <p class="text-sm font-medium text-slate-600">Total</p>
-            <p class="mt-2 text-2xl font-bold text-slate-900">{{ stats.total }}</p>
-            <p class="mt-1 text-xs text-slate-500">Tous les devis</p>
+    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <p class="text-sm text-slate-500">Total</p>
+            <p class="mt-2 text-3xl font-bold text-slate-900">{{ stats.total }}</p>
         </div>
-        <div class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-            <p class="text-sm font-medium text-slate-600">Envoyés</p>
-            <p class="mt-2 text-2xl font-bold text-yellow-600">{{ stats.sent }}</p>
-            <p class="mt-1 text-xs text-slate-500">En attente de réponse</p>
+        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <p class="text-sm text-slate-500">Envoyés</p>
+            <p class="mt-2 text-3xl font-bold text-blue-600">{{ stats.sent }}</p>
         </div>
-        <div class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-            <p class="text-sm font-medium text-slate-600">Actifs</p>
-            <p class="mt-2 text-2xl font-bold text-green-600">{{ stats.active }}</p>
-            <p class="mt-1 text-xs text-slate-500">Non expirés</p>
+        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <p class="text-sm text-slate-500">Actifs</p>
+            <p class="mt-2 text-3xl font-bold text-green-600">{{ stats.active }}</p>
         </div>
-        <div class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-            <p class="text-sm font-medium text-slate-600">Expirés</p>
-            <p class="mt-2 text-2xl font-bold text-red-600">{{ stats.expired }}</p>
-            <p class="mt-1 text-xs text-slate-500">À renouveler</p>
+        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <p class="text-sm text-slate-500">Expirés</p>
+            <p class="mt-2 text-3xl font-bold text-red-600">{{ stats.expired }}</p>
         </div>
     </div>
 
-    <!-- Filters -->
-    <div class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-        <form method="get" class="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+    <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <form method="get" class="grid gap-4 md:grid-cols-4">
             <div>
-                <label class="block text-sm font-medium text-slate-700">Statut</label>
-                <select name="status" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900">
-                    <option value="">Tous les statuts</option>
-                    <option value="DRAFT">Brouillon</option>
-                    <option value="SENT">Envoyé</option>
-                    <option value="CANCELLED">Annulé</option>
-                </select>
-            </div>
-            <div>
-                <label class="block text-sm font-medium text-slate-700">Expiration</label>
-                <select name="expiry" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900">
+                <label class="mb-1 block text-sm font-medium text-slate-700">Statut</label>
+                <select name="status" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900">
                     <option value="">Tous</option>
-                    <option value="active">Actifs</option>
-                    <option value="expired">Expirés</option>
+                    <option value="draft" {% if request.GET.status == 'draft' %}selected{% endif %}>Brouillon</option>
+                    <option value="sent" {% if request.GET.status == 'sent' %}selected{% endif %}>Envoyé</option>
+                    <option value="cancelled" {% if request.GET.status == 'cancelled' %}selected{% endif %}>Annulé</option>
                 </select>
             </div>
             <div>
-                <label class="block text-sm font-medium text-slate-700">Recherche</label>
-                <input type="text" name="search" placeholder="Numéro ou client..." class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                <label class="mb-1 block text-sm font-medium text-slate-700">Validité</label>
+                <select name="expiry" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900">
+                    <option value="">Toutes</option>
+                    <option value="active" {% if request.GET.expiry == 'active' %}selected{% endif %}>Actifs</option>
+                    <option value="expired" {% if request.GET.expiry == 'expired' %}selected{% endif %}>Expirés</option>
+                </select>
             </div>
-            <div class="flex items-end">
-                <button type="submit" class="w-full rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800">
-                    <i class="fas fa-search"></i> Filtrer
-                </button>
+            <div>
+                <label class="mb-1 block text-sm font-medium text-slate-700">Recherche</label>
+                <input type="text" name="search" value="{{ request.GET.search }}" placeholder="Numéro ou client" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900">
+            </div>
+            <div class="flex items-end gap-2">
+                <button type="submit" class="flex-1 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800">Filtrer</button>
+                <a href="{% url 'dashboard:proforma_list' %}" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Réinitialiser</a>
             </div>
         </form>
     </div>
 
-    <!-- Proformas Table -->
-    <div class="rounded-lg border border-slate-200 bg-white shadow-sm overflow-hidden">
+    <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
         {% if proformas %}
-            <div class="overflow-x-auto">
-                <table class="w-full text-left text-sm">
-                    <thead class="border-b border-slate-200 bg-slate-50">
-                        <tr>
-                            <th class="px-6 py-3 font-semibold text-slate-900">Devis</th>
-                            <th class="px-6 py-3 font-semibold text-slate-900">Client</th>
-                            <th class="px-6 py-3 font-semibold text-slate-900">Montant</th>
-                            <th class="px-6 py-3 font-semibold text-slate-900">Validité</th>
-                            <th class="px-6 py-3 font-semibold text-slate-900">Statut</th>
-                            <th class="px-6 py-3 font-semibold text-right text-slate-900">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-200">
-                        {% for proforma in proformas %}
-                            <tr class="hover:bg-slate-50 transition-colors">
-                                <td class="px-6 py-4">
-                                    <a href="{% url 'finance:proforma_detail' proforma.pk %}" class="font-semibold text-blue-600 hover:text-blue-700">
-                                        {{ proforma.proforma_number }}
-                                    </a>
-                                </td>
-                                <td class="px-6 py-4 text-slate-700">{{ proforma.client.name }}</td>
-                                <td class="px-6 py-4 text-slate-900 font-medium">${{ proforma.total_amount|floatformat:2 }}</td>
-                                <td class="px-6 py-4 text-slate-600">
-                                    {% if proforma.expiry_date %}
-                                        {% if proforma.is_expired %}
-                                            <span class="text-red-600">{{ proforma.expiry_date|date:"d/m/Y" }} (expiré)</span>
-                                        {% else %}
-                                            {{ proforma.expiry_date|date:"d/m/Y" }}
-                                        {% endif %}
-                                    {% else %}
-                                        —
-                                    {% endif %}
-                                </td>
-                                <td class="px-6 py-4">
-                                    {% if proforma.status == 'DRAFT' %}
-                                        <span class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
-                                            <i class="fas fa-circle-notch"></i> Brouillon
-                                        </span>
-                                    {% elif proforma.status == 'SENT' %}
-                                        <span class="inline-flex items-center gap-1 rounded-full bg-yellow-100 px-3 py-1 text-xs font-semibold text-yellow-700">
-                                            <i class="fas fa-paper-plane"></i> Envoyé
-                                        </span>
-                                    {% elif proforma.status == 'CONVERTED' %}
-                                        <span class="inline-flex items-center gap-1 rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-700">
-                                            <i class="fas fa-check-circle"></i> Converti
-                                        </span>
-                                    {% elif proforma.status == 'CANCELLED' %}
-                                        <span class="inline-flex items-center gap-1 rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700">
-                                            <i class="fas fa-times-circle"></i> Annulé
-                                        </span>
-                                    {% endif %}
-                                </td>
-                                <td class="px-6 py-4 text-right">
-                                    <div class="flex items-center justify-end gap-3">
-                                        <a href="{% url 'finance:proforma_detail' proforma.pk %}" class="text-blue-600 hover:text-blue-700 transition" title="Voir">
-                                            <i class="fas fa-eye"></i>
-                                        </a>
-                                        <a href="{% url 'finance:proforma_edit' proforma.pk %}" class="text-slate-600 hover:text-slate-700 transition" title="Éditer">
-                                            <i class="fas fa-edit"></i>
-                                        </a>
-                                        <a href="{% url 'finance:proforma_pdf' proforma.pk %}" class="text-green-600 hover:text-green-700 transition" title="Télécharger PDF">
-                                            <i class="fas fa-file-pdf"></i>
-                                        </a>
-                                    </div>
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-            
-            <!-- Pagination -->
-            {% if is_paginated %}
-            <div class="flex items-center justify-center gap-2 border-t border-slate-200 px-6 py-4">
-                {% if page_obj.has_previous %}
-                    <a href="?page=1" class="rounded-lg border border-slate-300 px-3 py-2 text-sm hover:bg-slate-50">Première</a>
-                    <a href="?page={{ page_obj.previous_page_number }}" class="rounded-lg border border-slate-300 px-3 py-2 text-sm hover:bg-slate-50">Précédente</a>
-                {% endif %}
-                <span class="text-sm text-slate-600">Page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}</span>
-                {% if page_obj.has_next %}
-                    <a href="?page={{ page_obj.next_page_number }}" class="rounded-lg border border-slate-300 px-3 py-2 text-sm hover:bg-slate-50">Suivante</a>
-                    <a href="?page={{ page_obj.paginator.num_pages }}" class="rounded-lg border border-slate-300 px-3 py-2 text-sm hover:bg-slate-50">Dernière</a>
-                {% endif %}
-            </div>
-            {% endif %}
+        <div class="overflow-x-auto">
+            <table class="min-w-full text-left text-sm">
+                <thead class="bg-slate-50 text-slate-700">
+                    <tr>
+                        <th class="px-6 py-4 font-semibold">Proforma</th>
+                        <th class="px-6 py-4 font-semibold">Client</th>
+                        <th class="px-6 py-4 font-semibold">Projet</th>
+                        <th class="px-6 py-4 font-semibold">Expiration</th>
+                        <th class="px-6 py-4 font-semibold">Montant</th>
+                        <th class="px-6 py-4 font-semibold">Statut</th>
+                        <th class="px-6 py-4 text-right font-semibold">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                    {% for proforma in proformas %}
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-6 py-4">
+                            <a href="{% url 'dashboard:proforma_detail' proforma.pk %}" class="font-semibold text-amber-700 hover:text-amber-800">{{ proforma.proforma_number }}</a>
+                        </td>
+                        <td class="px-6 py-4 text-slate-700">{{ proforma.client.name }}</td>
+                        <td class="px-6 py-4 text-slate-500">{{ proforma.project.name|default:"-" }}</td>
+                        <td class="px-6 py-4 {% if proforma.is_expired %}text-red-600{% else %}text-slate-700{% endif %}">
+                            {{ proforma.expiry_date|date:"d/m/Y" }}
+                        </td>
+                        <td class="px-6 py-4 font-medium text-slate-900">{{ proforma.currency }} {{ proforma.total_amount|floatformat:2 }}</td>
+                        <td class="px-6 py-4">
+                            <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold
+                                {% if proforma.converted_to_invoice %}bg-green-100 text-green-700
+                                {% elif proforma.status == 'sent' %}bg-blue-100 text-blue-700
+                                {% elif proforma.status == 'cancelled' %}bg-slate-200 text-slate-700
+                                {% elif proforma.is_expired %}bg-red-100 text-red-700
+                                {% else %}bg-amber-100 text-amber-700{% endif %}">
+                                {% if proforma.converted_to_invoice %}Converti{% elif proforma.is_expired %}Expiré{% else %}{{ proforma.get_status_display }}{% endif %}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="flex items-center justify-end gap-3">
+                                <a href="{% url 'dashboard:proforma_detail' proforma.pk %}" class="text-slate-600 hover:text-slate-900" title="Voir"><i class="fas fa-eye"></i></a>
+                                <a href="{% url 'dashboard:proforma_update' proforma.pk %}" class="text-slate-600 hover:text-slate-900" title="Modifier"><i class="fas fa-edit"></i></a>
+                                <a href="{% url 'dashboard:proforma_pdf' proforma.pk %}" class="text-slate-600 hover:text-slate-900" title="Télécharger"><i class="fas fa-download"></i></a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
         {% else %}
-            <div class="flex flex-col items-center justify-center px-6 py-12 text-center">
-                <div class="text-gray-400 mb-4">
-                    <i class="fas fa-file-lines text-4xl"></i>
-                </div>
-                <h3 class="text-lg font-semibold text-slate-900">Aucun devis trouvé</h3>
-                <p class="mt-1 text-slate-600">Commencez par créer un nouveau devis</p>
-                <a href="{% url 'finance:proforma_create' %}" class="mt-4 inline-flex items-center gap-2 rounded-lg bg-amber-600 px-4 py-2 font-medium text-white hover:bg-amber-700">
-                    <i class="fas fa-plus"></i> Créer un Devis
-                </a>
-            </div>
+        <div class="px-6 py-14 text-center">
+            <h2 class="text-lg font-semibold text-slate-900">Aucun proforma trouvé</h2>
+            <p class="mt-1 text-slate-600">Créez une première offre pour lancer le cycle commercial.</p>
+        </div>
         {% endif %}
     </div>
 </div>
