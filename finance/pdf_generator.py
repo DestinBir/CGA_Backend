@@ -11,7 +11,7 @@ from django.utils.translation import gettext as _
 from django.template.loader import render_to_string
 
 try:
-    from weasyprint import HTML, CSS
+    from weasyprint import HTML
     WEASYPRINT_AVAILABLE = True
 except ImportError:
     WEASYPRINT_AVAILABLE = False
@@ -93,16 +93,14 @@ class InvoicePDFGenerator:
         html_string = render_to_string(template_name, context)
         
         # Create HTML object with A4 page size and proper margins
-        html = HTML(string=html_string, base_url=settings.BASE_DIR)
+        # Convert BASE_DIR to string to avoid PosixPath error
+        base_url = str(settings.BASE_DIR)
+        html = HTML(string=html_string, base_url=base_url)
         
         # Generate PDF with A4 specifications
         pdf_file = BytesIO()
-        html.write_pdf(
-            pdf_file,
-            stylesheets=[
-                CSS(string=self._get_pdf_css())
-            ]
-        )
+        # The CSS is already embedded in the HTML template via <style> tags
+        html.write_pdf(pdf_file)
         pdf_file.seek(0)
         
         return pdf_file
