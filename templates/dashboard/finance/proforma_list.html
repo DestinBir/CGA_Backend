@@ -130,11 +130,11 @@
                                         <a href="{% url 'finance:proforma_detail' proforma.pk %}" class="text-blue-600 hover:text-blue-700 transition" title="Voir">
                                             <i class="fas fa-eye"></i>
                                         </a>
-                                        <a href="{% url 'finance:proforma_update' proforma.pk %}" class="text-slate-600 hover:text-slate-700 transition" title="Éditer">
+                                        <a href="{% url 'finance:proforma_edit' proforma.pk %}" class="text-slate-600 hover:text-slate-700 transition" title="Éditer">
                                             <i class="fas fa-edit"></i>
                                         </a>
-                                        <a href="{% url 'finance:proforma_delete' proforma.pk %}" class="text-red-600 hover:text-red-700 transition" title="Supprimer">
-                                            <i class="fas fa-trash"></i>
+                                        <a href="{% url 'finance:proforma_pdf' proforma.pk %}" class="text-green-600 hover:text-green-700 transition" title="Télécharger PDF">
+                                            <i class="fas fa-file-pdf"></i>
                                         </a>
                                     </div>
                                 </td>
