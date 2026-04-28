@@ -3,7 +3,9 @@ Finance Forms - Create/Edit invoices, proformas with line items and client manag
 """
 
 from django import forms
-from django.forms import inlineformset_factory, modelformset_factory
+from django.forms import inlineformset_factory, BaseInlineFormSet
+from django.utils import timezone
+from datetime import timedelta
 from .models import Invoice, InvoiceLineItem, Payment
 from finance.models import Proforma
 from finance.models import ProformaLineItem
@@ -191,6 +193,8 @@ class InvoiceForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields['project'].required = False
         self.fields['client'].required = False
+        if not self.instance.pk and not self.initial.get('due_date'):
+            self.fields['due_date'].initial = timezone.now().date() + timedelta(days=30)
     
     def clean(self):
         cleaned_data = super().clean()
@@ -209,6 +213,12 @@ class InvoiceForm(forms.ModelForm):
 
 class ProformaForm(forms.ModelForm):
     """Form for creating/editing proformas"""
+
+    CURRENCY_CHOICES = [
+        ('USD', 'USD'),
+        ('EUR', 'EUR'),
+        ('CDF', 'CDF'),
+    ]
     
     # Client selection with option to create new
     client = forms.ModelChoiceField(
@@ -250,10 +260,16 @@ class ProformaForm(forms.ModelForm):
             'placeholder': 'Téléphone'
         })
     )
+
+    currency = forms.ChoiceField(
+        choices=CURRENCY_CHOICES,
+        widget=forms.Select(attrs={'class': TAILWIND_SELECT}),
+        initial='USD'
+    )
     
     class Meta:
         model = Proforma
-        fields = ['client', 'project', 'tax_rate', 'expiry_date', 'currency', 'notes']
+        fields = ['client', 'project', 'tax_rate', 'expiry_date', 'currency', 'description', 'notes']
         widgets = {
             'project': forms.Select(attrs={'class': TAILWIND_SELECT}),
             'tax_rate': forms.NumberInput(attrs={
@@ -266,7 +282,10 @@ class ProformaForm(forms.ModelForm):
                 'class': TAILWIND_TEXT_INPUT,
                 'type': 'date'
             }),
-            'currency': forms.Select(attrs={'class': TAILWIND_SELECT}),
+            'description': forms.Textarea(attrs={
+                'class': TAILWIND_TEXTAREA,
+                'placeholder': 'Résumé du périmètre ou du service'
+            }),
             'notes': forms.Textarea(attrs={
                 'class': TAILWIND_TEXTAREA,
                 'placeholder': 'Conditions générales'
@@ -276,6 +295,10 @@ class ProformaForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['project'].required = False
+        self.fields['client'].required = False
+
+        if not self.instance.pk and not self.initial.get('expiry_date'):
+            self.fields['expiry_date'].initial = timezone.now().date() + timedelta(days=15)
     
     def clean(self):
         cleaned_data = super().clean()
@@ -321,19 +344,46 @@ class PaymentForm(forms.ModelForm):
         }
 
 
+class BaseDocumentLineItemFormSet(BaseInlineFormSet):
+    """Require at least one non-deleted line item."""
+
+    def clean(self):
+        super().clean()
+
+        active_forms = []
+        for form in self.forms:
+            if not hasattr(form, 'cleaned_data'):
+                continue
+            if form.cleaned_data.get('DELETE'):
+                continue
+            if not form.cleaned_data:
+                continue
+            if form.cleaned_data.get('libelle') and form.cleaned_data.get('unit_price') is not None:
+                active_forms.append(form)
+
+        if not active_forms:
+            raise forms.ValidationError('Ajoutez au moins une ligne pour ce document.')
+
+
 # Formsets for inline editing of line items
 InvoiceLineItemFormSet = inlineformset_factory(
     Invoice,
     InvoiceLineItem,
     form=InvoiceLineItemForm,
+    formset=BaseDocumentLineItemFormSet,
     extra=1,  # Show 1 extra empty form
-    can_delete=True
+    can_delete=True,
+    min_num=1,
+    validate_min=True
 )
 
 ProformaLineItemFormSet = inlineformset_factory(
     Proforma,
     ProformaLineItem,
     form=ProformaLineItemForm,
+    formset=BaseDocumentLineItemFormSet,
     extra=1,  # Show 1 extra empty form
-    can_delete=True
+    can_delete=True,
+    min_num=1,
+    validate_min=True
 )

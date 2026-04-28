@@ -4,6 +4,7 @@ from django.views.generic import TemplateView, ListView, DetailView, CreateView,
 from django.urls import reverse_lazy
 from django.contrib import messages
 from django.db.models import Sum, Count, Q, Avg
+from django.db import transaction
 from django.utils import timezone
 from django.http import HttpResponse
 from django.template.loader import render_to_string
@@ -28,6 +29,13 @@ from .forms import (ClientForm, ProjectForm, InvoiceForm, PaymentForm, ExpenseFo
                     HomePageForm, TestimonialForm, TeamMemberForm, TechnologyForm,
                     PortfolioProjectForm, LegalPageForm, NewsletterForm)
 from core.notifications.email import email_delivery_is_configured
+from finance.forms import (
+    InvoiceForm as FinanceInvoiceForm,
+    ProformaForm as FinanceProformaForm,
+    InvoiceLineItemFormSet,
+    ProformaLineItemFormSet,
+)
+from core.status import InvoiceStatus
 
 
 def _escape_pdf_text(value):
@@ -67,6 +75,40 @@ def build_simple_pdf(lines, title='Document'):
         f'trailer << /Size {len(offsets)} /Root 1 0 R >>\nstartxref\n{xref_offset}\n%%EOF'.encode()
     )
     return bytes(result)
+
+
+def _create_or_select_client(cleaned_data, user):
+    if not cleaned_data.get('create_new_client'):
+        return cleaned_data.get('client')
+
+    name = (cleaned_data.get('client_name') or '').strip()
+    email = (cleaned_data.get('client_email') or '').strip()
+    phone = (cleaned_data.get('client_phone') or '').strip()
+
+    if email:
+        client = Client.objects.filter(email__iexact=email).first()
+        if client:
+            if name and not client.name:
+                client.name = name
+            if phone and not client.phone:
+                client.phone = phone
+            if name and not client.contact_person:
+                client.contact_person = name
+            client.save(update_fields=['name', 'phone', 'contact_person'])
+            return client
+
+    return Client.objects.create(
+        name=name,
+        email=email or None,
+        phone=phone,
+        contact_person=name,
+        created_by=user,
+    )
+
+
+def _sync_document_amount(document):
+    document.amount = document.subtotal
+    document.save(update_fields=['amount', 'updated_at'])
 
 
 class DashboardAccessMixin(LoginRequiredMixin, UserPassesTestMixin):
@@ -404,10 +446,43 @@ class InvoiceListView(FinanceAccessMixin, DashboardAccessMixin, ListView):
     template_name = 'dashboard/finance/invoice_list.html'
     context_object_name = 'invoices'
     paginate_by = 20
+
+    def get_queryset(self):
+        queryset = Invoice.objects.select_related('client', 'project', 'created_by').prefetch_related('line_items')
+
+        status = self.request.GET.get('status')
+        if status:
+            queryset = queryset.filter(status=status)
+
+        sent = self.request.GET.get('sent')
+        if sent == 'yes':
+            queryset = queryset.exclude(sent_date__isnull=True)
+        elif sent == 'no':
+            queryset = queryset.filter(sent_date__isnull=True)
+
+        search = self.request.GET.get('search')
+        if search:
+            queryset = queryset.filter(
+                Q(invoice_number__icontains=search) |
+                Q(client__name__icontains=search)
+            )
+
+        return queryset.order_by('-issue_date', '-created_at')
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['page_title'] = 'Factures'
+        invoices = Invoice.objects.all()
+        context['stats'] = {
+            'total': invoices.count(),
+            'paid': invoices.filter(status=InvoiceStatus.PAID).count(),
+            'pending': invoices.filter(status__in=[InvoiceStatus.SENT, InvoiceStatus.OVERDUE]).count(),
+            'overdue': invoices.filter(status=InvoiceStatus.OVERDUE).count(),
+        }
+        context['revenue'] = {
+            'total': invoices.filter(status=InvoiceStatus.PAID).aggregate(total=Sum('amount'))['total'] or Decimal('0'),
+            'pending': invoices.filter(status__in=[InvoiceStatus.SENT, InvoiceStatus.OVERDUE]).aggregate(total=Sum('amount'))['total'] or Decimal('0'),
+        }
         return context
 
 
@@ -419,6 +494,14 @@ class InvoiceDetailView(FinanceAccessMixin, DashboardAccessMixin, DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['page_title'] = f"Facture {self.object.invoice_number}"
+        context['line_items'] = self.object.line_items.all().order_by('order', 'created_at')
+        context['payments'] = self.object.payments.all().order_by('-payment_date')
+        total_paid = sum(payment.amount for payment in context['payments'])
+        context['payment_stats'] = {
+            'total_paid': total_paid,
+            'remaining': max(self.object.total_amount - total_paid, Decimal('0')),
+        }
+        context['allowed_statuses'] = get_allowed_transitions(InvoiceStatus, self.object.status)
         
         # Calculer les jours en retard
         if self.object.is_overdue:
@@ -430,37 +513,75 @@ class InvoiceDetailView(FinanceAccessMixin, DashboardAccessMixin, DetailView):
 
 class InvoiceCreateView(FinanceAccessMixin, DashboardAccessMixin, CreateView):
     model = Invoice
-    form_class = InvoiceForm
+    form_class = FinanceInvoiceForm
     template_name = 'dashboard/finance/invoice_form.html'
     success_url = reverse_lazy('dashboard:invoice_list')
-    
-    def form_valid(self, form):
-        form.instance.created_by = self.request.user
-        response = super().form_valid(form)
-        invoice_number = self.object.invoice_number
-        messages.success(self.request, f'Facture {invoice_number} créée avec succès.')
-        return response
-    
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        if 'formset' not in context:
+            context['formset'] = InvoiceLineItemFormSet(
+                self.request.POST or None,
+                instance=self.object,
+                prefix='lines',
+            )
         context['page_title'] = 'Nouvelle Facture'
         return context
+    
+    def form_valid(self, form):
+        context = self.get_context_data(form=form)
+        formset = context['formset']
+
+        if not formset.is_valid():
+            return self.render_to_response(self.get_context_data(form=form, formset=formset))
+
+        form.instance.client = _create_or_select_client(form.cleaned_data, self.request.user)
+        form.instance.created_by = self.request.user
+
+        with transaction.atomic():
+            self.object = form.save()
+            formset.instance = self.object
+            formset.save()
+            _sync_document_amount(self.object)
+
+        invoice_number = self.object.invoice_number
+        messages.success(self.request, f'Facture {invoice_number} créée avec succès.')
+        return redirect(self.get_success_url())
 
 
 class InvoiceUpdateView(FinanceAccessMixin, DashboardAccessMixin, UpdateView):
     model = Invoice
-    form_class = InvoiceForm
+    form_class = FinanceInvoiceForm
     template_name = 'dashboard/finance/invoice_form.html'
     success_url = reverse_lazy('dashboard:invoice_list')
-    
-    def form_valid(self, form):
-        messages.success(self.request, f'Facture {self.object.invoice_number} mise à jour avec succès.')
-        return super().form_valid(form)
-    
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        if 'formset' not in context:
+            context['formset'] = InvoiceLineItemFormSet(
+                self.request.POST or None,
+                instance=self.object,
+                prefix='lines',
+            )
         context['page_title'] = f"Modifier {self.object.invoice_number}"
         return context
+    
+    def form_valid(self, form):
+        context = self.get_context_data(form=form)
+        formset = context['formset']
+        if not formset.is_valid():
+            return self.render_to_response(self.get_context_data(form=form, formset=formset))
+
+        form.instance.client = _create_or_select_client(form.cleaned_data, self.request.user)
+
+        with transaction.atomic():
+            self.object = form.save()
+            formset.instance = self.object
+            formset.save()
+            _sync_document_amount(self.object)
+
+        messages.success(self.request, f'Facture {self.object.invoice_number} mise à jour avec succès.')
+        return redirect(self.get_success_url())
 
 
 class InvoiceDeleteView(FinanceAccessMixin, DashboardAccessMixin, DeleteView):
@@ -494,21 +615,12 @@ class InvoicePDFView(FinanceAccessMixin, DashboardAccessMixin, View):
     """Génération PDF professionnelle de facture"""
     def get(self, request, pk):
         invoice = get_object_or_404(Invoice, pk=pk)
-        html_string = render_to_string('pdf/invoice_professional.html', {
-            'invoice': invoice,
-            'company': {
-                'name': 'Code Growth Alive',
-                'address': 'Kinshasa, Democratic Republic of Congo',
-                'email': 'info@codegrowthalive.com',
-                'phone': '+243 XXX XXX XXX',
-            }
-        })
+        html_string = render_to_string('finance/invoice_pdf.html', {'document': invoice})
         
         # Try to use WeasyPrint if available, otherwise return HTML for browser printing
         try:
-            from weasyprint import WeasyPrint
-            pdf = WeasyPrint(string=html_string, base_url=request.build_absolute_uri('/'))
-            pdf_bytes = pdf.write_pdf()
+            from weasyprint import HTML
+            pdf_bytes = HTML(string=html_string, base_url=request.build_absolute_uri('/')).write_pdf()
             response = HttpResponse(pdf_bytes, content_type='application/pdf')
             response['Content-Disposition'] = f'attachment; filename="facture-{invoice.invoice_number}.pdf"'
             return response
@@ -521,12 +633,43 @@ class InvoicePDFView(FinanceAccessMixin, DashboardAccessMixin, View):
 class ProformaListView(FinanceAccessMixin, DashboardAccessMixin, ListView):
     model = Proforma
     template_name = 'dashboard/finance/proforma_list.html'
-    context_object_name = 'object_list'
+    context_object_name = 'proformas'
     paginate_by = 20
+
+    def get_queryset(self):
+        queryset = Proforma.objects.select_related('client', 'project', 'created_by', 'converted_to_invoice').prefetch_related('line_items')
+
+        status = self.request.GET.get('status')
+        if status:
+            queryset = queryset.filter(status=status)
+
+        expiry = self.request.GET.get('expiry')
+        today = timezone.now().date()
+        if expiry == 'active':
+            queryset = queryset.filter(expiry_date__gte=today)
+        elif expiry == 'expired':
+            queryset = queryset.filter(expiry_date__lt=today)
+
+        search = self.request.GET.get('search')
+        if search:
+            queryset = queryset.filter(
+                Q(proforma_number__icontains=search) |
+                Q(client__name__icontains=search)
+            )
+
+        return queryset.order_by('-issue_date', '-created_at')
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['page_title'] = 'Proformas'
+        proformas = Proforma.objects.all()
+        today = timezone.now().date()
+        context['stats'] = {
+            'total': proformas.count(),
+            'sent': proformas.filter(status=InvoiceStatus.SENT).count(),
+            'active': proformas.filter(expiry_date__gte=today, status__in=[InvoiceStatus.DRAFT, InvoiceStatus.SENT]).count(),
+            'expired': proformas.filter(expiry_date__lt=today, converted_to_invoice__isnull=True).count(),
+        }
         return context
 
 
@@ -538,6 +681,8 @@ class ProformaDetailView(FinanceAccessMixin, DashboardAccessMixin, DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['page_title'] = f"Proforma {self.object.proforma_number}"
+        context['line_items'] = self.object.line_items.all().order_by('order', 'created_at')
+        context['allowed_statuses'] = get_allowed_transitions(InvoiceStatus, self.object.status)
         
         # Calculer les jours restants jusqu'à expiration
         if not self.object.is_expired:
@@ -549,36 +694,74 @@ class ProformaDetailView(FinanceAccessMixin, DashboardAccessMixin, DetailView):
 
 class ProformaCreateView(FinanceAccessMixin, DashboardAccessMixin, CreateView):
     model = Proforma
-    form_class = ProformaForm
+    form_class = FinanceProformaForm
     template_name = 'dashboard/finance/proforma_form.html'
     success_url = reverse_lazy('dashboard:proforma_list')
-    
-    def form_valid(self, form):
-        response = super().form_valid(form)
-        proforma_number = self.object.proforma_number
-        messages.success(self.request, f'Proforma {proforma_number} créé avec succès.')
-        return response
-    
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        if 'formset' not in context:
+            context['formset'] = ProformaLineItemFormSet(
+                self.request.POST or None,
+                instance=self.object,
+                prefix='lines',
+            )
         context['page_title'] = 'Nouveau Proforma'
         return context
+    
+    def form_valid(self, form):
+        context = self.get_context_data(form=form)
+        formset = context['formset']
+        if not formset.is_valid():
+            return self.render_to_response(self.get_context_data(form=form, formset=formset))
+
+        form.instance.client = _create_or_select_client(form.cleaned_data, self.request.user)
+        form.instance.created_by = self.request.user
+
+        with transaction.atomic():
+            self.object = form.save()
+            formset.instance = self.object
+            formset.save()
+            _sync_document_amount(self.object)
+
+        proforma_number = self.object.proforma_number
+        messages.success(self.request, f'Proforma {proforma_number} créé avec succès.')
+        return redirect(self.get_success_url())
 
 
 class ProformaUpdateView(FinanceAccessMixin, DashboardAccessMixin, UpdateView):
     model = Proforma
-    form_class = ProformaForm
+    form_class = FinanceProformaForm
     template_name = 'dashboard/finance/proforma_form.html'
     success_url = reverse_lazy('dashboard:proforma_list')
-    
-    def form_valid(self, form):
-        messages.success(self.request, 'Proforma mis à jour avec succès.')
-        return super().form_valid(form)
-    
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        if 'formset' not in context:
+            context['formset'] = ProformaLineItemFormSet(
+                self.request.POST or None,
+                instance=self.object,
+                prefix='lines',
+            )
         context['page_title'] = f"Modifier {self.object.proforma_number}"
         return context
+    
+    def form_valid(self, form):
+        context = self.get_context_data(form=form)
+        formset = context['formset']
+        if not formset.is_valid():
+            return self.render_to_response(self.get_context_data(form=form, formset=formset))
+
+        form.instance.client = _create_or_select_client(form.cleaned_data, self.request.user)
+
+        with transaction.atomic():
+            self.object = form.save()
+            formset.instance = self.object
+            formset.save()
+            _sync_document_amount(self.object)
+
+        messages.success(self.request, 'Proforma mis à jour avec succès.')
+        return redirect(self.get_success_url())
 
 
 class ProformaDeleteView(FinanceAccessMixin, DashboardAccessMixin, DeleteView):
@@ -611,21 +794,12 @@ class ProformaPDFView(FinanceAccessMixin, DashboardAccessMixin, View):
     """Génération PDF professionnelle de proforma"""
     def get(self, request, pk):
         proforma = get_object_or_404(Proforma, pk=pk)
-        html_string = render_to_string('pdf/proforma_professional.html', {
-            'proforma': proforma,
-            'company': {
-                'name': 'Code Growth Alive',
-                'address': 'Kinshasa, Democratic Republic of Congo',
-                'email': 'info@codegrowthalive.com',
-                'phone': '+243 XXX XXX XXX',
-            }
-        })
+        html_string = render_to_string('finance/proforma_pdf.html', {'document': proforma})
         
         # Try to use WeasyPrint if available, otherwise return HTML for browser printing
         try:
-            from weasyprint import WeasyPrint
-            pdf = WeasyPrint(string=html_string, base_url=request.build_absolute_uri('/'))
-            pdf_bytes = pdf.write_pdf()
+            from weasyprint import HTML
+            pdf_bytes = HTML(string=html_string, base_url=request.build_absolute_uri('/')).write_pdf()
             response = HttpResponse(pdf_bytes, content_type='application/pdf')
             response['Content-Disposition'] = f'attachment; filename="proforma-{proforma.proforma_number}.pdf"'
             return response
