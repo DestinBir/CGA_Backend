@@ -178,7 +178,7 @@ class InvoiceUpdateView(LoginRequiredMixin, UpdateView):
 
 @login_required
 def download_invoice_pdf(request, invoice_id):
-    """Download invoice as PDF"""
+    """Download invoice as PDF (A4 format)"""
     invoice = get_object_or_404(Invoice, id=invoice_id)
     
     try:
@@ -190,12 +190,15 @@ def download_invoice_pdf(request, invoice_id):
         
         return response
     except Exception as e:
+        import logging
+        logger = logging.getLogger(__name__)
+        logger.error(f'Error generating invoice PDF: {str(e)}', exc_info=True)
         return HttpResponse(f'Error generating PDF: {str(e)}', status=400)
 
 
 @login_required
 def download_proforma_pdf(request, proforma_id):
-    """Download proforma as PDF"""
+    """Download proforma as PDF (A4 format)"""
     proforma = get_object_or_404(Proforma, id=proforma_id)
     
     try:
@@ -207,6 +210,9 @@ def download_proforma_pdf(request, proforma_id):
         
         return response
     except Exception as e:
+        import logging
+        logger = logging.getLogger(__name__)
+        logger.error(f'Error generating proforma PDF: {str(e)}', exc_info=True)
         return HttpResponse(f'Error generating PDF: {str(e)}', status=400)
 
 

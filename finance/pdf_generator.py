@@ -91,13 +91,60 @@ class InvoicePDFGenerator:
         template_name = 'finance/proforma_pdf.html' if is_proforma else 'finance/invoice_pdf.html'
         
         html_string = render_to_string(template_name, context)
+        
+        # Create HTML object with A4 page size and proper margins
         html = HTML(string=html_string, base_url=settings.BASE_DIR)
         
+        # Generate PDF with A4 specifications
         pdf_file = BytesIO()
-        html.write_pdf(pdf_file)
+        html.write_pdf(
+            pdf_file,
+            stylesheets=[
+                CSS(string=self._get_pdf_css())
+            ]
+        )
         pdf_file.seek(0)
         
         return pdf_file
+    
+    def _get_pdf_css(self):
+        """Get additional CSS for PDF generation to ensure A4 compliance"""
+        return """
+        @page {
+            size: A4;
+            margin: 0;
+        }
+        
+        @page {
+            margin-top: 0;
+            margin-bottom: 0;
+            margin-left: 0;
+            margin-right: 0;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html, body {
+            width: 210mm;
+            height: 297mm;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .page {
+            width: 210mm;
+            height: 297mm;
+            page-break-after: always;
+        }
+        
+        /* Ensure no page breaks in middle of content */
+        table { page-break-inside: avoid; }
+        .signature-section { page-break-inside: avoid; }
+        """
     
     def _generate_with_reportlab(self, document, is_proforma=False):
         """Generate PDF using ReportLab (programmatic, lower-level control)"""
@@ -125,6 +172,11 @@ class InvoicePDFGenerator:
         doc_type = 'Proforma' if is_proforma else 'Invoice'
         doc_number = document.proforma_number if is_proforma else document.invoice_number
         
+        # Get company details from settings or use defaults
+        company_rccm = getattr(settings, 'COMPANY_RCCM', 'N/A')
+        company_idnat = getattr(settings, 'COMPANY_IDNAT', 'N/A')
+        company_phone = getattr(settings, 'COMPANY_PHONE', '')
+        
         return {
             'document': document,
             'is_proforma': is_proforma,
@@ -134,8 +186,13 @@ class InvoicePDFGenerator:
             'company_email': self.company_email,
             'company_address': self.company_address,
             'company_website': self.company_website,
+            'company_rccm': company_rccm,
+            'company_idnat': company_idnat,
+            'company_phone': company_phone,
             'generated_date': datetime.now().strftime('%d/%m/%Y'),
-            'currency': document.currency if hasattr(document, 'currency') else 'USD',
+            'currency': getattr(document, 'currency', 'USD'),
+            'status': getattr(document, 'status', 'DRAFT'),
+            'created_by': getattr(document, 'created_by', 'N/A'),
         }
     
     def _build_pdf_elements(self, document, is_proforma=False):
