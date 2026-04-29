@@ -47,7 +47,7 @@ class Command(BaseCommand):
             self.stdout.write(self.style.WARNING('Aucune newsletter programmée à envoyer.'))
             return
 
-        self.stdout.write(self.style.SUCCESS(f'{len(processed)} newsletter(s) envoyée(s).'))
+        self.stdout.write(self.style.SUCCESS(f'{len(processed)} newsletter(s) traitée(s).'))
         for newsletter, sent_count in processed:
             self.stdout.write(
                 f"- #{newsletter.pk} {newsletter.title}: {sent_count} email(s) envoyés, {newsletter.failed_count} échec(s)"

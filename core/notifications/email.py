@@ -3,12 +3,17 @@ Centralized email and notification utilities.
 All email sending should go through here for consistent formatting and tracking.
 """
 
+import logging
+
 from django.core.mail import send_mail, EmailMultiAlternatives, get_connection
 from django.template.loader import render_to_string
 from django.utils.html import strip_tags
 from django.conf import settings
 from django.utils import timezone
 from django.db import transaction
+
+
+logger = logging.getLogger(__name__)
 
 
 def get_email_runtime_config():
@@ -255,55 +260,65 @@ def send_newsletter_to_subscribers(newsletter):
     newsletter.sent_at = None
     newsletter.save(update_fields=['status', 'recipient_count', 'sent_count', 'failed_count', 'sent_at', 'updated_at'])
 
-    email_config = get_email_runtime_config()
-    from_email = email_config['default_from_email']
-    connection = get_connection(
-        host=email_config['host'],
-        port=email_config['port'],
-        username=email_config['username'],
-        password=email_config['password'],
-        use_tls=email_config['use_tls'],
-        use_ssl=email_config['use_ssl'],
-        timeout=email_config['timeout'],
-    )
     sent_count = 0
     failed_count = 0
 
-    with connection:
-        for subscriber in subscribers.iterator():
-            try:
-                context = {
-                    'subscriber_name': subscriber.name or subscriber.email.split('@')[0],
-                    'subscriber_email': subscriber.email,
-                    'content_html': newsletter.content_html,
-                }
-                html_message = render_to_string('emails/newsletter_send.html', context)
-                text_message = strip_tags(html_message)
+    try:
+        email_config = get_email_runtime_config()
+        from_email = email_config['default_from_email']
+        connection = get_connection(
+            host=email_config['host'],
+            port=email_config['port'],
+            username=email_config['username'],
+            password=email_config['password'],
+            use_tls=email_config['use_tls'],
+            use_ssl=email_config['use_ssl'],
+            timeout=email_config['timeout'],
+        )
 
-                msg = EmailMultiAlternatives(
-                    subject=newsletter.subject,
-                    body=text_message,
-                    from_email=from_email,
-                    to=[subscriber.email],
-                    connection=connection,
-                )
-                msg.attach_alternative(html_message, 'text/html')
-                msg.send(fail_silently=False)
+        with connection:
+            for subscriber in subscribers.iterator():
+                try:
+                    context = {
+                        'subscriber_name': subscriber.name or subscriber.email.split('@')[0],
+                        'subscriber_email': subscriber.email,
+                        'content_html': newsletter.content_html,
+                    }
+                    html_message = render_to_string('emails/newsletter_send.html', context)
+                    text_message = strip_tags(html_message)
 
-                sent_count += 1
-                NewsletterLog.objects.create(
-                    newsletter=newsletter,
-                    email=subscriber.email,
-                    status='success',
-                )
-            except Exception as exc:
-                failed_count += 1
-                NewsletterLog.objects.create(
-                    newsletter=newsletter,
-                    email=subscriber.email,
-                    status='failed',
-                    error_message=str(exc),
-                )
+                    msg = EmailMultiAlternatives(
+                        subject=newsletter.subject,
+                        body=text_message,
+                        from_email=from_email,
+                        to=[subscriber.email],
+                        connection=connection,
+                    )
+                    msg.attach_alternative(html_message, 'text/html')
+                    msg.send(fail_silently=False)
+
+                    sent_count += 1
+                    NewsletterLog.objects.create(
+                        newsletter=newsletter,
+                        email=subscriber.email,
+                        status='success',
+                    )
+                except Exception as exc:
+                    failed_count += 1
+                    NewsletterLog.objects.create(
+                        newsletter=newsletter,
+                        email=subscriber.email,
+                        status='failed',
+                        error_message=str(exc),
+                    )
+    except Exception as exc:
+        newsletter.sent_count = sent_count
+        newsletter.failed_count = failed_count
+        newsletter.sent_at = timezone.now() if (sent_count or failed_count) else None
+        newsletter.status = 'failed'
+        newsletter.save(update_fields=['sent_count', 'failed_count', 'sent_at', 'status', 'updated_at'])
+        logger.exception('Unexpected error while sending newsletter %s: %s', newsletter.pk, exc)
+        raise
 
     newsletter.sent_count = sent_count
     newsletter.failed_count = failed_count
@@ -333,7 +348,13 @@ def send_due_newsletters(now=None):
             locked_newsletter = Newsletter.objects.select_for_update().get(pk=newsletter.pk)
             if locked_newsletter.status != 'scheduled':
                 continue
-            sent_count = send_newsletter_to_subscribers(locked_newsletter)
+            try:
+                sent_count = send_newsletter_to_subscribers(locked_newsletter)
+            except Exception:
+                locked_newsletter.refresh_from_db()
+                processed.append((locked_newsletter, locked_newsletter.sent_count))
+                continue
+
             processed.append((locked_newsletter, sent_count))
 
     return processed
