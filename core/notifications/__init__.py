@@ -13,6 +13,8 @@ from .email import (
     notify_contact_received,
     send_newsletter_to_subscribers,
     send_due_newsletters,
+    send_core_team_daily_reminders,
+    send_daily_team_digest,
 )
 from .events import (
     emit_new_client_event,
@@ -31,6 +33,8 @@ __all__ = [
     'notify_contact_received',
     'send_newsletter_to_subscribers',
     'send_due_newsletters',
+    'send_core_team_daily_reminders',
+    'send_daily_team_digest',
     'emit_new_client_event',
     'emit_new_project_event',
     'emit_new_invoice_event',

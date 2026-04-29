@@ -4,6 +4,7 @@ All email sending should go through here for consistent formatting and tracking.
 """
 
 import logging
+from collections import OrderedDict
 
 from django.core.mail import send_mail, EmailMultiAlternatives, get_connection
 from django.template.loader import render_to_string
@@ -14,6 +15,164 @@ from django.db import transaction
 
 
 logger = logging.getLogger(__name__)
+
+
+def get_core_team_recipients():
+    """Return active core-team users that have a usable email address."""
+    from accounts.models import User
+
+    return User.objects.filter(is_active=True, is_core_team=True).exclude(email='').order_by('display_order', 'first_name', 'last_name')
+
+
+def collect_daily_team_activities(now=None):
+    """Collect a compact summary of items created today for the team digest."""
+    from clients.models import Client
+    from dashboard.models import Notification
+    from finance.models import Expense, Invoice, Payment, Proforma
+    from projects.models import Project
+    from website.models import Contact, Feedback, NewsletterSubscription, Quote
+
+    now = now or timezone.now()
+    today = timezone.localdate(now)
+
+    sections = []
+
+    sources = [
+        (
+            'Nouveaux clients',
+            Client.objects.filter(created_at__date=today).order_by('-created_at'),
+            lambda obj: obj.name,
+            lambda obj: obj.email or '',
+        ),
+        (
+            'Nouveaux projets',
+            Project.objects.filter(created_at__date=today).order_by('-created_at'),
+            lambda obj: obj.name,
+            lambda obj: obj.client.name,
+        ),
+        (
+            'Nouvelles factures',
+            Invoice.objects.filter(created_at__date=today).order_by('-created_at'),
+            lambda obj: obj.invoice_number or f'Facture #{obj.pk}',
+            lambda obj: obj.client.name,
+        ),
+        (
+            'Nouveaux proformas',
+            Proforma.objects.filter(created_at__date=today).order_by('-created_at'),
+            lambda obj: obj.proforma_number or f'Proforma #{obj.pk}',
+            lambda obj: obj.client.name,
+        ),
+        (
+            'Nouveaux paiements',
+            Payment.objects.filter(created_at__date=today).order_by('-created_at'),
+            lambda obj: f'{obj.amount} USD',
+            lambda obj: obj.client.name,
+        ),
+        (
+            'Nouvelles dépenses',
+            Expense.objects.filter(created_at__date=today).order_by('-created_at'),
+            lambda obj: f'{obj.get_category_display()} - {obj.amount} USD',
+            lambda obj: obj.description,
+        ),
+        (
+            'Nouveaux contacts',
+            Contact.objects.filter(created_at__date=today).order_by('-created_at'),
+            lambda obj: obj.subject,
+            lambda obj: obj.name,
+        ),
+        (
+            'Nouvelles demandes de devis',
+            Quote.objects.filter(created_at__date=today).order_by('-created_at'),
+            lambda obj: obj.project_title,
+            lambda obj: obj.company_name,
+        ),
+        (
+            'Nouveaux abonnements newsletter',
+            NewsletterSubscription.objects.filter(subscribed_at__date=today, is_active=True).order_by('-subscribed_at'),
+            lambda obj: obj.email,
+            lambda obj: obj.name or 'Abonné',
+        ),
+        (
+            'Nouveaux retours',
+            Feedback.objects.filter(created_at__date=today).order_by('-created_at'),
+            lambda obj: obj.subject,
+            lambda obj: obj.name,
+        ),
+    ]
+
+    for title, queryset, title_getter, subtitle_getter in sources:
+        count = queryset.count()
+        if not count:
+            continue
+
+        items = []
+        for obj in queryset[:5]:
+            items.append({
+                'title': title_getter(obj),
+                'subtitle': subtitle_getter(obj),
+            })
+
+        sections.append({
+            'title': title,
+            'count': count,
+            'items': items,
+        })
+
+    unread_counts = Notification.objects.filter(is_read=False).values('user_id').order_by()
+    unread_by_user = {}
+    for row in unread_counts:
+        unread_by_user[row['user_id']] = unread_by_user.get(row['user_id'], 0) + 1
+
+    return {
+        'date': today,
+        'sections': sections,
+        'unread_by_user': unread_by_user,
+    }
+
+
+def send_core_team_daily_reminders(now=None):
+    """Send a daily digest email to each core-team member."""
+    from dashboard.models import Notification
+
+    now = now or timezone.now()
+    digest = collect_daily_team_activities(now=now)
+    recipients = get_core_team_recipients()
+    sent_count = 0
+
+    for member in recipients:
+        unread_notifications = Notification.objects.filter(
+            user=member,
+            is_read=False,
+        ).order_by('-created_at')[:10]
+
+        send_email_with_template(
+            subject=f"[CGA] Rappel quotidien - {digest['date']:%d/%m/%Y}",
+            recipient_list=[member.email],
+            template_name='core_team_daily_reminder.html',
+            context={
+                'member': member,
+                'digest_date': digest['date'],
+                'daily_sections': digest['sections'],
+                'unread_notifications': unread_notifications,
+                'unread_count': unread_notifications.count(),
+                'dashboard_url': getattr(settings, 'DASHBOARD_URL', 'http://localhost:8000/dashboard/'),
+            },
+        )
+        sent_count += 1
+
+    return sent_count
+
+
+def send_daily_team_digest(now=None):
+    """Send due newsletters and the daily core-team reminder in one pass."""
+    now = now or timezone.now()
+    newsletters_processed = send_due_newsletters(now=now)
+    reminders_sent = send_core_team_daily_reminders(now=now)
+
+    return {
+        'newsletters_processed': newsletters_processed,
+        'reminders_sent': reminders_sent,
+    }
 
 
 def get_email_runtime_config():
