@@ -45,26 +45,24 @@ TAILWIND_TEXTAREA = (
     'focus:ring-2 focus:ring-blue-200 focus:outline-none resize-vertical min-h-[100px]'
 )
 
-# css classes pour les fields quantite et discount_percent pour reduire leur largeur et les aligner à droite
-# w-12 (48px) est plus sûr que w-10 pour laisser respirer le chiffre.
-# On réduit le padding horizontal (px-1) pour maximiser l'espace interne.
+# Utilisation de w-8 comme base (environ 1 car. + padding)
+# 'min-w-[2rem]' assure qu'il ne disparaît pas s'il est vide.
 TAILWIND_QUANTITY = (
-    'h-10 w-8 min-w-0 rounded-lg border border-slate-300 px-1 py-2 text-sm '
-    'text-center text-slate-900 placeholder-slate-400 transition focus:border-blue-500 '
+    'h-10 w-8 min-w-[2.5rem] rounded-lg border border-slate-300 px-2 py-2 text-sm '
+    'text-center text-slate-900 transition focus:border-blue-500 '
     'focus:ring-2 focus:ring-blue-200 focus:outline-none'
 )
 
-# Identique à Quantity, parfait pour des pourcentages (ex: "20%")
 TAILWIND_DISCOUNT = (
-    'h-10 w-8 min-w-0 rounded-lg border border-slate-300 px-1 py-2 text-sm '
-    'text-center text-slate-900 placeholder-slate-400 transition focus:border-blue-500 '
+    'h-10 w-8 min-w-[2.5rem] rounded-lg border border-slate-300 px-2 py-2 text-sm '
+    'text-center text-slate-900 transition focus:border-blue-500 '
     'focus:ring-2 focus:ring-blue-200 focus:outline-none'
 )
 
-# w-24 (96px) permet d'afficher des montants comme "1.250,00" sans coupure.
+# On garde une base un peu plus large pour le montant (ex: "0,00")
 TAILWIND_AMOUNT = (
-    'h-10 w-16 min-w-0 rounded-lg border border-slate-300 px-1 py-2 text-sm '
-    'text-right text-slate-900 placeholder-slate-400 transition focus:border-blue-500 '
+    'h-10 w-16 min-w-[4rem] rounded-lg border border-slate-300 px-2 py-2 text-sm '
+    'text-right text-slate-900 transition focus:border-blue-500 '
     'focus:ring-2 focus:ring-blue-200 focus:outline-none'
 )
 
