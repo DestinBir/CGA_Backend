@@ -19,10 +19,54 @@ class ClientChoiceField(forms.ModelChoiceField):
         self.queryset = Client.objects.all().order_by('name')
 
 
-TAILWIND_TEXT_INPUT = 'w-full min-w-0 rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder-slate-400 transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none'
-TAILWIND_SELECT = 'w-full min-w-0 rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none appearance-none bg-white pr-10'
-TAILWIND_CHECKBOX = 'rounded border-slate-300 text-blue-600 transition focus:ring-2 focus:ring-blue-200'
-TAILWIND_TEXTAREA = 'w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder-slate-400 transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none resize-vertical min-h-[100px]'
+# Hauteur standardisée (h-10 = 40px) pour aligner Input et Select
+TAILWIND_TEXT_INPUT = (
+    'h-10 w-full min-w-0 rounded-lg border border-slate-300 px-3 py-2 text-sm '
+    'text-slate-900 placeholder-slate-400 transition focus:border-blue-500 '
+    'focus:ring-2 focus:ring-blue-200 focus:outline-none'
+)
+
+TAILWIND_SELECT = (
+    'h-10 w-full min-w-0 rounded-lg border border-slate-300 px-3 py-2 text-sm '
+    'text-slate-900 transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200 '
+    'focus:outline-none appearance-none bg-white pr-10'
+)
+
+# Le checkbox garde sa taille native (h-4 w-4) pour rester proportionnel au texte
+TAILWIND_CHECKBOX = (
+    'h-4 w-4 rounded border-slate-300 text-blue-600 transition '
+    'focus:ring-2 focus:ring-blue-200'
+)
+
+# Le textarea n'a pas de hauteur fixe (h-10) mais utilise le min-h pour la cohérence
+TAILWIND_TEXTAREA = (
+    'w-full rounded-lg border border-slate-300 px-3 py-2 text-sm '
+    'text-slate-900 placeholder-slate-400 transition focus:border-blue-500 '
+    'focus:ring-2 focus:ring-blue-200 focus:outline-none resize-vertical min-h-[100px]'
+)
+
+# css classes pour les fields quantite et discount_percent pour reduire leur largeur et les aligner à droite
+# w-12 (48px) est plus sûr que w-10 pour laisser respirer le chiffre.
+# On réduit le padding horizontal (px-1) pour maximiser l'espace interne.
+TAILWIND_QUANTITY = (
+    'h-10 w-8 min-w-0 rounded-lg border border-slate-300 px-1 py-2 text-sm '
+    'text-center text-slate-900 placeholder-slate-400 transition focus:border-blue-500 '
+    'focus:ring-2 focus:ring-blue-200 focus:outline-none'
+)
+
+# Identique à Quantity, parfait pour des pourcentages (ex: "20%")
+TAILWIND_DISCOUNT = (
+    'h-10 w-8 min-w-0 rounded-lg border border-slate-300 px-1 py-2 text-sm '
+    'text-center text-slate-900 placeholder-slate-400 transition focus:border-blue-500 '
+    'focus:ring-2 focus:ring-blue-200 focus:outline-none'
+)
+
+# w-24 (96px) permet d'afficher des montants comme "1.250,00" sans coupure.
+TAILWIND_AMOUNT = (
+    'h-10 w-16 min-w-0 rounded-lg border border-slate-300 px-1 py-2 text-sm '
+    'text-right text-slate-900 placeholder-slate-400 transition focus:border-blue-500 '
+    'focus:ring-2 focus:ring-blue-200 focus:outline-none'
+)
 
 
 class QuickClientCreationForm(forms.ModelForm):
@@ -52,19 +96,19 @@ class InvoiceLineItemForm(forms.ModelForm):
                 'placeholder': 'Libellé de la ligne'
             }),
             'quantity': forms.NumberInput(attrs={
-                'class': TAILWIND_TEXT_INPUT,
+                'class': TAILWIND_QUANTITY,
                 'placeholder': 'Quantité',
-                'step': '0.01'
+                'step': '1'
             }),
             'unit_price': forms.NumberInput(attrs={
-                'class': TAILWIND_TEXT_INPUT,
-                'placeholder': '0.00',
-                'step': '0.01'
+                'class': TAILWIND_AMOUNT,
+                'placeholder': '0',
+                'step': '1'
             }),
             'discount_percent': forms.NumberInput(attrs={
-                'class': TAILWIND_TEXT_INPUT,
+                'class': TAILWIND_DISCOUNT,
                 'placeholder': '0',
-                'step': '0.01',
+                'step': '1',
                 'value': '0'
             }),
             'order': forms.NumberInput(attrs={
@@ -87,19 +131,19 @@ class ProformaLineItemForm(forms.ModelForm):
                 'placeholder': 'Libellé de la ligne'
             }),
             'quantity': forms.NumberInput(attrs={
-                'class': TAILWIND_TEXT_INPUT,
+                'class': TAILWIND_QUANTITY,
                 'placeholder': 'Quantité',
-                'step': '0.01'
+                'step': '1'
             }),
             'unit_price': forms.NumberInput(attrs={
-                'class': TAILWIND_TEXT_INPUT,
-                'placeholder': '0.00',
-                'step': '0.01'
+                'class': TAILWIND_AMOUNT,
+                'placeholder': '0',
+                'step': '1'
             }),
             'discount_percent': forms.NumberInput(attrs={
-                'class': TAILWIND_TEXT_INPUT,
+                'class': TAILWIND_DISCOUNT,
                 'placeholder': '0',
-                'step': '0.01',
+                'step': '1',
                 'value': '0'
             }),
             'order': forms.NumberInput(attrs={
