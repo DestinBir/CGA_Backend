@@ -175,30 +175,16 @@ class FinancialReport(models.Model):
 
 class InvoiceLineItem(models.Model):
     """
-    Ligne de facturation avec libellé, quantité, unité et total
+    Ligne de facturation avec libellé, quantité et total
     """
-    UNIT_CHOICES = [
-        ('unit', 'Unité(s)'),
-        ('hour', 'Heure(s)'),
-        ('day', 'Jour(s)'),
-        ('week', 'Semaine(s)'),
-        ('month', 'Mois'),
-        ('km', 'Kilomètre(s)'),
-        ('liter', 'Litre(s)'),
-        ('kg', 'Kilogramme(s)'),
-        ('m2', 'Mètre(s) carré(s)'),
-        ('m3', 'Mètre(s) cube(s)'),
-    ]
     
     invoice = models.ForeignKey(Invoice, on_delete=models.CASCADE, related_name='line_items')
     
     # Line description
-    libelle = models.CharField(max_length=255, verbose_name='Libellé/Description')
-    description = models.TextField(blank=True, verbose_name='Description détaillée')
+    libelle = models.CharField(max_length=255, verbose_name='Libellé')
     
     # Quantity and unit
     quantity = models.DecimalField(max_digits=10, decimal_places=2, default=1)
-    unit = models.CharField(max_length=20, choices=UNIT_CHOICES, default='unit')
     
     # Unit price and total
     unit_price = models.DecimalField(max_digits=12, decimal_places=2)
@@ -388,30 +374,16 @@ class Proforma(HasStatusMixin):
 
 class ProformaLineItem(models.Model):
     """
-    Ligne de proforma avec libellé, quantité, unité et total
+    Ligne de proforma avec libellé, quantité et total
     """
-    UNIT_CHOICES = [
-        ('unit', 'Unité(s)'),
-        ('hour', 'Heure(s)'),
-        ('day', 'Jour(s)'),
-        ('week', 'Semaine(s)'),
-        ('month', 'Mois'),
-        ('km', 'Kilomètre(s)'),
-        ('liter', 'Litre(s)'),
-        ('kg', 'Kilogramme(s)'),
-        ('m2', 'Mètre(s) carré(s)'),
-        ('m3', 'Mètre(s) cube(s)'),
-    ]
     
     proforma = models.ForeignKey(Proforma, on_delete=models.CASCADE, related_name='line_items')
     
     # Line description
-    libelle = models.CharField(max_length=255, verbose_name='Libellé/Description')
-    description = models.TextField(blank=True, verbose_name='Description détaillée')
+    libelle = models.CharField(max_length=255, verbose_name='Libellé')
     
     # Quantity and unit
     quantity = models.DecimalField(max_digits=10, decimal_places=2, default=1)
-    unit = models.CharField(max_length=20, choices=UNIT_CHOICES, default='unit')
     
     # Unit price and total
     unit_price = models.DecimalField(max_digits=12, decimal_places=2)
