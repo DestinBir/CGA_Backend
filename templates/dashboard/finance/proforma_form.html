@@ -102,28 +102,28 @@
                         {% for item_form in formset %}
                         <div class="line-item rounded-xl border border-slate-200 bg-slate-50 p-4">
                             {{ item_form.id }}
-                            <div class="grid gap-4 lg:grid-cols-[minmax(220px,1fr)_120px_150px_120px_auto]">
-                                <div>
+                            <div class="flex flex-wrap gap-4">
+                                <div class="min-w-0 flex-[1_1_220px]">
                                     <label for="{{ item_form.libelle.id_for_label }}" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Libellé</label>
                                     {{ item_form.libelle }}
                                     {% if item_form.libelle.errors %}<p class="mt-1 text-xs text-red-600">{{ item_form.libelle.errors.0 }}</p>{% endif %}
                                 </div>
-                                <div>
+                                <div class="min-w-0 flex-[0_1_120px]">
                                     <label for="{{ item_form.quantity.id_for_label }}" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Qté</label>
                                     {{ item_form.quantity }}
                                     {% if item_form.quantity.errors %}<p class="mt-1 text-xs text-red-600">{{ item_form.quantity.errors.0 }}</p>{% endif %}
                                 </div>
-                                <div>
+                                <div class="min-w-0 flex-[0_1_150px]">
                                     <label for="{{ item_form.unit_price.id_for_label }}" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Prix unitaire</label>
                                     {{ item_form.unit_price }}
                                     {% if item_form.unit_price.errors %}<p class="mt-1 text-xs text-red-600">{{ item_form.unit_price.errors.0 }}</p>{% endif %}
                                 </div>
-                                <div>
+                                <div class="min-w-0 flex-[0_1_120px]">
                                     <label for="{{ item_form.discount_percent.id_for_label }}" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Remise %</label>
                                     {{ item_form.discount_percent }}
                                     {% if item_form.discount_percent.errors %}<p class="mt-1 text-xs text-red-600">{{ item_form.discount_percent.errors.0 }}</p>{% endif %}
                                 </div>
-                                <div class="flex items-end justify-end gap-2">
+                                <div class="flex flex-[0_1_auto] items-end justify-end gap-2">
                                     {{ item_form.order.as_hidden }}
                                     <span class="line-total min-w-24 rounded-lg border border-slate-200 bg-white px-3 py-2 text-right text-sm font-semibold text-slate-900">0.00</span>
                                     <div class="hidden">{{ item_form.DELETE }}</div>
@@ -139,24 +139,24 @@
                     <template id="empty-line-template">
                         <div class="line-item rounded-xl border border-slate-200 bg-slate-50 p-4">
                             {{ formset.empty_form.id }}
-                            <div class="grid gap-4 lg:grid-cols-[minmax(220px,1fr)_120px_150px_120px_auto]">
-                                <div>
+                            <div class="flex flex-wrap gap-4">
+                                <div class="min-w-0 flex-[1_1_220px]">
                                     <label for="{{ formset.empty_form.libelle.id_for_label }}" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Libellé</label>
                                     {{ formset.empty_form.libelle }}
                                 </div>
-                                <div>
+                                <div class="min-w-0 flex-[0_1_120px]">
                                     <label for="{{ formset.empty_form.quantity.id_for_label }}" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Qté</label>
                                     {{ formset.empty_form.quantity }}
                                 </div>
-                                <div>
+                                <div class="min-w-0 flex-[0_1_150px]">
                                     <label for="{{ formset.empty_form.unit_price.id_for_label }}" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Prix unitaire</label>
                                     {{ formset.empty_form.unit_price }}
                                 </div>
-                                <div>
+                                <div class="min-w-0 flex-[0_1_120px]">
                                     <label for="{{ formset.empty_form.discount_percent.id_for_label }}" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Remise %</label>
                                     {{ formset.empty_form.discount_percent }}
                                 </div>
-                                <div class="flex items-end justify-end gap-2">
+                                <div class="flex flex-[0_1_auto] items-end justify-end gap-2">
                                     {{ formset.empty_form.order.as_hidden }}
                                     <span class="line-total min-w-24 rounded-lg border border-slate-200 bg-white px-3 py-2 text-right text-sm font-semibold text-slate-900">0.00</span>
                                     <div class="hidden">{{ formset.empty_form.DELETE }}</div>
