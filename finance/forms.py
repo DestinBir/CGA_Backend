@@ -19,8 +19,8 @@ class ClientChoiceField(forms.ModelChoiceField):
         self.queryset = Client.objects.all().order_by('name')
 
 
-TAILWIND_TEXT_INPUT = 'w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder-slate-400 transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none'
-TAILWIND_SELECT = 'w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none appearance-none bg-white pr-10'
+TAILWIND_TEXT_INPUT = 'w-full min-w-0 rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder-slate-400 transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none'
+TAILWIND_SELECT = 'w-full min-w-0 rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none appearance-none bg-white pr-10'
 TAILWIND_CHECKBOX = 'rounded border-slate-300 text-blue-600 transition focus:ring-2 focus:ring-blue-200'
 TAILWIND_TEXTAREA = 'w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder-slate-400 transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none resize-vertical min-h-[100px]'
 
@@ -45,23 +45,16 @@ class InvoiceLineItemForm(forms.ModelForm):
     
     class Meta:
         model = InvoiceLineItem
-        fields = ['libelle', 'description', 'quantity', 'unit', 'unit_price', 'discount_percent', 'order']
+        fields = ['libelle', 'quantity', 'unit_price', 'discount_percent', 'order']
         widgets = {
             'libelle': forms.TextInput(attrs={
                 'class': TAILWIND_TEXT_INPUT,
-                'placeholder': 'Description/Libellé'
-            }),
-            'description': forms.Textarea(attrs={
-                'class': TAILWIND_TEXTAREA,
-                'placeholder': 'Description détaillée (optionnel)'
+                'placeholder': 'Libellé de la ligne'
             }),
             'quantity': forms.NumberInput(attrs={
                 'class': TAILWIND_TEXT_INPUT,
                 'placeholder': 'Quantité',
                 'step': '0.01'
-            }),
-            'unit': forms.Select(attrs={
-                'class': TAILWIND_SELECT
             }),
             'unit_price': forms.NumberInput(attrs={
                 'class': TAILWIND_TEXT_INPUT,
@@ -87,23 +80,16 @@ class ProformaLineItemForm(forms.ModelForm):
     
     class Meta:
         model = ProformaLineItem
-        fields = ['libelle', 'description', 'quantity', 'unit', 'unit_price', 'discount_percent', 'order']
+        fields = ['libelle', 'quantity', 'unit_price', 'discount_percent', 'order']
         widgets = {
             'libelle': forms.TextInput(attrs={
                 'class': TAILWIND_TEXT_INPUT,
-                'placeholder': 'Description/Libellé'
-            }),
-            'description': forms.Textarea(attrs={
-                'class': TAILWIND_TEXTAREA,
-                'placeholder': 'Description détaillée (optionnel)'
+                'placeholder': 'Libellé de la ligne'
             }),
             'quantity': forms.NumberInput(attrs={
                 'class': TAILWIND_TEXT_INPUT,
                 'placeholder': 'Quantité',
                 'step': '0.01'
-            }),
-            'unit': forms.Select(attrs={
-                'class': TAILWIND_SELECT
             }),
             'unit_price': forms.NumberInput(attrs={
                 'class': TAILWIND_TEXT_INPUT,

@@ -5,9 +5,7 @@ Generates professional PDFs using WeasyPrint
 
 from django.template.loader import render_to_string
 from django.conf import settings
-from weasyprint import WeasyPrint
-from io import BytesIO
-import os
+from weasyprint import HTML
 
 
 class InvoicePDFGenerator:
@@ -19,18 +17,10 @@ class InvoicePDFGenerator:
         Generate a professional PDF for an invoice
         Returns PDF bytes
         """
-        html_string = render_to_string('pdf/invoice_pdf.html', {
-            'invoice': invoice,
-            'company': {
-                'name': 'Code Growth Alive',
-                'address': 'Kinshasa, Democratic Republic of Congo',
-                'email': 'info@codegrowthalive.com',
-                'phone': '+243 XXX XXX XXX',
-            }
-        })
+        html_string = render_to_string('finance/invoice_pdf.html', {'document': invoice})
         
         # Generate PDF
-        html = WeasyPrint(string=html_string, base_url=settings.STATIC_URL if request is None else request.build_absolute_uri('/'))
+        html = HTML(string=html_string, base_url=str(settings.BASE_DIR) if request is None else request.build_absolute_uri('/'))
         pdf_bytes = html.write_pdf()
         
         return pdf_bytes
@@ -50,18 +40,10 @@ class ProformaPDFGenerator:
         Generate a professional PDF for a proforma
         Returns PDF bytes
         """
-        html_string = render_to_string('pdf/proforma_pdf.html', {
-            'proforma': proforma,
-            'company': {
-                'name': 'Code Growth Alive',
-                'address': 'Kinshasa, Democratic Republic of Congo',
-                'email': 'info@codegrowthalive.com',
-                'phone': '+243 XXX XXX XXX',
-            }
-        })
+        html_string = render_to_string('finance/proforma_pdf.html', {'document': proforma})
         
         # Generate PDF
-        html = WeasyPrint(string=html_string, base_url=settings.STATIC_URL if request is None else request.build_absolute_uri('/'))
+        html = HTML(string=html_string, base_url=str(settings.BASE_DIR) if request is None else request.build_absolute_uri('/'))
         pdf_bytes = html.write_pdf()
         
         return pdf_bytes

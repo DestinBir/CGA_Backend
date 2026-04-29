@@ -52,9 +52,9 @@ class InvoiceEmailService:
             
             # Try to attach PDF
             try:
-                from weasyprint import WeasyPrint
-                html_string = render_to_string('pdf/invoice_pdf.html', context)
-                pdf = WeasyPrint(string=html_string)
+                from weasyprint import HTML
+                html_string = render_to_string('finance/invoice_pdf.html', {'document': invoice})
+                pdf = HTML(string=html_string, base_url=str(settings.BASE_DIR))
                 pdf_bytes = pdf.write_pdf()
                 email.attach(
                     f'facture-{invoice.invoice_number}.pdf',
@@ -119,9 +119,9 @@ class ProformaEmailService:
             
             # Try to attach PDF
             try:
-                from weasyprint import WeasyPrint
-                html_string = render_to_string('pdf/proforma_pdf.html', context)
-                pdf = WeasyPrint(string=html_string)
+                from weasyprint import HTML
+                html_string = render_to_string('finance/proforma_pdf.html', {'document': proforma})
+                pdf = HTML(string=html_string, base_url=str(settings.BASE_DIR))
                 pdf_bytes = pdf.write_pdf()
                 email.attach(
                     f'proforma-{proforma.proforma_number}.pdf',

@@ -105,6 +105,7 @@
                                 <a href="{% url 'dashboard:invoice_detail' invoice.pk %}" class="text-slate-600 hover:text-slate-900" title="Voir"><i class="fas fa-eye"></i></a>
                                 <a href="{% url 'dashboard:invoice_update' invoice.pk %}" class="text-slate-600 hover:text-slate-900" title="Modifier"><i class="fas fa-edit"></i></a>
                                 <a href="{% url 'dashboard:invoice_pdf' invoice.pk %}" class="text-slate-600 hover:text-slate-900" title="Télécharger"><i class="fas fa-download"></i></a>
+                                <a href="{% url 'dashboard:invoice_delete' invoice.pk %}" class="text-red-600 hover:text-red-700" title="Supprimer"><i class="fas fa-trash"></i></a>
                             </div>
                         </td>
                     </tr>

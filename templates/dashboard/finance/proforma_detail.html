@@ -97,8 +97,8 @@
                         <tbody class="divide-y divide-slate-200">
                             {% for item in line_items %}
                                 <tr>
-                                    <td class="px-6 py-4">{{ item.label }}</td>
-                                    <td class="px-6 py-4">{{ item.quantity }} {{ item.unit }}</td>
+                                    <td class="px-6 py-4">{{ item.libelle }}</td>
+                                    <td class="px-6 py-4">{{ item.quantity }}</td>
                                     <td class="px-6 py-4">${{ item.unit_price|floatformat:2 }}</td>
                                     <td class="px-6 py-4">{% if item.discount_percent %}{{ item.discount_percent }}%{% else %}—{% endif %}</td>
                                     <td class="px-6 py-4 text-right font-medium">${{ item.total|floatformat:2 }}</td>

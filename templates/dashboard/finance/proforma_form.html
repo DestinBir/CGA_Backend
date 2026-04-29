@@ -102,7 +102,7 @@
                         {% for item_form in formset %}
                         <div class="line-item rounded-xl border border-slate-200 bg-slate-50 p-4">
                             {{ item_form.id }}
-                            <div class="grid gap-4 lg:grid-cols-[minmax(0,2fr)_110px_140px_140px_110px_auto]">
+                            <div class="grid gap-4 lg:grid-cols-[minmax(220px,1fr)_120px_150px_120px_auto]">
                                 <div>
                                     <label for="{{ item_form.libelle.id_for_label }}" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Libellé</label>
                                     {{ item_form.libelle }}
@@ -112,11 +112,6 @@
                                     <label for="{{ item_form.quantity.id_for_label }}" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Qté</label>
                                     {{ item_form.quantity }}
                                     {% if item_form.quantity.errors %}<p class="mt-1 text-xs text-red-600">{{ item_form.quantity.errors.0 }}</p>{% endif %}
-                                </div>
-                                <div>
-                                    <label for="{{ item_form.unit.id_for_label }}" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Unité</label>
-                                    {{ item_form.unit }}
-                                    {% if item_form.unit.errors %}<p class="mt-1 text-xs text-red-600">{{ item_form.unit.errors.0 }}</p>{% endif %}
                                 </div>
                                 <div>
                                     <label for="{{ item_form.unit_price.id_for_label }}" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Prix unitaire</label>
@@ -137,12 +132,6 @@
                                     </button>
                                 </div>
                             </div>
-
-                            <div class="mt-4">
-                                <label for="{{ item_form.description.id_for_label }}" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Description détaillée</label>
-                                {{ item_form.description }}
-                                {% if item_form.description.errors %}<p class="mt-1 text-xs text-red-600">{{ item_form.description.errors.0 }}</p>{% endif %}
-                            </div>
                         </div>
                         {% endfor %}
                     </div>
@@ -150,7 +139,7 @@
                     <template id="empty-line-template">
                         <div class="line-item rounded-xl border border-slate-200 bg-slate-50 p-4">
                             {{ formset.empty_form.id }}
-                            <div class="grid gap-4 lg:grid-cols-[minmax(0,2fr)_110px_140px_140px_110px_auto]">
+                            <div class="grid gap-4 lg:grid-cols-[minmax(220px,1fr)_120px_150px_120px_auto]">
                                 <div>
                                     <label for="{{ formset.empty_form.libelle.id_for_label }}" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Libellé</label>
                                     {{ formset.empty_form.libelle }}
@@ -158,10 +147,6 @@
                                 <div>
                                     <label for="{{ formset.empty_form.quantity.id_for_label }}" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Qté</label>
                                     {{ formset.empty_form.quantity }}
-                                </div>
-                                <div>
-                                    <label for="{{ formset.empty_form.unit.id_for_label }}" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Unité</label>
-                                    {{ formset.empty_form.unit }}
                                 </div>
                                 <div>
                                     <label for="{{ formset.empty_form.unit_price.id_for_label }}" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Prix unitaire</label>
@@ -179,10 +164,6 @@
                                         <i class="fas fa-trash"></i>
                                     </button>
                                 </div>
-                            </div>
-                            <div class="mt-4">
-                                <label for="{{ formset.empty_form.description.id_for_label }}" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Description détaillée</label>
-                                {{ formset.empty_form.description }}
                             </div>
                         </div>
                     </template>
@@ -235,6 +216,9 @@
                         {% if form.instance.pk %}
                         <a href="{% url 'dashboard:proforma_detail' form.instance.pk %}" class="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">
                             <i class="fas fa-eye"></i> Ouvrir le proforma
+                        </a>
+                        <a href="{% url 'dashboard:proforma_delete' form.instance.pk %}" class="inline-flex items-center justify-center gap-2 rounded-lg border border-red-200 px-4 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50">
+                            <i class="fas fa-trash"></i> Supprimer
                         </a>
                         {% endif %}
                     </div>

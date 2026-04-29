@@ -4,335 +4,137 @@
     <meta charset="UTF-8">
     <title>Proforma {{ document.proforma_number }}</title>
     <style>
-        @page { size: A4; margin: 0; }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-
-        body {
-            font-family: 'Segoe UI', Helvetica, Arial, sans-serif;
-            color: #1a1a1a;
-            background: white;
-            width: 210mm;
-            min-height: 297mm;
-        }
-
-        .page {
-            width: 210mm;
-            min-height: 297mm;
-            position: relative;
-            overflow: hidden;
-            background: white;
-        }
-
-        /* ═══════════════════════════════════
-           GOLDEN DIAGONAL HEADER
-        ═══════════════════════════════════ */
-        .header-bg {
-            position: absolute;
-            top: 0; right: 0;
-            width: 210mm;
-            height: 105mm;
-            background: linear-gradient(160deg, #fdd835 0%, #f9a825 45%, #ff8f00 80%, #fbc02d 100%);
-            clip-path: polygon(0 0, 100% 0, 100% 63%, 52% 100%, 0 47%);
-            z-index: 0;
-        }
-        .header-bg::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(120deg, rgba(255,255,255,0.18) 0%, transparent 60%);
-        }
-
-        /* ═══════════════════════════════════
-           HEADER CONTENT
-        ═══════════════════════════════════ */
-        .header-content {
-            position: relative;
-            z-index: 1;
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            padding: 12mm 13mm 0 13mm;
-        }
-
-        .doc-title {
-            font-size: 38pt;
-            font-weight: 900;
-            color: #1a1a1a;
-            letter-spacing: -1px;
-            line-height: 1;
-            margin-bottom: 8mm;
-        }
-
-        .meta-grid { display: flex; gap: 14mm; flex-wrap: wrap; }
-
-        .meta-label {
-            font-size: 7pt;
-            font-weight: 700;
-            color: #5a3800;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        .meta-value {
-            font-size: 10pt;
-            font-weight: 700;
-            color: #1a1a1a;
-            margin-top: 1px;
-        }
-        .meta-value.validity {
-            font-size: 9pt;
-            font-weight: 800;
-            color: #5a3800;
-        }
-
-        /* ─── Logo + Company ─── */
-        .company-block { text-align: right; max-width: 72mm; }
-
-        .logo-emblem {
-            display: inline-block;
-            background: #1a1a1a;
-            border-radius: 5px;
-            padding: 5px 10px 4px;
-            margin-bottom: 4px;
-        }
-        .logo-letters {
-            font-size: 18pt;
-            font-weight: 900;
-            font-style: italic;
-            letter-spacing: -1px;
-            line-height: 1;
-        }
-        .logo-n { color: white; }
-        .logo-c { color: #fdd835; }
-        .logo-g { color: #fdd835; }
-        .logo-a { color: white; font-size: 13pt; vertical-align: super; }
-
-        .logo-tagline {
-            font-size: 5pt;
-            color: #888;
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-            margin-bottom: 4px;
-        }
-
-        .company-name {
-            font-size: 11.5pt;
-            font-weight: 800;
-            color: #1a1a1a;
-            margin: 3px 0 4px;
-        }
-        .company-meta {
-            font-size: 7.5pt;
-            color: #3a2800;
-            line-height: 1.7;
-        }
-
-        /* ═══════════════════════════════════
-           INVOICE TO
-        ═══════════════════════════════════ */
-        .invoice-to-section {
-            position: relative;
-            z-index: 1;
-            padding: 5mm 13mm 0;
-        }
-        .invoice-to-label {
-            font-size: 8.5pt;
-            font-weight: 800;
-            color: #4a3000;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 3mm;
-        }
-        .client-box {
-            display: inline-block;
-            border: 1.5px solid #1a1a1a;
-            padding: 5px 16px;
-            font-size: 10pt;
-            font-weight: 600;
-            min-width: 58mm;
-            background: white;
-        }
-
-        .diagonal-clearance { height: 18mm; }
-
-        /* ═══════════════════════════════════
-           TABLE
-        ═══════════════════════════════════ */
-        .table-section { padding: 0 13mm; }
-
+        @page { size: A4; margin: 12mm; }
+        * { box-sizing: border-box; }
+        body { margin: 0; background: #fff; color: #0f172a; font-family: "Segoe UI", Arial, sans-serif; font-size: 10pt; }
+        .document { border: 1px solid #fde68a; border-radius: 14px; overflow: hidden; }
+        .header { background: #fffbeb; border-bottom: 1px solid #fde68a; padding: 22px 26px; }
+        .header-grid { display: table; width: 100%; }
+        .header-left, .header-right { display: table-cell; vertical-align: top; width: 50%; }
+        .brand { display: table; }
+        .brand img, .brand span { display: table-cell; vertical-align: middle; }
+        .brand img { width: 48px; height: 48px; object-fit: contain; padding-right: 12px; }
+        .badge { display: inline-block; border-radius: 999px; background: #fef3c7; color: #b45309; font-weight: 700; padding: 5px 12px; }
+        .company { margin-top: 12px; color: #475569; line-height: 1.55; }
+        .company strong { color: #0f172a; }
+        .meta { text-align: right; }
+        .label { color: #94a3b8; font-size: 7.5pt; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; }
+        .number { color: #b45309; font-size: 19pt; font-weight: 800; margin: 6px 0 16px; }
+        .section { padding: 20px 26px; border-bottom: 1px solid #e2e8f0; }
+        .two-col { display: table; width: 100%; }
+        .col { display: table-cell; width: 50%; vertical-align: top; }
+        .client-name { color: #0f172a; font-size: 14pt; font-weight: 700; margin-top: 8px; }
+        .muted { color: #475569; line-height: 1.55; }
         table { width: 100%; border-collapse: collapse; }
-
-        thead th {
-            padding: 7px 10px;
-            font-size: 9pt;
-            font-weight: 700;
-            color: #c8830a;
-            text-align: left;
-            border-bottom: 2.5px solid #fdd835;
-        }
-        thead th.right { text-align: right; }
-
-        tbody td {
-            padding: 9px 10px;
-            font-size: 9.5pt;
-            border: 1px solid #e5e5e5;
-            vertical-align: middle;
-        }
-        td.right  { text-align: right; }
-        td.center { text-align: center; }
-        .td-bold  { font-weight: 700; }
-
-        /* ─── Packs / notes section ─── */
-        .notes-section {
-            padding: 5mm 13mm 0;
-            font-size: 9pt;
-            color: #1a1a1a;
-            line-height: 1.8;
-        }
-        .notes-section p { margin-bottom: 2mm; }
-        .notes-section ol { padding-left: 5mm; }
-        .notes-section ol li strong { font-weight: 700; }
-
-        /* ─── Total ─── */
-        .total-row {
-            display: flex;
-            justify-content: flex-end;
-            margin-top: 4mm;
-            padding: 0 13mm;
-        }
-        .total-box {
-            background: #fdd835;
-            padding: 7px 20px;
-            font-size: 11pt;
-            font-weight: 900;
-            color: #1a1a1a;
-        }
-
-        /* ═══════════════════════════════════
-           SIGNATURE
-        ═══════════════════════════════════ */
-        .signature-section {
-            padding: 12mm 13mm 0;
-            display: flex;
-            justify-content: center;
-        }
-        .sig-name { font-size: 9.5pt; color: #1a1a1a; text-align: center; }
-        .sig-name strong { font-weight: 800; }
-        .sig-space { height: 14mm; }
-        .sig-line {
-            width: 48mm;
-            height: 1px;
-            background: #1a1a1a;
-            margin: 0 auto;
-        }
-
-        .page-footer {
-            position: absolute;
-            bottom: 7mm; left: 0; right: 0;
-            text-align: center;
-            font-size: 7pt;
-            color: #ccc;
-        }
+        th { border-bottom: 1px solid #cbd5e1; color: #64748b; font-size: 9pt; padding: 0 8px 10px; text-align: left; }
+        td { border-bottom: 1px solid #f1f5f9; padding: 13px 8px; vertical-align: top; }
+        .right { text-align: right; }
+        .line-label { font-weight: 700; color: #0f172a; }
+        .totals { background: #f8fafc; padding: 18px 26px; }
+        .totals-table { margin-left: auto; width: 280px; }
+        .totals-table td { border: 0; padding: 5px 0; color: #475569; }
+        .totals-table .final td { border-top: 1px solid #cbd5e1; color: #0f172a; font-weight: 800; padding-top: 10px; }
+        .totals-table .final .amount { color: #b45309; font-size: 15pt; }
+        .notes { padding: 20px 26px; white-space: pre-line; color: #334155; }
     </style>
 </head>
 <body>
-<div class="page">
-
-    <div class="header-bg"></div>
-
-    <!-- Header -->
-    <div class="header-content">
-        <div>
-            <div class="doc-title">PROFORMA</div>
-            <div class="meta-grid">
-                <div>
-                    <div class="meta-label">Date:</div>
-                    <div class="meta-value">{{ document.issue_date|date:"d /m /Y" }}</div>
-                    <div class="meta-label" style="margin-top:4px">Reste valide jusqu'au:</div>
-                    <div class="meta-value validity">{{ document.expiry_date|date:"d /m /Y" }}</div>
+<main class="document">
+    <header class="header">
+        <div class="header-grid">
+            <div class="header-left">
+                <div class="brand">
+                    <img src="static/images/logo.png" alt="Code Growth Alive">
+                    <span class="badge">PROFORMA</span>
                 </div>
-                <div>
-                    <div class="meta-label">Proforma N<sup>o</sup></div>
-                    <div class="meta-value">{{ document.proforma_number }}</div>
+                <div class="company">
+                    <strong>Code Growth Alive</strong><br>
+                    Bukavu, Democratic Republic of Congo<br>
+                    info@codegrowthalive.com<br>
+                    +243 983 728 624
+                </div>
+            </div>
+            <div class="header-right meta">
+                <div class="label">Numéro</div>
+                <div class="number">{{ document.proforma_number }}</div>
+                <div class="label">Devise</div>
+                <div class="muted"><strong>{{ document.currency }}</strong></div>
+            </div>
+        </div>
+    </header>
+
+    <section class="section two-col">
+        <div class="col">
+            <div class="label">Adressé à</div>
+            <div class="client-name">{{ document.client.name }}</div>
+            <div class="muted">
+                {% if document.client.email %}{{ document.client.email }}<br>{% endif %}
+                {% if document.client.phone %}{{ document.client.phone }}<br>{% endif %}
+                {% if document.client.address %}{{ document.client.address }}{% endif %}
+            </div>
+        </div>
+        <div class="col">
+            <div class="two-col">
+                <div class="col">
+                    <div class="label">Émission</div>
+                    <p><strong>{{ document.issue_date|date:"d/m/Y" }}</strong></p>
+                </div>
+                <div class="col">
+                    <div class="label">Expiration</div>
+                    <p><strong>{{ document.expiry_date|date:"d/m/Y" }}</strong></p>
                 </div>
             </div>
         </div>
+    </section>
 
-        <div class="company-block">
-            <div class="logo-emblem">
-                <img src="static/images/logo.png" alt="CGA Logo" style="width: 48px; height: 48px; object-fit: contain;">
-            </div>
-            <div class="logo-tagline">Empowering Innovation, Driving Growth</div>
-            <div class="company-name">{{ company_name }}</div>
-            <div class="company-meta">
-                {{ company_address }}<br>
-                RCCM: {{ company_rccm }}<br>
-                IdNat: {{ company_idnat }}<br>
-                {{ company_phone }}<br>
-                {{ company_email }}<br>
-                {% if company_website %}{{ company_website }}{% endif %}
-            </div>
-        </div>
-    </div>
+    {% if document.description %}
+    <section class="section">
+        <div class="label">Résumé</div>
+        <p class="muted">{{ document.description|linebreaksbr }}</p>
+    </section>
+    {% endif %}
 
-    <!-- Invoice To -->
-    <div class="invoice-to-section">
-        <div class="invoice-to-label">Invoice To</div>
-        <div class="client-box">{{ document.client.name }}</div>
-    </div>
-
-    <div class="diagonal-clearance"></div>
-
-    <!-- Table -->
-    <div class="table-section">
+    <section class="section">
         <table>
             <thead>
                 <tr>
-                    <th style="width:55px">Quantity</th>
-                    <th>Description</th>
-                    <th class="right" style="width:72px">Unit Price</th>
-                    <th class="right" style="width:78px">Line Total</th>
+                    <th>Libellé</th>
+                    <th class="right">Qté</th>
+                    <th class="right">P.U.</th>
+                    <th class="right">Remise</th>
+                    <th class="right">Total</th>
                 </tr>
             </thead>
             <tbody>
-                {% for line in document.line_items.all %}
+                {% for item in document.line_items.all %}
                 <tr>
-                    <td class="center">{{ line.quantity|default:"-" }}</td>
-                    <td>{{ line.libelle }}{% if line.description %}<br><span style="font-size:8pt;color:#888">{{ line.description }}</span>{% endif %}</td>
-                    <td class="right td-bold">{% if line.unit_price %}${{ line.unit_price|floatformat:2 }}{% else %}-{% endif %}</td>
-                    <td class="right td-bold">{% if line.total %}${{ line.total|floatformat:2 }}{% else %}-{% endif %}</td>
+                    <td class="line-label">{{ item.libelle }}</td>
+                    <td class="right">{{ item.quantity }}</td>
+                    <td class="right">{{ document.currency }} {{ item.unit_price|floatformat:2 }}</td>
+                    <td class="right">{{ item.discount_percent|floatformat:2 }}%</td>
+                    <td class="right"><strong>{{ document.currency }} {{ item.total|floatformat:2 }}</strong></td>
                 </tr>
                 {% empty %}
-                <tr><td colspan="4" style="text-align:center;padding:16px;color:#bbb">Aucun article</td></tr>
+                <tr><td colspan="5" class="right muted">Aucune ligne enregistrée</td></tr>
                 {% endfor %}
             </tbody>
         </table>
-    </div>
+    </section>
 
-    <!-- Notes / Packs -->
+    <section class="totals">
+        <table class="totals-table">
+            <tr><td>Sous-total HT</td><td class="right">{{ document.currency }} {{ document.subtotal|floatformat:2 }}</td></tr>
+            <tr><td>TVA ({{ document.tax_rate|floatformat:2 }}%)</td><td class="right">{{ document.currency }} {{ document.tax_amount|floatformat:2 }}</td></tr>
+            <tr class="final"><td>Total TTC</td><td class="right amount">{{ document.currency }} {{ document.total_amount|floatformat:2 }}</td></tr>
+        </table>
+    </section>
+
     {% if document.notes %}
-    <div class="notes-section">
-        <p>{{ document.notes }}</p>
-    </div>
+    <section class="notes">
+        <div class="label">Conditions</div>
+        {{ document.notes }}
+    </section>
     {% endif %}
-
-    <!-- Total (only if applicable) -->
-    {% if document.total_amount %}
-    <div class="total-row">
-        <div class="total-box">TOTAL : ${{ document.total_amount|floatformat:2 }}</div>
-    </div>
-    {% endif %}
-
-    <!-- Signature -->
-    <div class="signature-section">
-        <div>
-            <div class="sig-name">Destin <strong>BIRINGANINE B.</strong></div>
-            <div class="sig-space"></div>
-            <div class="sig-line"></div>
-        </div>
-    </div>
-
-    <div class="page-footer">Generated on {{ generated_date }} — Confidential Document</div>
-
-</div>
+</main>
 </body>
 </html>

@@ -343,9 +343,7 @@ class Proforma(HasStatusMixin):
             InvoiceLineItem.objects.create(
                 invoice=invoice,
                 libelle=pline.libelle,
-                description=pline.description,
                 quantity=pline.quantity,
-                unit=pline.unit,
                 unit_price=pline.unit_price,
                 discount_percent=pline.discount_percent,
                 order=pline.order,
@@ -411,4 +409,3 @@ class ProformaLineItem(models.Model):
         subtotal = self.quantity * self.unit_price
         discount = (subtotal * self.discount_percent) / 100
         return subtotal - discount
-
