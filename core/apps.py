@@ -9,3 +9,4 @@ class CoreConfig(AppConfig):
     def ready(self):
         """Import signals when app is ready"""
         import core.status.signals  # noqa
+        import core.notifications.handlers  # noqa

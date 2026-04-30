@@ -1,4 +1,5 @@
 from django.shortcuts import render, redirect, get_object_or_404
+from django.conf import settings
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.views.generic import TemplateView, ListView, DetailView, CreateView, UpdateView, DeleteView, View
 from django.urls import reverse_lazy
@@ -8,6 +9,7 @@ from django.db import transaction
 from django.utils import timezone
 from django.http import HttpResponse
 from django.template.loader import render_to_string
+from django.utils.html import escape, linebreaks
 from datetime import timedelta
 from decimal import Decimal
 
@@ -27,8 +29,14 @@ from accounts.models import User
 from .forms import (ClientForm, ProjectForm, InvoiceForm, PaymentForm, ExpenseForm, ProformaForm,
                     ServiceForm, ServiceCarouselForm, PartnerForm, UserCreateForm, UserUpdateForm,
                     HomePageForm, TestimonialForm, TeamMemberForm, TechnologyForm,
-                    PortfolioProjectForm, LegalPageForm, NewsletterForm)
-from core.notifications.email import email_delivery_is_configured
+                    PortfolioProjectForm, LegalPageForm, NewsletterForm, ManualNotificationForm)
+from core.notifications.email import (
+    collect_team_report_data,
+    email_delivery_is_configured,
+    get_core_team_recipients,
+    send_email_with_template,
+    send_team_report,
+)
 from finance.forms import (
     InvoiceForm as FinanceInvoiceForm,
     ProformaForm as FinanceProformaForm,
@@ -999,12 +1007,40 @@ class TeamReportHistoryListView(ContentAccessMixin, DashboardAccessMixin, ListVi
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         kind = self.request.GET.get('kind', 'weekly')
+        preview_kind = self.request.GET.get('preview')
         context['page_title'] = 'Historique des rapports équipe'
         context['active_kind'] = kind
         context['daily_count'] = TeamReportHistory.objects.filter(report_type='daily').count()
         context['weekly_count'] = TeamReportHistory.objects.filter(report_type='weekly').count()
         context['pending_reviews'] = TeamReportHistory.objects.filter(report_type='weekly', reviewed_at__isnull=True).count()
+        context['email_ready'] = email_delivery_is_configured()
+        context['core_team_count'] = get_core_team_recipients().count()
+        if preview_kind in {'daily', 'weekly'}:
+            context['preview_kind'] = preview_kind
+            context['preview_report'] = collect_team_report_data(report_type=preview_kind)
         return context
+
+
+class SendTeamReportView(ContentAccessMixin, DashboardAccessMixin, View):
+    def post(self, request):
+        report_type = request.POST.get('report_type', 'weekly')
+        if report_type not in {'daily', 'weekly'}:
+            messages.error(request, 'Type de rapport invalide.')
+            return redirect('dashboard:team_report_list')
+
+        if not email_delivery_is_configured():
+            messages.error(
+                request,
+                "Le SMTP n'est pas configuré. Utilisez la prévisualisation ou complétez les paramètres email avant l'envoi.",
+            )
+            return redirect(f"{reverse_lazy('dashboard:team_report_list')}?preview={report_type}")
+
+        history, sent_count = send_team_report(report_type=report_type)
+        messages.success(
+            request,
+            f"Rapport {history.get_report_type_display().lower()} envoyé à {sent_count} destinataire(s).",
+        )
+        return redirect('dashboard:team_report_detail', pk=history.pk)
 
 
 class TeamReportHistoryDetailView(ContentAccessMixin, DashboardAccessMixin, DetailView):
@@ -1595,11 +1631,24 @@ class NotificationListView(DashboardAccessMixin, ListView):
     paginate_by = 50
     
     def get_queryset(self):
-        return Notification.objects.filter(user=self.request.user)
+        queryset = Notification.objects.filter(user=self.request.user)
+        status = self.request.GET.get('status')
+        notification_type = self.request.GET.get('type')
+        if status == 'unread':
+            queryset = queryset.filter(is_read=False)
+        elif status == 'read':
+            queryset = queryset.filter(is_read=True)
+        if notification_type:
+            queryset = queryset.filter(notification_type=notification_type)
+        return queryset
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['page_title'] = 'Notifications'
+        context['active_status'] = self.request.GET.get('status', 'all')
+        context['notification_types'] = Notification.NOTIFICATION_TYPE
+        context['unread_count'] = Notification.objects.filter(user=self.request.user, is_read=False).count()
+        context['can_create_notifications'] = self.request.user.can_manage_users
         return context
 
 
@@ -1608,6 +1657,76 @@ class MarkNotificationReadView(DashboardAccessMixin, View):
         notification = get_object_or_404(Notification, pk=pk, user=request.user)
         notification.is_read = True
         notification.save()
+        return redirect('dashboard:notifications')
+
+
+class MarkAllNotificationsReadView(DashboardAccessMixin, View):
+    def post(self, request):
+        updated = Notification.objects.filter(user=request.user, is_read=False).update(is_read=True)
+        messages.success(request, f'{updated} notification(s) marquée(s) comme lue(s).')
+        return redirect('dashboard:notifications')
+
+
+class NotificationCreateView(UserManagementMixin, DashboardAccessMixin, View):
+    template_name = 'dashboard/notifications_form.html'
+
+    def get(self, request):
+        return render(request, self.template_name, {
+            'form': ManualNotificationForm(),
+            'page_title': 'Nouvelle notification interne',
+            'email_ready': email_delivery_is_configured(),
+        })
+
+    def post(self, request):
+        form = ManualNotificationForm(request.POST)
+        if not form.is_valid():
+            return render(request, self.template_name, {
+                'form': form,
+                'page_title': 'Nouvelle notification interne',
+                'email_ready': email_delivery_is_configured(),
+            })
+
+        users = User.objects.filter(is_active=True).filter(
+            Q(role__in=form.cleaned_data['roles']) | Q(pk__in=form.cleaned_data['users'])
+        ).distinct()
+
+        notifications = [
+            Notification(
+                user=user,
+                title=form.cleaned_data['title'],
+                message=form.cleaned_data['message'],
+                notification_type=form.cleaned_data['notification_type'],
+                link=form.cleaned_data['link'],
+            )
+            for user in users
+        ]
+        Notification.objects.bulk_create(notifications)
+
+        email_sent = 0
+        if form.cleaned_data['send_email']:
+            if not email_delivery_is_configured():
+                messages.warning(request, 'Notification créée, mais email non envoyé: SMTP non configuré.')
+            else:
+                recipient_list = [user.email for user in users if user.email]
+                if recipient_list:
+                    html_message = (
+                        '<div style="font-family:Arial,sans-serif;line-height:1.6;color:#0f172a">'
+                        f'<h2>{escape(form.cleaned_data["title"])}</h2>'
+                        f'{linebreaks(escape(form.cleaned_data["message"]))}'
+                        f'<p><a href="{escape(form.cleaned_data["link"] or getattr(settings, "DASHBOARD_URL", "/dashboard/"))}">Ouvrir le dashboard</a></p>'
+                        '</div>'
+                    )
+                    email_sent = send_email_with_template(
+                        subject=f'[CGA] {form.cleaned_data["title"]}',
+                        recipient_list=recipient_list,
+                        html_message=html_message,
+                        fail_silently=True,
+                    )
+
+        messages.success(
+            request,
+            f'Notification créée pour {len(notifications)} destinataire(s). Email envoyé: {email_sent}.',
+        )
         return redirect('dashboard:notifications')
 
 

@@ -4,6 +4,7 @@ from clients.models import Client, ClientDocument
 from projects.models import Project, ProjectMilestone
 from finance.models import Invoice, Payment, Expense
 from finance.models import Proforma
+from dashboard.models import Notification
 from services.models import Service, ServiceCarousel
 from website.models import (
     Partner, HomePage, Testimonial, TeamMember, Technology, PortfolioProject, LegalPage, Newsletter
@@ -357,3 +358,57 @@ class NewsletterForm(forms.ModelForm):
             if timezone.is_naive(scheduled_at):
                 scheduled_at = timezone.make_aware(scheduled_at, timezone.get_current_timezone())
         return scheduled_at
+
+
+class ManualNotificationForm(forms.Form):
+    title = forms.CharField(
+        label='Titre',
+        max_length=200,
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Titre visible dans le dashboard'}),
+    )
+    message = forms.CharField(
+        label='Message',
+        widget=forms.Textarea(attrs={'class': 'form-control', 'rows': 5, 'placeholder': 'Message interne'}),
+    )
+    notification_type = forms.ChoiceField(
+        label='Type',
+        choices=Notification.NOTIFICATION_TYPE,
+        initial='general',
+        widget=forms.Select(attrs={'class': 'form-control'}),
+    )
+    link = forms.CharField(
+        label='Lien dashboard',
+        required=False,
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': '/dashboard/...'}),
+    )
+    roles = forms.MultipleChoiceField(
+        label='Rôles destinataires',
+        required=False,
+        choices=User.ROLE_CHOICES,
+        widget=forms.SelectMultiple(attrs={'class': 'form-control'}),
+    )
+    users = forms.ModelMultipleChoiceField(
+        label='Utilisateurs précis',
+        required=False,
+        queryset=User.objects.none(),
+        widget=forms.SelectMultiple(attrs={'class': 'form-control'}),
+    )
+    send_email = forms.BooleanField(
+        label='Envoyer aussi par email',
+        required=False,
+        widget=forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['users'].queryset = User.objects.filter(is_active=True).order_by(
+            'first_name',
+            'last_name',
+            'username',
+        )
+
+    def clean(self):
+        cleaned_data = super().clean()
+        if not cleaned_data.get('roles') and not cleaned_data.get('users'):
+            raise forms.ValidationError('Sélectionnez au moins un rôle ou un utilisateur destinataire.')
+        return cleaned_data

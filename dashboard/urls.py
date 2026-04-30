@@ -49,6 +49,7 @@ urlpatterns = [
     path('finance/reports/', views.FinancialReportListView.as_view(), name='report_list'),
     path('finance/reports/generate/', views.GenerateReportView.as_view(), name='generate_report'),
     path('reports/team/', views.TeamReportHistoryListView.as_view(), name='team_report_list'),
+    path('reports/team/send/', views.SendTeamReportView.as_view(), name='team_report_send'),
     path('reports/team/<int:pk>/', views.TeamReportHistoryDetailView.as_view(), name='team_report_detail'),
     path('reports/team/<int:pk>/review/', views.MarkTeamReportReviewedView.as_view(), name='team_report_mark_reviewed'),
     
@@ -88,6 +89,8 @@ urlpatterns = [
     
     # Notifications
     path('notifications/', views.NotificationListView.as_view(), name='notifications'),
+    path('notifications/create/', views.NotificationCreateView.as_view(), name='notification_create'),
+    path('notifications/mark-all-read/', views.MarkAllNotificationsReadView.as_view(), name='mark_all_notifications_read'),
     path('notifications/<int:pk>/mark-read/', views.MarkNotificationReadView.as_view(), name='mark_notification_read'),
     
     # Partners
