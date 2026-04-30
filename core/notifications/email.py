@@ -4,7 +4,7 @@ All email sending should go through here for consistent formatting and tracking.
 """
 
 import logging
-from collections import OrderedDict
+from datetime import datetime, timedelta
 
 from django.core.mail import send_mail, EmailMultiAlternatives, get_connection
 from django.template.loader import render_to_string
@@ -24,8 +24,23 @@ def get_core_team_recipients():
     return User.objects.filter(is_active=True, is_core_team=True).exclude(email='').order_by('display_order', 'first_name', 'last_name')
 
 
-def collect_daily_team_activities(now=None):
-    """Collect a compact summary of items created today for the team digest."""
+def _get_report_window(report_type='daily', now=None):
+    now = now or timezone.now()
+    today = timezone.localdate(now)
+
+    if report_type == 'weekly':
+        start_date = today - timedelta(days=6)
+        start = timezone.make_aware(datetime.combine(start_date, datetime.min.time()))
+        label = f"Semaine du {start_date:%d/%m/%Y} au {today:%d/%m/%Y}"
+    else:
+        start = timezone.make_aware(datetime.combine(today, datetime.min.time()))
+        label = f"Journée du {today:%d/%m/%Y}"
+
+    return start, now, label
+
+
+def collect_team_report_data(report_type='daily', now=None):
+    """Collect a compact summary for the daily or weekly team report."""
     from clients.models import Client
     from dashboard.models import Notification
     from finance.models import Expense, Invoice, Payment, Proforma
@@ -33,68 +48,68 @@ def collect_daily_team_activities(now=None):
     from website.models import Contact, Feedback, NewsletterSubscription, Quote
 
     now = now or timezone.now()
-    today = timezone.localdate(now)
+    period_start, period_end, period_label = _get_report_window(report_type=report_type, now=now)
 
     sections = []
 
     sources = [
         (
             'Nouveaux clients',
-            Client.objects.filter(created_at__date=today).order_by('-created_at'),
+            Client.objects.filter(created_at__gte=period_start, created_at__lte=period_end).order_by('-created_at'),
             lambda obj: obj.name,
             lambda obj: obj.email or '',
         ),
         (
             'Nouveaux projets',
-            Project.objects.filter(created_at__date=today).order_by('-created_at'),
+            Project.objects.filter(created_at__gte=period_start, created_at__lte=period_end).order_by('-created_at'),
             lambda obj: obj.name,
             lambda obj: obj.client.name,
         ),
         (
             'Nouvelles factures',
-            Invoice.objects.filter(created_at__date=today).order_by('-created_at'),
+            Invoice.objects.filter(created_at__gte=period_start, created_at__lte=period_end).order_by('-created_at'),
             lambda obj: obj.invoice_number or f'Facture #{obj.pk}',
             lambda obj: obj.client.name,
         ),
         (
             'Nouveaux proformas',
-            Proforma.objects.filter(created_at__date=today).order_by('-created_at'),
+            Proforma.objects.filter(created_at__gte=period_start, created_at__lte=period_end).order_by('-created_at'),
             lambda obj: obj.proforma_number or f'Proforma #{obj.pk}',
             lambda obj: obj.client.name,
         ),
         (
             'Nouveaux paiements',
-            Payment.objects.filter(created_at__date=today).order_by('-created_at'),
+            Payment.objects.filter(created_at__gte=period_start, created_at__lte=period_end).order_by('-created_at'),
             lambda obj: f'{obj.amount} USD',
             lambda obj: obj.client.name,
         ),
         (
             'Nouvelles dépenses',
-            Expense.objects.filter(created_at__date=today).order_by('-created_at'),
+            Expense.objects.filter(created_at__gte=period_start, created_at__lte=period_end).order_by('-created_at'),
             lambda obj: f'{obj.get_category_display()} - {obj.amount} USD',
             lambda obj: obj.description,
         ),
         (
             'Nouveaux contacts',
-            Contact.objects.filter(created_at__date=today).order_by('-created_at'),
+            Contact.objects.filter(created_at__gte=period_start, created_at__lte=period_end).order_by('-created_at'),
             lambda obj: obj.subject,
             lambda obj: obj.name,
         ),
         (
             'Nouvelles demandes de devis',
-            Quote.objects.filter(created_at__date=today).order_by('-created_at'),
+            Quote.objects.filter(created_at__gte=period_start, created_at__lte=period_end).order_by('-created_at'),
             lambda obj: obj.project_title,
             lambda obj: obj.company_name,
         ),
         (
             'Nouveaux abonnements newsletter',
-            NewsletterSubscription.objects.filter(subscribed_at__date=today, is_active=True).order_by('-subscribed_at'),
+            NewsletterSubscription.objects.filter(subscribed_at__gte=period_start, subscribed_at__lte=period_end, is_active=True).order_by('-subscribed_at'),
             lambda obj: obj.email,
             lambda obj: obj.name or 'Abonné',
         ),
         (
             'Nouveaux retours',
-            Feedback.objects.filter(created_at__date=today).order_by('-created_at'),
+            Feedback.objects.filter(created_at__gte=period_start, created_at__lte=period_end).order_by('-created_at'),
             lambda obj: obj.subject,
             lambda obj: obj.name,
         ),
@@ -118,60 +133,127 @@ def collect_daily_team_activities(now=None):
             'items': items,
         })
 
-    unread_counts = Notification.objects.filter(is_read=False).values('user_id').order_by()
-    unread_by_user = {}
-    for row in unread_counts:
-        unread_by_user[row['user_id']] = unread_by_user.get(row['user_id'], 0) + 1
-
     return {
-        'date': today,
+        'report_type': report_type,
+        'period_start': period_start,
+        'period_end': period_end,
+        'period_label': period_label,
         'sections': sections,
-        'unread_by_user': unread_by_user,
     }
 
 
-def send_core_team_daily_reminders(now=None):
-    """Send a daily digest email to each core-team member."""
+def _build_member_payload(member, report_data):
+    from dashboard.models import Notification
+
+    unread_notifications = Notification.objects.filter(
+        user=member,
+        is_read=False,
+    ).order_by('-created_at')[:10]
+
+    return {
+        'member_id': member.pk,
+        'member_name': member.get_full_name() or member.username,
+        'email': member.email,
+        'unread_count': unread_notifications.count(),
+        'unread_notifications': [
+            {
+                'title': notification.title,
+                'message': notification.message,
+                'created_at': notification.created_at,
+            }
+            for notification in unread_notifications
+        ],
+        'report_sections': report_data['sections'],
+        'period_label': report_data['period_label'],
+    }
+
+
+def record_team_report_history(report_type, report_data, recipient_payloads, sent_count, failed_count, reviewed=False):
+    from dashboard.models import TeamReportHistory
+
+    title = f"Rapport {report_type == 'weekly' and 'hebdomadaire' or 'quotidien'} - {report_data['period_label']}"
+    history = TeamReportHistory.objects.create(
+        report_type=report_type,
+        title=title,
+        period_start=report_data['period_start'],
+        period_end=report_data['period_end'],
+        payload={
+            'report_type': report_type,
+            'period_label': report_data['period_label'],
+            'sections': report_data['sections'],
+            'recipients': recipient_payloads,
+        },
+        recipient_count=len(recipient_payloads),
+        sent_count=sent_count,
+        failed_count=failed_count,
+        sent_at=timezone.now() if sent_count else None,
+    )
+
+    if reviewed:
+        history.reviewed_at = timezone.now()
+        history.save(update_fields=['reviewed_at', 'updated_at'])
+
+    return history
+
+
+def send_team_report(report_type='daily', now=None):
+    """Send a daily or weekly report email to each core-team member and store history."""
     from dashboard.models import Notification
 
     now = now or timezone.now()
-    digest = collect_daily_team_activities(now=now)
+    report_data = collect_team_report_data(report_type=report_type, now=now)
     recipients = get_core_team_recipients()
     sent_count = 0
+    failed_count = 0
+    recipient_payloads = []
 
     for member in recipients:
-        unread_notifications = Notification.objects.filter(
-            user=member,
-            is_read=False,
-        ).order_by('-created_at')[:10]
+        member_payload = _build_member_payload(member, report_data)
+        try:
+            send_email_with_template(
+                subject=f"[CGA] {report_type == 'weekly' and 'Rapport hebdomadaire' or 'Rapport quotidien'} - {report_data['period_label']}",
+                recipient_list=[member.email],
+                template_name='core_team_report.html',
+                context={
+                    'member': member,
+                    'report_type': report_type,
+                    'report_label': report_type == 'weekly' and 'Rapport hebdomadaire' or 'Rapport quotidien',
+                    'period_label': report_data['period_label'],
+                    'report_sections': report_data['sections'],
+                    'unread_notifications': member_payload['unread_notifications'],
+                    'unread_count': member_payload['unread_count'],
+                    'dashboard_url': getattr(settings, 'DASHBOARD_URL', 'http://localhost:8000/dashboard/'),
+                },
+            )
+            member_payload['status'] = 'sent'
+            sent_count += 1
+        except Exception as exc:
+            member_payload['status'] = 'failed'
+            member_payload['error'] = str(exc)
+            failed_count += 1
 
-        send_email_with_template(
-            subject=f"[CGA] Rappel quotidien - {digest['date']:%d/%m/%Y}",
-            recipient_list=[member.email],
-            template_name='core_team_daily_reminder.html',
-            context={
-                'member': member,
-                'digest_date': digest['date'],
-                'daily_sections': digest['sections'],
-                'unread_notifications': unread_notifications,
-                'unread_count': unread_notifications.count(),
-                'dashboard_url': getattr(settings, 'DASHBOARD_URL', 'http://localhost:8000/dashboard/'),
-            },
-        )
-        sent_count += 1
+        recipient_payloads.append(member_payload)
 
-    return sent_count
+    history = record_team_report_history(report_type, report_data, recipient_payloads, sent_count, failed_count)
+    return history, sent_count
+
+
+def send_core_team_daily_reminders(now=None):
+    """Backward-compatible wrapper for the daily report."""
+    return send_team_report(report_type='daily', now=now)
+
+
+def send_weekly_team_report(now=None):
+    """Send the weekly report to the core team."""
+    return send_team_report(report_type='weekly', now=now)
 
 
 def send_daily_team_digest(now=None):
-    """Send due newsletters and the daily core-team reminder in one pass."""
-    now = now or timezone.now()
-    newsletters_processed = send_due_newsletters(now=now)
-    reminders_sent = send_core_team_daily_reminders(now=now)
-
+    """Backward-compatible wrapper for the daily report workflow."""
+    history, sent_count = send_team_report(report_type='daily', now=now)
     return {
-        'newsletters_processed': newsletters_processed,
-        'reminders_sent': reminders_sent,
+        'history': history,
+        'sent_count': sent_count,
     }
 
 

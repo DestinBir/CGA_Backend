@@ -61,3 +61,45 @@ class ActivityLog(models.Model):
     
     def __str__(self):
         return f"{self.user.username if self.user else 'Anonyme'} - {self.action}"
+
+
+class TeamReportHistory(models.Model):
+    """Historique des rapports d'équipe envoyés par email."""
+
+    REPORT_TYPE_CHOICES = [
+        ('daily', 'Rapport quotidien'),
+        ('weekly', 'Rapport hebdomadaire'),
+    ]
+
+    report_type = models.CharField(max_length=20, choices=REPORT_TYPE_CHOICES)
+    title = models.CharField(max_length=200)
+    period_start = models.DateTimeField()
+    period_end = models.DateTimeField()
+    payload = models.JSONField(default=dict, blank=True)
+    recipient_count = models.PositiveIntegerField(default=0)
+    sent_count = models.PositiveIntegerField(default=0)
+    failed_count = models.PositiveIntegerField(default=0)
+    sent_at = models.DateTimeField(null=True, blank=True)
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    reviewed_by = models.ForeignKey(
+        'accounts.User',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='reviewed_team_reports',
+    )
+    review_notes = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'Historique rapport équipe'
+        verbose_name_plural = 'Historiques des rapports équipe'
+
+    def __str__(self):
+        return f"{self.get_report_type_display()} - {self.title}"
+
+    @property
+    def is_reviewed(self):
+        return self.reviewed_at is not None

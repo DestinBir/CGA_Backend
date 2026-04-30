@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import DashboardWidget, Notification, ActivityLog
+from .models import DashboardWidget, Notification, ActivityLog, TeamReportHistory
 
 @admin.register(DashboardWidget)
 class DashboardWidgetAdmin(admin.ModelAdmin):
@@ -20,3 +20,12 @@ class ActivityLogAdmin(admin.ModelAdmin):
     search_fields = ['user__username', 'action', 'description']
     date_hierarchy = 'timestamp'
     readonly_fields = ['timestamp']
+
+
+@admin.register(TeamReportHistory)
+class TeamReportHistoryAdmin(admin.ModelAdmin):
+    list_display = ['title', 'report_type', 'recipient_count', 'sent_count', 'failed_count', 'reviewed_at', 'created_at']
+    list_filter = ['report_type', 'reviewed_at', 'created_at']
+    search_fields = ['title', 'payload']
+    date_hierarchy = 'created_at'
+    readonly_fields = ['created_at', 'updated_at', 'sent_at']

@@ -48,6 +48,9 @@ urlpatterns = [
     path('finance/expenses/create/', views.ExpenseCreateView.as_view(), name='expense_create'),
     path('finance/reports/', views.FinancialReportListView.as_view(), name='report_list'),
     path('finance/reports/generate/', views.GenerateReportView.as_view(), name='generate_report'),
+    path('reports/team/', views.TeamReportHistoryListView.as_view(), name='team_report_list'),
+    path('reports/team/<int:pk>/', views.TeamReportHistoryDetailView.as_view(), name='team_report_detail'),
+    path('reports/team/<int:pk>/review/', views.MarkTeamReportReviewedView.as_view(), name='team_report_mark_reviewed'),
     
     # Services
     path('services/', views.ServiceListView.as_view(), name='service_list'),

@@ -16,7 +16,7 @@ from projects.models import Project
 from finance.models import Invoice, Payment, Expense, FinancialReport
 from finance.models import Proforma
 from services.models import Service, ServiceCarousel
-from dashboard.models import Notification
+from dashboard.models import Notification, TeamReportHistory
 from ai_engine.models import RiskAlert
 from website.models import (
     Contact, Quote, SiteSettings, Partner, Feedback, NewsletterSubscription,
@@ -981,6 +981,54 @@ class GenerateReportView(FinanceAccessMixin, DashboardAccessMixin, View):
         else:
             messages.success(request, f'Rapport financier de {month_start:%m/%Y} mis à jour.')
         return redirect('dashboard:report_list')
+
+
+class TeamReportHistoryListView(ContentAccessMixin, DashboardAccessMixin, ListView):
+    model = TeamReportHistory
+    template_name = 'dashboard/reports/team_report_list.html'
+    context_object_name = 'reports'
+    paginate_by = 12
+
+    def get_queryset(self):
+        kind = self.request.GET.get('kind', 'weekly')
+        queryset = TeamReportHistory.objects.all().order_by('-created_at')
+        if kind in {'daily', 'weekly'}:
+            queryset = queryset.filter(report_type=kind)
+        return queryset
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        kind = self.request.GET.get('kind', 'weekly')
+        context['page_title'] = 'Historique des rapports équipe'
+        context['active_kind'] = kind
+        context['daily_count'] = TeamReportHistory.objects.filter(report_type='daily').count()
+        context['weekly_count'] = TeamReportHistory.objects.filter(report_type='weekly').count()
+        context['pending_reviews'] = TeamReportHistory.objects.filter(report_type='weekly', reviewed_at__isnull=True).count()
+        return context
+
+
+class TeamReportHistoryDetailView(ContentAccessMixin, DashboardAccessMixin, DetailView):
+    model = TeamReportHistory
+    template_name = 'dashboard/reports/team_report_detail.html'
+    context_object_name = 'report'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = self.object.title
+        context['recipient_payloads'] = self.object.payload.get('recipients', [])
+        context['report_sections'] = self.object.payload.get('sections', [])
+        context['report_label'] = self.object.payload.get('report_type', self.object.report_type)
+        return context
+
+
+class MarkTeamReportReviewedView(ContentAccessMixin, DashboardAccessMixin, View):
+    def post(self, request, pk):
+        report = get_object_or_404(TeamReportHistory, pk=pk)
+        report.reviewed_at = timezone.now()
+        report.reviewed_by = request.user
+        report.save(update_fields=['reviewed_at', 'reviewed_by', 'updated_at'])
+        messages.success(request, 'Rapport marqué comme relu.')
+        return redirect('dashboard:team_report_detail', pk=pk)
 
 
 # ========== SERVICES ==========
