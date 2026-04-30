@@ -18,10 +18,28 @@
 
         if (mobileBtn && mobileMenu) {
             let open = false;
-            mobileBtn.addEventListener('click', () => {
-                open = !open;
+            const setOpen = (nextOpen) => {
+                open = nextOpen;
                 mobileBtn.setAttribute('aria-expanded', String(open));
+                mobileMenu.setAttribute('aria-hidden', String(!open));
                 mobileMenu.style.maxHeight = open ? `${mobileMenu.scrollHeight}px` : '0px';
+            };
+
+            mobileMenu.setAttribute('aria-hidden', 'true');
+
+            mobileBtn.addEventListener('click', () => {
+                setOpen(!open);
+            });
+
+            mobileMenu.querySelectorAll('a').forEach((link) => {
+                link.addEventListener('click', () => setOpen(false));
+            });
+
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape' && open) {
+                    setOpen(false);
+                    mobileBtn.focus();
+                }
             });
         }
 
@@ -155,9 +173,17 @@
         sections.forEach((section) => observer.observe(section));
     }
 
+    function setupHeroVideo() {
+        document.querySelectorAll('.hero-video').forEach((video) => {
+            video.playbackRate = 0.55;
+            video.defaultPlaybackRate = 0.55;
+        });
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         setupDelays();
         setupNavbar();
+        setupHeroVideo();
         setupScrollProgress();
         setupReveal();
         setupCountUp();
