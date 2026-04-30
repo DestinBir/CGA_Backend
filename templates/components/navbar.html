@@ -34,15 +34,13 @@
                 {% endif %}
             </div>
 
-            <button id="mobileMenuBtn" class="lg:hidden inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/20 text-white" aria-label="Ouvrir le menu" aria-expanded="false">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-                </svg>
+            <button id="mobileMenuBtn" class="lg:hidden inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/20 text-white" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mobileMenu">
+                <i class="fa-solid fa-bars"></i>
             </button>
         </div>
     </div>
 
-    <div id="mobileMenu" class="lg:hidden max-h-0 overflow-hidden bg-[#0F172A]/95 backdrop-blur-xl transition-all duration-300">
+    <div id="mobileMenu" class="lg:hidden max-h-0 overflow-hidden bg-[#0F172A]/95 backdrop-blur-xl transition-all duration-300" aria-hidden="true">
         <div class="mx-auto max-w-7xl px-4 pb-6 pt-2 space-y-2 text-sm font-semibold">
             <a href="{% url 'website:home' %}" class="block rounded-lg px-4 py-3 text-white/90 hover:bg-white/10">Accueil</a>
             <a href="{% url 'website:services' %}" class="block rounded-lg px-4 py-3 text-white/90 hover:bg-white/10">Services</a>

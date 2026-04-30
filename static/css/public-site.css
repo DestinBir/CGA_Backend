@@ -324,6 +324,14 @@ body {
     overflow: hidden;
 }
 
+.btn-ripple:focus-visible,
+.nav-link-item:focus-visible,
+a:focus-visible,
+button:focus-visible {
+    outline: 3px solid rgba(212, 160, 23, .65);
+    outline-offset: 3px;
+}
+
 .btn-ripple-effect {
     position: absolute;
     border-radius: 9999px;
@@ -366,5 +374,20 @@ body {
     .section-connector::after {
         height: 58px;
         bottom: -30px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
     }
 }
