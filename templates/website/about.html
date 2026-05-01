@@ -2,106 +2,166 @@
 {% load static %}
 
 {% block meta_title %}À propos | Code, Growth Alive{% endblock %}
-{% block meta_description %}Vision, mission, méthode et équipe de Code, Growth Alive. Découvrez comment CGA structure des projets digitaux durables.{% endblock %}
+{% block meta_description %}Découvrez la mission, la méthode et l'équipe de Code, Growth Alive, partenaire digital basé à Bukavu.{% endblock %}
 
 {% block content %}
-<section class="hero-gradient immersive-layer text-white pt-32 pb-20 section-connector">
-    <span class="glow-orb w-56 h-56 bg-cga-gold/20 top-20 right-12"></span>
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="max-w-4xl reveal">
-            <p class="text-cga-gold text-xs uppercase tracking-[0.2em] font-bold">À propos de nous</p>
-            <h1 class="mt-4 text-4xl sm:text-5xl font-black">Code, Growth Alive: Empowering innovations, driving growth !</h1>
-            <p class="mt-5 text-lg text-slate-200">Nous combinons expertise technique, discipline d'exécution et compréhension du terrain pour créer des solutions qui tiennent dans le temps.</p>
-        </div>
-    </div>
-</section>
-
-<section class="py-20 bg-white section-connector">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="grid lg:grid-cols-3 gap-6 network-grid">
-            <article class="reveal card-soft p-7 lg:col-span-2">
-                <h2 class="text-2xl font-black flex items-center gap-3"><span class="icon-badge"><i class="fa-solid fa-bullseye"></i></span>Mission</h2>
-                <p class="mt-4 text-gray-700">Concevoir des systèmes numériques pragmatiques en logiciel, data, réseau et design pour générer de la valeur réelle et mesurable.</p>
-                <div class="mt-6 grid sm:grid-cols-2 gap-4 text-sm">
-                    <div class="rounded-xl bg-cga-light p-4"><p class="font-black text-cga-dark text-2xl">{{ projects_count|default:0 }}+</p><p class="text-gray-600">Projets complétés</p></div>
-                    <div class="rounded-xl bg-cga-light p-4"><p class="font-black text-cga-dark text-2xl">{{ clients_count|default:0 }}+</p><p class="text-gray-600">Clients accompagnés</p></div>
-                    <div class="rounded-xl bg-cga-light p-4"><p class="font-black text-cga-dark text-2xl">{{ services_count|default:0 }}</p><p class="text-gray-600">Services actifs</p></div>
-                    <div class="rounded-xl bg-cga-light p-4"><p class="font-black text-cga-dark text-2xl">{{ years_experience|default:0 }}+</p><p class="text-gray-600">Années d'expérience</p></div>
-                </div>
-            </article>
-
-            <article class="reveal card-soft p-7" data-delay="90ms">
-                <h3 class="text-xl font-black flex items-center gap-2"><i class="fa-solid fa-rocket text-cga-gold"></i>Notre méthode</h3>
-                <ul class="mt-4 space-y-3 text-sm text-gray-700">
-                    <li class="service-item">Diagnostic métier & cadrage</li>
-                    <li class="service-item">Architecture simple et robuste</li>
-                    <li class="service-item">Livraison incrémentale pilotée</li>
-                    <li class="service-item">Support et amélioration continue</li>
-                </ul>
-            </article>
-        </div>
-    </div>
-</section>
-
-<section class="section-pattern py-20 section-connector">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="reveal text-center max-w-3xl mx-auto">
-            <p class="text-cga-gold text-xs uppercase tracking-[0.2em] font-bold">Timeline</p>
-            <h2 class="text-3xl sm:text-4xl font-black mt-3">Notre trajectoire</h2>
+<section class="bg-[#0B1020] text-white">
+    <div class="mx-auto grid min-h-[78vh] max-w-7xl items-center gap-10 px-4 pb-16 pt-32 sm:px-6 lg:grid-cols-[1.05fr_.95fr] lg:px-8">
+        <div class="max-w-3xl reveal">
+            <p class="text-xs font-bold uppercase tracking-[0.22em] text-cga-gold">À propos</p>
+            <h1 class="mt-5 text-4xl font-black leading-tight sm:text-5xl lg:text-6xl">Un partenaire digital construit pour l'exécution.</h1>
+            <p class="mt-6 max-w-2xl text-lg leading-8 text-slate-300">
+                Code, Growth Alive accompagne les organisations qui veulent transformer une idée, un besoin métier ou une contrainte terrain en système numérique fiable.
+            </p>
+            <div class="mt-8 flex flex-wrap gap-3">
+                <a href="{% url 'website:quote' %}" class="btn-ripple inline-flex w-full items-center justify-center rounded-full bg-cga-gold px-6 py-3 text-sm font-bold text-cga-dark sm:w-auto">
+                    Demander un devis
+                </a>
+                <a href="{% url 'website:services' %}" class="inline-flex w-full items-center justify-center rounded-full border border-white/25 px-6 py-3 text-sm font-bold text-white transition hover:bg-white/10 sm:w-auto">
+                    Voir nos services
+                </a>
+            </div>
         </div>
 
-        <div class="mt-10 grid md:grid-cols-3 gap-5">
-            <article class="reveal card-soft p-6 timeline-line" data-delay="60ms">
-                <span class="process-number">1</span>
-                <h3 class="mt-4 font-black">Origine technique</h3>
-                <p class="mt-2 text-sm text-gray-600">Démarrage avec des missions de développement ciblées pour répondre à des besoins locaux urgents.</p>
-            </article>
-            <article class="reveal card-soft p-6 timeline-line" data-delay="120ms">
-                <span class="process-number">2</span>
-                <h3 class="mt-4 font-black">Structuration CGA</h3>
-                <p class="mt-2 text-sm text-gray-600">Évolution vers une structure pluridisciplinaire capable de couvrir design, réseau, produit et data.</p>
-            </article>
-            <article class="reveal card-soft p-6" data-delay="180ms">
-                <span class="process-number">3</span>
-                <h3 class="mt-4 font-black">Scale & impact</h3>
-                <p class="mt-2 text-sm text-gray-600">Livraisons plus ambitieuses, accompagnement long terme et standards de qualité renforcés.</p>
-            </article>
+        <div class="reveal" data-delay="80ms">
+            <div class="overflow-hidden rounded-2xl border border-white/10 bg-white/5 shadow-2xl">
+                <img src="{% static 'images/cga_home.png' %}" alt="Code, Growth Alive" class="h-[420px] w-full object-cover">
+            </div>
         </div>
     </div>
 </section>
 
 <section class="bg-white py-20">
-  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <div class="mx-auto max-w-3xl text-center mb-10">
-          <p class="text-cga-gold text-xs uppercase tracking-[0.2em] font-bold">Core Team</p>
-          <h2 class="mt-3 text-3xl sm:text-4xl font-black text-gray-900">Les talents derrière l'exécution</h2>
-          <p class="mt-3 text-gray-600">Découvrez l'équipe passionnée qui concrétise la vision de Code, Growth Alive.</p>
-      </div> 
-      <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {% for member in core_team %}
-          <article class="card-soft overflow-hidden group">
-              <a href="{% url 'website:team_member' slug=member.slug %}" class="grid min-h-52 grid-cols-[38%_62%]">
-                  <span class="overflow-hidden bg-cga-light">
-                  {% if member.avatar %}
-                      <img class="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-105" src="{{ member.avatar.url }}" alt="{{ member.get_full_name|default:member.username }}">
-                  {% else %}
-                      <img class="h-full w-full object-contain bg-white p-5 transition-transform duration-300 group-hover:scale-105" src="{% static 'images/logo dark.png' %}" alt="Avatar par défaut CGA">
-                  {% endif %}
-                  </span>
-                  <span class="flex flex-col p-4">
-                      <h3 class="text-lg font-black text-gray-900 leading-tight line-clamp-2">
-                          {{ member.get_full_name|default:member.username }}
-                      </h3>
-                      <span class="mt-1 block text-xs font-semibold uppercase tracking-wide text-cga-gold line-clamp-2">{{ member.position|default:member.get_role_display }}</span>
-                      <span class="mt-3 text-sm text-gray-600 line-clamp-4">{{ member.bio|default:'Membre de la core team CGA.'|truncatewords:30 }}</span>
-                      <span class="mt-auto pt-4 text-sm font-bold text-cga-gold">Voir le profil <i class="fa-solid fa-arrow-right ml-1"></i></span>
-                  </span>
-              </a>
-          </article>
-          {% empty %}
-          <p class="text-gray-500 col-span-full text-center text-sm">Aucun membre d'équipe publié pour le moment.</p>
-          {% endfor %}
-      </div>  
-  </div>
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="grid gap-12 lg:grid-cols-[.85fr_1.15fr]">
+            <div class="reveal">
+                <p class="text-xs font-bold uppercase tracking-[0.22em] text-cga-gold">Notre rôle</p>
+                <h2 class="mt-3 text-3xl font-black leading-tight text-slate-950 sm:text-4xl">Faire passer les projets du besoin à l'usage.</h2>
+            </div>
+            <div class="reveal space-y-5 text-base leading-8 text-slate-700" data-delay="80ms">
+                <p>
+                    Nous intervenons sur le développement web et mobile, les systèmes de gestion, l'IA appliquée, le design, les infrastructures réseau et la formation. Notre priorité n'est pas de multiplier les effets, mais de livrer des outils clairs, maintenables et utiles aux équipes qui les utilisent.
+                </p>
+                <p>
+                    CGA travaille avec une approche simple: comprendre le contexte, cadrer les priorités, construire par étapes, documenter les décisions et accompagner l'adoption.
+                </p>
+            </div>
+        </div>
+
+        <div class="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-5">
+                <p class="text-3xl font-black text-slate-950">{{ projects_count|default:0 }}+</p>
+                <p class="mt-1 text-sm text-slate-600">Projets complétés</p>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-5">
+                <p class="text-3xl font-black text-slate-950">{{ clients_count|default:0 }}+</p>
+                <p class="mt-1 text-sm text-slate-600">Clients accompagnés</p>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-5">
+                <p class="text-3xl font-black text-slate-950">{{ services_count|default:0 }}</p>
+                <p class="mt-1 text-sm text-slate-600">Services actifs</p>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-5">
+                <p class="text-3xl font-black text-slate-950">{{ years_experience|default:0 }}+</p>
+                <p class="mt-1 text-sm text-slate-600">Années d'expérience</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="bg-cga-light py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl reveal">
+            <p class="text-xs font-bold uppercase tracking-[0.22em] text-cga-gold">Méthode</p>
+            <h2 class="mt-3 text-3xl font-black text-slate-950 sm:text-4xl">Une façon de travailler lisible.</h2>
+        </div>
+
+        <div class="mt-10 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
+            <div class="grid gap-4 p-6 md:grid-cols-[180px_1fr] md:p-8">
+                <p class="text-sm font-bold uppercase tracking-wide text-cga-gold">01. Cadrer</p>
+                <div>
+                    <h3 class="text-xl font-black text-slate-950">Clarifier le besoin avant d'écrire du code.</h3>
+                    <p class="mt-2 text-slate-600">Objectifs, utilisateurs, contraintes, budget, risques et livrables sont posés dès le départ pour éviter les zones floues.</p>
+                </div>
+            </div>
+            <div class="grid gap-4 p-6 md:grid-cols-[180px_1fr] md:p-8">
+                <p class="text-sm font-bold uppercase tracking-wide text-cga-gold">02. Construire</p>
+                <div>
+                    <h3 class="text-xl font-black text-slate-950">Livrer par étapes courtes et vérifiables.</h3>
+                    <p class="mt-2 text-slate-600">Chaque itération produit un résultat inspectable: interface, module, automatisation, intégration ou document d'architecture.</p>
+                </div>
+            </div>
+            <div class="grid gap-4 p-6 md:grid-cols-[180px_1fr] md:p-8">
+                <p class="text-sm font-bold uppercase tracking-wide text-cga-gold">03. Stabiliser</p>
+                <div>
+                    <h3 class="text-xl font-black text-slate-950">Préparer l'usage réel, pas seulement la livraison.</h3>
+                    <p class="mt-2 text-slate-600">Nous travaillons les tests, la documentation, la formation et le support pour que la solution tienne après la mise en ligne.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="bg-white py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="grid gap-10 lg:grid-cols-[.9fr_1.1fr]">
+            <div class="reveal">
+                <p class="text-xs font-bold uppercase tracking-[0.22em] text-cga-gold">Ce qui guide nos décisions</p>
+                <h2 class="mt-3 text-3xl font-black text-slate-950 sm:text-4xl">Des principes simples, appliqués sérieusement.</h2>
+            </div>
+            <div class="grid gap-4 sm:grid-cols-2">
+                <article class="rounded-xl border border-slate-200 p-5">
+                    <h3 class="font-black text-slate-950">Clarté</h3>
+                    <p class="mt-2 text-sm leading-6 text-slate-600">Un projet doit être compréhensible par les décideurs, les équipes techniques et les utilisateurs.</p>
+                </article>
+                <article class="rounded-xl border border-slate-200 p-5">
+                    <h3 class="font-black text-slate-950">Fiabilité</h3>
+                    <p class="mt-2 text-sm leading-6 text-slate-600">Nous privilégions les choix robustes, documentés et maintenables plutôt que la complexité décorative.</p>
+                </article>
+                <article class="rounded-xl border border-slate-200 p-5">
+                    <h3 class="font-black text-slate-950">Impact</h3>
+                    <p class="mt-2 text-sm leading-6 text-slate-600">Chaque livraison doit aider l'organisation à mieux vendre, mieux gérer, mieux communiquer ou mieux décider.</p>
+                </article>
+                <article class="rounded-xl border border-slate-200 p-5">
+                    <h3 class="font-black text-slate-950">Transmission</h3>
+                    <p class="mt-2 text-sm leading-6 text-slate-600">Les solutions sont plus fortes quand les équipes comprennent comment les utiliser et les faire évoluer.</p>
+                </article>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="bg-[#0B1020] py-20 text-white">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <div class="max-w-3xl reveal">
+                <p class="text-xs font-bold uppercase tracking-[0.22em] text-cga-gold">Core Team</p>
+                <h2 class="mt-3 text-3xl font-black sm:text-4xl">Les personnes derrière l'exécution.</h2>
+                <p class="mt-3 text-slate-300">Une équipe pluridisciplinaire pour couvrir produit, ingénierie, design, infrastructure et accompagnement.</p>
+            </div>
+        </div>
+
+        <div class="grid gap-8 sm:grid-cols-2 xl:grid-cols-3">
+            {% for member in core_team %}
+                <a href="{% url 'website:team_member' slug=member.slug %}" class="group block rounded-2xl border border-white/10 bg-white/[0.04] p-5 transition hover:border-cga-gold/60 hover:bg-white/[0.07]">
+                    <span class="block aspect-[4/3] w-full overflow-hidden rounded-xl bg-white">
+                        {% if member.avatar %}
+                            <img class="h-full w-full object-cover object-top" src="{{ member.avatar.url }}" alt="{{ member.get_full_name|default:member.username }}">
+                        {% else %}
+                            <img class="h-full w-full object-contain p-8" src="{% static 'images/logo dark.png' %}" alt="Avatar par défaut CGA">
+                        {% endif %}
+                    </span>
+                    <span class="mt-5 block min-w-0">
+                        <span class="block text-xl font-black text-white">{{ member.get_full_name|default:member.username }}</span>
+                        <span class="mt-1 block text-xs font-bold uppercase tracking-wide text-cga-gold">{{ member.position|default:member.get_role_display }}</span>
+                        <span class="mt-3 block text-sm leading-6 text-slate-300 line-clamp-3">{{ member.bio|default:'Membre de la core team CGA.'|truncatewords:30 }}</span>
+                        <span class="mt-5 inline-flex text-sm font-bold text-cga-gold">Voir le profil <i class="fa-solid fa-arrow-right ml-2 mt-1 transition group-hover:translate-x-1"></i></span>
+                    </span>
+                </a>
+            {% empty %}
+                <p class="col-span-full rounded-2xl border border-white/10 p-6 text-center text-sm text-slate-300">Aucun membre d'équipe publié pour le moment.</p>
+            {% endfor %}
+        </div>
+    </div>
 </section>
 {% endblock %}

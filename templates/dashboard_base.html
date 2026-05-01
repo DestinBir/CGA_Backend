@@ -10,6 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link rel="stylesheet" href="{% static 'css/dashboard-base.css' %}">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -104,6 +105,7 @@
     {% block extra_head %}{% endblock %}
 </head>
 <body class="bg-slate-100 text-slate-900 antialiased">
+    <a href="#dashboardMain" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-slate-950 focus:shadow-panel">Aller au contenu</a>
     <div class="min-h-screen">
         <aside id="dashboardSidebar" class="fixed inset-y-0 left-0 z-40 w-72 -translate-x-full overflow-y-auto border-r border-slate-200 bg-slate-950 px-5 py-6 transition-transform duration-300 lg:translate-x-0">
             <div class="mb-8 flex items-center gap-3">
@@ -214,11 +216,12 @@
             <header class="sticky top-0 z-20 border-b border-slate-200 bg-white/80 backdrop-blur-xl">
                 <div class="flex items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
                     <div class="flex items-center gap-3">
-                        <button id="sidebarToggle" class="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-700 lg:hidden">
+                        <button id="sidebarToggle" type="button" class="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 lg:hidden" aria-controls="dashboardSidebar" aria-expanded="false" aria-label="Ouvrir le menu">
                             <i class="fas fa-bars"></i>
                         </button>
                         <div>
-                            <h1 class="font-display text-2xl font-bold text-slate-950">Dashboard</h1>
+                            <h1 class="font-display text-2xl font-bold text-slate-950">{% block page_title %}Dashboard{% endblock %}</h1>
+                            <p class="hidden text-sm text-slate-500 sm:block">{% block page_subtitle %}Espace de pilotage CGA{% endblock %}</p>
                         </div>
                     </div>
 
@@ -240,14 +243,14 @@
                                 <i class="fas fa-right-from-bracket"></i>
                             </button>
                         </form>
-                        <a href="{% url 'dashboard:profile' %}" class="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-950 text-white">
+                        <a href="{% url 'dashboard:profile' %}" class="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-950 font-semibold text-white transition hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500" aria-label="Mon profil">
                             {{ request.user.first_name.0|default:request.user.username.0|upper }}
                         </a>
                     </div>
                 </div>
             </header>
 
-            <main class="px-4 py-6 sm:px-6 lg:px-8">
+            <main id="dashboardMain" class="dashboard-content-shell px-4 py-6 sm:px-6 lg:px-8" tabindex="-1">
                 {% if messages %}
                     <div class="mb-6 space-y-3">
                         {% for message in messages %}
@@ -268,14 +271,24 @@
         const sidebarBackdrop = document.getElementById('sidebarBackdrop');
         const sidebarToggle = document.getElementById('sidebarToggle');
 
+        function setSidebarExpanded(isExpanded) {
+            if (!sidebarToggle) return;
+            sidebarToggle.setAttribute('aria-expanded', String(isExpanded));
+            sidebarToggle.setAttribute('aria-label', isExpanded ? 'Fermer le menu' : 'Ouvrir le menu');
+        }
+
         function openSidebar() {
             sidebar.classList.remove('-translate-x-full');
             sidebarBackdrop.classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+            setSidebarExpanded(true);
         }
 
         function closeSidebar() {
             sidebar.classList.add('-translate-x-full');
             sidebarBackdrop.classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+            setSidebarExpanded(false);
         }
 
         if (sidebarToggle) {
@@ -290,6 +303,34 @@
 
         if (sidebarBackdrop) {
             sidebarBackdrop.addEventListener('click', closeSidebar);
+        }
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                closeSidebar();
+            }
+        });
+
+        const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
+        let activeNavLink = null;
+        let activeScore = -1;
+
+        document.querySelectorAll('#dashboardSidebar nav a[href]').forEach((link) => {
+            const linkPath = new URL(link.href, window.location.origin).pathname.replace(/\/+$/, '') || '/';
+            const isExact = currentPath === linkPath;
+            const isSection = linkPath !== '/dashboard' && currentPath.startsWith(`${linkPath}/`);
+
+            if ((isExact || isSection) && linkPath.length > activeScore) {
+                activeNavLink = link;
+                activeScore = linkPath.length;
+            }
+        });
+
+        if (activeNavLink) {
+            activeNavLink.classList.remove('text-slate-300', 'hover:bg-white/10', 'hover:text-white');
+            activeNavLink.classList.add('bg-white', 'text-slate-950', 'shadow-panel');
+            activeNavLink.setAttribute('aria-current', 'page');
+            activeNavLink.scrollIntoView({ block: 'nearest' });
         }
     </script>
     {% block extra_js %}{% endblock %}
