@@ -18,14 +18,26 @@ class Project(HasStatusMixin):
         ('high', 'Haute'),
         ('critical', 'Critique'),
     ]
+
+    BILLING_MODEL_CHOICES = [
+        ('fixed_price', 'Forfait'),
+        ('time_materials', 'Temps passé'),
+        ('retainer', 'Abonnement'),
+        ('internal', 'Interne'),
+    ]
     
+    project_code = models.CharField(max_length=30, unique=True, blank=True)
     name = models.CharField(max_length=200, verbose_name='Nom du projet')
     client = models.ForeignKey('clients.Client', on_delete=models.CASCADE, related_name='projects')
     service = models.ForeignKey('services.Service', on_delete=models.SET_NULL, null=True, related_name='projects')
     description = models.TextField(verbose_name='Description')
     
     budget = models.DecimalField(max_digits=12, decimal_places=2, verbose_name='Budget')
+    currency = models.CharField(max_length=3, default='USD')
+    billing_model = models.CharField(max_length=30, choices=BILLING_MODEL_CHOICES, default='fixed_price')
+    contract_reference = models.CharField(max_length=100, blank=True, verbose_name='Référence contrat')
     total_expenses = models.DecimalField(max_digits=12, decimal_places=2, default=0, verbose_name='Dépenses')
+    progress_percent = models.PositiveSmallIntegerField(default=0, verbose_name='Progression (%)')
     
     # status is inherited from HasStatusMixin, but we need to redefine it with choices
     status = models.CharField(max_length=50, choices=ProjectStatus.choices, default=ProjectStatus.DRAFT)
@@ -68,13 +80,30 @@ class Project(HasStatusMixin):
     @property
     def is_over_budget(self):
         return self.total_expenses > self.budget
+
+    @property
+    def remaining_budget(self):
+        return self.budget - self.total_expenses
     
     def save(self, *args, **kwargs):
         """Emit event when project is created"""
         is_new = self.pk is None
+        if not self.project_code:
+            self.project_code = self.generate_project_code()
+        self.progress_percent = min(max(self.progress_percent or 0, 0), 100)
         super().save(*args, **kwargs)
         if is_new:
             emit_new_project_event(self)
+
+    @classmethod
+    def generate_project_code(cls):
+        prefix = 'CGA-PRJ'
+        count = cls.objects.filter(project_code__startswith=prefix).count() + 1
+        project_code = f'{prefix}-{count:05d}'
+        while cls.objects.filter(project_code=project_code).exists():
+            count += 1
+            project_code = f'{prefix}-{count:05d}'
+        return project_code
 
 
 class ProjectMilestone(models.Model):

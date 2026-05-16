@@ -3,15 +3,15 @@ from .models import Client, ClientDocument
 
 @admin.register(Client)
 class ClientAdmin(admin.ModelAdmin):
-    list_display = ['name', 'client_type', 'email', 'phone', 'city', 'status', 'created_at']
-    list_filter = ['client_type', 'status', 'city', 'country']
-    search_fields = ['name', 'email', 'phone', 'contact_person']
+    list_display = ['customer_code', 'name', 'client_type', 'industry', 'source', 'email', 'phone', 'city', 'status', 'created_at']
+    list_filter = ['client_type', 'industry', 'source', 'status', 'city', 'country']
+    search_fields = ['customer_code', 'name', 'email', 'phone', 'contact_person', 'tax_identification_number']
     date_hierarchy = 'created_at'
     readonly_fields = ['created_at', 'updated_at']
     
     fieldsets = (
         ('Informations de base', {
-            'fields': ('name', 'client_type', 'email', 'phone', 'status')
+            'fields': ('customer_code', 'name', 'client_type', 'industry', 'source', 'tax_identification_number', 'email', 'phone', 'status')
         }),
         ('Adresse', {
             'fields': ('address', 'city', 'country', 'website')

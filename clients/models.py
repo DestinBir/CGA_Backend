@@ -19,9 +19,33 @@ class Client(models.Model):
         ('ngo', 'ONG'),
         ('government', 'Institution Publique'),
     ]
+
+    SOURCE_CHOICES = [
+        ('website', 'Site web'),
+        ('referral', 'Recommandation'),
+        ('social_media', 'Réseaux sociaux'),
+        ('event', 'Événement'),
+        ('direct', 'Contact direct'),
+        ('other', 'Autre'),
+    ]
+
+    INDUSTRY_CHOICES = [
+        ('technology', 'Technologie'),
+        ('education', 'Éducation'),
+        ('healthcare', 'Santé'),
+        ('finance', 'Finance'),
+        ('commerce', 'Commerce'),
+        ('government', 'Institution publique'),
+        ('ngo', 'ONG'),
+        ('other', 'Autre'),
+    ]
     
+    customer_code = models.CharField(max_length=30, unique=True, blank=True)
     name = models.CharField(max_length=200, verbose_name='Nom')
     client_type = models.CharField(max_length=20, choices=CLIENT_TYPE, default='company')
+    industry = models.CharField(max_length=30, choices=INDUSTRY_CHOICES, default='other')
+    source = models.CharField(max_length=30, choices=SOURCE_CHOICES, default='direct')
+    tax_identification_number = models.CharField(max_length=100, blank=True, verbose_name='Numéro fiscal')
     email = models.EmailField()
     phone = models.CharField(max_length=20)
     address = models.TextField(blank=True)
@@ -58,13 +82,15 @@ class Client(models.Model):
     @property
     def outstanding_balance(self):
         """Solde impayé"""
-        total_invoiced = sum(invoice.amount for invoice in self.invoices.all())
+        total_invoiced = sum(invoice.total_amount for invoice in self.invoices.all())
         total_paid = sum(payment.amount for payment in self.payments.all())
         return total_invoiced - total_paid
     
     def save(self, *args, **kwargs):
         """Emit event when client is created"""
         is_new = self.pk is None
+        if not self.customer_code:
+            self.customer_code = self.generate_customer_code()
         super().save(*args, **kwargs)
         NewsletterSubscription.subscribe(
             email=self.email,
@@ -74,6 +100,16 @@ class Client(models.Model):
         )
         if is_new:
             emit_new_client_event(self)
+
+    @classmethod
+    def generate_customer_code(cls):
+        prefix = 'CGA-CUS'
+        count = cls.objects.filter(customer_code__startswith=prefix).count() + 1
+        customer_code = f'{prefix}-{count:05d}'
+        while cls.objects.filter(customer_code=customer_code).exists():
+            count += 1
+            customer_code = f'{prefix}-{count:05d}'
+        return customer_code
 
 
 class ClientDocument(models.Model):

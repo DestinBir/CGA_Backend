@@ -14,11 +14,16 @@ from accounts.models import User
 class ClientForm(forms.ModelForm):
     class Meta:
         model = Client
-        fields = ['name', 'client_type', 'email', 'phone', 'address', 'city', 
+        fields = ['customer_code', 'name', 'client_type', 'industry', 'source',
+                  'tax_identification_number', 'email', 'phone', 'address', 'city', 
                   'country', 'website', 'contact_person', 'contact_position', 'status', 'notes']
         widgets = {
+            'customer_code': forms.TextInput(attrs={'class': 'form-control'}),
             'name': forms.TextInput(attrs={'class': 'form-control'}),
             'client_type': forms.Select(attrs={'class': 'form-control'}),
+            'industry': forms.Select(attrs={'class': 'form-control'}),
+            'source': forms.Select(attrs={'class': 'form-control'}),
+            'tax_identification_number': forms.TextInput(attrs={'class': 'form-control'}),
             'email': forms.EmailInput(attrs={'class': 'form-control'}),
             'phone': forms.TextInput(attrs={'class': 'form-control'}),
             'address': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
@@ -34,16 +39,22 @@ class ClientForm(forms.ModelForm):
 class ProjectForm(forms.ModelForm):
     class Meta:
         model = Project
-        fields = ['name', 'client', 'service', 'description', 'budget', 'total_expenses',
+        fields = ['project_code', 'name', 'client', 'service', 'description', 'budget',
+                  'currency', 'billing_model', 'contract_reference', 'total_expenses', 'progress_percent',
                   'status', 'priority', 'start_date', 'deadline', 'project_manager', 
                   'team_members', 'notes']
         widgets = {
+            'project_code': forms.TextInput(attrs={'class': 'form-control'}),
             'name': forms.TextInput(attrs={'class': 'form-control'}),
             'client': forms.Select(attrs={'class': 'form-control'}),
             'service': forms.Select(attrs={'class': 'form-control'}),
             'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 4}),
             'budget': forms.NumberInput(attrs={'class': 'form-control'}),
+            'currency': forms.TextInput(attrs={'class': 'form-control'}),
+            'billing_model': forms.Select(attrs={'class': 'form-control'}),
+            'contract_reference': forms.TextInput(attrs={'class': 'form-control'}),
             'total_expenses': forms.NumberInput(attrs={'class': 'form-control'}),
+            'progress_percent': forms.NumberInput(attrs={'class': 'form-control', 'min': 0, 'max': 100}),
             'status': forms.Select(attrs={'class': 'form-control'}),
             'priority': forms.Select(attrs={'class': 'form-control'}),
             'start_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
