@@ -469,15 +469,6 @@ class TeamMemberDetailView(DetailView):
         return context
 
 
-class AIView(TemplateView):
-    template_name = 'website/ai.html'
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context['page_title'] = 'Intelligence Artificielle & Data Science'
-        return context
-
-
 class ContactView(FormView):
     template_name = 'website/contact.html'
     form_class = ContactForm
