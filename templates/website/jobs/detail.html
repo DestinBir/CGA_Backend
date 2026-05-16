@@ -1,0 +1,151 @@
+{% extends 'website/public_base.html' %}
+{% load static %}
+
+{% block meta_title %}{{ job.title }} - Code, Growth Alive{% endblock %}
+{% block meta_description %}{{ job.description|truncatewords:20 }}{% endblock %}
+
+{% block content %}
+<section class="bg-gradient-to-b from-slate-50 to-white py-12 sm:py-16 lg:py-20">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="mb-8">
+            <a href="{% url 'website:job_listings' %}" class="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700">
+                <i class="fas fa-chevron-left"></i>
+                Retour aux offres
+            </a>
+        </div>
+
+        <div class="grid gap-8 lg:grid-cols-3">
+            <div class="lg:col-span-2">
+                <div class="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+                    <div class="mb-6">
+                        <h1 class="mb-4 text-4xl font-black text-slate-950">{{ job.title }}</h1>
+                        <div class="flex flex-wrap gap-3">
+                            <span class="inline-flex rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700">
+                                <i class="fas fa-briefcase mr-2"></i>{{ job.get_job_type_display }}
+                            </span>
+                            <span class="inline-flex rounded-full bg-amber-100 px-4 py-2 text-sm font-semibold text-amber-700">
+                                <i class="fas fa-chart-line mr-2"></i>{{ job.get_experience_level_display }}
+                            </span>
+                            <span class="inline-flex rounded-full bg-blue-100 px-4 py-2 text-sm font-semibold text-blue-700">
+                                <i class="fas fa-map-marker-alt mr-2"></i>{{ job.location }}
+                            </span>
+                            {% if job.remote_work %}
+                            <span class="inline-flex rounded-full bg-purple-100 px-4 py-2 text-sm font-semibold text-purple-700">
+                                <i class="fas fa-globe mr-2"></i>Télétravail possible
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    {% if job.salary_min and job.salary_max %}
+                    <div class="mb-6 rounded-lg bg-slate-50 p-4 border border-slate-200">
+                        <p class="text-sm text-slate-600 mb-1">Salaire estimé</p>
+                        <p class="text-2xl font-bold text-slate-950">
+                            {{ job.salary_min }}$ - {{ job.salary_max }}$
+                        </p>
+                    </div>
+                    {% endif %}
+
+                    <div class="prose prose-sm max-w-none mb-8">
+                        <h2 class="text-2xl font-bold text-slate-950 mb-4">Description du poste</h2>
+                        <div class="text-slate-600 whitespace-pre-wrap">{{ job.description }}</div>
+                    </div>
+
+                    {% if job.required_skills %}
+                    <div class="mb-8">
+                        <h2 class="text-2xl font-bold text-slate-950 mb-4">Compétences requises</h2>
+                        <div class="flex flex-wrap gap-2">
+                            {% for skill in job.required_skills_list %}
+                            <span class="inline-flex rounded-full bg-blue-100 px-4 py-2 text-sm font-semibold text-blue-800">
+                                {{ skill }}
+                            </span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if job.team_context %}
+                    <div class="mb-8 rounded-lg bg-slate-50 p-6 border border-slate-200">
+                        <h2 class="text-xl font-bold text-slate-950 mb-3">À propos de l'équipe</h2>
+                        <p class="text-slate-600">{{ job.team_context }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="lg:col-span-1">
+                <div class="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm sticky top-4">
+                    <h3 class="text-xl font-bold text-slate-950 mb-6">Postuler maintenant</h3>
+                    
+                    <form method="post" class="space-y-4">
+                        {% csrf_token %}
+                        
+                        <div>
+                            <label for="{{ application_form.full_name.id_for_label }}" class="mb-2 block text-sm font-semibold text-slate-900">
+                                Nom complet
+                            </label>
+                            {{ application_form.full_name }}
+                        </div>
+
+                        <div>
+                            <label for="{{ application_form.email.id_for_label }}" class="mb-2 block text-sm font-semibold text-slate-900">
+                                Email
+                            </label>
+                            {{ application_form.email }}
+                        </div>
+
+                        <div>
+                            <label for="{{ application_form.phone.id_for_label }}" class="mb-2 block text-sm font-semibold text-slate-900">
+                                Téléphone
+                            </label>
+                            {{ application_form.phone }}
+                        </div>
+
+                        <div>
+                            <label for="{{ application_form.cv.id_for_label }}" class="mb-2 block text-sm font-semibold text-slate-900">
+                                CV (PDF)
+                            </label>
+                            {{ application_form.cv }}
+                        </div>
+
+                        <div>
+                            <label for="{{ application_form.cover_letter.id_for_label }}" class="mb-2 block text-sm font-semibold text-slate-900">
+                                Lettre de motivation
+                            </label>
+                            {{ application_form.cover_letter }}
+                        </div>
+
+                        <button type="submit" class="w-full rounded-2xl bg-blue-600 px-6 py-3 font-semibold text-white hover:bg-blue-700">
+                            <i class="fas fa-paper-plane mr-2"></i>Envoyer ma candidature
+                        </button>
+                    </form>
+
+                    <div class="mt-6 border-t border-slate-200 pt-6">
+                        <p class="text-sm text-slate-600 mb-4">
+                            <i class="fas fa-info-circle mr-2"></i>
+                            Date limite de candidature
+                        </p>
+                        <p class="text-lg font-bold text-slate-950">
+                            {{ job.deadline|date:"d/m/Y" }}
+                        </p>
+                    </div>
+                </div>
+
+                {% if related_jobs %}
+                <div class="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                    <h3 class="mb-4 text-lg font-bold text-slate-950">Autres offres</h3>
+                    <div class="space-y-3">
+                        {% for related in related_jobs %}
+                        <a href="{% url 'website:job_detail' related.slug %}" class="block rounded-lg border border-slate-200 p-3 hover:border-blue-300 hover:bg-blue-50">
+                            <p class="font-semibold text-slate-900">{{ related.title }}</p>
+                            <p class="text-xs text-slate-600">{{ related.location }}</p>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
