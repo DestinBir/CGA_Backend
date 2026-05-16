@@ -14,7 +14,7 @@ from services.models import Service
 from projects.models import Project
 from website.models import (
     HomePage, Testimonial, TeamMember, Contact, Quote, SiteSettings, NewsletterSubscription,
-    Partner, LegalPage, Technology, PortfolioProject, Feedback, JobApplication,
+    Partner, LegalPage, Technology, PortfolioProject, Feedback, JobApplication, JobListing,
 )
 from accounts.models import User
 from .forms import ContactForm, NewsletterForm, QuoteForm, FeedbackForm, JobApplicationForm
@@ -671,4 +671,121 @@ class FeedbackDetailView(DetailView):
             status='approved',
             service=self.object.service
         ).exclude(pk=self.object.pk)[:5]
+        return context
+
+
+# ==================== JOB LISTINGS (PUBLIC) ====================
+
+class JobListingsView(ListView):
+    """Liste publique des offres d'emploi"""
+    model = JobListing
+    template_name = 'website/jobs/list.html'
+    context_object_name = 'jobs'
+    paginate_by = 12
+    
+    def get_queryset(self):
+        queryset = JobListing.objects.filter(status='published').order_by('-published_at')
+        
+        # Filter by job type
+        job_type = self.request.GET.get('job_type')
+        if job_type:
+            queryset = queryset.filter(job_type=job_type)
+        
+        # Filter by experience level
+        level = self.request.GET.get('level')
+        if level:
+            queryset = queryset.filter(experience_level__in=[level, 'all'])
+        
+        # Filter by location/remote
+        is_remote = self.request.GET.get('remote')
+        if is_remote == 'yes':
+            queryset = queryset.filter(is_remote=True)
+        elif is_remote == 'no':
+            queryset = queryset.filter(is_remote=False)
+        
+        # Search
+        search = self.request.GET.get('search')
+        if search:
+            queryset = queryset.filter(
+                Q(title__icontains=search) |
+                Q(description__icontains=search) |
+                Q(service_pole__icontains=search)
+            )
+        
+        return queryset
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Offres d\'Emploi'
+        context['total_jobs'] = JobListing.objects.filter(status='published').count()
+        context['job_types'] = JobListing.JOB_TYPE_CHOICES
+        context['experience_levels'] = JobListing.EXPERIENCE_LEVEL_CHOICES
+        return context
+
+
+class JobListingDetailView(DetailView):
+    """Détail d'une offre d'emploi avec formulaire de candidature"""
+    model = JobListing
+    template_name = 'website/jobs/detail.html'
+    context_object_name = 'job'
+    slug_field = 'slug'
+    
+    def get_queryset(self):
+        return JobListing.objects.filter(status='published')
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = self.object.title
+        context['application_form'] = JobApplicationForm(initial={'desired_position': self.object.title})
+        context['related_jobs'] = JobListing.objects.filter(
+            status='published',
+            job_type=self.object.job_type
+        ).exclude(pk=self.object.pk)[:4]
+        
+        # Count applications for this job
+        context['application_count'] = JobApplication.objects.filter(
+            desired_position__icontains=self.object.title,
+            status__in=['new', 'screening', 'interview']
+        ).count()
+        
+        return context
+    
+    def post(self, request, *args, **kwargs):
+        """Handle inline application submission"""
+        job = self.get_object()
+        form = JobApplicationForm(request.POST, request.FILES)
+        
+        if form.is_valid():
+            application = form.save(commit=False)
+            application.save()
+            
+            # Subscribe to newsletter
+            NewsletterSubscription.subscribe(
+                email=application.email,
+                name=application.full_name,
+                phone=application.phone,
+                source='job_application'
+            )
+            
+            messages.success(
+                request,
+                f'✅ Candidature reçue! Nous examinons votre dossier. Un email de confirmation a été envoyé à {application.email}.'
+            )
+        else:
+            messages.error(request, '❌ Erreur lors de la soumission. Veuillez corriger les champs invalides.')
+        
+        return redirect(self.request.path)
+
+
+class InternshipListingsView(JobListingsView):
+    """Liste des offres de stage"""
+    template_name = 'website/careers/internships.html'
+    
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        return queryset.filter(job_type='stage')
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Offres de Stage'
         return context
