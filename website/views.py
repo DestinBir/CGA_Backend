@@ -87,16 +87,6 @@ SERVICE_POLES = {
                 ],
             },
             {
-                'title': 'Solutions IA & Data',
-                'items': [
-                    'Collecte & analyse de données terrain',
-                    'Dashboards statistiques interactifs',
-                    'Modèles de Machine Learning sur mesure',
-                    'Data Engineering & pipelines de données',
-                    'Automatisation intelligente des processus',
-                ],
-            },
-            {
                 'title': 'Partenariat & Sous-traitance',
                 'items': [
                     'Co-développement de projets d\'envergure',
@@ -107,7 +97,7 @@ SERVICE_POLES = {
             },
         ],
         'references': ['Projet FISTULE (Hôpital de Panzi)', 'Projet DIGITM'],
-        'categories': ['development', 'erp_crm', 'ai'],
+        'categories': ['development', 'erp_crm'],
     },
     'cga-design': {
         'slug': 'cga-design',
