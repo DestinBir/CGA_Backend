@@ -1,5 +1,5 @@
 from django import forms
-from website.models import NewsletterSubscription, Contact, Quote, Feedback, JobApplication
+from website.models import NewsletterSubscription, Contact, Quote, Feedback, JobApplication, JobListing
 from clients.models import Client
 
 class ContactForm(forms.ModelForm):
@@ -254,4 +254,131 @@ class FeedbackForm(forms.ModelForm):
             'service': 'Service concerné (optionnel)',
             'message': 'Votre avis',
             'rating': 'Évaluation',
+        }
+
+
+class JobListingForm(forms.ModelForm):
+    """
+    Formulaire pour créer/modifier une offre d'emploi
+    """
+    required_skills = forms.CharField(
+        widget=forms.Textarea(attrs={
+            'rows': 3,
+            'placeholder': 'Ex: Python, Django, PostgreSQL, React, etc.'
+        }),
+        help_text='Séparez les compétences par des virgules'
+    )
+    
+    benefits = forms.CharField(
+        widget=forms.Textarea(attrs={
+            'rows': 3,
+            'placeholder': 'Ex: Télétravail, Flexible hours, Health insurance'
+        }),
+        required=False,
+        help_text='Avantages offerts (un par ligne)'
+    )
+    
+    class Meta:
+        model = JobListing
+        fields = [
+            'title', 'slug', 'description', 'short_description',
+            'job_type', 'experience_level', 'required_skills',
+            'service_pole', 'team_size', 'reporting_to',
+            'salary_min', 'salary_max', 'salary_currency', 'benefits',
+            'location', 'is_remote', 'status', 'contact_email', 'contact_person',
+            'deadline'
+        ]
+        widgets = {
+            'title': forms.TextInput(attrs={
+                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg',
+                'placeholder': 'Titre du poste'
+            }),
+            'slug': forms.TextInput(attrs={
+                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg',
+                'placeholder': 'url-du-poste'
+            }),
+            'description': forms.Textarea(attrs={
+                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg',
+                'rows': 8,
+                'placeholder': 'Description complète du poste'
+            }),
+            'short_description': forms.Textarea(attrs={
+                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg',
+                'rows': 3,
+                'placeholder': 'Résumé court pour les listes'
+            }),
+            'job_type': forms.Select(attrs={
+                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg'
+            }),
+            'experience_level': forms.Select(attrs={
+                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg'
+            }),
+            'service_pole': forms.TextInput(attrs={
+                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg',
+                'placeholder': 'CODEGA, CGA DESIGN, Formation, etc.'
+            }),
+            'team_size': forms.TextInput(attrs={
+                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg',
+                'placeholder': '3-5 personnes'
+            }),
+            'reporting_to': forms.TextInput(attrs={
+                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg',
+                'placeholder': 'Manager ou responsable'
+            }),
+            'salary_min': forms.NumberInput(attrs={
+                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg',
+                'step': '0.01'
+            }),
+            'salary_max': forms.NumberInput(attrs={
+                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg',
+                'step': '0.01'
+            }),
+            'salary_currency': forms.TextInput(attrs={
+                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg',
+                'value': 'USD'
+            }),
+            'location': forms.TextInput(attrs={
+                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg',
+                'placeholder': 'Bukavu, RDC'
+            }),
+            'is_remote': forms.CheckboxInput(attrs={
+                'class': 'h-4 w-4'
+            }),
+            'status': forms.Select(attrs={
+                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg'
+            }),
+            'contact_email': forms.EmailInput(attrs={
+                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg',
+                'placeholder': 'hr@cga-group.com'
+            }),
+            'contact_person': forms.TextInput(attrs={
+                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg',
+                'placeholder': 'Nom de la personne de contact'
+            }),
+            'deadline': forms.DateInput(attrs={
+                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg',
+                'type': 'date'
+            }),
+        }
+        labels = {
+            'title': 'Titre du poste',
+            'slug': 'URL',
+            'description': 'Description complète',
+            'short_description': 'Description courte',
+            'job_type': 'Type de contrat',
+            'experience_level': 'Niveau requis',
+            'required_skills': 'Compétences requises',
+            'service_pole': 'Pôle/Département',
+            'team_size': 'Taille de l\'équipe',
+            'reporting_to': 'Rattachement',
+            'salary_min': 'Salaire minimum',
+            'salary_max': 'Salaire maximum',
+            'salary_currency': 'Devise',
+            'benefits': 'Avantages',
+            'location': 'Localisation',
+            'is_remote': 'Télétravail possible',
+            'status': 'Statut',
+            'contact_email': 'Email de contact',
+            'contact_person': 'Personne de contact',
+            'deadline': 'Date limite de candidature',
         }

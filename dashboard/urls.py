@@ -72,6 +72,17 @@ urlpatterns = [
     path('contacts/', views.ContactListView.as_view(), name='contact_list'),
     path('contacts/<int:pk>/', views.ContactDetailView.as_view(), name='contact_detail'),
     
+    # Job Applications & Listings
+    path('careers/applications/', views.JobApplicationListView.as_view(), name='job_applications'),
+    path('careers/applications/<int:pk>/', views.JobApplicationDetailView.as_view(), name='job_application_detail'),
+    path('careers/applications/<int:pk>/delete/', views.JobApplicationDeleteView.as_view(), name='job_application_delete'),
+    
+    path('careers/listings/', views.JobListingListView.as_view(), name='job_listings'),
+    path('careers/listings/create/', views.JobListingCreateView.as_view(), name='job_listing_create'),
+    path('careers/listings/<int:pk>/', views.JobListingDetailView.as_view(), name='job_listing_detail'),
+    path('careers/listings/<int:pk>/edit/', views.JobListingUpdateView.as_view(), name='job_listing_update'),
+    path('careers/listings/<int:pk>/delete/', views.JobListingDeleteView.as_view(), name='job_listing_delete'),
+    
     # Newsletter - Abonnés
     path('newsletter/subscribers/', views.NewsletterSubscriberListView.as_view(), name='newsletter_subscribers'),
     

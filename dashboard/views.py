@@ -23,7 +23,7 @@ from ai_engine.models import RiskAlert
 from website.models import (
     Contact, Quote, SiteSettings, Partner, Feedback, NewsletterSubscription,
     HomePage, Testimonial, TeamMember, Technology, PortfolioProject, LegalPage,
-    Newsletter, NewsletterLog,
+    Newsletter, NewsletterLog, JobApplication, JobListing,
 )
 from accounts.models import User
 from .forms import (ClientForm, ProjectForm, InvoiceForm, PaymentForm, ExpenseForm, ProformaForm,
@@ -2337,3 +2337,229 @@ class FeedbackFeatureView(ContentAccessMixin, DashboardAccessMixin, View):
         status_text = 'mis en avant' if feedback.is_featured else 'dé-mis en avant'
         messages.success(request, f'Feedback {status_text} avec succès.')
         return redirect('dashboard:feedback_detail', pk=pk)
+
+
+# ==================== JOB APPLICATIONS ====================
+
+class JobApplicationListView(CRMAccessMixin, DashboardAccessMixin, ListView):
+    """Liste de toutes les candidatures emploi/stage"""
+    model = JobApplication
+    template_name = 'dashboard/careers/job_applications_list.html'
+    context_object_name = 'applications'
+    paginate_by = 25
+    
+    def get_queryset(self):
+        queryset = JobApplication.objects.all().order_by('-created_at')
+        
+        # Filter by status
+        status = self.request.GET.get('status')
+        if status:
+            queryset = queryset.filter(status=status)
+        
+        # Filter by type
+        app_type = self.request.GET.get('type')
+        if app_type:
+            queryset = queryset.filter(application_type=app_type)
+        
+        # Filter by assigned
+        assigned = self.request.GET.get('assigned')
+        if assigned == 'unassigned':
+            queryset = queryset.filter(assigned_to__isnull=True)
+        elif assigned == 'assigned':
+            queryset = queryset.filter(assigned_to__isnull=False)
+        
+        # Search
+        search = self.request.GET.get('search')
+        if search:
+            queryset = queryset.filter(
+                Q(full_name__icontains=search) | 
+                Q(email__icontains=search) | 
+                Q(desired_position__icontains=search)
+            )
+        
+        return queryset
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Candidatures'
+        context['total_applications'] = JobApplication.objects.count()
+        context['new_applications'] = JobApplication.objects.filter(status='new').count()
+        context['screening'] = JobApplication.objects.filter(status='screening').count()
+        context['interview'] = JobApplication.objects.filter(status='interview').count()
+        context['accepted'] = JobApplication.objects.filter(status='accepted').count()
+        context['rejected'] = JobApplication.objects.filter(status='rejected').count()
+        context['unassigned'] = JobApplication.objects.filter(assigned_to__isnull=True).count()
+        return context
+
+
+class JobApplicationDetailView(CRMAccessMixin, DashboardAccessMixin, DetailView):
+    """Détail d'une candidature avec possibilité de mise à jour"""
+    model = JobApplication
+    template_name = 'dashboard/careers/job_application_detail.html'
+    context_object_name = 'application'
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = f'Candidature: {self.object.full_name}'
+        context['staff_users'] = User.objects.filter(is_staff=True)
+        return context
+    
+    def post(self, request, pk):
+        """Handle status and assignment updates"""
+        application = self.get_object()
+        
+        if 'status' in request.POST:
+            application.status = request.POST.get('status')
+            application.save()
+            messages.success(request, 'Statut mis à jour.')
+        
+        if 'assigned_to' in request.POST:
+            user_id = request.POST.get('assigned_to')
+            if user_id:
+                application.assigned_to = User.objects.get(pk=user_id)
+            else:
+                application.assigned_to = None
+            application.save()
+            messages.success(request, 'Attribution mise à jour.')
+        
+        if 'notes' in request.POST:
+            application.notes = request.POST.get('notes')
+            application.save()
+            messages.success(request, 'Notes enregistrées.')
+        
+        return redirect('dashboard:job_application_detail', pk=pk)
+
+
+class JobApplicationDeleteView(CRMAccessMixin, DashboardAccessMixin, DeleteView):
+    """Archiver/supprimer une candidature"""
+    model = JobApplication
+    template_name = 'dashboard/careers/job_application_confirm_delete.html'
+    success_url = reverse_lazy('dashboard:job_applications')
+    
+    def delete(self, request, *args, **kwargs):
+        application = self.get_object()
+        application.status = 'archived'
+        application.save()
+        messages.warning(request, f'Candidature de {application.full_name} archivée.')
+        return redirect(self.success_url)
+
+
+# ==================== JOB LISTINGS ====================
+
+class JobListingListView(CRMAccessMixin, DashboardAccessMixin, ListView):
+    """Liste des offres d'emploi"""
+    model = JobListing
+    template_name = 'dashboard/careers/job_listings_list.html'
+    context_object_name = 'jobs'
+    paginate_by = 25
+    
+    def get_queryset(self):
+        queryset = JobListing.objects.all().order_by('-published_at', '-created_at')
+        
+        # Filter by status
+        status = self.request.GET.get('status')
+        if status:
+            queryset = queryset.filter(status=status)
+        
+        # Filter by job type
+        job_type = self.request.GET.get('job_type')
+        if job_type:
+            queryset = queryset.filter(job_type=job_type)
+        
+        # Search
+        search = self.request.GET.get('search')
+        if search:
+            queryset = queryset.filter(
+                Q(title__icontains=search) | 
+                Q(description__icontains=search) | 
+                Q(service_pole__icontains=search)
+            )
+        
+        return queryset
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Offres d\'Emploi'
+        context['total_jobs'] = JobListing.objects.count()
+        context['published_jobs'] = JobListing.objects.filter(status='published').count()
+        context['draft_jobs'] = JobListing.objects.filter(status='draft').count()
+        context['closed_jobs'] = JobListing.objects.filter(status='closed').count()
+        return context
+
+
+class JobListingCreateView(CRMAccessMixin, DashboardAccessMixin, CreateView):
+    """Créer une nouvelle offre d'emploi"""
+    model = JobListing
+    template_name = 'dashboard/careers/job_listing_form.html'
+    fields = [
+        'title', 'slug', 'description', 'short_description',
+        'job_type', 'experience_level', 'required_skills',
+        'service_pole', 'team_size', 'reporting_to',
+        'salary_min', 'salary_max', 'salary_currency', 'benefits',
+        'location', 'is_remote', 'status', 'contact_email', 'contact_person',
+        'deadline'
+    ]
+    
+    def form_valid(self, form):
+        messages.success(self.request, '✅ Offre créée!')
+        return super().form_valid(form)
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Créer une Offre d\'Emploi'
+        return context
+
+
+class JobListingUpdateView(CRMAccessMixin, DashboardAccessMixin, UpdateView):
+    """Modifier une offre d'emploi"""
+    model = JobListing
+    template_name = 'dashboard/careers/job_listing_form.html'
+    fields = [
+        'title', 'slug', 'description', 'short_description',
+        'job_type', 'experience_level', 'required_skills',
+        'service_pole', 'team_size', 'reporting_to',
+        'salary_min', 'salary_max', 'salary_currency', 'benefits',
+        'location', 'is_remote', 'status', 'contact_email', 'contact_person',
+        'deadline'
+    ]
+    
+    def form_valid(self, form):
+        messages.success(self.request, '✅ Offre mise à jour!')
+        return super().form_valid(form)
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = f'Modifier: {self.object.title}'
+        return context
+
+
+class JobListingDetailView(CRMAccessMixin, DashboardAccessMixin, DetailView):
+    """Détail d'une offre d'emploi avec statistiques"""
+    model = JobListing
+    template_name = 'dashboard/careers/job_listing_detail.html'
+    context_object_name = 'job'
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = f'Offre: {self.object.title}'
+        context['applications'] = JobApplication.objects.filter(
+            desired_position__icontains=self.object.title
+        ).order_by('-created_at')[:10]
+        context['application_count'] = JobApplication.objects.filter(
+            desired_position__icontains=self.object.title
+        ).count()
+        return context
+
+
+class JobListingDeleteView(CRMAccessMixin, DashboardAccessMixin, DeleteView):
+    """Archiver/supprimer une offre d'emploi"""
+    model = JobListing
+    template_name = 'dashboard/careers/job_listing_confirm_delete.html'
+    success_url = reverse_lazy('dashboard:job_listings')
+    
+    def delete(self, request, *args, **kwargs):
+        job = self.get_object()
+        job.status = 'archived'
+        job.save()
+        messages.warning(request, f'Offre \"{job.title}\" archivée.')
+        return redirect(self.success_url)
