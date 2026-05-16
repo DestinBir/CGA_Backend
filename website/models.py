@@ -812,3 +812,120 @@ class Feedback(models.Model):
     def get_absolute_url(self):
         from django.urls import reverse
         return reverse('website:feedback_detail', kwargs={'pk': self.pk})
+
+
+class JobListing(models.Model):
+    """
+    Offres d'emploi et de stages publiées sur le site
+    """
+    JOB_TYPE_CHOICES = [
+        ('cdi', 'CDI'),
+        ('cdd', 'CDD'),
+        ('stage', 'Stage'),
+        ('freelance', 'Freelance'),
+        ('apprenticeship', 'Apprenticeship'),
+    ]
+
+    STATUS_CHOICES = [
+        ('draft', 'Brouillon'),
+        ('published', 'Publiée'),
+        ('closed', 'Fermée'),
+        ('archived', 'Archivée'),
+    ]
+
+    EXPERIENCE_LEVEL_CHOICES = [
+        ('student', 'Étudiant'),
+        ('junior', 'Junior'),
+        ('mid', 'Intermédiaire'),
+        ('senior', 'Senior'),
+        ('all', 'Tous niveaux'),
+    ]
+
+    # Informations générales
+    title = models.CharField(max_length=300, verbose_name='Titre du poste')
+    slug = models.SlugField(unique=True, verbose_name='URL')
+    description = models.TextField(verbose_name='Description complète')
+    short_description = models.CharField(max_length=500, blank=True, verbose_name='Description courte')
+    
+    # Détails du poste
+    job_type = models.CharField(max_length=20, choices=JOB_TYPE_CHOICES, verbose_name='Type de contrat')
+    experience_level = models.CharField(max_length=20, choices=EXPERIENCE_LEVEL_CHOICES, default='junior', verbose_name='Niveau requis')
+    required_skills = models.TextField(help_text='Séparer les compétences par des virgules', verbose_name='Compétences requises')
+    
+    # Contexte
+    service_pole = models.CharField(max_length=100, blank=True, verbose_name='Pôle/Département')
+    team_size = models.CharField(max_length=100, blank=True, verbose_name='Taille de l\'équipe')
+    reporting_to = models.CharField(max_length=200, blank=True, verbose_name='Rattachement')
+    
+    # Salaire et avantages
+    salary_min = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True, verbose_name='Salaire min (USD)')
+    salary_max = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True, verbose_name='Salaire max (USD)')
+    salary_currency = models.CharField(max_length=3, default='USD', verbose_name='Devise')
+    benefits = models.TextField(blank=True, help_text='Avantages offerts', verbose_name='Avantages')
+    
+    # Localisation
+    location = models.CharField(max_length=200, verbose_name='Localisation')
+    is_remote = models.BooleanField(default=False, verbose_name='Télétravail possible')
+    
+    # Gestion
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='draft', verbose_name='Statut')
+    contact_email = models.EmailField(verbose_name='Email de contact')
+    contact_person = models.CharField(max_length=200, blank=True, verbose_name='Personne de contact')
+    
+    # Statistiques
+    application_count = models.IntegerField(default=0, verbose_name='Nombre de candidatures')
+    
+    # Dates
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='Créée le')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='Mise à jour le')
+    published_at = models.DateTimeField(null=True, blank=True, verbose_name='Publiée le')
+    deadline = models.DateField(null=True, blank=True, verbose_name='Date limite de candidature')
+    
+    class Meta:
+        ordering = ['-published_at', '-created_at']
+        verbose_name = 'Offre d\'emploi'
+        verbose_name_plural = 'Offres d\'emploi'
+        indexes = [
+            models.Index(fields=['status', '-published_at']),
+            models.Index(fields=['slug']),
+        ]
+    
+    def __str__(self):
+        return f"{self.title} ({self.get_job_type_display()})"
+    
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            from django.utils.text import slugify
+            base_slug = slugify(self.title)
+            self.slug = base_slug
+            counter = 1
+            while JobListing.objects.filter(slug=self.slug).exclude(pk=self.pk).exists():
+                self.slug = f"{base_slug}-{counter}"
+                counter += 1
+        
+        if self.status == 'published' and not self.published_at:
+            self.published_at = timezone.now()
+        
+        super().save(*args, **kwargs)
+    
+    def get_absolute_url(self):
+        from django.urls import reverse
+        return reverse('website:job_detail', kwargs={'slug': self.slug})
+    
+    @property
+    def is_open(self):
+        from django.utils import timezone
+        return (
+            self.status == 'published' and
+            (not self.deadline or self.deadline >= timezone.now().date())
+        )
+    
+    @property
+    def salary_display(self):
+        if self.salary_min and self.salary_max:
+            return f"{self.salary_min:,.0f} - {self.salary_max:,.0f} {self.salary_currency}"
+        elif self.salary_min:
+            return f"À partir de {self.salary_min:,.0f} {self.salary_currency}"
+        elif self.salary_max:
+            return f"Jusqu'à {self.salary_max:,.0f} {self.salary_currency}"
+        return "À discuter"
