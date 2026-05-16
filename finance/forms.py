@@ -177,7 +177,10 @@ class InvoiceForm(forms.ModelForm):
     
     class Meta:
         model = Invoice
-        fields = ['client', 'project', 'tax_rate', 'due_date', 'notes']
+        fields = [
+            'client', 'project', 'tax_rate', 'receivable_account_code',
+            'revenue_account_code', 'tax_account_code', 'due_date', 'notes'
+        ]
         widgets = {
             'project': forms.Select(attrs={'class': TAILWIND_SELECT}),
             'tax_rate': forms.NumberInput(attrs={
@@ -185,6 +188,18 @@ class InvoiceForm(forms.ModelForm):
                 'placeholder': 'Taux TVA %',
                 'step': '0.01',
                 'value': '0'
+            }),
+            'receivable_account_code': forms.TextInput(attrs={
+                'class': TAILWIND_TEXT_INPUT,
+                'placeholder': '411'
+            }),
+            'revenue_account_code': forms.TextInput(attrs={
+                'class': TAILWIND_TEXT_INPUT,
+                'placeholder': '706'
+            }),
+            'tax_account_code': forms.TextInput(attrs={
+                'class': TAILWIND_TEXT_INPUT,
+                'placeholder': '443'
             }),
             'due_date': forms.DateInput(attrs={
                 'class': TAILWIND_TEXT_INPUT,
@@ -279,7 +294,11 @@ class ProformaForm(forms.ModelForm):
     
     class Meta:
         model = Proforma
-        fields = ['client', 'project', 'tax_rate', 'expiry_date', 'currency', 'description', 'notes']
+        fields = [
+            'client', 'project', 'tax_rate', 'expiry_date', 'currency',
+            'receivable_account_code', 'revenue_account_code', 'tax_account_code',
+            'description', 'notes'
+        ]
         widgets = {
             'project': forms.Select(attrs={'class': TAILWIND_SELECT}),
             'tax_rate': forms.NumberInput(attrs={
@@ -291,6 +310,18 @@ class ProformaForm(forms.ModelForm):
             'expiry_date': forms.DateInput(attrs={
                 'class': TAILWIND_TEXT_INPUT,
                 'type': 'date'
+            }),
+            'receivable_account_code': forms.TextInput(attrs={
+                'class': TAILWIND_TEXT_INPUT,
+                'placeholder': '411'
+            }),
+            'revenue_account_code': forms.TextInput(attrs={
+                'class': TAILWIND_TEXT_INPUT,
+                'placeholder': '706'
+            }),
+            'tax_account_code': forms.TextInput(attrs={
+                'class': TAILWIND_TEXT_INPUT,
+                'placeholder': '443'
             }),
             'description': forms.Textarea(attrs={
                 'class': TAILWIND_TEXTAREA,
@@ -333,7 +364,7 @@ class PaymentForm(forms.ModelForm):
     
     class Meta:
         model = Payment
-        fields = ['amount', 'payment_method', 'payment_date', 'reference', 'notes']
+        fields = ['amount', 'payment_method', 'payment_date', 'debit_account_code', 'credit_account_code', 'reference', 'notes']
         widgets = {
             'amount': forms.NumberInput(attrs={
                 'class': 'form-control',
@@ -344,6 +375,14 @@ class PaymentForm(forms.ModelForm):
             'payment_date': forms.DateInput(attrs={
                 'class': 'form-control',
                 'type': 'date'
+            }),
+            'debit_account_code': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': '521'
+            }),
+            'credit_account_code': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': '411'
             }),
             'reference': forms.TextInput(attrs={
                 'class': 'form-control',

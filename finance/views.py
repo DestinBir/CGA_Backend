@@ -15,6 +15,7 @@ from finance.models import ProformaLineItem
 from .forms import InvoiceForm, InvoiceLineItemFormSet, ProformaForm, ProformaLineItemFormSet, PaymentForm
 from .pdf_generator import InvoicePDFGenerator, BulkPDFGenerator
 from .services import InvoiceService, ProformaService, FinanceReportService
+from .services import _sum_document_totals
 from core.status import InvoiceStatus
 from core.status.enums import get_allowed_transitions
 from clients.models import Client
@@ -74,8 +75,8 @@ class InvoiceListView(LoginRequiredMixin, ListView):
         
         # Add revenue data
         context['revenue'] = {
-            'total': sum(inv.amount for inv in Invoice.objects.filter(status=InvoiceStatus.PAID)),
-            'pending': sum(inv.amount for inv in Invoice.objects.filter(status=InvoiceStatus.SENT)),
+            'total': _sum_document_totals(Invoice.objects.filter(status=InvoiceStatus.PAID).prefetch_related('line_items')),
+            'pending': _sum_document_totals(Invoice.objects.filter(status=InvoiceStatus.SENT).prefetch_related('line_items')),
         }
         
         return context

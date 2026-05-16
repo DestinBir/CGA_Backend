@@ -57,12 +57,17 @@ class InvoiceForm(forms.ModelForm):
     class Meta:
         model = Invoice
         fields = ['client', 'project', 'amount', 'tax_rate', 
-                  'issue_date', 'due_date', 'status', 'notes']
+                  'accounting_standard', 'receivable_account_code', 'revenue_account_code',
+                  'tax_account_code', 'issue_date', 'due_date', 'status', 'notes']
         widgets = {
             'client': forms.Select(attrs={'class': 'form-control'}),
             'project': forms.Select(attrs={'class': 'form-control'}),
             'amount': forms.NumberInput(attrs={'class': 'form-control'}),
             'tax_rate': forms.NumberInput(attrs={'class': 'form-control'}),
+            'accounting_standard': forms.TextInput(attrs={'class': 'form-control'}),
+            'receivable_account_code': forms.TextInput(attrs={'class': 'form-control'}),
+            'revenue_account_code': forms.TextInput(attrs={'class': 'form-control'}),
+            'tax_account_code': forms.TextInput(attrs={'class': 'form-control'}),
             'issue_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
             'due_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
             'status': forms.Select(attrs={'class': 'form-control'}),
@@ -73,13 +78,15 @@ class PaymentForm(forms.ModelForm):
     class Meta:
         model = Payment
         fields = ['client', 'invoice', 'amount', 'payment_method', 'payment_date', 
-                  'reference', 'notes']
+                  'debit_account_code', 'credit_account_code', 'reference', 'notes']
         widgets = {
             'client': forms.Select(attrs={'class': 'form-control'}),
             'invoice': forms.Select(attrs={'class': 'form-control'}),
             'amount': forms.NumberInput(attrs={'class': 'form-control'}),
             'payment_method': forms.Select(attrs={'class': 'form-control'}),
             'payment_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
+            'debit_account_code': forms.TextInput(attrs={'class': 'form-control'}),
+            'credit_account_code': forms.TextInput(attrs={'class': 'form-control'}),
             'reference': forms.TextInput(attrs={'class': 'form-control'}),
             'notes': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
         }
@@ -88,13 +95,14 @@ class ExpenseForm(forms.ModelForm):
     class Meta:
         model = Expense
         fields = ['category', 'description', 'amount', 'expense_date', 'project', 
-                  'receipt', 'notes']
+                  'ohada_account_code', 'receipt', 'notes']
         widgets = {
             'category': forms.Select(attrs={'class': 'form-control'}),
             'description': forms.TextInput(attrs={'class': 'form-control'}),
             'amount': forms.NumberInput(attrs={'class': 'form-control'}),
             'expense_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
             'project': forms.Select(attrs={'class': 'form-control'}),
+            'ohada_account_code': forms.TextInput(attrs={'class': 'form-control'}),
             'receipt': forms.FileInput(attrs={'class': 'form-control'}),
             'notes': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
         }
@@ -103,13 +111,19 @@ class ProformaForm(forms.ModelForm):
     class Meta:
         model = Proforma
         fields = ['client', 'project', 'amount', 'tax_rate', 
-                  'currency', 'issue_date', 'expiry_date', 'description', 'status', 'notes']
+                  'currency', 'accounting_standard', 'receivable_account_code',
+                  'revenue_account_code', 'tax_account_code', 'issue_date', 'expiry_date',
+                  'description', 'status', 'notes']
         widgets = {
             'client': forms.Select(attrs={'class': 'form-control'}),
             'project': forms.Select(attrs={'class': 'form-control'}),
             'amount': forms.NumberInput(attrs={'class': 'form-control'}),
             'tax_rate': forms.NumberInput(attrs={'class': 'form-control'}),
             'currency': forms.TextInput(attrs={'class': 'form-control'}),
+            'accounting_standard': forms.TextInput(attrs={'class': 'form-control'}),
+            'receivable_account_code': forms.TextInput(attrs={'class': 'form-control'}),
+            'revenue_account_code': forms.TextInput(attrs={'class': 'form-control'}),
+            'tax_account_code': forms.TextInput(attrs={'class': 'form-control'}),
             'issue_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
             'expiry_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
             'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),

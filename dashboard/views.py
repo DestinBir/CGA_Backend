@@ -45,6 +45,8 @@ from finance.forms import (
 )
 from core.status import InvoiceStatus
 from core.status.enums import get_allowed_transitions
+from finance.ohada import ACCOUNTING_STANDARD
+from finance.services import _sum_document_totals
 
 
 def _escape_pdf_text(value):
@@ -201,7 +203,9 @@ class DashboardHomeView(DashboardAccessMixin, TemplateView):
         context['total_projects'] = Project.objects.count()
         context['active_projects'] = Project.objects.filter(status='active').count()
         context['pending_invoices'] = Invoice.objects.filter(status='sent').count()
-        context['total_revenue'] = Invoice.objects.aggregate(total=Sum('amount'))['total'] or 0
+        context['total_revenue'] = _sum_document_totals(
+            Invoice.objects.prefetch_related('line_items')
+        )
         context['monthly_revenue'] = Payment.objects.filter(
             payment_date__month=current_month,
             payment_date__year=current_year
@@ -439,7 +443,9 @@ class FinanceOverviewView(FinanceAccessMixin, DashboardAccessMixin, TemplateView
         
         # Factures en attente
         context['pending_invoices'] = Invoice.objects.filter(status__in=['sent', 'overdue'])
-        context['pending_amount'] = context['pending_invoices'].aggregate(Sum('amount'))['amount__sum'] or 0
+        context['pending_amount'] = _sum_document_totals(
+            context['pending_invoices'].prefetch_related('line_items')
+        )
         
         # Derniers paiements
         context['recent_payments'] = Payment.objects.order_by('-payment_date')[:10]
@@ -489,8 +495,8 @@ class InvoiceListView(FinanceAccessMixin, DashboardAccessMixin, ListView):
             'overdue': invoices.filter(status=InvoiceStatus.OVERDUE).count(),
         }
         context['revenue'] = {
-            'total': invoices.filter(status=InvoiceStatus.PAID).aggregate(total=Sum('amount'))['total'] or Decimal('0'),
-            'pending': invoices.filter(status__in=[InvoiceStatus.SENT, InvoiceStatus.OVERDUE]).aggregate(total=Sum('amount'))['total'] or Decimal('0'),
+            'total': _sum_document_totals(invoices.filter(status=InvoiceStatus.PAID).prefetch_related('line_items')),
+            'pending': _sum_document_totals(invoices.filter(status__in=[InvoiceStatus.SENT, InvoiceStatus.OVERDUE]).prefetch_related('line_items')),
         }
         return context
 
@@ -975,12 +981,33 @@ class GenerateReportView(FinanceAccessMixin, DashboardAccessMixin, View):
             expense_date__year=month_start.year,
             expense_date__month=month_start.month,
         ).aggregate(total=Sum('amount'))['total'] or 0
+        ohada_summary = {
+            'revenue_accounts': {},
+            'expense_accounts': {},
+        }
+        for invoice in Invoice.objects.filter(
+            status=InvoiceStatus.PAID,
+            issue_date__year=month_start.year,
+            issue_date__month=month_start.month,
+        ).prefetch_related('line_items'):
+            ohada_summary['revenue_accounts'].setdefault(invoice.revenue_account_code, 0)
+            ohada_summary['revenue_accounts'][invoice.revenue_account_code] += float(invoice.subtotal)
+
+        for expense in Expense.objects.filter(
+            expense_date__year=month_start.year,
+            expense_date__month=month_start.month,
+        ):
+            ohada_summary['expense_accounts'].setdefault(expense.ohada_account_code, 0)
+            ohada_summary['expense_accounts'][expense.ohada_account_code] += float(expense.amount)
+
         report, created = FinancialReport.objects.update_or_create(
             month=month_start,
             defaults={
                 'total_revenue': total_revenue,
                 'total_expenses': total_expenses,
                 'net_profit': total_revenue - total_expenses,
+                'accounting_standard': ACCOUNTING_STANDARD,
+                'ohada_summary': ohada_summary,
                 'generated_by': request.user,
             }
         )

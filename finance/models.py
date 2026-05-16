@@ -4,6 +4,14 @@ from decimal import Decimal
 from datetime import timedelta
 from core.status import InvoiceStatus, HasStatusMixin
 from core.notifications import emit_new_invoice_event
+from .ohada import (
+    ACCOUNTING_STANDARD,
+    EXPENSE_CATEGORY_ACCOUNT_CODES,
+    OHADA_ACCOUNTS,
+    PAYMENT_METHOD_ACCOUNT_CODES,
+    account_label,
+    quantize_amount,
+)
 
 
 class Invoice(HasStatusMixin):
@@ -22,6 +30,10 @@ class Invoice(HasStatusMixin):
     # Amount will be calculated from line items - kept for backward compatibility
     amount = models.DecimalField(max_digits=12, decimal_places=2, blank=True, null=True)
     tax_rate = models.DecimalField(max_digits=5, decimal_places=2, default=0, help_text='Taux de TVA en %')
+    accounting_standard = models.CharField(max_length=20, default=ACCOUNTING_STANDARD)
+    receivable_account_code = models.CharField(max_length=20, default=OHADA_ACCOUNTS["client_receivable"][0])
+    revenue_account_code = models.CharField(max_length=20, default=OHADA_ACCOUNTS["service_revenue"][0])
+    tax_account_code = models.CharField(max_length=20, default=OHADA_ACCOUNTS["vat_collected"][0])
     
     issue_date = models.DateField(default=timezone.now)
     due_date = models.DateField()
@@ -55,6 +67,29 @@ class Invoice(HasStatusMixin):
     @property
     def total_amount(self):
         return self.subtotal + self.tax_amount
+
+    @property
+    def accounting_entries(self):
+        return [
+            {
+                'account': self.receivable_account_code,
+                'label': account_label(self.receivable_account_code) or 'Client',
+                'debit': quantize_amount(self.total_amount),
+                'credit': Decimal('0.00'),
+            },
+            {
+                'account': self.revenue_account_code,
+                'label': account_label(self.revenue_account_code) or 'Produits',
+                'debit': Decimal('0.00'),
+                'credit': quantize_amount(self.subtotal),
+            },
+            {
+                'account': self.tax_account_code,
+                'label': account_label(self.tax_account_code) or 'TVA collectee',
+                'debit': Decimal('0.00'),
+                'credit': quantize_amount(self.tax_amount),
+            },
+        ]
     
     @property
     def is_overdue(self):
@@ -96,6 +131,9 @@ class Payment(models.Model):
     
     amount = models.DecimalField(max_digits=12, decimal_places=2)
     payment_method = models.CharField(max_length=20, choices=PAYMENT_METHOD)
+    accounting_standard = models.CharField(max_length=20, default=ACCOUNTING_STANDARD)
+    debit_account_code = models.CharField(max_length=20, blank=True)
+    credit_account_code = models.CharField(max_length=20, default=OHADA_ACCOUNTS["client_receivable"][0])
     payment_date = models.DateField(default=timezone.now)
     reference = models.CharField(max_length=100, blank=True, help_text='Numéro de référence')
     
@@ -110,6 +148,36 @@ class Payment(models.Model):
     
     def __str__(self):
         return f"Paiement {self.amount} USD - {self.client.name}"
+
+    @property
+    def accounting_entries(self):
+        debit_account = self.debit_account_code or PAYMENT_METHOD_ACCOUNT_CODES.get(
+            self.payment_method,
+            OHADA_ACCOUNTS["bank"][0],
+        )
+        amount = quantize_amount(self.amount)
+        return [
+            {
+                'account': debit_account,
+                'label': account_label(debit_account) or self.get_payment_method_display(),
+                'debit': amount,
+                'credit': Decimal('0.00'),
+            },
+            {
+                'account': self.credit_account_code,
+                'label': account_label(self.credit_account_code) or 'Clients',
+                'debit': Decimal('0.00'),
+                'credit': amount,
+            },
+        ]
+
+    def save(self, *args, **kwargs):
+        if not self.debit_account_code:
+            self.debit_account_code = PAYMENT_METHOD_ACCOUNT_CODES.get(
+                self.payment_method,
+                OHADA_ACCOUNTS["bank"][0],
+            )
+        super().save(*args, **kwargs)
 
 
 class Expense(models.Model):
@@ -130,6 +198,8 @@ class Expense(models.Model):
     category = models.CharField(max_length=50, choices=EXPENSE_CATEGORY)
     description = models.CharField(max_length=200)
     amount = models.DecimalField(max_digits=12, decimal_places=2)
+    accounting_standard = models.CharField(max_length=20, default=ACCOUNTING_STANDARD)
+    ohada_account_code = models.CharField(max_length=20, blank=True)
     expense_date = models.DateField(default=timezone.now)
     project = models.ForeignKey('projects.Project', on_delete=models.SET_NULL, null=True, blank=True, related_name='expenses')
     
@@ -147,6 +217,40 @@ class Expense(models.Model):
     def __str__(self):
         return f"{self.get_category_display()} - {self.amount} USD"
 
+    @property
+    def ohada_account_label(self):
+        return account_label(self.ohada_account_code)
+
+    @property
+    def accounting_entries(self):
+        account = self.ohada_account_code or EXPENSE_CATEGORY_ACCOUNT_CODES.get(
+            self.category,
+            OHADA_ACCOUNTS["other_expense"][0],
+        )
+        amount = quantize_amount(self.amount)
+        return [
+            {
+                'account': account,
+                'label': account_label(account) or self.get_category_display(),
+                'debit': amount,
+                'credit': Decimal('0.00'),
+            },
+            {
+                'account': OHADA_ACCOUNTS["cash"][0],
+                'label': OHADA_ACCOUNTS["cash"][1],
+                'debit': Decimal('0.00'),
+                'credit': amount,
+            },
+        ]
+
+    def save(self, *args, **kwargs):
+        if not self.ohada_account_code:
+            self.ohada_account_code = EXPENSE_CATEGORY_ACCOUNT_CODES.get(
+                self.category,
+                OHADA_ACCOUNTS["other_expense"][0],
+            )
+        super().save(*args, **kwargs)
+
 
 class FinancialReport(models.Model):
     """
@@ -156,6 +260,8 @@ class FinancialReport(models.Model):
     total_revenue = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     total_expenses = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     net_profit = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    accounting_standard = models.CharField(max_length=20, default=ACCOUNTING_STANDARD)
+    ohada_summary = models.JSONField(default=dict, blank=True)
     
     report_file = models.FileField(upload_to='financial_reports/', blank=True, null=True)
     notes = models.TextField(blank=True)
@@ -231,6 +337,10 @@ class Proforma(HasStatusMixin):
     amount = models.DecimalField(max_digits=12, decimal_places=2, blank=True, null=True, help_text='Montant HT')
     tax_rate = models.DecimalField(max_digits=5, decimal_places=2, default=0, help_text='Taux de TVA en %')
     currency = models.CharField(max_length=3, default='USD', help_text='Devise (USD, EUR, etc)')
+    accounting_standard = models.CharField(max_length=20, default=ACCOUNTING_STANDARD)
+    receivable_account_code = models.CharField(max_length=20, default=OHADA_ACCOUNTS["client_receivable"][0])
+    revenue_account_code = models.CharField(max_length=20, default=OHADA_ACCOUNTS["service_revenue"][0])
+    tax_account_code = models.CharField(max_length=20, default=OHADA_ACCOUNTS["vat_collected"][0])
     
     # Dates
     issue_date = models.DateField(default=timezone.now)
@@ -283,6 +393,29 @@ class Proforma(HasStatusMixin):
     def total_amount(self):
         """Calculate total amount including tax"""
         return self.subtotal + self.tax_amount
+
+    @property
+    def accounting_preview(self):
+        return [
+            {
+                'account': self.receivable_account_code,
+                'label': account_label(self.receivable_account_code) or 'Client',
+                'debit': quantize_amount(self.total_amount),
+                'credit': Decimal('0.00'),
+            },
+            {
+                'account': self.revenue_account_code,
+                'label': account_label(self.revenue_account_code) or 'Produits',
+                'debit': Decimal('0.00'),
+                'credit': quantize_amount(self.subtotal),
+            },
+            {
+                'account': self.tax_account_code,
+                'label': account_label(self.tax_account_code) or 'TVA collectee',
+                'debit': Decimal('0.00'),
+                'credit': quantize_amount(self.tax_amount),
+            },
+        ]
     
     @property
     def is_expired(self):
@@ -330,6 +463,10 @@ class Proforma(HasStatusMixin):
             project=self.project,
             amount=self.amount,
             tax_rate=self.tax_rate,
+            accounting_standard=self.accounting_standard,
+            receivable_account_code=self.receivable_account_code,
+            revenue_account_code=self.revenue_account_code,
+            tax_account_code=self.tax_account_code,
             issue_date=timezone.now().date(),
             due_date=timezone.now().date() + timedelta(days=30),
             status=InvoiceStatus.SENT,

@@ -3,10 +3,15 @@ Finance Services - Business logic for invoices and proformas
 """
 
 from datetime import timedelta
+from collections import defaultdict
 from django.utils import timezone
 from django.db.models import Sum, Q, Count
 from django.conf import settings
 from decimal import Decimal
+
+
+def _sum_document_totals(documents):
+    return sum((document.total_amount for document in documents), Decimal('0'))
 
 
 class InvoiceService:
@@ -57,12 +62,12 @@ class InvoiceService:
         from .models import Invoice
         from core.status import InvoiceStatus
         
-        total = Invoice.objects.filter(
+        invoices = Invoice.objects.filter(
             client=client,
             status=InvoiceStatus.PAID
-        ).aggregate(total=Sum('amount'))['total'] or 0
+        ).prefetch_related('line_items')
         
-        return Decimal(str(total))
+        return Decimal(str(_sum_document_totals(invoices)))
     
     @staticmethod
     def get_client_invoice_statistics(client):
@@ -72,14 +77,17 @@ class InvoiceService:
         
         invoices = Invoice.objects.filter(client=client)
         
+        paid_invoices = invoices.filter(status=InvoiceStatus.PAID).prefetch_related('line_items')
+        pending_invoices = invoices.filter(status=InvoiceStatus.SENT).prefetch_related('line_items')
+
         stats = {
             'total_invoices': invoices.count(),
             'paid_invoices': invoices.filter(status=InvoiceStatus.PAID).count(),
             'pending_invoices': invoices.filter(status=InvoiceStatus.SENT).count(),
             'draft_invoices': invoices.filter(status=InvoiceStatus.DRAFT).count(),
-            'total_amount': invoices.aggregate(Sum('amount'))['amount__sum'] or 0,
-            'paid_amount': invoices.filter(status=InvoiceStatus.PAID).aggregate(Sum('amount'))['amount__sum'] or 0,
-            'pending_amount': invoices.filter(status=InvoiceStatus.SENT).aggregate(Sum('amount'))['amount__sum'] or 0,
+            'total_amount': _sum_document_totals(invoices.prefetch_related('line_items')),
+            'paid_amount': _sum_document_totals(paid_invoices),
+            'pending_amount': _sum_document_totals(pending_invoices),
             'overdue_amount': 0,
         }
         
@@ -88,7 +96,8 @@ class InvoiceService:
         overdue = invoices.filter(
             due_date__lt=today,
             status=InvoiceStatus.SENT
-        ).aggregate(Sum('amount'))['amount__sum'] or 0
+        ).prefetch_related('line_items')
+        overdue = _sum_document_totals(overdue)
         stats['overdue_amount'] = overdue
         
         return stats
@@ -154,7 +163,7 @@ class InvoiceService:
             query = query.filter(client=client)
         
         stats = {
-            'total_revenue': query.aggregate(Sum('amount'))['amount__sum'] or 0,
+            'total_revenue': _sum_document_totals(query.prefetch_related('line_items')),
             'invoice_count': query.count(),
             'average_invoice': 0,
         }
@@ -343,7 +352,7 @@ class ProformaService:
                 expiry_date__lt=timezone.now().date(),
                 converted_to_invoice__isnull=True
             ).count(),
-            'total_amount': proformas.aggregate(Sum('amount'))['amount__sum'] or 0,
+            'total_amount': _sum_document_totals(proformas.prefetch_related('line_items')),
         }
         
         return stats
@@ -444,9 +453,9 @@ class FinanceReportService:
         )
         
         summary = {
-            'total_revenue': paid_invoices.aggregate(Sum('amount'))['amount__sum'] or 0,
-            'pending_revenue': pending_invoices.aggregate(Sum('amount'))['amount__sum'] or 0,
-            'overdue_revenue': overdue_invoices.aggregate(Sum('amount'))['amount__sum'] or 0,
+            'total_revenue': _sum_document_totals(paid_invoices.prefetch_related('line_items')),
+            'pending_revenue': _sum_document_totals(pending_invoices.prefetch_related('line_items')),
+            'overdue_revenue': _sum_document_totals(overdue_invoices.prefetch_related('line_items')),
             'invoice_count': {
                 'total': Invoice.objects.count(),
                 'paid': paid_invoices.count(),
@@ -466,18 +475,21 @@ class FinanceReportService:
         """Get revenue by month for last 12 months"""
         from .models import Invoice
         from core.status import InvoiceStatus
-        from django.db.models import Sum
-        from django.db.models.functions import TruncMonth
-        
-        data = Invoice.objects.filter(
+        invoices = Invoice.objects.filter(
             status=InvoiceStatus.PAID,
             issue_date__gte=timezone.now() - timedelta(days=365)
-        ).annotate(
-            month=TruncMonth('issue_date')
-        ).values('month').annotate(
-            total=Sum('amount'),
-            count=Count('id')
-        ).order_by('month')
+        ).prefetch_related('line_items').order_by('issue_date')
+
+        monthly = defaultdict(lambda: {'total': Decimal('0'), 'count': 0})
+        for invoice in invoices:
+            month = invoice.issue_date.replace(day=1)
+            monthly[month]['total'] += invoice.total_amount
+            monthly[month]['count'] += 1
+
+        data = [
+            {'month': month, 'total': values['total'], 'count': values['count']}
+            for month, values in sorted(monthly.items())
+        ]
         
         return list(data)
     
@@ -486,13 +498,26 @@ class FinanceReportService:
         """Get top clients by revenue"""
         from .models import Invoice
         from core.status import InvoiceStatus
-        from django.db.models import Q
-        
-        data = Invoice.objects.filter(
+        invoices = Invoice.objects.filter(
             status=InvoiceStatus.PAID
-        ).values('client__id', 'client__name').annotate(
-            total_revenue=Sum('amount'),
-            invoice_count=Count('id')
-        ).order_by('-total_revenue')[:limit]
+        ).select_related('client').prefetch_related('line_items')
+
+        client_totals = {}
+        for invoice in invoices:
+            client_id = invoice.client_id
+            client_totals.setdefault(client_id, {
+                'client__id': client_id,
+                'client__name': invoice.client.name,
+                'total_revenue': Decimal('0'),
+                'invoice_count': 0,
+            })
+            client_totals[client_id]['total_revenue'] += invoice.total_amount
+            client_totals[client_id]['invoice_count'] += 1
+
+        data = sorted(
+            client_totals.values(),
+            key=lambda row: row['total_revenue'],
+            reverse=True,
+        )[:limit]
         
         return list(data)
