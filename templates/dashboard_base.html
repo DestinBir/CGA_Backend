@@ -160,9 +160,15 @@
                             <a href="{% url 'dashboard:payment_list' %}" class="flex items-center gap-3 rounded-2xl px-3 py-3 text-slate-300 hover:bg-white/10 hover:text-white"><i class="fas fa-money-bill-wave"></i> Paiements</a>
                             <a href="{% url 'dashboard:expense_list' %}" class="flex items-center gap-3 rounded-2xl px-3 py-3 text-slate-300 hover:bg-white/10 hover:text-white"><i class="fas fa-receipt"></i> Dépenses</a>
                         {% endif %}
-                        {% if request.user.can_manage_ai %}
-                            <a href="{% url 'dashboard:risk_alerts' %}" class="flex items-center gap-3 rounded-2xl px-3 py-3 text-slate-300 hover:bg-white/10 hover:text-white"><i class="fas fa-triangle-exclamation"></i> Risques</a>
-                            <a href="{% url 'dashboard:ai_analytics' %}" class="flex items-center gap-3 rounded-2xl px-3 py-3 text-slate-300 hover:bg-white/10 hover:text-white"><i class="fas fa-brain"></i> IA & Analytics</a>
+                    </div>
+                </div>
+
+                <div>
+                    <p class="mb-3 px-3 text-xs font-semibold uppercase tracking-[0.22em] text-slate-500">Carrières</p>
+                    <div class="space-y-2">
+                        {% if request.user.can_manage_crm %}
+                            <a href="{% url 'dashboard:job_applications' %}" class="flex items-center gap-3 rounded-2xl px-3 py-3 text-slate-300 hover:bg-white/10 hover:text-white"><i class="fas fa-file-pdf"></i> Candidatures</a>
+                            <a href="{% url 'dashboard:job_listings' %}" class="flex items-center gap-3 rounded-2xl px-3 py-3 text-slate-300 hover:bg-white/10 hover:text-white"><i class="fas fa-briefcase"></i> Annonces d'emploi</a>
                         {% endif %}
                     </div>
                 </div>

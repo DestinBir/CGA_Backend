@@ -64,10 +64,6 @@ urlpatterns = [
     path('services/<int:service_pk>/carousel/<int:pk>/edit/', views.ServiceCarouselUpdateView.as_view(), name='service_carousel_update'),
     path('services/<int:service_pk>/carousel/<int:pk>/delete/', views.ServiceCarouselDeleteView.as_view(), name='service_carousel_delete'),
     
-    # AI & Analytics
-    path('ai/', views.AIAnalyticsView.as_view(), name='ai_analytics'),
-    path('ai/risk-alerts/', views.RiskAlertListView.as_view(), name='risk_alerts'),
-    
     # Contacts & Quotes
     path('contacts/', views.ContactListView.as_view(), name='contact_list'),
     path('contacts/<int:pk>/', views.ContactDetailView.as_view(), name='contact_detail'),

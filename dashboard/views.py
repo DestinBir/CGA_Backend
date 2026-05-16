@@ -19,7 +19,6 @@ from finance.models import Invoice, Payment, Expense, FinancialReport
 from finance.models import Proforma
 from services.models import Service, ServiceCarousel
 from dashboard.models import Notification, TeamReportHistory
-from ai_engine.models import RiskAlert
 from website.models import (
     Contact, Quote, SiteSettings, Partner, Feedback, NewsletterSubscription,
     HomePage, Testimonial, TeamMember, Technology, PortfolioProject, LegalPage,
@@ -174,11 +173,6 @@ class ServiceAccessMixin(RoleRequiredMixin):
 class ContentAccessMixin(RoleRequiredMixin):
     allowed_roles = ('admin', 'direction', 'marketing')
     permission_denied_message = "Accès réservé au marketing, à la direction et aux administrateurs."
-
-
-class AIAccessMixin(RoleRequiredMixin):
-    allowed_roles = ('admin', 'direction', 'project_manager', 'finance')
-    permission_denied_message = "Accès réservé aux rôles IA/pilotage, finance, direction ou administration."
 
 
 class UserManagementMixin(RoleRequiredMixin):
@@ -1246,29 +1240,7 @@ class ServiceCarouselDeleteView(ServiceAccessMixin, DashboardAccessMixin, Delete
 
 # ========== AI & ANALYTICS ==========
 
-class AIAnalyticsView(AIAccessMixin, DashboardAccessMixin, TemplateView):
-    template_name = 'dashboard/ai/analytics.html'
-    
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context['page_title'] = 'Analytics IA'
-        context['risk_alerts'] = RiskAlert.objects.filter(is_resolved=False)
-        return context
-
-
-class RiskAlertListView(AIAccessMixin, DashboardAccessMixin, ListView):
-    model = RiskAlert
-    template_name = 'dashboard/ai/risk_alerts.html'
-    context_object_name = 'alerts'
-    paginate_by = 20
-    
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context['page_title'] = 'Alertes de Risque'
-        return context
-
-
-# ========== CONTACTS & QUOTES ==========
+# ========== CONTACTS & QUOTES =========="
 
 class ContactListView(CRMAccessMixin, DashboardAccessMixin, ListView):
     model = Contact
