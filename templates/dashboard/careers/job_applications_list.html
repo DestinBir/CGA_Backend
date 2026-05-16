@@ -9,7 +9,7 @@
     <div class="flex items-center justify-between gap-4">
         <div>
             <h1 class="text-3xl font-bold text-slate-950">Candidatures emploi/stage</h1>
-            <p class="mt-2 text-slate-600">{{ total_count|default:0 }} candidature(s)</p>
+            <p class="mt-2 text-slate-600">{{ total_applications|default:0 }} candidature(s)</p>
         </div>
     </div>
 </div>
@@ -57,19 +57,19 @@
 <div class="grid gap-6 sm:grid-cols-4">
     <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <p class="text-sm text-slate-600">Total</p>
-        <p class="mt-2 text-3xl font-bold text-slate-950">{{ total_count|default:0 }}</p>
+        <p class="mt-2 text-3xl font-bold text-slate-950">{{ total_applications|default:0 }}</p>
     </div>
     <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <p class="text-sm text-slate-600">Nouvelles</p>
-        <p class="mt-2 text-3xl font-bold text-blue-600">{{ new_count|default:0 }}</p>
+        <p class="mt-2 text-3xl font-bold text-blue-600">{{ new_applications|default:0 }}</p>
     </div>
     <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <p class="text-sm text-slate-600">Entretien</p>
-        <p class="mt-2 text-3xl font-bold text-amber-600">{{ interview_count|default:0 }}</p>
+        <p class="mt-2 text-3xl font-bold text-amber-600">{{ interview|default:0 }}</p>
     </div>
     <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <p class="text-sm text-slate-600">Acceptées</p>
-        <p class="mt-2 text-3xl font-bold text-emerald-600">{{ accepted_count|default:0 }}</p>
+        <p class="mt-2 text-3xl font-bold text-emerald-600">{{ accepted|default:0 }}</p>
     </div>
 </div>
 
