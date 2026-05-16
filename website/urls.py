@@ -15,7 +15,6 @@ urlpatterns = [
     path('portfolio/', views.PortfolioView.as_view(), name='portfolio'),
     path('portfolio/<slug:slug>/', views.PortfolioProjectDetailView.as_view(), name='portfolio_detail'),
     path('team/<slug:slug>/', views.TeamMemberDetailView.as_view(), name='team_member'),
-    path('ai/', views.AIView.as_view(), name='ai'),
     path('contact/', views.ContactView.as_view(), name='contact'),
     path('quote/', views.QuoteView.as_view(), name='quote'),
     path('careers/apply/', views.JobApplicationView.as_view(), name='job_application'),
