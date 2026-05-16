@@ -1,5 +1,5 @@
 from django import forms
-from website.models import NewsletterSubscription, Contact, Quote, Feedback
+from website.models import NewsletterSubscription, Contact, Quote, Feedback, JobApplication
 from clients.models import Client
 
 class ContactForm(forms.ModelForm):
@@ -111,6 +111,92 @@ class QuoteForm(forms.ModelForm):
             'requirements': 'Exigences spécifiques',
             'attachments': 'Documents joints (optionnel)',
         }
+
+
+class JobApplicationForm(forms.ModelForm):
+    """
+    Formulaire public pour candidatures emploi et stage.
+    """
+    SERVICE_POLE_CHOICES = [
+        ('', 'Choisir un pôle'),
+        ('CODEGA', 'CODEGA: Développement & Ingénierie'),
+        ('CGA DESIGN', 'CGA DESIGN: Création Graphique & Multimédia'),
+        ('FORMATION', 'Éducation & Formation'),
+        ('CGA NETWORK', 'CGA NETWORK: Réseaux & Sécurité'),
+        ('ADMIN', 'Administration / Support'),
+    ]
+
+    service_pole = forms.ChoiceField(choices=SERVICE_POLE_CHOICES, required=False)
+
+    class Meta:
+        model = JobApplication
+        fields = [
+            'application_type', 'full_name', 'email', 'phone', 'desired_position',
+            'service_pole', 'experience_level', 'availability_date', 'portfolio_url',
+            'linkedin_url', 'cover_letter', 'cv'
+        ]
+        widgets = {
+            'application_type': forms.Select(attrs={
+                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none transition-colors duration-300'
+            }),
+            'full_name': forms.TextInput(attrs={
+                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none transition-colors duration-300',
+                'placeholder': 'Votre nom complet'
+            }),
+            'email': forms.EmailInput(attrs={
+                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none transition-colors duration-300',
+                'placeholder': 'votre@email.com'
+            }),
+            'phone': forms.TextInput(attrs={
+                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none transition-colors duration-300',
+                'placeholder': '+243 XXX XXX XXX'
+            }),
+            'desired_position': forms.TextInput(attrs={
+                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none transition-colors duration-300',
+                'placeholder': 'Développeur Django, designer, technicien réseau...'
+            }),
+            'service_pole': forms.Select(attrs={
+                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none transition-colors duration-300'
+            }),
+            'experience_level': forms.Select(attrs={
+                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none transition-colors duration-300'
+            }),
+            'availability_date': forms.DateInput(attrs={
+                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none transition-colors duration-300',
+                'type': 'date'
+            }),
+            'portfolio_url': forms.URLInput(attrs={
+                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none transition-colors duration-300',
+                'placeholder': 'https://...'
+            }),
+            'linkedin_url': forms.URLInput(attrs={
+                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none transition-colors duration-300',
+                'placeholder': 'https://linkedin.com/in/...'
+            }),
+            'cover_letter': forms.Textarea(attrs={
+                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none transition-colors duration-300',
+                'rows': 6,
+                'placeholder': 'Présentez votre profil, vos réalisations et ce que vous souhaitez construire avec CGA.'
+            }),
+            'cv': forms.FileInput(attrs={
+                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none transition-colors duration-300'
+            }),
+        }
+        labels = {
+            'application_type': 'Type de candidature',
+            'full_name': 'Nom complet',
+            'email': 'Email',
+            'phone': 'Téléphone',
+            'desired_position': 'Poste ou domaine souhaité',
+            'service_pole': 'Pôle',
+            'experience_level': 'Niveau',
+            'availability_date': 'Date de disponibilité',
+            'portfolio_url': 'Portfolio',
+            'linkedin_url': 'LinkedIn',
+            'cover_letter': 'Motivation',
+            'cv': 'CV',
+        }
+
 
 class NewsletterForm(forms.ModelForm):
     class Meta:

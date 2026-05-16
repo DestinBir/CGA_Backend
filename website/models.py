@@ -298,6 +298,63 @@ class Quote(models.Model):
             )
 
 
+class JobApplication(models.Model):
+    """
+    Candidatures emploi et stage reçues depuis le site public.
+    """
+    APPLICATION_TYPE_CHOICES = [
+        ('job', 'Emploi'),
+        ('internship', 'Stage'),
+    ]
+
+    STATUS_CHOICES = [
+        ('new', 'Nouvelle'),
+        ('screening', 'Présélection'),
+        ('interview', 'Entretien'),
+        ('accepted', 'Acceptée'),
+        ('rejected', 'Rejetée'),
+        ('archived', 'Archivée'),
+    ]
+
+    EXPERIENCE_LEVEL_CHOICES = [
+        ('student', 'Étudiant'),
+        ('junior', 'Junior'),
+        ('mid', 'Intermédiaire'),
+        ('senior', 'Senior'),
+    ]
+
+    application_type = models.CharField(max_length=20, choices=APPLICATION_TYPE_CHOICES, default='job', verbose_name='Type')
+    full_name = models.CharField(max_length=200, verbose_name='Nom complet')
+    email = models.EmailField(verbose_name='Email')
+    phone = models.CharField(max_length=50, blank=True, verbose_name='Téléphone')
+    desired_position = models.CharField(max_length=200, verbose_name='Poste ou domaine souhaité')
+    service_pole = models.CharField(max_length=100, blank=True, verbose_name='Pôle souhaité')
+    experience_level = models.CharField(max_length=20, choices=EXPERIENCE_LEVEL_CHOICES, default='junior', verbose_name='Niveau')
+    availability_date = models.DateField(null=True, blank=True, verbose_name='Disponibilité')
+    portfolio_url = models.URLField(blank=True, verbose_name='Portfolio')
+    linkedin_url = models.URLField(blank=True, verbose_name='LinkedIn')
+    cover_letter = models.TextField(verbose_name='Motivation')
+    cv = models.FileField(upload_to='careers/cv/', null=True, blank=True, verbose_name='CV')
+
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='new', verbose_name='Statut')
+    assigned_to = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='assigned_job_applications', verbose_name='Assigné à')
+    notes = models.TextField(blank=True, verbose_name='Notes internes')
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='Créée le')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='Mise à jour le')
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'Candidature'
+        verbose_name_plural = 'Candidatures'
+
+    def __str__(self):
+        return f"{self.full_name} - {self.get_application_type_display()} - {self.desired_position}"
+
+    @property
+    def is_internship(self):
+        return self.application_type == 'internship'
+
+
 class Newsletter(models.Model):
     """
     Newsletters envoyées aux abonnés

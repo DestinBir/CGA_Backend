@@ -2,7 +2,7 @@ from django.contrib import admin
 from .models import (
     HomePage, Testimonial, TeamMember, NewsletterSubscription, Contact,
     Quote, SiteSettings, Partner, LegalPage, Technology, PortfolioProject,
-    Newsletter, NewsletterLog,
+    Newsletter, NewsletterLog, JobApplication,
 )
 
 @admin.register(HomePage)
@@ -88,6 +88,43 @@ class QuoteAdmin(admin.ModelAdmin):
     def mark_as_accepted(self, request, queryset):
         queryset.update(status='accepted')
     mark_as_accepted.short_description = "Marquer comme accepté"
+
+
+@admin.register(JobApplication)
+class JobApplicationAdmin(admin.ModelAdmin):
+    list_display = ['full_name', 'application_type', 'desired_position', 'service_pole', 'experience_level', 'status', 'created_at']
+    list_filter = ['application_type', 'status', 'experience_level', 'service_pole', 'created_at']
+    search_fields = ['full_name', 'email', 'phone', 'desired_position', 'cover_letter']
+    readonly_fields = ['created_at', 'updated_at']
+    date_hierarchy = 'created_at'
+    fieldsets = (
+        ('Candidat', {
+            'fields': ('application_type', 'full_name', 'email', 'phone')
+        }),
+        ('Profil', {
+            'fields': ('desired_position', 'service_pole', 'experience_level', 'availability_date', 'portfolio_url', 'linkedin_url', 'cover_letter', 'cv')
+        }),
+        ('Suivi interne', {
+            'fields': ('status', 'assigned_to', 'notes')
+        }),
+        ('Dates', {
+            'fields': ('created_at', 'updated_at'),
+            'classes': ('collapse',)
+        }),
+    )
+    actions = ['mark_as_screening', 'mark_as_interview', 'mark_as_archived']
+
+    def mark_as_screening(self, request, queryset):
+        queryset.update(status='screening')
+    mark_as_screening.short_description = "Marquer en présélection"
+
+    def mark_as_interview(self, request, queryset):
+        queryset.update(status='interview')
+    mark_as_interview.short_description = "Marquer pour entretien"
+
+    def mark_as_archived(self, request, queryset):
+        queryset.update(status='archived')
+    mark_as_archived.short_description = "Archiver"
 
 
 @admin.register(SiteSettings)

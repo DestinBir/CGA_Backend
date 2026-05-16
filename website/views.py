@@ -14,10 +14,10 @@ from services.models import Service
 from projects.models import Project
 from website.models import (
     HomePage, Testimonial, TeamMember, Contact, Quote, SiteSettings, NewsletterSubscription,
-    Partner, LegalPage, Technology, PortfolioProject, Feedback,
+    Partner, LegalPage, Technology, PortfolioProject, Feedback, JobApplication,
 )
 from accounts.models import User
-from .forms import ContactForm, NewsletterForm, QuoteForm, FeedbackForm
+from .forms import ContactForm, NewsletterForm, QuoteForm, FeedbackForm, JobApplicationForm
 from core.notifications import (
     send_contact_form_confirmation,
     notify_contact_received,
@@ -529,6 +529,34 @@ class QuoteView(FormView):
         quote = form.save()
         messages.success(self.request,
             'Votre demande de devis a été enregistrée avec succès. Nous vous contacterons dans les plus brefs délais.')
+        return super().form_valid(form)
+
+
+class JobApplicationView(FormView):
+    template_name = 'website/job_application.html'
+    form_class = JobApplicationForm
+    success_url = reverse_lazy('website:job_application')
+
+    def get_initial(self):
+        initial = super().get_initial()
+        application_type = self.kwargs.get('type') or self.request.GET.get('type')
+        if application_type in {'job', 'internship'}:
+            initial['application_type'] = application_type
+        return initial
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Candidature'
+        context['applications_count'] = JobApplication.objects.count()
+        return context
+
+    def form_valid(self, form):
+        application = form.save()
+        label = 'stage' if application.is_internship else 'emploi'
+        messages.success(
+            self.request,
+            f'Votre candidature {label} a été enregistrée avec succès. Notre équipe reviendra vers vous après analyse.'
+        )
         return super().form_valid(form)
 
 

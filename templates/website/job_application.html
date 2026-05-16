@@ -1,0 +1,65 @@
+{% extends 'website/public_base.html' %}
+
+{% block meta_title %}Candidature | Code, Growth Alive{% endblock %}
+{% block meta_description %}Postulez pour un emploi ou un stage chez Code, Growth Alive.{% endblock %}
+
+{% block content %}
+<section class="hero-gradient immersive-layer text-white pt-32 pb-20 section-connector">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 reveal">
+        <p class="text-cga-gold text-xs uppercase tracking-[0.2em] font-bold">Carrières</p>
+        <h1 class="mt-4 text-4xl sm:text-5xl font-black">Rejoindre CGA</h1>
+        <p class="mt-4 text-slate-200">Déposez une candidature emploi ou stage avec vos liens, votre disponibilité et ce que vous voulez construire.</p>
+        <div class="mt-5 flex flex-wrap gap-2">
+            <span class="stat-pill"><i class="fa-solid fa-briefcase mr-1.5"></i>Emploi</span>
+            <span class="stat-pill"><i class="fa-solid fa-graduation-cap mr-1.5"></i>Stage</span>
+            <span class="stat-pill"><i class="fa-solid fa-code-branch mr-1.5"></i>Projets réels</span>
+        </div>
+    </div>
+</section>
+
+<section class="py-16 bg-white section-connector">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-6">
+        <aside class="lg:col-span-4 reveal card-soft p-6">
+            <h2 class="text-xl font-black">Profils recherchés</h2>
+            <div class="mt-4 space-y-4 text-sm text-gray-700">
+                <p class="service-item">Développement web, mobile, IA et data</p>
+                <p class="service-item">Design, multimédia et communication digitale</p>
+                <p class="service-item">Réseaux, sécurité et support infrastructure</p>
+                <p class="service-item">Formation, coordination et support opérationnel</p>
+            </div>
+            <div class="mt-6 rounded-xl bg-cga-light p-4 text-sm text-gray-700">
+                <i class="fa-solid fa-circle-info text-cga-gold mr-2"></i>Un lien vers vos réalisations aide l'équipe à évaluer votre niveau plus vite.
+            </div>
+        </aside>
+
+        <div class="lg:col-span-8 reveal card-soft p-7">
+            <form method="post" enctype="multipart/form-data" class="space-y-5" aria-label="Formulaire de candidature">
+                {% csrf_token %}
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div><label for="id_application_type" class="block text-sm font-semibold mb-1">Type</label>{{ form.application_type }}</div>
+                    <div><label for="id_experience_level" class="block text-sm font-semibold mb-1">Niveau</label>{{ form.experience_level }}</div>
+                    <div><label for="id_full_name" class="block text-sm font-semibold mb-1">Nom complet</label>{{ form.full_name }}</div>
+                    <div><label for="id_email" class="block text-sm font-semibold mb-1">Email</label>{{ form.email }}</div>
+                    <div><label for="id_phone" class="block text-sm font-semibold mb-1">Téléphone</label>{{ form.phone }}</div>
+                    <div><label for="id_availability_date" class="block text-sm font-semibold mb-1">Disponibilité</label>{{ form.availability_date }}</div>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div><label for="id_desired_position" class="block text-sm font-semibold mb-1">Poste ou domaine</label>{{ form.desired_position }}</div>
+                    <div><label for="id_service_pole" class="block text-sm font-semibold mb-1">Pôle</label>{{ form.service_pole }}</div>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div><label for="id_portfolio_url" class="block text-sm font-semibold mb-1">Portfolio</label>{{ form.portfolio_url }}</div>
+                    <div><label for="id_linkedin_url" class="block text-sm font-semibold mb-1">LinkedIn</label>{{ form.linkedin_url }}</div>
+                </div>
+
+                <div><label for="id_cover_letter" class="block text-sm font-semibold mb-1">Motivation</label>{{ form.cover_letter }}</div>
+                <div><label for="id_cv" class="block text-sm font-semibold mb-1">CV</label>{{ form.cv }}</div>
+
+                <button type="submit" class="btn-ripple inline-flex w-full items-center justify-center rounded-full bg-cga-gold px-6 py-3 text-sm font-bold text-cga-dark sm:w-auto">Envoyer la candidature</button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}
