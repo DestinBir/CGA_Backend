@@ -247,11 +247,9 @@ class DashboardHomeView(DashboardAccessMixin, TemplateView):
         context['revenue_chart_labels'] = revenue_labels
         context['revenue_chart_data'] = revenue_data
 
-        # Santé système
-        critical_alerts = risk_alerts_qs.filter(severity__in=['high', 'critical']).count()
-        context['critical_alerts_count'] = critical_alerts
-        context['system_status'] = 'Opérationnel' if critical_alerts == 0 else 'Surveillance renforcée'
-        context['system_status_tone'] = 'success' if critical_alerts == 0 else 'warning'
+        # System status
+        context['system_status'] = 'Opérationnel'
+        context['system_status_tone'] = 'success'
         context['today'] = today
         
         return context
