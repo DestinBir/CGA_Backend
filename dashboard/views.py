@@ -226,12 +226,6 @@ class DashboardHomeView(DashboardAccessMixin, TemplateView):
             is_read=False
         )[:5]
         
-        # Alertes de risque
-        risk_alerts_qs = RiskAlert.objects.filter(
-            is_resolved=False
-        ).order_by('-risk_score')
-        context['risk_alerts'] = risk_alerts_qs[:4]
-        
         # Partenaires récents
         context['recent_partners'] = Partner.objects.all().order_by('-created_at')[:3]
 
