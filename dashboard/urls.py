@@ -100,6 +100,9 @@ urlpatterns = [
     path('notifications/mark-all-read/', views.MarkAllNotificationsReadView.as_view(), name='mark_all_notifications_read'),
     path('notifications/<int:pk>/mark-read/', views.MarkNotificationReadView.as_view(), name='mark_notification_read'),
     
+    # AI Engine - Risk Alerts
+    path('ai/risk-alerts/', views.RiskAlertsView.as_view(), name='risk_alerts'),
+    
     # Partners
     path('partners/', views.PartnerListView.as_view(), name='partner_list'),
     path('partners/create/', views.PartnerCreateView.as_view(), name='partner_create'),
