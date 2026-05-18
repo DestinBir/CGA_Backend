@@ -137,49 +137,49 @@ class JobApplicationForm(forms.ModelForm):
         ]
         widgets = {
             'application_type': forms.Select(attrs={
-                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none transition-colors duration-300'
+                'class': 'w-full px-4 py-3 border-2 border-slate-200 rounded-lg focus:border-blue-600 focus:outline-none transition-colors duration-200'
             }),
             'full_name': forms.TextInput(attrs={
-                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none transition-colors duration-300',
+                'class': 'w-full px-4 py-3 border-2 border-slate-200 rounded-lg focus:border-blue-600 focus:outline-none transition-colors duration-200',
                 'placeholder': 'Votre nom complet'
             }),
             'email': forms.EmailInput(attrs={
-                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none transition-colors duration-300',
+                'class': 'w-full px-4 py-3 border-2 border-slate-200 rounded-lg focus:border-blue-600 focus:outline-none transition-colors duration-200',
                 'placeholder': 'votre@email.com'
             }),
             'phone': forms.TextInput(attrs={
-                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none transition-colors duration-300',
+                'class': 'w-full px-4 py-3 border-2 border-slate-200 rounded-lg focus:border-blue-600 focus:outline-none transition-colors duration-200',
                 'placeholder': '+243 XXX XXX XXX'
             }),
             'desired_position': forms.TextInput(attrs={
-                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none transition-colors duration-300',
+                'class': 'w-full px-4 py-3 border-2 border-slate-200 rounded-lg focus:border-blue-600 focus:outline-none transition-colors duration-200',
                 'placeholder': 'Développeur Django, designer, technicien réseau...'
             }),
             'service_pole': forms.Select(attrs={
-                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none transition-colors duration-300'
+                'class': 'w-full px-4 py-3 border-2 border-slate-200 rounded-lg focus:border-blue-600 focus:outline-none transition-colors duration-200'
             }),
             'experience_level': forms.Select(attrs={
-                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none transition-colors duration-300'
+                'class': 'w-full px-4 py-3 border-2 border-slate-200 rounded-lg focus:border-blue-600 focus:outline-none transition-colors duration-200'
             }),
             'availability_date': forms.DateInput(attrs={
-                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none transition-colors duration-300',
+                'class': 'w-full px-4 py-3 border-2 border-slate-200 rounded-lg focus:border-blue-600 focus:outline-none transition-colors duration-200',
                 'type': 'date'
             }),
             'portfolio_url': forms.URLInput(attrs={
-                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none transition-colors duration-300',
+                'class': 'w-full px-4 py-3 border-2 border-slate-200 rounded-lg focus:border-blue-600 focus:outline-none transition-colors duration-200',
                 'placeholder': 'https://...'
             }),
             'linkedin_url': forms.URLInput(attrs={
-                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none transition-colors duration-300',
+                'class': 'w-full px-4 py-3 border-2 border-slate-200 rounded-lg focus:border-blue-600 focus:outline-none transition-colors duration-200',
                 'placeholder': 'https://linkedin.com/in/...'
             }),
             'cover_letter': forms.Textarea(attrs={
-                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none transition-colors duration-300',
-                'rows': 6,
+                'class': 'w-full px-4 py-3 border-2 border-slate-200 rounded-lg focus:border-blue-600 focus:outline-none transition-colors duration-200',
+                'rows': 5,
                 'placeholder': 'Présentez votre profil, vos réalisations et ce que vous souhaitez construire avec CGA.'
             }),
             'cv': forms.FileInput(attrs={
-                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none transition-colors duration-300'
+                'class': 'w-full px-4 py-3 border-2 border-slate-200 rounded-lg focus:border-blue-600 focus:outline-none transition-colors duration-200'
             }),
         }
         labels = {
