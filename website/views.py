@@ -753,10 +753,12 @@ class JobListingDetailView(DetailView):
                 request,
                 f'✅ Candidature reçue! Nous examinons votre dossier. Un email de confirmation a été envoyé à {application.email}.'
             )
+            return redirect(self.request.path)
         else:
-            messages.error(request, '❌ Erreur lors de la soumission. Veuillez corriger les champs invalides.')
-        
-        return redirect(self.request.path)
+            # Re-render the template with form errors instead of redirecting
+            context = self.get_context_data(**kwargs)
+            context['application_form'] = form
+            return self.render_to_response(context)
 
 
 class InternshipListingsView(JobListingsView):
