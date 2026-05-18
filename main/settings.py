@@ -34,6 +34,7 @@ INSTALLED_APPS = [
     'projects',
     'finance',
     'dashboard',
+    'ai_engine',
 ]
 
 MIDDLEWARE = [
