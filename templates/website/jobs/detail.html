@@ -5,59 +5,67 @@
 {% block meta_description %}{{ job.description|truncatewords:20 }}{% endblock %}
 
 {% block content %}
-<section class="bg-gradient-to-b from-slate-50 to-white py-12 sm:py-16 lg:py-20">
-    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div class="mb-8">
-            <a href="{% url 'website:job_listings' %}" class="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700">
-                <i class="fas fa-chevron-left"></i>
-                Retour aux offres
-            </a>
+<section class="bg-white py-6 border-b border-gray-200">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <a href="{% url 'website:job_listings' %}" class="inline-flex items-center gap-2 text-cga-gold hover:text-cga-dark font-bold text-sm link-line">
+            <i class="fas fa-chevron-left"></i>Retour aux offres
+        </a>
+    </div>
+</section>
+
+<section class="hero-gradient immersive-layer text-white pt-20 pb-16 section-connector">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="reveal">
+            <p class="text-cga-gold text-xs font-bold tracking-[0.2em] uppercase">Offre d'emploi</p>
+            <h1 class="mt-4 text-4xl sm:text-5xl font-black leading-tight">{{ job.title }}</h1>
+            <p class="mt-5 text-slate-200">{{ job.description|truncatewords:30 }}</p>
+            
+            <div class="mt-6 flex flex-wrap gap-3">
+                <span class="inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold bg-white/10 text-white border border-white/30">
+                    <i class="fas fa-briefcase mr-2"></i>{{ job.get_job_type_display }}
+                </span>
+                <span class="inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold bg-white/10 text-white border border-white/30">
+                    <i class="fas fa-chart-line mr-2"></i>{{ job.get_experience_level_display }}
+                </span>
+                <span class="inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold bg-white/10 text-white border border-white/30">
+                    <i class="fas fa-map-marker-alt mr-2"></i>{{ job.location }}
+                </span>
+                {% if job.remote_work %}
+                <span class="inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold bg-white/10 text-white border border-white/30">
+                    <i class="fas fa-globe mr-2"></i>Télétravail possible
+                </span>
+                {% endif %}
+            </div>
         </div>
+    </div>
+</section>
 
-        <div class="grid gap-8 lg:grid-cols-3">
+<section class="py-16 bg-white">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="grid lg:grid-cols-3 gap-8">
             <div class="lg:col-span-2">
-                <div class="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-                    <div class="mb-6">
-                        <h1 class="mb-4 text-4xl font-black text-slate-950">{{ job.title }}</h1>
-                        <div class="flex flex-wrap gap-3">
-                            <span class="inline-flex rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700">
-                                <i class="fas fa-briefcase mr-2"></i>{{ job.get_job_type_display }}
-                            </span>
-                            <span class="inline-flex rounded-full bg-amber-100 px-4 py-2 text-sm font-semibold text-amber-700">
-                                <i class="fas fa-chart-line mr-2"></i>{{ job.get_experience_level_display }}
-                            </span>
-                            <span class="inline-flex rounded-full bg-blue-100 px-4 py-2 text-sm font-semibold text-blue-700">
-                                <i class="fas fa-map-marker-alt mr-2"></i>{{ job.location }}
-                            </span>
-                            {% if job.remote_work %}
-                            <span class="inline-flex rounded-full bg-purple-100 px-4 py-2 text-sm font-semibold text-purple-700">
-                                <i class="fas fa-globe mr-2"></i>Télétravail possible
-                            </span>
-                            {% endif %}
-                        </div>
-                    </div>
-
+                <article class="reveal space-y-8">
                     {% if job.salary_min and job.salary_max %}
-                    <div class="mb-6 rounded-lg bg-slate-50 p-4 border border-slate-200">
-                        <p class="text-sm text-slate-600 mb-1">Salaire estimé</p>
-                        <p class="text-2xl font-bold text-slate-950">
-                            {{ job.salary_min }}$ - {{ job.salary_max }}$
+                    <div class="card-soft border border-gray-200 p-7 bg-gradient-to-r from-white to-cga-light/40">
+                        <p class="text-xs uppercase tracking-widest font-bold text-cga-gold">Salaire estimé</p>
+                        <p class="mt-3 text-3xl font-black text-cga-dark">
+                            ${{ job.salary_min }} - ${{ job.salary_max }}
                         </p>
                     </div>
                     {% endif %}
 
-                    <div class="prose prose-sm max-w-none mb-8">
-                        <h2 class="text-2xl font-bold text-slate-950 mb-4">Description du poste</h2>
-                        <div class="text-slate-600 whitespace-pre-wrap">{{ job.description }}</div>
+                    <div>
+                        <h2 class="text-2xl font-black text-cga-dark mb-4">À propos de ce poste</h2>
+                        <div class="prose prose-sm max-w-none text-gray-600 whitespace-pre-wrap">{{ job.description }}</div>
                     </div>
 
                     {% if job.required_skills %}
-                    <div class="mb-8">
-                        <h2 class="text-2xl font-bold text-slate-950 mb-4">Compétences requises</h2>
+                    <div>
+                        <h2 class="text-2xl font-black text-cga-dark mb-4">Compétences requises</h2>
                         <div class="flex flex-wrap gap-2">
                             {% for skill in job.required_skills_list %}
-                            <span class="inline-flex rounded-full bg-blue-100 px-4 py-2 text-sm font-semibold text-blue-800">
-                                {{ skill }}
+                            <span class="inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold bg-cga-gold/10 text-cga-dark">
+                                <i class="fas fa-check-circle mr-2 text-cga-gold"></i>{{ skill }}
                             </span>
                             {% endfor %}
                         </div>
@@ -65,23 +73,40 @@
                     {% endif %}
 
                     {% if job.team_context %}
-                    <div class="mb-8 rounded-lg bg-slate-50 p-6 border border-slate-200">
-                        <h2 class="text-xl font-bold text-slate-950 mb-3">À propos de l'équipe</h2>
-                        <p class="text-slate-600">{{ job.team_context }}</p>
+                    <div class="card-soft border border-gray-200 p-7 bg-gradient-to-r from-white to-cga-light/40">
+                        <h2 class="text-xl font-black text-cga-dark mb-3">À propos de l'équipe</h2>
+                        <p class="text-gray-600">{{ job.team_context }}</p>
                     </div>
                     {% endif %}
+                </article>
+                
+                {% if related_jobs %}
+                <div class="mt-12 pt-12 border-t border-gray-200">
+                    <h3 class="text-xl font-black text-cga-dark mb-6">Autres offres</h3>
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        {% for related in related_jobs %}
+                        <a href="{% url 'website:job_detail' related.slug %}" class="reveal hover-rise card-soft border border-gray-200 p-5 group">
+                            <p class="text-xs uppercase tracking-widest font-bold text-cga-gold">{{ related.get_job_type_display }}</p>
+                            <p class="font-bold text-cga-dark mt-2 group-hover:text-cga-gold transition-colors">{{ related.title }}</p>
+                            <p class="text-xs text-gray-600 mt-2">
+                                <i class="fas fa-map-marker-alt mr-1"></i>{{ related.location }}
+                            </p>
+                        </a>
+                        {% endfor %}
+                    </div>
                 </div>
+                {% endif %}
             </div>
 
             <div class="lg:col-span-1">
-                <div class="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm sticky top-4">
-                    <h3 class="text-xl font-bold text-slate-950 mb-6">Postuler maintenant</h3>
+                <div class="reveal card-soft border border-gray-200 p-7 sticky top-24">
+                    <h3 class="text-xl font-black text-cga-dark mb-6">Candidater</h3>
                     
                     {% if messages %}
                         {% for message in messages %}
-                            <div class="mb-4 rounded-lg border-l-4 {% if message.tags == 'error' %}border-red-500 bg-red-50 p-3 text-sm text-red-800{% elif message.tags == 'success' %}border-green-500 bg-green-50 p-3 text-sm text-green-800{% else %}border-blue-500 bg-blue-50 p-3 text-sm text-blue-800{% endif %}">
-                                <div class="flex items-center gap-2">
-                                    <i class="fa-solid {% if message.tags == 'error' %}fa-circle-xmark{% elif message.tags == 'success' %}fa-check-circle{% else %}fa-info-circle{% endif %}"></i>
+                            <div class="mb-4 rounded-lg border-l-4 {% if message.tags == 'error' %}border-red-500 bg-red-50 p-3 text-sm text-red-800{% elif message.tags == 'success' %}border-cga-gold bg-cga-light p-3 text-sm text-cga-dark{% else %}border-blue-500 bg-blue-50 p-3 text-sm text-blue-800{% endif %}">
+                                <div class="flex items-start gap-2">
+                                    <i class="fa-solid {% if message.tags == 'error' %}fa-circle-xmark{% elif message.tags == 'success' %}fa-check-circle{% else %}fa-info-circle{% endif %} mt-0.5"></i>
                                     {{ message }}
                                 </div>
                             </div>
@@ -93,7 +118,7 @@
                         
                         {% if application_form.non_field_errors %}
                             <div class="rounded-lg border-l-4 border-red-500 bg-red-50 p-3 text-sm text-red-800">
-                                <p class="font-semibold mb-2"><i class="fa-solid fa-exclamation-circle mr-2"></i>Erreurs:</p>
+                                <p class="font-bold mb-2"><i class="fa-solid fa-exclamation-circle mr-2"></i>Erreurs:</p>
                                 <ul class="space-y-1">
                                     {% for error in application_form.non_field_errors %}
                                         <li>• {{ error }}</li>
@@ -103,7 +128,7 @@
                         {% endif %}
 
                         <div>
-                            <label for="{{ application_form.full_name.id_for_label }}" class="mb-2 block text-sm font-semibold text-slate-900">
+                            <label for="{{ application_form.full_name.id_for_label }}" class="block text-sm font-bold text-cga-dark mb-2">
                                 Nom complet <span class="text-red-600">*</span>
                             </label>
                             {{ application_form.full_name }}
@@ -113,7 +138,7 @@
                         </div>
 
                         <div>
-                            <label for="{{ application_form.email.id_for_label }}" class="mb-2 block text-sm font-semibold text-slate-900">
+                            <label for="{{ application_form.email.id_for_label }}" class="block text-sm font-bold text-cga-dark mb-2">
                                 Email <span class="text-red-600">*</span>
                             </label>
                             {{ application_form.email }}
@@ -123,7 +148,7 @@
                         </div>
 
                         <div>
-                            <label for="{{ application_form.phone.id_for_label }}" class="mb-2 block text-sm font-semibold text-slate-900">
+                            <label for="{{ application_form.phone.id_for_label }}" class="block text-sm font-bold text-cga-dark mb-2">
                                 Téléphone
                             </label>
                             {{ application_form.phone }}
@@ -133,14 +158,15 @@
                         </div>
 
                         <div>
-                            <label for="{{ application_form.cv.id_for_label }}" class="mb-2 block text-sm font-semibold text-slate-900">
-                                CV (PDF, DOC, DOCX)
+                            <label for="{{ application_form.cv.id_for_label }}" class="block text-sm font-bold text-cga-dark mb-2">
+                                CV <span class="text-red-600">*</span>
                             </label>
-                            <div class="relative rounded-lg border-2 border-dashed border-slate-300 p-4 text-center hover:border-blue-400 transition-colors cursor-pointer bg-slate-50">
+                            <div class="relative rounded-lg border-2 border-dashed border-gray-300 p-5 text-center hover:border-cga-gold transition-colors bg-cga-light/20 cursor-pointer group">
                                 {{ application_form.cv }}
                                 <div class="pointer-events-none">
-                                    <i class="fa-solid fa-cloud-arrow-up text-2xl text-slate-400 mb-1 block"></i>
-                                    <p class="text-xs font-semibold text-slate-700">Cliquez ou glissez</p>
+                                    <i class="fa-solid fa-cloud-arrow-up text-2xl text-gray-400 group-hover:text-cga-gold transition-colors mb-2 block"></i>
+                                    <p class="text-xs font-bold text-gray-700">Cliquez ou glissez</p>
+                                    <p class="text-xs text-gray-600">PDF, DOC, DOCX</p>
                                 </div>
                             </div>
                             {% if application_form.cv.errors %}
@@ -149,47 +175,31 @@
                         </div>
 
                         <div>
-                            <label for="{{ application_form.cover_letter.id_for_label }}" class="mb-2 block text-sm font-semibold text-slate-900">
+                            <label for="{{ application_form.cover_letter.id_for_label }}" class="block text-sm font-bold text-cga-dark mb-2">
                                 Lettre de motivation <span class="text-red-600">*</span>
                             </label>
                             {{ application_form.cover_letter }}
-                            <p class="mt-1 text-xs text-slate-500">Présentez brièvement qui vous êtes et pourquoi vous êtes intéressé(e)</p>
+                            <p class="mt-1 text-xs text-gray-600">Présentez brièvement qui vous êtes et pourquoi vous êtes intéressé(e)</p>
                             {% if application_form.cover_letter.errors %}
                                 <p class="mt-1 text-xs text-red-600"><i class="fa-solid fa-circle-xmark mr-1"></i>{{ application_form.cover_letter.errors.0 }}</p>
                             {% endif %}
                         </div>
 
-                        <button type="submit" class="w-full rounded-2xl bg-blue-600 px-6 py-3 font-semibold text-white hover:bg-blue-700 transition-colors shadow-md hover:shadow-lg">
-                            <i class="fas fa-paper-plane mr-2"></i>Envoyer ma candidature
+                        <button type="submit" class="w-full inline-flex items-center justify-center gap-2 mt-6 px-6 py-3 rounded-lg bg-cga-gold text-cga-dark font-bold hover:bg-cga-dark hover:text-cga-gold transition-colors">
+                            <i class="fas fa-paper-plane"></i>Soumettre ma candidature
                         </button>
                     </form>
 
-                    <div class="mt-6 border-t border-slate-200 pt-6">
-                        <p class="text-xs text-slate-500 mb-2">
-                            <i class="fas fa-calendar mr-2"></i>
-                            Deadline
-                        </p>
-                        <p class="text-lg font-bold text-slate-950">
+                    <div class="mt-6 pt-6 border-t border-gray-200">
+                        <p class="text-xs uppercase tracking-widest font-bold text-cga-gold">Deadline</p>
+                        <p class="mt-2 text-lg font-black text-cga-dark">
                             {{ job.deadline|date:"d/m/Y" }}
                         </p>
                     </div>
                 </div>
-
-                {% if related_jobs %}
-                <div class="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                    <h3 class="mb-4 text-lg font-bold text-slate-950">Autres offres</h3>
-                    <div class="space-y-3">
-                        {% for related in related_jobs %}
-                        <a href="{% url 'website:job_detail' related.slug %}" class="block rounded-lg border border-slate-200 p-3 hover:border-blue-300 hover:bg-blue-50">
-                            <p class="font-semibold text-slate-900">{{ related.title }}</p>
-                            <p class="text-xs text-slate-600">{{ related.location }}</p>
-                        </a>
-                        {% endfor %}
-                    </div>
-                </div>
-                {% endif %}
             </div>
         </div>
     </div>
 </section>
+{% endblock %}
 {% endblock %}
