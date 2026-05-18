@@ -33,31 +33,137 @@
         </aside>
 
         <div class="lg:col-span-8 reveal card-soft p-7">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="mb-6 rounded-lg border-l-4 {% if message.tags == 'error' %}border-red-500 bg-red-50 p-4 text-red-800{% elif message.tags == 'success' %}border-green-500 bg-green-50 p-4 text-green-800{% else %}border-blue-500 bg-blue-50 p-4 text-blue-800{% endif %}">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid {% if message.tags == 'error' %}fa-circle-xmark{% elif message.tags == 'success' %}fa-check-circle{% else %}fa-info-circle{% endif %}"></i>
+                            {{ message }}
+                        </div>
+                    </div>
+                {% endfor %}
+            {% endif %}
+            
             <form method="post" enctype="multipart/form-data" class="space-y-5" aria-label="Formulaire de candidature">
                 {% csrf_token %}
+                
+                {% if form.non_field_errors %}
+                    <div class="rounded-lg border-l-4 border-red-500 bg-red-50 p-4 text-red-800">
+                        <p class="font-semibold mb-2"><i class="fa-solid fa-exclamation-circle mr-2"></i>Erreurs du formulaire:</p>
+                        <ul class="list-inside space-y-1">
+                            {% for error in form.non_field_errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+                
                 <div class="grid md:grid-cols-2 gap-4">
-                    <div><label for="id_application_type" class="block text-sm font-semibold mb-1">Type</label>{{ form.application_type }}</div>
-                    <div><label for="id_experience_level" class="block text-sm font-semibold mb-1">Niveau</label>{{ form.experience_level }}</div>
-                    <div><label for="id_full_name" class="block text-sm font-semibold mb-1">Nom complet</label>{{ form.full_name }}</div>
-                    <div><label for="id_email" class="block text-sm font-semibold mb-1">Email</label>{{ form.email }}</div>
-                    <div><label for="id_phone" class="block text-sm font-semibold mb-1">Téléphone</label>{{ form.phone }}</div>
-                    <div><label for="id_availability_date" class="block text-sm font-semibold mb-1">Disponibilité</label>{{ form.availability_date }}</div>
+                    <div>
+                        <label for="id_application_type" class="block text-sm font-semibold mb-1">Type <span class="text-red-600">*</span></label>
+                        {{ form.application_type }}
+                        {% if form.application_type.errors %}
+                            <p class="mt-1 text-sm text-red-600">{{ form.application_type.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <label for="id_experience_level" class="block text-sm font-semibold mb-1">Niveau <span class="text-red-600">*</span></label>
+                        {{ form.experience_level }}
+                        {% if form.experience_level.errors %}
+                            <p class="mt-1 text-sm text-red-600">{{ form.experience_level.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <label for="id_full_name" class="block text-sm font-semibold mb-1">Nom complet <span class="text-red-600">*</span></label>
+                        {{ form.full_name }}
+                        {% if form.full_name.errors %}
+                            <p class="mt-1 text-sm text-red-600">{{ form.full_name.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <label for="id_email" class="block text-sm font-semibold mb-1">Email <span class="text-red-600">*</span></label>
+                        {{ form.email }}
+                        {% if form.email.errors %}
+                            <p class="mt-1 text-sm text-red-600">{{ form.email.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <label for="id_phone" class="block text-sm font-semibold mb-1">Téléphone</label>
+                        {{ form.phone }}
+                        {% if form.phone.errors %}
+                            <p class="mt-1 text-sm text-red-600">{{ form.phone.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <label for="id_availability_date" class="block text-sm font-semibold mb-1">Disponibilité</label>
+                        {{ form.availability_date }}
+                        {% if form.availability_date.errors %}
+                            <p class="mt-1 text-sm text-red-600">{{ form.availability_date.errors.0 }}</p>
+                        {% endif %}
+                    </div>
                 </div>
 
                 <div class="grid md:grid-cols-2 gap-4">
-                    <div><label for="id_desired_position" class="block text-sm font-semibold mb-1">Poste ou domaine</label>{{ form.desired_position }}</div>
-                    <div><label for="id_service_pole" class="block text-sm font-semibold mb-1">Pôle</label>{{ form.service_pole }}</div>
+                    <div>
+                        <label for="id_desired_position" class="block text-sm font-semibold mb-1">Poste ou domaine <span class="text-red-600">*</span></label>
+                        {{ form.desired_position }}
+                        {% if form.desired_position.errors %}
+                            <p class="mt-1 text-sm text-red-600">{{ form.desired_position.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <label for="id_service_pole" class="block text-sm font-semibold mb-1">Pôle</label>
+                        {{ form.service_pole }}
+                        {% if form.service_pole.errors %}
+                            <p class="mt-1 text-sm text-red-600">{{ form.service_pole.errors.0 }}</p>
+                        {% endif %}
+                    </div>
                 </div>
 
                 <div class="grid md:grid-cols-2 gap-4">
-                    <div><label for="id_portfolio_url" class="block text-sm font-semibold mb-1">Portfolio</label>{{ form.portfolio_url }}</div>
-                    <div><label for="id_linkedin_url" class="block text-sm font-semibold mb-1">LinkedIn</label>{{ form.linkedin_url }}</div>
+                    <div>
+                        <label for="id_portfolio_url" class="block text-sm font-semibold mb-1">Portfolio</label>
+                        {{ form.portfolio_url }}
+                        {% if form.portfolio_url.errors %}
+                            <p class="mt-1 text-sm text-red-600">{{ form.portfolio_url.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <label for="id_linkedin_url" class="block text-sm font-semibold mb-1">LinkedIn</label>
+                        {{ form.linkedin_url }}
+                        {% if form.linkedin_url.errors %}
+                            <p class="mt-1 text-sm text-red-600">{{ form.linkedin_url.errors.0 }}</p>
+                        {% endif %}
+                    </div>
                 </div>
 
-                <div><label for="id_cover_letter" class="block text-sm font-semibold mb-1">Motivation</label>{{ form.cover_letter }}</div>
-                <div><label for="id_cv" class="block text-sm font-semibold mb-1">CV</label>{{ form.cv }}</div>
+                <div>
+                    <label for="id_cover_letter" class="block text-sm font-semibold mb-1">Motivation <span class="text-red-600">*</span></label>
+                    {{ form.cover_letter }}
+                    <p class="mt-1 text-xs text-slate-500">Présentez votre profil, vos réalisations et ce que vous souhaitez construire avec CGA.</p>
+                    {% if form.cover_letter.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.cover_letter.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                
+                <div>
+                    <label for="id_cv" class="block text-sm font-semibold mb-1">CV</label>
+                    <div class="relative rounded-lg border-2 border-dashed border-gray-300 p-6 text-center hover:border-cga-gold transition-colors">
+                        {{ form.cv }}
+                        <div class="pointer-events-none">
+                            <i class="fas fa-cloud-arrow-up text-4xl text-gray-400 mb-3 block"></i>
+                            <p class="text-sm font-semibold text-gray-700">Cliquez ou glissez votre CV ici</p>
+                            <p class="text-xs text-gray-500 mt-1">PDF, DOC, DOCX (max. 5 MB)</p>
+                        </div>
+                    </div>
+                    {% if form.cv.errors %}
+                        <p class="mt-2 text-sm text-red-600">{{ form.cv.errors.0 }}</p>
+                    {% endif %}
+                </div>
 
-                <button type="submit" class="btn-ripple inline-flex w-full items-center justify-center rounded-full bg-cga-gold px-6 py-3 text-sm font-bold text-cga-dark sm:w-auto">Envoyer la candidature</button>
+                <button type="submit" class="btn-ripple inline-flex w-full items-center justify-center rounded-full bg-cga-gold px-6 py-3 text-sm font-bold text-cga-dark sm:w-auto hover:shadow-lg transition-shadow">
+                    <i class="fas fa-paper-plane mr-2"></i>Envoyer la candidature
+                </button>
             </form>
         </div>
     </div>

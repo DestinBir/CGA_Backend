@@ -77,21 +77,49 @@
                 <div class="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm sticky top-4">
                     <h3 class="text-xl font-bold text-slate-950 mb-6">Postuler maintenant</h3>
                     
-                    <form method="post" class="space-y-4">
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="mb-4 rounded-lg border-l-4 {% if message.tags == 'error' %}border-red-500 bg-red-50 p-3 text-sm text-red-800{% elif message.tags == 'success' %}border-green-500 bg-green-50 p-3 text-sm text-green-800{% else %}border-blue-500 bg-blue-50 p-3 text-sm text-blue-800{% endif %}">
+                                <div class="flex items-center gap-2">
+                                    <i class="fa-solid {% if message.tags == 'error' %}fa-circle-xmark{% elif message.tags == 'success' %}fa-check-circle{% else %}fa-info-circle{% endif %}"></i>
+                                    {{ message }}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                    
+                    <form method="post" enctype="multipart/form-data" class="space-y-4">
                         {% csrf_token %}
                         
+                        {% if application_form.non_field_errors %}
+                            <div class="rounded-lg border-l-4 border-red-500 bg-red-50 p-3 text-sm text-red-800">
+                                <p class="font-semibold mb-2"><i class="fa-solid fa-exclamation-circle mr-2"></i>Erreurs:</p>
+                                <ul class="space-y-1">
+                                    {% for error in application_form.non_field_errors %}
+                                        <li>• {{ error }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        {% endif %}
+
                         <div>
                             <label for="{{ application_form.full_name.id_for_label }}" class="mb-2 block text-sm font-semibold text-slate-900">
-                                Nom complet
+                                Nom complet <span class="text-red-600">*</span>
                             </label>
                             {{ application_form.full_name }}
+                            {% if application_form.full_name.errors %}
+                                <p class="mt-1 text-xs text-red-600"><i class="fa-solid fa-circle-xmark mr-1"></i>{{ application_form.full_name.errors.0 }}</p>
+                            {% endif %}
                         </div>
 
                         <div>
                             <label for="{{ application_form.email.id_for_label }}" class="mb-2 block text-sm font-semibold text-slate-900">
-                                Email
+                                Email <span class="text-red-600">*</span>
                             </label>
                             {{ application_form.email }}
+                            {% if application_form.email.errors %}
+                                <p class="mt-1 text-xs text-red-600"><i class="fa-solid fa-circle-xmark mr-1"></i>{{ application_form.email.errors.0 }}</p>
+                            {% endif %}
                         </div>
 
                         <div>
@@ -99,31 +127,47 @@
                                 Téléphone
                             </label>
                             {{ application_form.phone }}
+                            {% if application_form.phone.errors %}
+                                <p class="mt-1 text-xs text-red-600"><i class="fa-solid fa-circle-xmark mr-1"></i>{{ application_form.phone.errors.0 }}</p>
+                            {% endif %}
                         </div>
 
                         <div>
                             <label for="{{ application_form.cv.id_for_label }}" class="mb-2 block text-sm font-semibold text-slate-900">
-                                CV (PDF)
+                                CV (PDF, DOC, DOCX)
                             </label>
-                            {{ application_form.cv }}
+                            <div class="relative rounded-lg border-2 border-dashed border-slate-300 p-4 text-center hover:border-blue-400 transition-colors cursor-pointer bg-slate-50">
+                                {{ application_form.cv }}
+                                <div class="pointer-events-none">
+                                    <i class="fa-solid fa-cloud-arrow-up text-2xl text-slate-400 mb-1 block"></i>
+                                    <p class="text-xs font-semibold text-slate-700">Cliquez ou glissez</p>
+                                </div>
+                            </div>
+                            {% if application_form.cv.errors %}
+                                <p class="mt-1 text-xs text-red-600"><i class="fa-solid fa-circle-xmark mr-1"></i>{{ application_form.cv.errors.0 }}</p>
+                            {% endif %}
                         </div>
 
                         <div>
                             <label for="{{ application_form.cover_letter.id_for_label }}" class="mb-2 block text-sm font-semibold text-slate-900">
-                                Lettre de motivation
+                                Lettre de motivation <span class="text-red-600">*</span>
                             </label>
                             {{ application_form.cover_letter }}
+                            <p class="mt-1 text-xs text-slate-500">Présentez brièvement qui vous êtes et pourquoi vous êtes intéressé(e)</p>
+                            {% if application_form.cover_letter.errors %}
+                                <p class="mt-1 text-xs text-red-600"><i class="fa-solid fa-circle-xmark mr-1"></i>{{ application_form.cover_letter.errors.0 }}</p>
+                            {% endif %}
                         </div>
 
-                        <button type="submit" class="w-full rounded-2xl bg-blue-600 px-6 py-3 font-semibold text-white hover:bg-blue-700">
+                        <button type="submit" class="w-full rounded-2xl bg-blue-600 px-6 py-3 font-semibold text-white hover:bg-blue-700 transition-colors shadow-md hover:shadow-lg">
                             <i class="fas fa-paper-plane mr-2"></i>Envoyer ma candidature
                         </button>
                     </form>
 
                     <div class="mt-6 border-t border-slate-200 pt-6">
-                        <p class="text-sm text-slate-600 mb-4">
-                            <i class="fas fa-info-circle mr-2"></i>
-                            Date limite de candidature
+                        <p class="text-xs text-slate-500 mb-2">
+                            <i class="fas fa-calendar mr-2"></i>
+                            Deadline
                         </p>
                         <p class="text-lg font-bold text-slate-950">
                             {{ job.deadline|date:"d/m/Y" }}
