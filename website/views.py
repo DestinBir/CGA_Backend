@@ -257,6 +257,7 @@ class HomeView(TemplateView):
         context['technologies'] = Technology.objects.filter(is_active=True).order_by('category', 'order', 'name')
         context['featured_portfolio'] = PortfolioProject.objects.filter(is_active=True, is_featured=True).order_by('order')[:6]
         context['core_team'] = User.objects.filter(is_core_team=True, is_active=True).order_by('display_order', 'first_name')[:6]
+        context['open_jobs'] = JobListing.objects.filter(status='published').order_by('-published_at')[:3]
 
         site_settings = SiteSettings.get_settings().sync_public_statistics()
         context['site_settings'] = site_settings
