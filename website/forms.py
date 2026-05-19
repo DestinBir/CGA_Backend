@@ -382,3 +382,96 @@ class JobListingForm(forms.ModelForm):
             'contact_person': 'Personne de contact',
             'deadline': 'Date limite de candidature',
         }
+
+
+class JobListingQuestionsForm(forms.Form):
+    """
+    Form pour gérer les questions personnalisées d'une offre d'emploi
+    """
+    questions_json = forms.CharField(
+        widget=forms.Textarea(attrs={
+            'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg font-mono text-sm',
+            'rows': 20,
+            'placeholder': '{\n  "questions": [\n    {\n      "id": "q1",\n      "text": "Your question?",\n      "type": "text",\n      "required": true,\n      "options": []\n    }\n  ]\n}'
+        }),
+        required=False,
+        label='Questions (JSON)',
+        help_text='Format JSON: questions est un tableau avec id, text, type (text/textarea/choice/multiple_choice), required, et options'
+    )
+    
+    def clean_questions_json(self):
+        import json
+        data = self.cleaned_data.get('questions_json', '')
+        if not data:
+            return {}
+        try:
+            parsed = json.loads(data)
+            # Validate structure
+            if 'questions' in parsed:
+                for q in parsed['questions']:
+                    if not all(k in q for k in ['id', 'text', 'type']):
+                        raise forms.ValidationError('Chaque question doit avoir id, text et type')
+                    if q['type'] not in ['text', 'textarea', 'choice', 'multiple_choice']:
+                        raise forms.ValidationError('Type invalide. Utilisez: text, textarea, choice ou multiple_choice')
+            return parsed
+        except json.JSONDecodeError:
+            raise forms.ValidationError('JSON invalide')
+
+
+def create_application_form_with_questions(job_listing, *args, **kwargs):
+    """
+    Factory function to create a JobApplicationForm with custom question fields
+    based on the job listing's questions
+    """
+    
+    class DynamicJobApplicationForm(JobApplicationForm):
+        pass
+    
+    # Add question fields
+    if job_listing and job_listing.questions and 'questions' in job_listing.questions:
+        for question in job_listing.questions['questions']:
+            field_name = f"question_{question['id']}"
+            q_type = question.get('type', 'text')
+            q_required = question.get('required', False)
+            q_text = question.get('text', '')
+            
+            input_class = 'w-full px-4 py-2.5 border border-gray-200 rounded-lg bg-white text-sm focus:border-cga-gold focus:outline-none transition-colors'
+            
+            if q_type == 'text':
+                field = forms.CharField(
+                    label=q_text,
+                    required=q_required,
+                    widget=forms.TextInput(attrs={'class': input_class})
+                )
+            elif q_type == 'textarea':
+                field = forms.CharField(
+                    label=q_text,
+                    required=q_required,
+                    widget=forms.Textarea(attrs={
+                        'class': input_class,
+                        'rows': 4
+                    })
+                )
+            elif q_type == 'choice':
+                choices = [(opt, opt) for opt in question.get('options', [])]
+                field = forms.ChoiceField(
+                    label=q_text,
+                    required=q_required,
+                    choices=[('', '--- Choisir ---')] + choices,
+                    widget=forms.Select(attrs={'class': input_class})
+                )
+            elif q_type == 'multiple_choice':
+                choices = [(opt, opt) for opt in question.get('options', [])]
+                field = forms.MultipleChoiceField(
+                    label=q_text,
+                    required=q_required,
+                    choices=choices,
+                    widget=forms.CheckboxSelectMultiple(attrs={
+                        'class': 'space-y-2'
+                    })
+                )
+            
+            DynamicJobApplicationForm.base_fields[field_name] = field
+            DynamicJobApplicationForm.declared_fields[field_name] = field
+    
+    return DynamicJobApplicationForm(*args, **kwargs)

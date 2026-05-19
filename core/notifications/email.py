@@ -599,3 +599,118 @@ def send_due_newsletters(now=None):
             processed.append((locked_newsletter, sent_count))
 
     return processed
+
+
+# ============================================================================
+# HIRING NOTIFICATIONS
+# ============================================================================
+
+
+def send_job_application_confirmation(application, job):
+    """
+    Envoie un email de confirmation à un candidat.
+    Called when application is submitted.
+    """
+    try:
+        subject = f"Candidature reçue - {job.title}"
+        
+        html_message = render_to_string('emails/job_application_confirmation.html', {
+            'application': application,
+            'job': job,
+        })
+        text_message = strip_tags(html_message)
+        
+        email = EmailMultiAlternatives(
+            subject=subject,
+            body=text_message,
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            to=[application.email],
+        )
+        email.attach_alternative(html_message, "text/html")
+        email.send(fail_silently=False)
+        
+        logger.info(f'Application confirmation sent to {application.email} for job {job.id}')
+    except Exception as exc:
+        logger.exception(f'Error sending application confirmation to {application.email}: {exc}')
+
+
+def notify_applicants_on_job_closed(job):
+    """
+    Notifie tous les candidats quand une offre d'emploi est fermée.
+    Called when job status changes to 'closed'.
+    """
+    from website.models import JobApplication
+    
+    applications = JobApplication.objects.filter(
+        desired_position__icontains=job.title,
+        status='new'  # Only notify applicants in 'new' or 'screening' status
+    )
+    
+    sent_count = 0
+    failed_count = 0
+    
+    for application in applications:
+        try:
+            subject = f"Mise à jour: Annonce {job.title}"
+            
+            html_message = render_to_string('emails/job_closed_notification.html', {
+                'application': application,
+                'job': job,
+            })
+            text_message = strip_tags(html_message)
+            
+            email = EmailMultiAlternatives(
+                subject=subject,
+                body=text_message,
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                to=[application.email],
+            )
+            email.attach_alternative(html_message, "text/html")
+            email.send(fail_silently=False)
+            
+            sent_count += 1
+            logger.info(f'Job closed notification sent to {application.email} for job {job.id}')
+        except Exception as exc:
+            failed_count += 1
+            logger.exception(f'Error sending job closed notification to {application.email}: {exc}')
+    
+    logger.info(f'Job closed notifications: {sent_count} sent, {failed_count} failed for job {job.id}')
+    return sent_count, failed_count
+
+
+def send_application_decision(application, decision, feedback=None):
+    """
+    Envoie une notification de décision au candidat.
+    Called when application status changes to 'accepted' or 'rejected'.
+    
+    Args:
+        application: JobApplication instance
+        decision: 'accepted' or 'rejected'
+        feedback: Optional feedback message for the applicant
+    """
+    try:
+        if decision == 'accepted':
+            subject = f"Bonne nouvelle! Votre candidature pour {application.desired_position} a été acceptée"
+            template = 'emails/application_accepted.html'
+        else:
+            subject = f"Mise à jour concernant votre candidature - {application.desired_position}"
+            template = 'emails/application_rejected.html'
+        
+        html_message = render_to_string(template, {
+            'application': application,
+            'feedback': feedback,
+        })
+        text_message = strip_tags(html_message)
+        
+        email = EmailMultiAlternatives(
+            subject=subject,
+            body=text_message,
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            to=[application.email],
+        )
+        email.attach_alternative(html_message, "text/html")
+        email.send(fail_silently=False)
+        
+        logger.info(f'Application {decision} notification sent to {application.email} for application {application.id}')
+    except Exception as exc:
+        logger.exception(f'Error sending application decision to {application.email}: {exc}')

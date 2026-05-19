@@ -718,7 +718,14 @@ class JobListingDetailView(DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['page_title'] = self.object.title
-        context['application_form'] = JobApplicationForm(initial={'desired_position': self.object.title})
+        
+        # Use dynamic form with questions
+        from website.forms import create_application_form_with_questions
+        context['application_form'] = create_application_form_with_questions(
+            self.object,
+            initial={'desired_position': self.object.title}
+        )
+        
         context['related_jobs'] = JobListing.objects.filter(
             status='published',
             job_type=self.object.job_type
@@ -733,12 +740,23 @@ class JobListingDetailView(DetailView):
         return context
     
     def post(self, request, *args, **kwargs):
-        """Handle inline application submission"""
+        """Handle inline application submission with custom questions"""
+        from website.forms import create_application_form_with_questions
         job = self.get_object()
-        form = JobApplicationForm(request.POST, request.FILES)
+        form = create_application_form_with_questions(job, request.POST, request.FILES)
         
         if form.is_valid():
             application = form.save(commit=False)
+            
+            # Extract answers from form (question_* fields)
+            answers = {}
+            if job.questions and 'questions' in job.questions:
+                for question in job.questions['questions']:
+                    field_name = f"question_{question['id']}"
+                    if field_name in form.cleaned_data:
+                        answers[question['id']] = form.cleaned_data[field_name]
+            
+            application.answers = answers
             application.save()
             
             # Subscribe to newsletter
@@ -748,6 +766,10 @@ class JobListingDetailView(DetailView):
                 phone=application.phone,
                 source='job_application'
             )
+            
+            # Send confirmation email to applicant
+            from core.notifications.email import send_job_application_confirmation
+            send_job_application_confirmation(application, job)
             
             messages.success(
                 request,
