@@ -175,14 +175,14 @@
 
                         <div>
                             <label for="{{ application_form.cv.id_for_label }}" class="block text-sm font-bold text-cga-dark mb-2">
-                                CV <span class="text-red-600">*</span>
+                                CV
                             </label>
                             <div class="relative rounded-lg border-2 border-dashed border-gray-300 p-5 text-center hover:border-cga-gold transition-colors bg-cga-light/20 cursor-pointer group">
                                 {{ application_form.cv }}
                                 <div class="pointer-events-none">
                                     <i class="fa-solid fa-cloud-arrow-up text-2xl text-gray-400 group-hover:text-cga-gold transition-colors mb-2 block"></i>
                                     <p class="text-xs font-bold text-gray-700">Cliquez ou glissez</p>
-                                    <p class="text-xs text-gray-600">PDF, DOC, DOCX</p>
+                                    <p class="text-xs text-gray-600">PDF, DOC, DOCX (optionnel)</p>
                                 </div>
                             </div>
                             {% if application_form.cv.errors %}
