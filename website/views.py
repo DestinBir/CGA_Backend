@@ -748,16 +748,19 @@ class JobListingDetailView(DetailView):
         
         if form.is_valid():
             application = form.save(commit=False)
+            # Link the application to the job listing
+            application.job = job
+            application.desired_position = job.title
             
             # Extract answers from form (question_* fields)
             answers = {}
-            if job.questions and 'questions' in job.questions:
-                for question in job.questions['questions']:
-                    field_name = f"question_{question['id']}"
-                    if field_name in form.cleaned_data:
-                        answers[question['id']] = form.cleaned_data[field_name]
+            for field_name, field_value in form.cleaned_data.items():
+                if field_name.startswith('question_'):
+                    # question_q1 -> q1
+                    question_id = field_name.replace('question_', '')
+                    answers[question_id] = field_value
             
-            application.answers = answers
+            application.answers = answers if answers else {}
             application.save()
             
             # Subscribe to newsletter
