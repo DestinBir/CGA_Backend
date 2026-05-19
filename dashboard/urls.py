@@ -78,6 +78,7 @@ urlpatterns = [
     path('careers/listings/<int:pk>/', views.JobListingDetailView.as_view(), name='job_listing_detail'),
     path('careers/listings/<int:pk>/edit/', views.JobListingUpdateView.as_view(), name='job_listing_update'),
     path('careers/listings/<int:pk>/delete/', views.JobListingDeleteView.as_view(), name='job_listing_delete'),
+    path('careers/listings/<int:pk>/questions/', views.JobListingQuestionsView.as_view(), name='job_listing_questions'),
     
     # Newsletter - Abonnés
     path('newsletter/subscribers/', views.NewsletterSubscriberListView.as_view(), name='newsletter_subscribers'),
