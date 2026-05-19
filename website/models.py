@@ -1,6 +1,7 @@
 from django.db import models
 from django.conf import settings
 from django.utils import timezone
+from django.db.models import JSONField
 
 class HomePage(models.Model):
     """
@@ -336,6 +337,9 @@ class JobApplication(models.Model):
     linkedin_url = models.URLField(blank=True, verbose_name='LinkedIn')
     cover_letter = models.TextField(verbose_name='Motivation')
     cv = models.FileField(upload_to='careers/cv/', null=True, blank=True, verbose_name='CV')
+    
+    # Réponses aux questions personnalisées
+    answers = JSONField(default=dict, blank=True, verbose_name='Réponses aux questions', help_text='Format: {"q1": "answer", "q2": ["option1", "option2"]}')
 
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='new', verbose_name='Statut')
     assigned_to = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='assigned_job_applications', verbose_name='Assigné à')
@@ -863,6 +867,9 @@ class JobListing(models.Model):
     salary_max = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True, verbose_name='Salaire max (USD)')
     salary_currency = models.CharField(max_length=3, default='USD', verbose_name='Devise')
     benefits = models.TextField(blank=True, help_text='Avantages offerts', verbose_name='Avantages')
+    
+    # Questions personnalisées
+    questions = JSONField(default=dict, blank=True, verbose_name='Questions personnalisées', help_text='Format: {"questions": [{"id": "q1", "text": "...", "type": "text|textarea|choice|multiple_choice", "required": true, "options": [...]}]}')
     
     # Localisation
     location = models.CharField(max_length=200, verbose_name='Localisation')
