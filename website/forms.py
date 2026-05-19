@@ -424,11 +424,12 @@ def create_application_form_with_questions(job_listing, *args, **kwargs):
     based on the job listing's questions
     """
     
-    # Build dynamic fields dict
-    dynamic_fields = {}
+    # Start with base form fields
+    form_fields = {}
     
     input_class = 'w-full px-4 py-2.5 border border-gray-200 rounded-lg bg-white text-sm focus:border-cga-gold focus:outline-none transition-colors'
     
+    # Add question fields from job listing
     if job_listing and job_listing.questions and 'questions' in job_listing.questions:
         for question in job_listing.questions['questions']:
             field_name = f"question_{question['id']}"
@@ -472,14 +473,13 @@ def create_application_form_with_questions(job_listing, *args, **kwargs):
             else:
                 continue
             
-            dynamic_fields[field_name] = field
+            form_fields[field_name] = field
     
-    # Create dynamic form class with proper field assignment
-    class DynamicJobApplicationForm(JobApplicationForm):
-        pass
+    # Create a new form class dynamically
+    DynamicForm = type(
+        'DynamicJobApplicationForm',
+        (JobApplicationForm,),
+        form_fields
+    )
     
-    # Add dynamic fields to the new form class
-    for field_name, field in dynamic_fields.items():
-        setattr(DynamicJobApplicationForm, field_name, field)
-    
-    return DynamicJobApplicationForm(*args, **kwargs)
+    return DynamicForm(*args, **kwargs)
