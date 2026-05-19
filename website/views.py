@@ -748,9 +748,9 @@ class JobListingDetailView(DetailView):
         
         if form.is_valid():
             application = form.save(commit=False)
-            # Link the application to the job listing
-            application.job = job
-            application.desired_position = job.title
+            # Set the position from the job listing if not already set
+            if not application.desired_position:
+                application.desired_position = job.title
             
             # Extract answers from form (question_* fields)
             answers = {}
