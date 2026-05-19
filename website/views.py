@@ -742,7 +742,8 @@ class JobListingDetailView(DetailView):
     def post(self, request, *args, **kwargs):
         """Handle inline application submission with custom questions"""
         from website.forms import create_application_form_with_questions
-        job = self.get_object()
+        self.object = self.get_object()
+        job = self.object
         form = create_application_form_with_questions(job, request.POST, request.FILES)
         
         if form.is_valid():
