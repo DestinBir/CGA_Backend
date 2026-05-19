@@ -86,12 +86,16 @@
                 <h3 style="margin-top: 0;">Vos réponses</h3>
                 {% for question_id, answer in application.answers.items %}
                     <p>
-                        <strong>{% if job.questions %}
-                            {% for q in job.questions.questions %}
-                                {% if q.id == question_id %}{{ q.text }}{% endif %}
-                            {% endfor %}
-                        {% endif %}</strong><br>
-                        {{ answer }}
+                        <strong>Question {{ question_id }}</strong><br>
+                        {% if answer is list %}
+                            <ul style="margin: 5px 0; padding-left: 20px;">
+                                {% for item in answer %}
+                                    <li>{{ item }}</li>
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            {{ answer }}
+                        {% endif %}
                     </p>
                 {% endfor %}
             </div>

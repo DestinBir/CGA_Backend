@@ -57,6 +57,30 @@
             </div>
             {% endif %}
 
+            {% if application.answers %}
+            <div class="mb-6">
+                <h3 class="mb-3 font-semibold text-slate-900">Réponses aux questions</h3>
+                <div class="space-y-4">
+                    {% for question_id, answer in application.answers.items %}
+                    <div class="rounded-lg bg-purple-50 p-4 border-l-4 border-purple-400">
+                        <p class="text-sm font-semibold text-purple-900">Question: {{ question_id }}</p>
+                        <div class="mt-2 text-slate-700 whitespace-pre-wrap">
+                            {% if answer is list %}
+                                <ul class="list-disc list-inside">
+                                    {% for item in answer %}
+                                        <li>{{ item }}</li>
+                                    {% endfor %}
+                                </ul>
+                            {% else %}
+                                {{ answer }}
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
             {% if application.notes %}
             <div class="mb-6">
                 <h3 class="mb-3 font-semibold text-slate-900">Notes internes</h3>
