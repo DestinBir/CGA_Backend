@@ -181,7 +181,7 @@ class JobApplicationForm(forms.ModelForm):
             'cv': forms.FileInput(attrs={
                 'class': 'w-full px-4 py-2.5 border border-gray-200 rounded-lg bg-white text-sm focus:border-cga-gold focus:outline-none transition-colors',
                 'accept': '.pdf,.doc,.docx'
-            }),
+            })
         }
         labels = {
             'application_type': 'Type de candidature',
