@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            color: #333;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f9f9f9;
+        }
+        .header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            border-radius: 8px 8px 0 0;
+        }
+        .content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 0 0 8px 8px;
+        }
+        .details {
+            background-color: #f5f5f5;
+            padding: 20px;
+            border-left: 4px solid #ffc107;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .footer {
+            text-align: center;
+            color: #777;
+            font-size: 12px;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+        }
+        .button {
+            display: inline-block;
+            background-color: #ffc107;
+            color: #333;
+            padding: 12px 30px;
+            text-decoration: none;
+            border-radius: 4px;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>Candidature Reçue</h1>
+        <p>Merci d'avoir postulé chez CGA</p>
+    </div>
+    
+    <div class="content">
+        <p>Chère {{ application.full_name }},</p>
+        
+        <p>Nous avons bien reçu votre candidature pour le poste de <strong>{{ application.desired_position }}</strong>.</p>
+        
+        <div class="details">
+            <h3 style="margin-top: 0;">Informations de votre candidature</h3>
+            <p><strong>Poste :</strong> {{ application.desired_position }}</p>
+            {% if job %}
+                <p><strong>Offre :</strong> {{ job.title }}</p>
+                {% if job.location %}
+                    <p><strong>Localisation :</strong> {{ job.location }}{% if job.is_remote %} (Télétravail possible){% endif %}</p>
+                {% endif %}
+            {% endif %}
+            <p><strong>Type :</strong> {{ application.get_application_type_display }}</p>
+            <p><strong>Date de candidature :</strong> {{ application.created_at|date:"d/m/Y" }}</p>
+        </div>
+        
+        <p>Notre équipe RH examinera votre dossier avec attention. Nous vous recontacterons dans les plus brefs délais si votre profil correspond à nos besoins.</p>
+        
+        {% if application.answers %}
+            <div class="details">
+                <h3 style="margin-top: 0;">Vos réponses</h3>
+                {% for question_id, answer in application.answers.items %}
+                    <p>
+                        <strong>{% if job.questions %}
+                            {% for q in job.questions.questions %}
+                                {% if q.id == question_id %}{{ q.text }}{% endif %}
+                            {% endfor %}
+                        {% endif %}</strong><br>
+                        {{ answer }}
+                    </p>
+                {% endfor %}
+            </div>
+        {% endif %}
+        
+        <p style="color: #666; font-size: 14px;">
+            <strong>Note :</strong> Nous recevons beaucoup de candidatures. Seules les candidatures présélectionnées seront contactées.
+        </p>
+        
+        <p>Cordialement,</p>
+        <p><strong>L'équipe Ressources Humaines</strong><br>
+        <strong>CGA - Code Growth Alive</strong></p>
+    </div>
+    
+    <div class="footer">
+        <p>© {% now "Y" %} CGA - Code Growth Alive. Tous droits réservés.</p>
+        <p>Vous avez reçu ce message car vous avez postulé chez CGA</p>
+    </div>
+</div>
+</body>
+</html>
