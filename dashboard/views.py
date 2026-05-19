@@ -2533,6 +2533,51 @@ class JobListingDeleteView(CRMAccessMixin, DashboardAccessMixin, DeleteView):
         return redirect(self.success_url)
 
 
+class JobListingQuestionsView(CRMAccessMixin, DashboardAccessMixin, UpdateView):
+    """Gérer les questions personnalisées d'une offre d'emploi"""
+    model = JobListing
+    template_name = 'dashboard/careers/job_listing_questions.html'
+    fields = []
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = f'Questions: {self.object.title}'
+        from website.forms import JobListingQuestionsForm
+        
+        # Load current questions if they exist
+        initial_data = {}
+        if self.object.questions:
+            import json
+            initial_data['questions_json'] = json.dumps(self.object.questions, indent=2)
+        
+        if self.request.POST:
+            context['form'] = JobListingQuestionsForm(self.request.POST)
+        else:
+            context['form'] = JobListingQuestionsForm(initial=initial_data)
+        
+        return context
+    
+    def post(self, request, *args, **kwargs):
+        from website.forms import JobListingQuestionsForm
+        self.object = self.get_object()
+        form = JobListingQuestionsForm(request.POST)
+        
+        if form.is_valid():
+            questions_data = form.cleaned_data['questions_json']
+            self.object.questions = questions_data if questions_data else {}
+            self.object.save()
+            
+            messages.success(request, '✅ Questions mises à jour avec succès!')
+            return redirect('dashboard:job_listing_detail', pk=self.object.pk)
+        else:
+            context = self.get_context_data()
+            context['form'] = form
+            return self.render_to_response(context)
+    
+    def get_success_url(self):
+        return reverse_lazy('dashboard:job_listing_detail', kwargs={'pk': self.object.pk})
+
+
 # ========== AI ENGINE / RISK ALERTS ==========
 
 class RiskAlertsView(DashboardAccessMixin, ListView):
