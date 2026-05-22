@@ -8,7 +8,7 @@ from django.conf import settings
 from django.conf import settings as django_settings
 from django.views.decorators.http import require_http_methods
 from django.utils.decorators import method_decorator
-from django.db.models import Avg
+from django.db.models import Avg, F
 import logging
 from services.models import Service
 from projects.models import Project
@@ -721,9 +721,13 @@ class JobListingDetailView(DetailView):
         
         # Use dynamic form with questions
         from website.forms import create_application_form_with_questions
+        application_type = 'internship' if self.object.job_type == 'stage' else 'job'
         context['application_form'] = create_application_form_with_questions(
             self.object,
-            initial={'desired_position': self.object.title}
+            initial={
+                'application_type': application_type,
+                'desired_position': self.object.title,
+            }
         )
         
         context['related_jobs'] = JobListing.objects.filter(
@@ -744,13 +748,24 @@ class JobListingDetailView(DetailView):
         from website.forms import create_application_form_with_questions
         self.object = self.get_object()
         job = self.object
-        form = create_application_form_with_questions(job, request.POST, request.FILES)
+        application_type = 'internship' if job.job_type == 'stage' else 'job'
+
+        if not job.is_open:
+            messages.error(request, 'Cette offre n\'accepte plus de candidatures.')
+            return redirect(self.request.path)
+
+        post_data = request.POST.copy()
+        post_data['application_type'] = application_type
+        post_data['desired_position'] = job.title
+
+        form = create_application_form_with_questions(job, post_data, request.FILES)
         
         if form.is_valid():
             application = form.save(commit=False)
-            # Set the position from the job listing if not already set
-            if not application.desired_position:
-                application.desired_position = job.title
+            application.application_type = application_type
+            application.desired_position = job.title
+            if job.service_pole and not application.service_pole:
+                application.service_pole = job.service_pole
             
             # Extract answers from form (question_* fields)
             answers = {}
@@ -762,6 +777,7 @@ class JobListingDetailView(DetailView):
             
             application.answers = answers if answers else {}
             application.save()
+            JobListing.objects.filter(pk=job.pk).update(application_count=F('application_count') + 1)
             
             # Subscribe to newsletter
             NewsletterSubscription.subscribe(
@@ -781,6 +797,7 @@ class JobListingDetailView(DetailView):
             )
             return redirect(self.request.path)
         else:
+            messages.error(request, 'Votre candidature n\'a pas pu être envoyée. Vérifiez les champs signalés ci-dessous.')
             # Re-render the template with form errors instead of redirecting
             context = self.get_context_data(**kwargs)
             context['application_form'] = form

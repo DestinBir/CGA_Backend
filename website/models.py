@@ -131,6 +131,7 @@ class NewsletterSubscription(models.Model):
         ('website_contact', 'Formulaire de contact'),
         ('quote_request', 'Demande de devis'),
         ('client_record', 'Fiche client'),
+        ('job_application', 'Candidature emploi'),
     ]
 
     email = models.EmailField(unique=True)

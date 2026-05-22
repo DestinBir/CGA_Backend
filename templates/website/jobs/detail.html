@@ -115,6 +115,15 @@
             <div class="lg:col-span-2">
                 <div class="reveal card-soft border border-gray-200 p-7 sticky top-24">
                     <h3 class="text-xl font-black text-cga-dark mb-6">Candidater</h3>
+
+                    {% if not job.is_open %}
+                    <div class="mb-4 rounded-lg border-l-4 border-amber-500 bg-amber-50 p-3 text-sm text-amber-800">
+                        <div class="flex items-start gap-2">
+                            <i class="fa-solid fa-circle-info mt-0.5"></i>
+                            Cette offre est fermée ou sa date limite est dépassée.
+                        </div>
+                    </div>
+                    {% endif %}
                     
                     {% if messages %}
                         {% for message in messages %}
@@ -129,6 +138,8 @@
                     
                     <form method="post" enctype="multipart/form-data" class="space-y-4">
                         {% csrf_token %}
+                        {{ application_form.application_type.as_hidden }}
+                        {{ application_form.desired_position.as_hidden }}
                         
                         {% if application_form.non_field_errors %}
                             <div class="rounded-lg border-l-4 border-red-500 bg-red-50 p-3 text-sm text-red-800">
@@ -251,7 +262,7 @@
                         </div>
                         {% endif %}
 
-                        <button type="submit" class="w-full inline-flex items-center justify-center gap-2 mt-6 px-6 py-3 rounded-lg bg-cga-gold text-cga-dark font-bold hover:bg-cga-dark hover:text-cga-gold transition-colors">
+                        <button type="submit" {% if not job.is_open %}disabled{% endif %} class="w-full inline-flex items-center justify-center gap-2 mt-6 px-6 py-3 rounded-lg {% if job.is_open %}bg-cga-gold text-cga-dark hover:bg-cga-dark hover:text-cga-gold{% else %}bg-gray-200 text-gray-500 cursor-not-allowed{% endif %} font-bold transition-colors">
                             <i class="fas fa-paper-plane"></i>Soumettre ma candidature
                         </button>
                     </form>
