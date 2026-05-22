@@ -11,12 +11,12 @@
             <p class="font-semibold text-slate-900">{{ object.title }}</p>
             <p class="text-sm text-slate-600">{{ object.location }}</p>
             <p class="text-sm text-slate-600">
-                Candidatures reçues: <strong>{{ object.job_applications.count }}</strong>
+                Candidatures reçues: <strong>{{ application_count }}</strong>
             </p>
         </div>
 
         <p class="mb-6 text-slate-600">
-            Êtes-vous sûr de vouloir supprimer cette annonce d'emploi ? Cette action ne peut pas être annulée. Les candidatures associées seront également supprimées.
+            Cette annonce sera archivée et retirée du site public. Les candidatures existantes restent conservées.
         </p>
 
         <form method="post" class="space-y-4">
@@ -24,7 +24,7 @@
             <div class="flex gap-4">
                 <button type="submit" class="inline-flex items-center gap-2 rounded-lg bg-red-600 px-6 py-3 font-semibold text-white hover:bg-red-700">
                     <i class="fas fa-trash"></i>
-                    Oui, supprimer
+                    Oui, archiver
                 </button>
                 <a href="{% url 'dashboard:job_listings' %}" class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-6 py-3 font-semibold text-slate-700 hover:bg-slate-50">
                     <i class="fas fa-times"></i>

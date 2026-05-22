@@ -25,7 +25,7 @@
                 <span class="inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold bg-white/10 text-white border border-white/30">
                     <i class="fas fa-map-marker-alt mr-2"></i>{{ job.location }}
                 </span>
-                {% if job.remote_work %}
+                {% if job.is_remote %}
                 <span class="inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold bg-white/10 text-white border border-white/30">
                     <i class="fas fa-globe mr-2"></i>Télétravail possible
                 </span>
@@ -67,10 +67,29 @@
                     </div>
                     {% endif %}
 
-                    {% if job.team_context %}
+                    {% if job.service_pole or job.team_size or job.reporting_to %}
                     <div class="card-soft border border-gray-200 p-7 bg-gradient-to-r from-white to-cga-light/40">
                         <h2 class="text-xl font-black text-cga-dark mb-3">À propos de l'équipe</h2>
-                        <p class="text-gray-600">{{ job.team_context }}</p>
+                        <dl class="space-y-3 text-sm text-gray-600">
+                            {% if job.service_pole %}
+                            <div>
+                                <dt class="font-bold text-cga-dark">Pôle</dt>
+                                <dd>{{ job.service_pole }}</dd>
+                            </div>
+                            {% endif %}
+                            {% if job.team_size %}
+                            <div>
+                                <dt class="font-bold text-cga-dark">Équipe</dt>
+                                <dd>{{ job.team_size }}</dd>
+                            </div>
+                            {% endif %}
+                            {% if job.reporting_to %}
+                            <div>
+                                <dt class="font-bold text-cga-dark">Rattachement</dt>
+                                <dd>{{ job.reporting_to }}</dd>
+                            </div>
+                            {% endif %}
+                        </dl>
                     </div>
                     {% endif %}
                 </article>
@@ -202,7 +221,7 @@
                         </div>
 
                         <!-- Questions personnalisées -->
-                        {% if job.questions and job.questions.questions %}
+                    {% if job.questions and job.questions.questions %}
                         <div class="border-t pt-6 mt-6">
                             <p class="text-sm font-bold text-cga-dark mb-4 flex items-center gap-2">
                                 <i class="fas fa-question-circle text-cga-gold"></i>Questions de l'offre
@@ -240,7 +259,7 @@
                     <div class="mt-6 pt-6 border-t border-gray-200">
                         <p class="text-xs uppercase tracking-widest font-bold text-cga-gold">Deadline</p>
                         <p class="mt-2 text-lg font-black text-cga-dark">
-                            {{ job.deadline|date:"d/m/Y" }}
+                            {% if job.deadline %}{{ job.deadline|date:"d/m/Y" }}{% else %}Ouverte jusqu'à clôture{% endif %}
                         </p>
                     </div>
                 </div>

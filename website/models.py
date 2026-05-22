@@ -937,3 +937,11 @@ class JobListing(models.Model):
         elif self.salary_max:
             return f"Jusqu'à {self.salary_max:,.0f} {self.salary_currency}"
         return "À discuter"
+
+    @property
+    def required_skills_list(self):
+        return [skill.strip() for skill in self.required_skills.split(',') if skill.strip()]
+
+    @property
+    def benefits_list(self):
+        return [benefit.strip() for benefit in self.benefits.splitlines() if benefit.strip()]

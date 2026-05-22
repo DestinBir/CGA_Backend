@@ -2335,6 +2335,13 @@ class JobApplicationListView(CRMAccessMixin, DashboardAccessMixin, ListView):
             queryset = queryset.filter(assigned_to__isnull=True)
         elif assigned == 'assigned':
             queryset = queryset.filter(assigned_to__isnull=False)
+
+        # Filter by listing title from job listing detail links
+        position = self.request.GET.get('position')
+        if position:
+            job = JobListing.objects.filter(pk=position).first()
+            if job:
+                queryset = queryset.filter(desired_position__iexact=job.title)
         
         # Search
         search = self.request.GET.get('search')
@@ -2452,6 +2459,12 @@ class JobListingListView(CRMAccessMixin, DashboardAccessMixin, ListView):
         context['published_jobs'] = JobListing.objects.filter(status='published').count()
         context['draft_jobs'] = JobListing.objects.filter(status='draft').count()
         context['closed_jobs'] = JobListing.objects.filter(status='closed').count()
+
+        for job in context.get('object_list', []):
+            job.current_application_count = JobApplication.objects.filter(
+                desired_position__iexact=job.title
+            ).count()
+
         return context
 
 
@@ -2459,14 +2472,10 @@ class JobListingCreateView(CRMAccessMixin, DashboardAccessMixin, CreateView):
     """Créer une nouvelle offre d'emploi"""
     model = JobListing
     template_name = 'dashboard/careers/job_listing_form.html'
-    fields = [
-        'title', 'slug', 'description', 'short_description',
-        'job_type', 'experience_level', 'required_skills',
-        'service_pole', 'team_size', 'reporting_to',
-        'salary_min', 'salary_max', 'salary_currency', 'benefits',
-        'location', 'is_remote', 'status', 'contact_email', 'contact_person',
-        'deadline'
-    ]
+
+    def get_form_class(self):
+        from website.forms import JobListingForm
+        return JobListingForm
     
     def form_valid(self, form):
         messages.success(self.request, '✅ Offre créée!')
@@ -2477,19 +2486,18 @@ class JobListingCreateView(CRMAccessMixin, DashboardAccessMixin, CreateView):
         context['page_title'] = 'Créer une Offre d\'Emploi'
         return context
 
+    def get_success_url(self):
+        return reverse_lazy('dashboard:job_listing_detail', kwargs={'pk': self.object.pk})
+
 
 class JobListingUpdateView(CRMAccessMixin, DashboardAccessMixin, UpdateView):
     """Modifier une offre d'emploi"""
     model = JobListing
     template_name = 'dashboard/careers/job_listing_form.html'
-    fields = [
-        'title', 'slug', 'description', 'short_description',
-        'job_type', 'experience_level', 'required_skills',
-        'service_pole', 'team_size', 'reporting_to',
-        'salary_min', 'salary_max', 'salary_currency', 'benefits',
-        'location', 'is_remote', 'status', 'contact_email', 'contact_person',
-        'deadline'
-    ]
+
+    def get_form_class(self):
+        from website.forms import JobListingForm
+        return JobListingForm
     
     def form_valid(self, form):
         messages.success(self.request, '✅ Offre mise à jour!')
@@ -2499,6 +2507,9 @@ class JobListingUpdateView(CRMAccessMixin, DashboardAccessMixin, UpdateView):
         context = super().get_context_data(**kwargs)
         context['page_title'] = f'Modifier: {self.object.title}'
         return context
+
+    def get_success_url(self):
+        return reverse_lazy('dashboard:job_listing_detail', kwargs={'pk': self.object.pk})
 
 
 class JobListingDetailView(CRMAccessMixin, DashboardAccessMixin, DetailView):
@@ -2518,12 +2529,33 @@ class JobListingDetailView(CRMAccessMixin, DashboardAccessMixin, DetailView):
         ).count()
         return context
 
+    def post(self, request, *args, **kwargs):
+        self.object = self.get_object()
+        next_status = request.POST.get('status')
+        allowed_statuses = {choice[0] for choice in JobListing.STATUS_CHOICES}
+
+        if next_status in allowed_statuses:
+            self.object.status = next_status
+            self.object.save(update_fields=['status', 'published_at', 'updated_at'])
+            messages.success(request, 'Statut de l\'offre mis à jour.')
+        else:
+            messages.error(request, 'Statut demandé invalide.')
+
+        return redirect('dashboard:job_listing_detail', pk=self.object.pk)
+
 
 class JobListingDeleteView(CRMAccessMixin, DashboardAccessMixin, DeleteView):
     """Archiver/supprimer une offre d'emploi"""
     model = JobListing
     template_name = 'dashboard/careers/job_listing_confirm_delete.html'
     success_url = reverse_lazy('dashboard:job_listings')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['application_count'] = JobApplication.objects.filter(
+            desired_position__iexact=self.object.title
+        ).count()
+        return context
     
     def delete(self, request, *args, **kwargs):
         job = self.get_object()

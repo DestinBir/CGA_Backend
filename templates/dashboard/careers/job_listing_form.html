@@ -69,6 +69,16 @@
         </div>
 
         <div>
+            <label for="{{ form.short_description.id_for_label }}" class="mb-2 block font-semibold text-slate-900">
+                {{ form.short_description.label }}
+            </label>
+            {{ form.short_description }}
+            {% if form.short_description.errors %}
+            <div class="mt-2 text-sm text-red-600">{{ form.short_description.errors }}</div>
+            {% endif %}
+        </div>
+
+        <div>
             <label for="{{ form.description.id_for_label }}" class="mb-2 block font-semibold text-slate-900">
                 {{ form.description.label }}
             </label>
@@ -91,6 +101,38 @@
 
         <div class="grid gap-6 sm:grid-cols-2">
             <div>
+                <label for="{{ form.service_pole.id_for_label }}" class="mb-2 block font-semibold text-slate-900">
+                    {{ form.service_pole.label }}
+                </label>
+                {{ form.service_pole }}
+                {% if form.service_pole.errors %}
+                <div class="mt-2 text-sm text-red-600">{{ form.service_pole.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div>
+                <label for="{{ form.team_size.id_for_label }}" class="mb-2 block font-semibold text-slate-900">
+                    {{ form.team_size.label }}
+                </label>
+                {{ form.team_size }}
+                {% if form.team_size.errors %}
+                <div class="mt-2 text-sm text-red-600">{{ form.team_size.errors }}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div>
+            <label for="{{ form.reporting_to.id_for_label }}" class="mb-2 block font-semibold text-slate-900">
+                {{ form.reporting_to.label }}
+            </label>
+            {{ form.reporting_to }}
+            {% if form.reporting_to.errors %}
+            <div class="mt-2 text-sm text-red-600">{{ form.reporting_to.errors }}</div>
+            {% endif %}
+        </div>
+
+        <div class="grid gap-6 sm:grid-cols-3">
+            <div>
                 <label for="{{ form.salary_min.id_for_label }}" class="mb-2 block font-semibold text-slate-900">
                     {{ form.salary_min.label }}
                 </label>
@@ -109,6 +151,26 @@
                 <div class="mt-2 text-sm text-red-600">{{ form.salary_max.errors }}</div>
                 {% endif %}
             </div>
+
+            <div>
+                <label for="{{ form.salary_currency.id_for_label }}" class="mb-2 block font-semibold text-slate-900">
+                    {{ form.salary_currency.label }}
+                </label>
+                {{ form.salary_currency }}
+                {% if form.salary_currency.errors %}
+                <div class="mt-2 text-sm text-red-600">{{ form.salary_currency.errors }}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div>
+            <label for="{{ form.benefits.id_for_label }}" class="mb-2 block font-semibold text-slate-900">
+                {{ form.benefits.label }}
+            </label>
+            {{ form.benefits }}
+            {% if form.benefits.errors %}
+            <div class="mt-2 text-sm text-red-600">{{ form.benefits.errors }}</div>
+            {% endif %}
         </div>
 
         <div class="grid gap-6 sm:grid-cols-2">
@@ -135,9 +197,42 @@
 
         <div class="flex items-center gap-4 pt-6">
             <label class="flex items-center gap-3 cursor-pointer">
-                {{ form.remote_work }}
-                <span class="font-semibold text-slate-900">{{ form.remote_work.label }}</span>
+                {{ form.is_remote }}
+                <span class="font-semibold text-slate-900">{{ form.is_remote.label }}</span>
             </label>
+        </div>
+
+        <div class="grid gap-6 sm:grid-cols-2">
+            <div>
+                <label for="{{ form.contact_email.id_for_label }}" class="mb-2 block font-semibold text-slate-900">
+                    {{ form.contact_email.label }}
+                </label>
+                {{ form.contact_email }}
+                {% if form.contact_email.errors %}
+                <div class="mt-2 text-sm text-red-600">{{ form.contact_email.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div>
+                <label for="{{ form.contact_person.id_for_label }}" class="mb-2 block font-semibold text-slate-900">
+                    {{ form.contact_person.label }}
+                </label>
+                {{ form.contact_person }}
+                {% if form.contact_person.errors %}
+                <div class="mt-2 text-sm text-red-600">{{ form.contact_person.errors }}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div>
+            <label for="{{ form.slug.id_for_label }}" class="mb-2 block font-semibold text-slate-900">
+                {{ form.slug.label }}
+            </label>
+            {{ form.slug }}
+            <p class="mt-1 text-sm text-slate-600">Laissez vide pour générer l'URL automatiquement.</p>
+            {% if form.slug.errors %}
+            <div class="mt-2 text-sm text-red-600">{{ form.slug.errors }}</div>
+            {% endif %}
         </div>
 
         <div class="border-t border-slate-200 pt-6 flex gap-4">

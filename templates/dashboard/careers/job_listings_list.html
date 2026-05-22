@@ -42,11 +42,13 @@
             </select>
         </div>
         <div>
-            <select name="type" class="form-control">
+            <select name="job_type" class="form-control">
                 <option value="">Tous les types</option>
-                <option value="cdi" {% if request.GET.type == 'cdi' %}selected{% endif %}>CDI</option>
-                <option value="cdd" {% if request.GET.type == 'cdd' %}selected{% endif %}>CDD</option>
-                <option value="stage" {% if request.GET.type == 'stage' %}selected{% endif %}>Stage</option>
+                <option value="cdi" {% if request.GET.job_type == 'cdi' %}selected{% endif %}>CDI</option>
+                <option value="cdd" {% if request.GET.job_type == 'cdd' %}selected{% endif %}>CDD</option>
+                <option value="stage" {% if request.GET.job_type == 'stage' %}selected{% endif %}>Stage</option>
+                <option value="freelance" {% if request.GET.job_type == 'freelance' %}selected{% endif %}>Freelance</option>
+                <option value="apprenticeship" {% if request.GET.job_type == 'apprenticeship' %}selected{% endif %}>Apprentissage</option>
             </select>
         </div>
         <div>
@@ -103,7 +105,7 @@
                     </span>
                 </td>
                 <td class="px-6 py-4 text-center">
-                    <p class="font-semibold text-slate-900">{{ job.job_applications.count }}</p>
+                    <p class="font-semibold text-slate-900">{{ job.current_application_count }}</p>
                 </td>
                 <td class="px-6 py-4 text-sm text-slate-600">
                     {{ job.created_at|date:"d/m/Y" }}

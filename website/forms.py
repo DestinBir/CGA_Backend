@@ -391,6 +391,20 @@ class JobListingForm(forms.ModelForm):
             'deadline': 'Date limite de candidature',
         }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['slug'].required = False
+
+    def clean(self):
+        cleaned_data = super().clean()
+        salary_min = cleaned_data.get('salary_min')
+        salary_max = cleaned_data.get('salary_max')
+
+        if salary_min and salary_max and salary_min > salary_max:
+            raise forms.ValidationError('Le salaire minimum ne peut pas dépasser le salaire maximum.')
+
+        return cleaned_data
+
 
 class JobListingQuestionsForm(forms.Form):
     """
