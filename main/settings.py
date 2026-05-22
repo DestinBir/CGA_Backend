@@ -229,5 +229,3 @@ LOGGING = {
         'level': 'INFO',
     },
 }
-
-J'aimerais savoir pourquoi tout le monde se concentre sur les LLMs partout en afriques et surtout chacun dans sa langues maternelle, vous ne trouvez quen vrai c'est pas un besoin urgent pour l'Afrique, il y a des besoins plus urgents que les LLMs,  pour l'Afrique ? ChatGPT et google translate arrivent à generer en swahili congolais ou en kinyarwanda et meme traduire, en quoi consiste  le probleme que l'on cherche à resoudre ?
