@@ -17,21 +17,35 @@ SECRET_KEY = os.getenv('DJANGO_SECRET_KEY') or hashlib.sha256(
     f'local-development:{BASE_DIR}'.encode()
 ).hexdigest()
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = env_bool('DJANGO_DEBUG', False)
+# Local environment defaults.
+# For production, set DJANGO_DEBUG=False, DJANGO_ALLOWED_HOSTS and DJANGO_SECRET_KEY
+# in the environment, then uncomment/adapt the production security block below.
+DEBUG = env_bool('DJANGO_DEBUG', True)
 
-ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1,.codegrowthalive.com')
+ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1,0.0.0.0')
 CSRF_TRUSTED_ORIGINS = env_list(
     'DJANGO_CSRF_TRUSTED_ORIGINS',
-    'https://codegrowthalive.com,https://www.codegrowthalive.com,https://dashboard.codegrowthalive.com',
+    'http://localhost:8000,http://127.0.0.1:8000',
 )
 
-SECURE_SSL_REDIRECT = env_bool('DJANGO_SECURE_SSL_REDIRECT', not DEBUG)
-SECURE_HSTS_SECONDS = int(os.getenv('DJANGO_SECURE_HSTS_SECONDS', '31536000' if not DEBUG else '0'))
-SECURE_HSTS_INCLUDE_SUBDOMAINS = env_bool('DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS', not DEBUG)
-SECURE_HSTS_PRELOAD = env_bool('DJANGO_SECURE_HSTS_PRELOAD', not DEBUG)
-SESSION_COOKIE_SECURE = env_bool('DJANGO_SESSION_COOKIE_SECURE', not DEBUG)
-CSRF_COOKIE_SECURE = env_bool('DJANGO_CSRF_COOKIE_SECURE', not DEBUG)
+# Production security settings:
+# CSRF_TRUSTED_ORIGINS = env_list(
+#     'DJANGO_CSRF_TRUSTED_ORIGINS',
+#     'https://codegrowthalive.com,https://www.codegrowthalive.com,https://dashboard.codegrowthalive.com',
+# )
+# SECURE_SSL_REDIRECT = env_bool('DJANGO_SECURE_SSL_REDIRECT', True)
+# SECURE_HSTS_SECONDS = int(os.getenv('DJANGO_SECURE_HSTS_SECONDS', '31536000'))
+# SECURE_HSTS_INCLUDE_SUBDOMAINS = env_bool('DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS', True)
+# SECURE_HSTS_PRELOAD = env_bool('DJANGO_SECURE_HSTS_PRELOAD', True)
+# SESSION_COOKIE_SECURE = env_bool('DJANGO_SESSION_COOKIE_SECURE', True)
+# CSRF_COOKIE_SECURE = env_bool('DJANGO_CSRF_COOKIE_SECURE', True)
+
+SECURE_SSL_REDIRECT = env_bool('DJANGO_SECURE_SSL_REDIRECT', False)
+SECURE_HSTS_SECONDS = int(os.getenv('DJANGO_SECURE_HSTS_SECONDS', '0'))
+SECURE_HSTS_INCLUDE_SUBDOMAINS = env_bool('DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS', False)
+SECURE_HSTS_PRELOAD = env_bool('DJANGO_SECURE_HSTS_PRELOAD', False)
+SESSION_COOKIE_SECURE = env_bool('DJANGO_SESSION_COOKIE_SECURE', False)
+CSRF_COOKIE_SECURE = env_bool('DJANGO_CSRF_COOKIE_SECURE', False)
 SESSION_COOKIE_HTTPONLY = True
 CSRF_COOKIE_HTTPONLY = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
@@ -181,6 +195,7 @@ EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
 EMAIL_USE_TLS = env_bool('EMAIL_USE_TLS', False)
 EMAIL_USE_SSL = env_bool('EMAIL_USE_SSL', True)
 EMAIL_TIMEOUT = int(os.getenv('EMAIL_TIMEOUT', '20'))
+# Local default: console backend unless EMAIL_HOST_PASSWORD is provided.
 EMAIL_BACKEND = (
     'django.core.mail.backends.smtp.EmailBackend'
     if EMAIL_HOST_PASSWORD else
@@ -195,7 +210,7 @@ NEWSLETTER_EMAIL = os.getenv('NEWSLETTER_EMAIL', 'newsletter@codegrowthalive.com
 
 # Dashboard URL (used in email notifications and redirects)
 # For emails sent outside request context, this provides a fallback
-DASHBOARD_URL = os.getenv('DASHBOARD_URL', 'https://dashboard.codegrowthalive.com/')
+DASHBOARD_URL = os.getenv('DASHBOARD_URL', 'http://localhost:8000/dashboard/')
 
 # ========================
 # LOGGING
