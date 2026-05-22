@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from django import forms
 from website.models import NewsletterSubscription, Contact, Quote, Feedback, JobApplication, JobListing
 from clients.models import Client
@@ -204,6 +206,31 @@ class JobApplicationForm(forms.ModelForm):
         for field_name, field in self.fields.items():
             if self.fields[field_name].required and field_name in ['phone', 'service_pole', 'availability_date', 'portfolio_url', 'linkedin_url', 'cv']:
                 self.fields[field_name].required = False
+
+    def clean_cv(self):
+        cv = self.cleaned_data.get('cv')
+        if not cv:
+            return cv
+
+        max_size = 5 * 1024 * 1024
+        allowed_extensions = {'.pdf', '.doc', '.docx'}
+        allowed_content_types = {
+            'application/pdf',
+            'application/msword',
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        }
+
+        extension = Path(cv.name).suffix.lower()
+        content_type = getattr(cv, 'content_type', '')
+
+        if extension not in allowed_extensions:
+            raise forms.ValidationError('Le CV doit être un fichier PDF, DOC ou DOCX.')
+        if content_type and content_type not in allowed_content_types:
+            raise forms.ValidationError('Le type du fichier CV n\'est pas autorisé.')
+        if cv.size > max_size:
+            raise forms.ValidationError('Le CV ne doit pas dépasser 5 Mo.')
+
+        return cv
 
 
 class NewsletterForm(forms.ModelForm):

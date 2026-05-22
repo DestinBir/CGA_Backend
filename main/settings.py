@@ -1,14 +1,41 @@
+import hashlib
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = 'R-YefRuTG7foasBQOPrC93WAdFXTk5ZayrD5U2_-seo64NgxJIbvY2QKh-C4EJr3uzfla_9bs0FEByz259Dp9ME1xbzfhQ'
+def env_bool(name, default=False):
+    return os.getenv(name, str(default)).strip().lower() in {'1', 'true', 'yes', 'on'}
+
+
+def env_list(name, default=''):
+    return [item.strip() for item in os.getenv(name, default).split(',') if item.strip()]
+
+
+SECRET_KEY = os.getenv('DJANGO_SECRET_KEY') or hashlib.sha256(
+    f'local-development:{BASE_DIR}'.encode()
+).hexdigest()
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = env_bool('DJANGO_DEBUG', False)
 
-ALLOWED_HOSTS = ["*"]
+ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1,.codegrowthalive.com')
+CSRF_TRUSTED_ORIGINS = env_list(
+    'DJANGO_CSRF_TRUSTED_ORIGINS',
+    'https://codegrowthalive.com,https://www.codegrowthalive.com,https://dashboard.codegrowthalive.com',
+)
+
+SECURE_SSL_REDIRECT = env_bool('DJANGO_SECURE_SSL_REDIRECT', not DEBUG)
+SECURE_HSTS_SECONDS = int(os.getenv('DJANGO_SECURE_HSTS_SECONDS', '31536000' if not DEBUG else '0'))
+SECURE_HSTS_INCLUDE_SUBDOMAINS = env_bool('DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS', not DEBUG)
+SECURE_HSTS_PRELOAD = env_bool('DJANGO_SECURE_HSTS_PRELOAD', not DEBUG)
+SESSION_COOKIE_SECURE = env_bool('DJANGO_SESSION_COOKIE_SECURE', not DEBUG)
+CSRF_COOKIE_SECURE = env_bool('DJANGO_CSRF_COOKIE_SECURE', not DEBUG)
+SESSION_COOKIE_HTTPONLY = True
+CSRF_COOKIE_HTTPONLY = True
+SECURE_CONTENT_TYPE_NOSNIFF = True
+X_FRAME_OPTIONS = 'DENY'
 
 # Application definition
 
@@ -147,28 +174,28 @@ LOGOUT_REDIRECT_URL = '/'
 # EMAIL CONFIGURATION
 # ========================
 
-EMAIL_HOST = 's1027.use1.mysecurecloudhost.com'
-EMAIL_PORT = 465
-EMAIL_HOST_USER = 'newsletter@codegrowthalive.com'
-EMAIL_HOST_PASSWORD = 'codegrowthalive@2026'
-EMAIL_USE_TLS = False
-EMAIL_USE_SSL = True
-EMAIL_TIMEOUT = 20
+EMAIL_HOST = os.getenv('EMAIL_HOST', 's1027.use1.mysecurecloudhost.com')
+EMAIL_PORT = int(os.getenv('EMAIL_PORT', '465'))
+EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', 'newsletter@codegrowthalive.com')
+EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
+EMAIL_USE_TLS = env_bool('EMAIL_USE_TLS', False)
+EMAIL_USE_SSL = env_bool('EMAIL_USE_SSL', True)
+EMAIL_TIMEOUT = int(os.getenv('EMAIL_TIMEOUT', '20'))
 EMAIL_BACKEND = (
     'django.core.mail.backends.smtp.EmailBackend'
     if EMAIL_HOST_PASSWORD else
     'django.core.mail.backends.console.EmailBackend'
 )
-DEFAULT_FROM_EMAIL = 'newsletter@codegrowthalive.com'
-SERVER_EMAIL = 'info@codegrowthalive.com'
+DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'newsletter@codegrowthalive.com')
+SERVER_EMAIL = os.getenv('SERVER_EMAIL', 'info@codegrowthalive.com')
 
 # Email recipients for notifications
-INFO_EMAIL = 'info@codegrowthalive.com'
-NEWSLETTER_EMAIL = 'newsletter@codegrowthalive.com'
+INFO_EMAIL = os.getenv('INFO_EMAIL', 'info@codegrowthalive.com')
+NEWSLETTER_EMAIL = os.getenv('NEWSLETTER_EMAIL', 'newsletter@codegrowthalive.com')
 
 # Dashboard URL (used in email notifications and redirects)
 # For emails sent outside request context, this provides a fallback
-DASHBOARD_URL = 'http://localhost:8000/dashboard/' or 'https://dashboard.codegrowthalive.com/'  # Update for production
+DASHBOARD_URL = os.getenv('DASHBOARD_URL', 'https://dashboard.codegrowthalive.com/')
 
 # ========================
 # LOGGING
