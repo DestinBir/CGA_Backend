@@ -1,6 +1,7 @@
 {% extends 'accounts/base_log.html' %}
 {% load static %}
 
+{% block page_footer %}{% endblock %}
 
 {% block content %}
 <div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-900 via-gray-800 to-black py-12 px-4 sm:px-6 lg:px-8">
@@ -92,12 +93,6 @@
             </div>
         </div>
 
-        <!-- Footer -->
-        <div class="text-center mt-8">
-            <p class="text-sm text-gray-400">
-                CGA - Code, Growth Alive &copy; {{ current_year|default:"2026" }}
-            </p>
-        </div>
     </div>
 </div>
 {% endblock %}
