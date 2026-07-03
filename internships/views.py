@@ -1,0 +1,334 @@
+from django.conf import settings
+from django.contrib import messages
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.core.mail import send_mail
+from django.db.models import Count, Q
+from django.http import Http404, HttpResponse
+from django.shortcuts import get_object_or_404, redirect
+from django.urls import reverse, reverse_lazy
+from django.utils import timezone
+from django.views.generic import CreateView, DetailView, FormView, ListView, TemplateView, UpdateView, View
+
+from accounts.models import User
+from dashboard.models import Notification
+
+from .forms import CertificateVerificationForm, InternshipApplicationForm, InternshipForm
+from .models import Application, Certificate, CertificateVerification, Department, Intern, Internship, InternshipCategory, Mentor
+from .pdf import attach_certificate_pdf, render_certificate_pdf
+
+
+STAFF_ROLES = ('admin', 'direction', 'marketing', 'project_manager')
+
+
+class InternshipListView(ListView):
+    model = Internship
+    template_name = 'internships/public/list.html'
+    context_object_name = 'internships'
+    paginate_by = 9
+
+    def get_queryset(self):
+        queryset = (
+            Internship.objects.filter(status='published')
+            .select_related('department', 'category')
+            .order_by('-published_at', '-created_at')
+        )
+        search = self.request.GET.get('search')
+        if search:
+            queryset = queryset.filter(
+                Q(title__icontains=search) |
+                Q(description__icontains=search) |
+                Q(required_skills__icontains=search) |
+                Q(tags__icontains=search)
+            )
+        category = self.request.GET.get('category')
+        if category:
+            queryset = queryset.filter(category__slug=category)
+        department = self.request.GET.get('department')
+        if department:
+            queryset = queryset.filter(department__slug=department)
+        work_mode = self.request.GET.get('mode')
+        if work_mode:
+            queryset = queryset.filter(work_mode=work_mode)
+        return queryset
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Offres de stage'
+        context['categories'] = InternshipCategory.objects.filter(is_active=True)
+        context['departments'] = Department.objects.filter(is_active=True)
+        context['work_modes'] = Internship.WORK_MODE_CHOICES
+        return context
+
+
+class InternshipDetailView(DetailView):
+    model = Internship
+    template_name = 'internships/public/detail.html'
+    context_object_name = 'internship'
+    slug_field = 'slug'
+
+    def get_queryset(self):
+        return Internship.objects.filter(status='published').select_related('department', 'category')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = self.object.title
+        context['related_internships'] = Internship.objects.filter(
+            status='published',
+            category=self.object.category,
+        ).exclude(pk=self.object.pk)[:3]
+        return context
+
+
+class InternshipApplyView(CreateView):
+    model = Application
+    form_class = InternshipApplicationForm
+    template_name = 'internships/public/apply.html'
+
+    def dispatch(self, request, *args, **kwargs):
+        self.internship = get_object_or_404(Internship, slug=kwargs['slug'], status='published')
+        if not self.internship.is_open:
+            messages.error(request, 'Cette offre de stage n’accepte plus de candidatures.')
+            return redirect(self.internship.get_absolute_url())
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['internship'] = self.internship
+        context['page_title'] = f'Candidature - {self.internship.title}'
+        return context
+
+    def form_valid(self, form):
+        form.instance.internship = self.internship
+        if self.request.user.is_authenticated:
+            form.instance.applicant = self.request.user
+            form.instance.created_by = self.request.user
+            form.instance.updated_by = self.request.user
+        response = super().form_valid(form)
+        self._send_notifications(self.object)
+        messages.success(self.request, 'Votre candidature a été envoyée avec succès. Un email de confirmation vous a été envoyé.')
+        return response
+
+    def get_success_url(self):
+        return reverse('internships:detail', kwargs={'slug': self.internship.slug})
+
+    def _send_notifications(self, application):
+        subject = f'Candidature reçue - {application.internship.title}'
+        message = (
+            f'Bonjour {application.full_name},\n\n'
+            f'Votre candidature pour le stage "{application.internship.title}" a bien été reçue.\n'
+            'Notre équipe reviendra vers vous après analyse.\n\n'
+            'Cordialement,\nL’équipe CGA'
+        )
+        send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, [application.email], fail_silently=True)
+
+        recipients = User.objects.filter(is_active=True, role__in=STAFF_ROLES)
+        Notification.objects.bulk_create([
+            Notification(
+                user=user,
+                title='Nouvelle candidature stage',
+                message=f'{application.full_name} a postulé à {application.internship.title}.',
+                notification_type='general',
+                link=reverse('internships:dashboard_application_detail', kwargs={'pk': application.pk}),
+            )
+            for user in recipients
+        ])
+
+
+class ApplicantDashboardView(LoginRequiredMixin, TemplateView):
+    template_name = 'internships/dashboard/applicant_dashboard.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Mes stages'
+        context['applications'] = Application.objects.filter(
+            Q(applicant=self.request.user) | Q(email__iexact=self.request.user.email)
+        ).select_related('internship', 'internship__department')
+        context['certificates'] = Certificate.objects.filter(intern__user=self.request.user).select_related('intern', 'intern__internship')
+        context['notifications'] = self.request.user.notifications.filter(is_read=False)[:10]
+        return context
+
+
+class InternDirectoryView(ListView):
+    model = Intern
+    template_name = 'internships/public/intern_directory.html'
+    context_object_name = 'interns'
+    paginate_by = 12
+
+    def get_queryset(self):
+        queryset = Intern.objects.filter(is_public=True).select_related('internship', 'internship__department', 'mentor')
+        search = self.request.GET.get('search')
+        if search:
+            queryset = queryset.filter(
+                Q(full_name__icontains=search) |
+                Q(university__icontains=search) |
+                Q(skills__icontains=search) |
+                Q(country__icontains=search)
+            )
+        department = self.request.GET.get('department')
+        if department:
+            queryset = queryset.filter(internship__department__slug=department)
+        status = self.request.GET.get('status')
+        if status:
+            queryset = queryset.filter(status=status)
+        return queryset
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Stagiaires'
+        context['departments'] = Department.objects.filter(is_active=True)
+        context['statuses'] = Intern.STATUS_CHOICES
+        return context
+
+
+class InternProfileView(DetailView):
+    model = Intern
+    template_name = 'internships/public/intern_profile.html'
+    context_object_name = 'intern'
+    slug_field = 'slug'
+
+    def get_queryset(self):
+        return Intern.objects.filter(is_public=True).select_related('internship', 'internship__department', 'mentor', 'mentor__user')
+
+
+class CertificateVerifyView(FormView):
+    template_name = 'internships/public/certificate_verify.html'
+    form_class = CertificateVerificationForm
+
+    def form_valid(self, form):
+        query = form.cleaned_data['query'].strip()
+        certificate = Certificate.objects.filter(Q(certificate_number__iexact=query) | Q(uuid__iexact=query)).first()
+        CertificateVerification.objects.create(
+            certificate=certificate,
+            query=query,
+            is_valid=bool(certificate and certificate.status == 'issued'),
+            ip_address=self.request.META.get('REMOTE_ADDR'),
+            user_agent=self.request.META.get('HTTP_USER_AGENT', '')[:300],
+        )
+        if certificate:
+            return redirect('internships:certificate_verify_result', uuid=certificate.uuid)
+        messages.error(self.request, 'Aucun certificat ne correspond à cette recherche.')
+        return self.form_invalid(form)
+
+
+class CertificateVerifyResultView(DetailView):
+    model = Certificate
+    template_name = 'internships/public/certificate_result.html'
+    context_object_name = 'certificate'
+    slug_field = 'uuid'
+    slug_url_kwarg = 'uuid'
+
+    def get_queryset(self):
+        return Certificate.objects.select_related('intern', 'intern__internship', 'intern__internship__department')
+
+
+class CertificateDownloadView(View):
+    def get(self, request, *args, **kwargs):
+        certificate = get_object_or_404(Certificate, pk=kwargs['pk'], status='issued')
+        pdf_bytes = certificate.pdf.read() if certificate.pdf else render_certificate_pdf(certificate, request=request)
+        response = HttpResponse(pdf_bytes, content_type='application/pdf')
+        response['Content-Disposition'] = f'attachment; filename="{certificate.certificate_number}.pdf"'
+        return response
+
+
+class InternshipStaffMixin(LoginRequiredMixin, UserPassesTestMixin):
+    def test_func(self):
+        return self.request.user.is_authenticated and self.request.user.role in STAFF_ROLES
+
+    def handle_no_permission(self):
+        messages.error(self.request, "Vous n'avez pas l'autorisation d'accéder à cette section.")
+        return redirect('dashboard:home')
+
+
+class DashboardInternshipListView(InternshipStaffMixin, ListView):
+    model = Internship
+    template_name = 'internships/dashboard/internship_list.html'
+    paginate_by = 20
+
+    def get_queryset(self):
+        queryset = Internship.objects.select_related('department', 'category').annotate(application_total=Count('applications')).order_by('-created_at')
+        search = self.request.GET.get('search')
+        if search:
+            queryset = queryset.filter(title__icontains=search)
+        status = self.request.GET.get('status')
+        if status:
+            queryset = queryset.filter(status=status)
+        return queryset
+
+
+class DashboardInternshipCreateView(InternshipStaffMixin, CreateView):
+    model = Internship
+    form_class = InternshipForm
+    template_name = 'internships/dashboard/internship_form.html'
+    success_url = reverse_lazy('internships:dashboard_list')
+
+    def form_valid(self, form):
+        form.instance.created_by = self.request.user
+        form.instance.updated_by = self.request.user
+        messages.success(self.request, 'Offre de stage créée.')
+        return super().form_valid(form)
+
+
+class DashboardInternshipUpdateView(InternshipStaffMixin, UpdateView):
+    model = Internship
+    form_class = InternshipForm
+    template_name = 'internships/dashboard/internship_form.html'
+    success_url = reverse_lazy('internships:dashboard_list')
+
+    def form_valid(self, form):
+        form.instance.updated_by = self.request.user
+        messages.success(self.request, 'Offre de stage mise à jour.')
+        return super().form_valid(form)
+
+
+class DashboardInternshipDetailView(InternshipStaffMixin, DetailView):
+    model = Internship
+    template_name = 'internships/dashboard/internship_detail.html'
+
+
+class DashboardApplicationListView(InternshipStaffMixin, ListView):
+    model = Application
+    template_name = 'internships/dashboard/application_list.html'
+    paginate_by = 25
+
+    def get_queryset(self):
+        queryset = Application.objects.select_related('internship', 'internship__department')
+        search = self.request.GET.get('search')
+        if search:
+            queryset = queryset.filter(Q(first_name__icontains=search) | Q(last_name__icontains=search) | Q(email__icontains=search))
+        status = self.request.GET.get('status')
+        if status:
+            queryset = queryset.filter(status=status)
+        return queryset
+
+
+class DashboardApplicationDetailView(InternshipStaffMixin, DetailView):
+    model = Application
+    template_name = 'internships/dashboard/application_detail.html'
+    context_object_name = 'application'
+
+    def post(self, request, *args, **kwargs):
+        application = self.get_object()
+        new_status = request.POST.get('status')
+        if new_status in dict(Application.STATUS_CHOICES):
+            old_status = application.status
+            application.status = new_status
+            application.updated_by = request.user
+            application.save(update_fields=['status', 'updated_by', 'updated_at'])
+            if old_status != new_status:
+                messages.success(request, 'Statut de candidature mis à jour.')
+        return redirect('internships:dashboard_application_detail', pk=application.pk)
+
+
+class MentorProgressDashboardView(LoginRequiredMixin, ListView):
+    model = Intern
+    template_name = 'internships/dashboard/mentor_dashboard.html'
+    context_object_name = 'interns'
+
+    def get_queryset(self):
+        queryset = Intern.objects.select_related('internship', 'mentor', 'mentor__user').prefetch_related('weekly_reports', 'tasks', 'evaluations')
+        if self.request.user.role not in STAFF_ROLES:
+            mentor = Mentor.objects.filter(user=self.request.user).first()
+            if not mentor:
+                raise Http404
+            queryset = queryset.filter(mentor=mentor)
+        return queryset

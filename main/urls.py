@@ -6,6 +6,9 @@ import sys
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+
+    # Internship management portal (public pages and internship dashboards)
+    path('', include('internships.urls')),
     
     # Website pages (site institutionnel)
     path('', include('website.urls')),

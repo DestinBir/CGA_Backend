@@ -1,0 +1,19 @@
+{% extends 'dashboard_base.html' %}
+
+{% block page_title %}Mes stages{% endblock %}
+{% block dashboard_content %}
+<div class="grid gap-6 lg:grid-cols-3">
+    <section class="rounded-2xl border bg-white p-6 shadow-sm lg:col-span-2">
+        <h2 class="text-xl font-bold">Mes candidatures</h2>
+        <div class="mt-4 space-y-3">
+            {% for application in applications %}
+            <div class="rounded-lg border p-4"><p class="font-semibold">{{ application.internship.title }}</p><p class="text-sm text-slate-600">{{ application.get_status_display }} · {{ application.created_at|date:"d/m/Y" }}</p></div>
+            {% empty %}<p class="text-slate-600">Aucune candidature pour le moment.</p>{% endfor %}
+        </div>
+    </section>
+    <aside class="rounded-2xl border bg-white p-6 shadow-sm">
+        <h2 class="text-xl font-bold">Certificats</h2>
+        {% for certificate in certificates %}<a class="mt-3 block text-blue-600" href="{% url 'internships:certificate_verify_result' certificate.uuid %}">{{ certificate.certificate_number }}</a>{% empty %}<p class="mt-3 text-slate-600">Aucun certificat.</p>{% endfor %}
+    </aside>
+</div>
+{% endblock %}

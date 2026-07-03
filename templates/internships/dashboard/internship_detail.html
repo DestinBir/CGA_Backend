@@ -1,0 +1,17 @@
+{% extends 'dashboard_base.html' %}
+
+{% block page_title %}{{ object.title }}{% endblock %}
+{% block dashboard_content %}
+<div class="grid gap-6 lg:grid-cols-3">
+    <article class="rounded-2xl border bg-white p-6 shadow-sm lg:col-span-2">
+        <h1 class="text-3xl font-bold">{{ object.title }}</h1>
+        <p class="mt-2 text-slate-600">{{ object.department.name }} · {{ object.category.name }} · {{ object.get_status_display }}</p>
+        <div class="mt-6 prose max-w-none">{{ object.description|linebreaks }}</div>
+    </article>
+    <aside class="rounded-2xl border bg-white p-6 shadow-sm">
+        <a href="{% url 'internships:dashboard_update' object.pk %}" class="block rounded-lg bg-blue-600 px-4 py-2 text-center font-semibold text-white">Modifier</a>
+        <a href="{{ object.get_absolute_url }}" class="mt-3 block rounded-lg border px-4 py-2 text-center font-semibold">Voir public</a>
+        <a href="{% url 'internships:dashboard_applications' %}?internship={{ object.pk }}" class="mt-3 block rounded-lg border px-4 py-2 text-center font-semibold">Candidatures</a>
+    </aside>
+</div>
+{% endblock %}

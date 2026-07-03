@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <style>
+        @page { size: A4 landscape; margin: 28mm; }
+        body { font-family: Inter, Arial, sans-serif; color: #0f172a; }
+        .certificate { border: 4px solid #d4a017; padding: 42px; text-align: center; height: 430px; }
+        h1 { font-size: 38px; margin: 20px 0 10px; }
+        .name { font-size: 32px; font-weight: 800; margin: 28px 0 8px; }
+        .meta { margin-top: 28px; font-size: 13px; color: #475569; }
+    </style>
+</head>
+<body>
+    <div class="certificate">
+        <p>Code, Growth Alive</p>
+        <h1>Certificat de stage</h1>
+        <p>Ce certificat est décerné à</p>
+        <div class="name">{{ certificate.intern.full_name }}</div>
+        <p>pour la complétion du stage {{ certificate.intern.internship.title }} au département {{ certificate.intern.internship.department.name }}.</p>
+        <p>Durée: {{ certificate.intern.start_date|date:"d/m/Y" }} - {{ certificate.intern.end_date|date:"d/m/Y" }}</p>
+        <div class="meta">
+            Numéro: {{ certificate.certificate_number }} · UUID: {{ certificate.uuid }} · Émis le {{ certificate.issue_date|date:"d/m/Y" }}
+        </div>
+    </div>
+</body>
+</html>

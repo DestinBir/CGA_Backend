@@ -74,6 +74,7 @@ INSTALLED_APPS = [
     'clients',
     'projects',
     'finance',
+    'internships',
     'dashboard',
     'ai_engine',
 ]

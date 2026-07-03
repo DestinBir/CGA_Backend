@@ -1,0 +1,63 @@
+{% extends 'website/public_base.html' %}
+{% load static %}
+
+{% block meta_title %}Offres de stage - Code, Growth Alive{% endblock %}
+{% block content %}
+<section class="bg-slate-50 py-12 sm:py-16">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="mb-10">
+            <p class="text-sm font-semibold uppercase tracking-wide text-cga-gold">Programme d'internship</p>
+            <h1 class="mt-2 text-4xl font-black text-slate-950 sm:text-5xl">Offres de stage</h1>
+            <p class="mt-4 max-w-2xl text-slate-600">Rejoignez les équipes CGA sur des projets web, IA, design, réseau, business et recherche.</p>
+        </div>
+
+        <form method="get" class="mb-8 grid gap-3 rounded-lg border border-slate-200 bg-white p-4 shadow-sm md:grid-cols-5">
+            <input type="search" name="search" value="{{ request.GET.search }}" placeholder="Recherche" class="md:col-span-2 rounded-lg border border-slate-200 px-4 py-2.5 text-sm">
+            <select name="category" class="rounded-lg border border-slate-200 px-4 py-2.5 text-sm">
+                <option value="">Tous les types</option>
+                {% for category in categories %}<option value="{{ category.slug }}" {% if request.GET.category == category.slug %}selected{% endif %}>{{ category.name }}</option>{% endfor %}
+            </select>
+            <select name="department" class="rounded-lg border border-slate-200 px-4 py-2.5 text-sm">
+                <option value="">Tous les départements</option>
+                {% for department in departments %}<option value="{{ department.slug }}" {% if request.GET.department == department.slug %}selected{% endif %}>{{ department.name }}</option>{% endfor %}
+            </select>
+            <button class="rounded-lg bg-slate-950 px-4 py-2.5 text-sm font-semibold text-white">Filtrer</button>
+        </form>
+
+        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {% for internship in internships %}
+            <article class="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
+                {% if internship.cover_image %}
+                    <img src="{{ internship.cover_image.url }}" alt="{{ internship.title }}" class="h-44 w-full object-cover">
+                {% else %}
+                    <div class="flex h-44 w-full items-center justify-center bg-slate-900 text-5xl text-cga-gold"><i class="fas fa-graduation-cap"></i></div>
+                {% endif %}
+                <div class="p-5">
+                    <div class="mb-3 flex flex-wrap gap-2 text-xs font-semibold">
+                        <span class="rounded-full bg-amber-100 px-3 py-1 text-amber-800">{{ internship.category.name }}</span>
+                        <span class="rounded-full bg-blue-100 px-3 py-1 text-blue-800">{{ internship.get_work_mode_display }}</span>
+                    </div>
+                    <h2 class="text-xl font-bold text-slate-950">{{ internship.title }}</h2>
+                    <p class="mt-2 text-sm text-slate-600">{{ internship.department.name }} · {{ internship.duration }} · {{ internship.location }}</p>
+                    <p class="mt-3 text-sm text-slate-600">{{ internship.description|truncatewords:24 }}</p>
+                    <div class="mt-4 flex items-center justify-between gap-3">
+                        <span class="text-xs font-semibold text-slate-500">Limite: {{ internship.deadline|date:"d/m/Y" }}</span>
+                        <a href="{{ internship.get_absolute_url }}" class="rounded-lg bg-cga-gold px-4 py-2 text-sm font-bold text-slate-950">Postuler</a>
+                    </div>
+                </div>
+            </article>
+            {% empty %}
+            <div class="rounded-lg border border-dashed border-slate-300 bg-white p-10 text-center text-slate-600 md:col-span-3">Aucune offre de stage disponible pour ces critères.</div>
+            {% endfor %}
+        </div>
+
+        {% if is_paginated %}
+        <div class="mt-8 flex justify-center gap-3 text-sm font-semibold">
+            {% if page_obj.has_previous %}<a class="rounded-lg border px-4 py-2" href="?page={{ page_obj.previous_page_number }}">Précédent</a>{% endif %}
+            <span class="px-4 py-2">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}<a class="rounded-lg border px-4 py-2" href="?page={{ page_obj.next_page_number }}">Suivant</a>{% endif %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
