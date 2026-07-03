@@ -27,7 +27,7 @@ def global_context(request):
             unread_notifications_count = 0
 
     return {
-        'LANGUAGE_CODE': 'fr',  # Default to French (no translation system)
+        'LANGUAGE_CODE': 'fr',
         'current_year': timezone.now().year,
         'site_settings': site_settings,
         'DASHBOARD_URL': dashboard_url,

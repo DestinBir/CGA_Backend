@@ -161,16 +161,16 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/6.0/topics/i18n/
 
-LANGUAGE_CODE = 'fr'  # Français par défaut
+LANGUAGE_CODE = 'fr'
 
 LANGUAGES = [
     ('fr', 'Français'),
     ('en', 'English'),
 ]
 
-TIME_ZONE = 'Africa/Lubumbashi'  # Timezone pour Bukavu, RDC
+TIME_ZONE = 'Africa/Lubumbashi'
 
-USE_I18N = False
+USE_I18N = True
 
 USE_TZ = True
 
