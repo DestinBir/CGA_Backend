@@ -70,7 +70,7 @@ class InvoiceListView(LoginRequiredMixin, ListView):
             'total': Invoice.objects.count(),
             'paid': Invoice.objects.filter(status=InvoiceStatus.PAID).count(),
             'pending': Invoice.objects.filter(status=InvoiceStatus.SENT).count(),
-            'overdue': len(InvoiceService.get_ovverdue_invoices()),
+            'overdue': len(InvoiceService.get_overdue_invoices()),
         }
         
         # Add revenue data

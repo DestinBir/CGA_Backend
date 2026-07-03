@@ -7,6 +7,7 @@ from collections import defaultdict
 from django.utils import timezone
 from django.db.models import Sum, Q, Count
 from django.conf import settings
+from django.template.loader import render_to_string
 from decimal import Decimal
 
 
@@ -45,7 +46,7 @@ class InvoiceService:
         return invoice_number
     
     @staticmethod
-    def get_ovverdue_invoices():
+    def get_overdue_invoices():
         """Get all overdue invoices (past due date and not paid)"""
         from .models import Invoice
         from core.status import InvoiceStatus
@@ -194,26 +195,22 @@ class InvoiceService:
         
         try:
             subject = f'Invoice {invoice.invoice_number} - {timezone.now().year}'
-            
-            # Email HTML body
-            html_body = f"""
-            <html>
-                <body style="font-family: Arial, sans-serif;">
-                    <p>Dear {invoice.client.contact_person or invoice.client.name},</p>
-                    <p>Please find attached your invoice <strong>{invoice.invoice_number}</strong>.</p>
-                    <p><strong>Invoice Details:</strong></p>
-                    <ul>
-                        <li>Amount: ${invoice.subtotal}</li>
-                        <li>Tax: ${invoice.tax_amount}</li>
-                        <li>Total: ${invoice.total_amount}</li>
-                        <li>Due Date: {invoice.due_date}</li>
-                    </ul>
-                    <p>If you have any questions, please don't hesitate to contact us.</p>
-                    <p>Thank you!</p>
-                </body>
-            </html>
-            """
-            
+
+            site_url = getattr(settings, 'SITE_URL', 'http://127.0.0.1:8100').rstrip('/')
+            context = {
+                'invoice': invoice,
+                'client': invoice.client,
+                'company': {
+                    'name': 'Code Growth Alive',
+                    'address': 'Bukavu, Democratic Republic of Congo',
+                    'email': settings.INFO_EMAIL,
+                    'website': 'www.codegrowthalive.com',
+                },
+                'site_url': site_url,
+                'pdf_url': f'{site_url}/dashboard/finance/invoices/{invoice.pk}/pdf/',
+            }
+            html_body = render_to_string('emails/invoice_email.html', context)
+
             # Create email
             email = EmailMessage(
                 subject=subject,
@@ -378,26 +375,22 @@ class ProformaService:
         
         try:
             subject = f'Proforma {proforma.proforma_number} - {timezone.now().year}'
-            
-            # Email HTML body
-            html_body = f"""
-            <html>
-                <body style="font-family: Arial, sans-serif;">
-                    <p>Dear {proforma.client.contact_person or proforma.client.name},</p>
-                    <p>Please find attached our proforma/quote <strong>{proforma.proforma_number}</strong>.</p>
-                    <p><strong>Proforma Details:</strong></p>
-                    <ul>
-                        <li>Amount: ${proforma.subtotal}</li>
-                        <li>Tax: ${proforma.tax_amount}</li>
-                        <li>Total: ${proforma.total_amount}</li>
-                        <li>Valid Until: {proforma.expiry_date}</li>
-                    </ul>
-                    <p>Please review and let us know if you have any questions.</p>
-                    <p>Thank you!</p>
-                </body>
-            </html>
-            """
-            
+
+            site_url = getattr(settings, 'SITE_URL', 'http://127.0.0.1:8100').rstrip('/')
+            context = {
+                'proforma': proforma,
+                'client': proforma.client,
+                'company': {
+                    'name': 'Code Growth Alive',
+                    'address': 'Bukavu, Democratic Republic of Congo',
+                    'email': settings.INFO_EMAIL,
+                    'website': 'www.codegrowthalive.com',
+                },
+                'site_url': site_url,
+                'pdf_url': f'{site_url}/dashboard/finance/proformas/{proforma.pk}/pdf/',
+            }
+            html_body = render_to_string('emails/proforma_email.html', context)
+
             # Create email
             email = EmailMessage(
                 subject=subject,
