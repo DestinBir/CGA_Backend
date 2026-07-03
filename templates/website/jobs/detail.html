@@ -125,17 +125,6 @@
                     </div>
                     {% endif %}
                     
-                    {% if messages %}
-                        {% for message in messages %}
-                            <div class="mb-4 rounded-lg border-l-4 {% if message.tags == 'error' %}border-red-500 bg-red-50 p-3 text-sm text-red-800{% elif message.tags == 'success' %}border-cga-gold bg-cga-light p-3 text-sm text-cga-dark{% else %}border-blue-500 bg-blue-50 p-3 text-sm text-blue-800{% endif %}">
-                                <div class="flex items-start gap-2">
-                                    <i class="fa-solid {% if message.tags == 'error' %}fa-circle-xmark{% elif message.tags == 'success' %}fa-check-circle{% else %}fa-info-circle{% endif %} mt-0.5"></i>
-                                    {{ message }}
-                                </div>
-                            </div>
-                        {% endfor %}
-                    {% endif %}
-                    
                     <form method="post" enctype="multipart/form-data" class="space-y-4">
                         {% csrf_token %}
                         {{ application_form.application_type.as_hidden }}
