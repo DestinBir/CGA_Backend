@@ -55,7 +55,9 @@
 
     {% block content %}{% endblock %}
 
-    {% include 'components/footer.html' %}
+    {% block page_footer %}
+        {% include 'components/footer.html' %}
+    {% endblock %}
 
     <script src="{% static 'js/public-site.js' %}"></script>
     {% block extra_js %}{% endblock %}
