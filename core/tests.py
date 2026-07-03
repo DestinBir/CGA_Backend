@@ -20,10 +20,10 @@ class ScheduledEmailBackendTests(TestCase):
             password='pass12345',
             role='marketing',
         )
-        NewsletterSubscription.objects.create(
+        NewsletterSubscription.subscribe(
             email='subscriber@example.com',
             name='Subscriber',
-            is_active=True,
+            auto_confirm=True,
         )
         newsletter = Newsletter.objects.create(
             title='Newsletter programmée',
