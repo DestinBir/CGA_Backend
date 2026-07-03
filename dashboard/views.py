@@ -22,16 +22,17 @@ from dashboard.models import Notification, TeamReportHistory
 from ai_engine.models import RiskAlert
 from website.models import (
     Contact, Quote, SiteSettings, Partner, Feedback, NewsletterSubscription,
-    HomePage, Testimonial, TeamMember, Technology, PortfolioProject, LegalPage,
+    HomePage, Testimonial, Technology, PortfolioProject, LegalPage,
     Newsletter, NewsletterLog, JobApplication, JobListing,
 )
 from accounts.models import User
 from .forms import (ClientForm, ProjectForm, InvoiceForm, PaymentForm, ExpenseForm, ProformaForm,
                     ServiceForm, ServiceCarouselForm, PartnerForm, UserCreateForm, UserUpdateForm,
-                    HomePageForm, TestimonialForm, TeamMemberForm, TechnologyForm,
+                    HomePageForm, TestimonialForm, CoreTeamMemberForm, TechnologyForm,
                     PortfolioProjectForm, LegalPageForm, NewsletterForm, ManualNotificationForm)
 from core.notifications.email import (
     collect_team_report_data,
+    email_backend_can_send,
     email_delivery_is_configured,
     get_core_team_recipients,
     send_email_with_template,
