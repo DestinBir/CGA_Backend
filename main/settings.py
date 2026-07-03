@@ -5,6 +5,32 @@ from pathlib import Path
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+
+def load_env_file(path):
+    """Load KEY=VALUE pairs from a local .env file without extra dependencies."""
+    if not path.exists():
+        return
+
+    for raw_line in path.read_text(encoding='utf-8').splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith('#') or '=' not in line:
+            continue
+
+        key, value = line.split('=', 1)
+        key = key.strip()
+        value = value.strip()
+
+        if (
+            len(value) >= 2 and
+            ((value[0] == '"' and value[-1] == '"') or (value[0] == "'" and value[-1] == "'"))
+        ):
+            value = value[1:-1]
+
+        os.environ.setdefault(key, value)
+
+
+load_env_file(BASE_DIR / '.env')
+
 def env_bool(name, default=False):
     return os.getenv(name, str(default)).strip().lower() in {'1', 'true', 'yes', 'on'}
 
@@ -22,23 +48,11 @@ SECRET_KEY = os.getenv('DJANGO_SECRET_KEY') or hashlib.sha256(
 # in the environment, then uncomment/adapt the production security block below.
 DEBUG = env_bool('DJANGO_DEBUG', True)
 
-ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1,0.0.0.0')
+ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1')
 CSRF_TRUSTED_ORIGINS = env_list(
     'DJANGO_CSRF_TRUSTED_ORIGINS',
     'http://localhost:8000,http://127.0.0.1:8000',
 )
-
-# Production security settings:
-# CSRF_TRUSTED_ORIGINS = env_list(
-#     'DJANGO_CSRF_TRUSTED_ORIGINS',
-#     'https://codegrowthalive.com,https://www.codegrowthalive.com,https://dashboard.codegrowthalive.com',
-# )
-# SECURE_SSL_REDIRECT = env_bool('DJANGO_SECURE_SSL_REDIRECT', True)
-# SECURE_HSTS_SECONDS = int(os.getenv('DJANGO_SECURE_HSTS_SECONDS', '31536000'))
-# SECURE_HSTS_INCLUDE_SUBDOMAINS = env_bool('DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS', True)
-# SECURE_HSTS_PRELOAD = env_bool('DJANGO_SECURE_HSTS_PRELOAD', True)
-# SESSION_COOKIE_SECURE = env_bool('DJANGO_SESSION_COOKIE_SECURE', True)
-# CSRF_COOKIE_SECURE = env_bool('DJANGO_CSRF_COOKIE_SECURE', True)
 
 SECURE_SSL_REDIRECT = env_bool('DJANGO_SECURE_SSL_REDIRECT', False)
 SECURE_HSTS_SECONDS = int(os.getenv('DJANGO_SECURE_HSTS_SECONDS', '0'))
@@ -50,6 +64,7 @@ SESSION_COOKIE_HTTPONLY = True
 CSRF_COOKIE_HTTPONLY = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = 'DENY'
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 # Application definition
 
@@ -193,16 +208,23 @@ EMAIL_HOST = os.getenv('EMAIL_HOST', 's1027.use1.mysecurecloudhost.com')
 EMAIL_PORT = int(os.getenv('EMAIL_PORT', '465'))
 EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', 'newsletter@codegrowthalive.com')
 EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
+INFO_EMAIL_HOST_USER = os.getenv('INFO_EMAIL_HOST_USER', EMAIL_HOST_USER)
+INFO_EMAIL_HOST_PASSWORD = os.getenv('INFO_EMAIL_HOST_PASSWORD', EMAIL_HOST_PASSWORD)
+NEWSLETTER_EMAIL_HOST_USER = os.getenv('NEWSLETTER_EMAIL_HOST_USER', EMAIL_HOST_USER)
+NEWSLETTER_EMAIL_HOST_PASSWORD = os.getenv('NEWSLETTER_EMAIL_HOST_PASSWORD', EMAIL_HOST_PASSWORD)
 EMAIL_USE_TLS = env_bool('EMAIL_USE_TLS', False)
 EMAIL_USE_SSL = env_bool('EMAIL_USE_SSL', True)
 EMAIL_TIMEOUT = int(os.getenv('EMAIL_TIMEOUT', '20'))
-# Local default: console backend unless EMAIL_HOST_PASSWORD is provided.
+# Local default: console backend unless at least one SMTP password is provided.
+_EMAIL_HAS_CREDENTIALS = bool(
+    EMAIL_HOST_PASSWORD or INFO_EMAIL_HOST_PASSWORD or NEWSLETTER_EMAIL_HOST_PASSWORD
+)
 EMAIL_BACKEND = (
     'django.core.mail.backends.smtp.EmailBackend'
-    if EMAIL_HOST_PASSWORD else
+    if _EMAIL_HAS_CREDENTIALS else
     'django.core.mail.backends.console.EmailBackend'
 )
-DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'newsletter@codegrowthalive.com')
+DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'info@codegrowthalive.com')
 SERVER_EMAIL = os.getenv('SERVER_EMAIL', 'info@codegrowthalive.com')
 
 # Email recipients for notifications
