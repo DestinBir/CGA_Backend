@@ -218,6 +218,91 @@ Public Routes:
 ### This Week
 1. [ ] Create 10 HTML templates (using guides provided)
 2. [ ] Test all views with real data
+
+---
+
+# INTERNSHIP MANAGEMENT PORTAL - IMPLEMENTATION NOTES
+
+## What Was Added
+
+- New reusable Django app: `internships`
+- Public internship listing, detail, application, intern directory/profile, and certificate verification pages
+- Applicant dashboard at `/my/internships/`
+- Staff dashboard routes under `/dashboard/internships/`
+- Mentor progress dashboard for weekly reports, tasks, evaluations, attendance, feedback, and completion percentage
+- Certificate model with automatic certificate creation when an intern is marked completed
+- PDF certificate generation using WeasyPrint when installed, with a lightweight PDF fallback for local environments
+- Admin configuration with filters, search, fieldsets, actions, inlines, and autocomplete fields
+- Signal-based notifications for application updates and certificate generation
+- Initial migrations plus default internship categories and departments
+- Focused tests for models, forms, public views, application submission, and permissions
+
+## Main Routes
+
+Public:
+
+```text
+/careers/internships/
+/careers/internships/<slug>/
+/careers/internships/<slug>/apply/
+/interns/
+/interns/<slug>/
+/certificate/verify/
+/certificate/verify/<uuid>/
+```
+
+Dashboard:
+
+```text
+/dashboard/internships/
+/dashboard/internships/create/
+/dashboard/internships/<pk>/
+/dashboard/internships/<pk>/edit/
+/dashboard/internships/applications/
+/dashboard/internships/applications/<pk>/
+/dashboard/internships/mentor/
+```
+
+## Data Model Notes
+
+The portal keeps internship data separate from the existing `website.JobListing`/`JobApplication` models so the richer internship lifecycle does not break the existing careers workflow. It still reuses the project’s custom user model, dashboard notifications, base templates, Tailwind public UI, and dashboard layout.
+
+Default categories are seeded by migration:
+
+```text
+Software Engineering, Artificial Intelligence, Machine Learning, Computer Vision,
+Backend Development, Frontend Development, Mobile Development, Cloud Computing,
+Cybersecurity, DevOps, UI/UX, Data Science, Research, Marketing, Business,
+Finance, HR, Legal, Custom
+```
+
+## Deployment Notes
+
+Run migrations after deployment:
+
+```bash
+python3 manage.py migrate
+```
+
+Install production dependencies from `requirements.txt`. `weasyprint` is listed there and will be used for certificate PDFs when available. If it is missing in a local shell, certificate downloads still return a valid fallback PDF.
+
+## Verification
+
+```bash
+python3 manage.py check
+python3 manage.py test internships
+```
+
+Current local verification:
+
+```text
+System check identified no issues (0 silenced).
+Ran 7 internship tests: OK.
+```
+
+## REST API Note
+
+Django REST Framework is not installed in this project, so serializers/viewsets/routers were not added. The model layer and permissions are ready for a DRF API if `djangorestframework` is introduced later.
 3. [ ] Deploy to staging
 
 ### Next Week
