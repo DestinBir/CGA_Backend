@@ -11,6 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
     <link rel="stylesheet" href="{% static 'css/dashboard-base.css' %}">
+    <link rel="stylesheet" href="{% static 'css/messages-toast.css' %}">
     <link rel="stylesheet" href="{% static 'css/ui-fixes.css' %}">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -106,6 +107,7 @@
     {% block extra_head %}{% endblock %}
 </head>
 <body class="bg-white text-slate-900 antialiased">
+    {% include 'components/messages_toast.html' %}
     <a href="#dashboardMain" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-slate-950 focus:shadow-panel">Aller au contenu</a>
     <div class="min-h-screen">
         <aside id="dashboardSidebar" class="fixed inset-y-0 left-0 z-40 w-72 -translate-x-full overflow-y-auto border-r border-slate-200 bg-slate-950 px-5 py-6 transition-transform duration-300 lg:translate-x-0">
@@ -258,16 +260,6 @@
             </header>
 
             <main id="dashboardMain" class="dashboard-content-shell px-4 py-6 sm:px-6 lg:px-8" tabindex="-1">
-                {% if messages %}
-                    <div class="mb-6 space-y-3">
-                        {% for message in messages %}
-                            <div class="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 shadow-sm">
-                                {{ message }}
-                            </div>
-                        {% endfor %}
-                    </div>
-                {% endif %}
-
                 {% block dashboard_content %}{% endblock %}
             </main>
         </div>
@@ -340,6 +332,7 @@
             activeNavLink.scrollIntoView({ block: 'nearest' });
         }
     </script>
+    <script src="{% static 'js/messages-toast.js' %}"></script>
     {% block extra_js %}{% endblock %}
 </body>
 </html>
