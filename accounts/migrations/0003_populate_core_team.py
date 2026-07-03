@@ -11,7 +11,7 @@ def create_core_team_members(apps, schema_editor):
     User = apps.get_model('accounts', 'User')
     
     # Default password (hashed) - Users should change it on first login
-    default_password = make_password('CGA2024!ChangeMe')
+    default_password = make_password('123456789')
     
     core_team_members = [
         {
