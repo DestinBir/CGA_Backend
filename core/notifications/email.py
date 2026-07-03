@@ -304,6 +304,42 @@ def email_delivery_is_configured():
     return bool(config['host'] and config['username'] and config['password'])
 
 
+def email_backend_can_send():
+    """
+    Return True when the active backend can process messages.
+
+    In production this usually means SMTP credentials are configured. In local
+    development the project intentionally falls back to Django's console backend,
+    which is still valid for scheduled-task verification and logging.
+    """
+    smtp_backend = 'django.core.mail.backends.smtp.EmailBackend'
+    return email_delivery_is_configured() or settings.EMAIL_BACKEND != smtp_backend
+
+
+def get_email_connection_for_runtime(fail_silently=False):
+    """
+    Build an email connection without bypassing Django's EMAIL_BACKEND.
+
+    Dynamic SMTP settings from SiteSettings are used only when they are complete.
+    Otherwise Django's configured backend is used as-is, which keeps the console
+    backend working for development and scheduled task tests.
+    """
+    if not email_delivery_is_configured():
+        return get_connection(fail_silently=fail_silently)
+
+    email_config = get_email_runtime_config()
+    return get_connection(
+        host=email_config['host'],
+        port=email_config['port'],
+        username=email_config['username'],
+        password=email_config['password'],
+        use_tls=email_config['use_tls'],
+        use_ssl=email_config['use_ssl'],
+        timeout=email_config['timeout'],
+        fail_silently=fail_silently,
+    )
+
+
 def send_email_with_template(
     subject,
     recipient_list,
@@ -336,15 +372,7 @@ def send_email_with_template(
     
     if html_message:
         text_message = strip_tags(html_message)
-        connection = get_connection(
-            host=email_config['host'],
-            port=email_config['port'],
-            username=email_config['username'],
-            password=email_config['password'],
-            use_tls=email_config['use_tls'],
-            use_ssl=email_config['use_ssl'],
-            timeout=email_config['timeout'],
-        )
+        connection = get_email_connection_for_runtime(fail_silently=fail_silently)
         msg = EmailMultiAlternatives(
             subject=subject,
             body=text_message,
@@ -356,15 +384,7 @@ def send_email_with_template(
         return msg.send(fail_silently=fail_silently)
     
     # Fallback to simple email
-    connection = get_connection(
-        host=email_config['host'],
-        port=email_config['port'],
-        username=email_config['username'],
-        password=email_config['password'],
-        use_tls=email_config['use_tls'],
-        use_ssl=email_config['use_ssl'],
-        timeout=email_config['timeout'],
-    )
+    connection = get_email_connection_for_runtime(fail_silently=fail_silently)
     return send_mail(
         subject,
         '',  # No message body; template should be used
@@ -507,15 +527,7 @@ def send_newsletter_to_subscribers(newsletter):
     try:
         email_config = get_email_runtime_config()
         from_email = email_config['default_from_email']
-        connection = get_connection(
-            host=email_config['host'],
-            port=email_config['port'],
-            username=email_config['username'],
-            password=email_config['password'],
-            use_tls=email_config['use_tls'],
-            use_ssl=email_config['use_ssl'],
-            timeout=email_config['timeout'],
-        )
+        connection = get_email_connection_for_runtime()
 
         with connection:
             for subscriber in subscribers.iterator():
