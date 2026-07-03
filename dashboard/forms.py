@@ -7,7 +7,7 @@ from finance.models import Proforma
 from dashboard.models import Notification
 from services.models import Service, ServiceCarousel
 from website.models import (
-    Partner, HomePage, Testimonial, TeamMember, Technology, PortfolioProject, LegalPage, Newsletter
+    Partner, HomePage, Testimonial, Technology, PortfolioProject, LegalPage, Newsletter
 )
 from accounts.models import User
 
@@ -216,19 +216,22 @@ class TestimonialForm(forms.ModelForm):
         }
 
 
-class TeamMemberForm(forms.ModelForm):
+class CoreTeamMemberForm(forms.ModelForm):
+    """Formulaire pour les membres de l'équipe principale (User.is_core_team)"""
     class Meta:
-        model = TeamMember
-        fields = ['name', 'position', 'bio', 'photo', 'email', 'linkedin', 'order', 'is_active']
+        model = User
+        fields = ['first_name', 'last_name', 'email', 'position', 'bio', 'avatar', 'linkedin', 'display_order', 'is_active', 'is_core_team']
         widgets = {
-            'name': forms.TextInput(attrs={'class': 'form-control'}),
+            'first_name': forms.TextInput(attrs={'class': 'form-control'}),
+            'last_name': forms.TextInput(attrs={'class': 'form-control'}),
+            'email': forms.EmailInput(attrs={'class': 'form-control'}),
             'position': forms.TextInput(attrs={'class': 'form-control'}),
             'bio': forms.Textarea(attrs={'class': 'form-control', 'rows': 4}),
-            'photo': forms.FileInput(attrs={'class': 'form-control'}),
-            'email': forms.EmailInput(attrs={'class': 'form-control'}),
+            'avatar': forms.FileInput(attrs={'class': 'form-control'}),
             'linkedin': forms.URLInput(attrs={'class': 'form-control'}),
-            'order': forms.NumberInput(attrs={'class': 'form-control'}),
+            'display_order': forms.NumberInput(attrs={'class': 'form-control'}),
             'is_active': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'is_core_team': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
         }
 
 
