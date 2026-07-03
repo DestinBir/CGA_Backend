@@ -1,14 +1,14 @@
 {% extends 'dashboard_base.html' %}
 
 {% block dashboard_content %}
-{% include 'dashboard/includes/page_header.html' with title='Équipe' subtitle='Gérez les membres visibles sur la page équipe et les fiches associées.' action_url='/dashboard/content/team/create/' action_label='Nouveau membre' action_icon='fas fa-plus' %}
+{% include 'dashboard/includes/page_header.html' with title='Équipe' subtitle='Gérez les membres de l\'équipe principale visibles sur le site public.' %}
 
 <section class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
     {% if members %}
         <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {% for member in members %}
                 <div class="rounded-[2rem] border border-slate-200 p-5">
-                    <p class="font-display text-lg font-bold text-slate-950">{{ member.name }}</p>
+                    <p class="font-display text-lg font-bold text-slate-950">{{ member.get_full_name }}</p>
                     <p class="mt-1 text-sm text-slate-500">{{ member.position }}</p>
                     <div class="mt-4 flex gap-3">
                         <a href="{% url 'dashboard:team_update' member.pk %}" class="text-sm font-semibold text-blue-600">Modifier</a>
