@@ -1669,7 +1669,7 @@ class NotificationCreateView(UserManagementMixin, DashboardAccessMixin, View):
         return render(request, self.template_name, {
             'form': ManualNotificationForm(),
             'page_title': 'Nouvelle notification interne',
-            'email_ready': email_delivery_is_configured(),
+            'email_ready': email_backend_can_send(),
         })
 
     def post(self, request):
@@ -1678,7 +1678,7 @@ class NotificationCreateView(UserManagementMixin, DashboardAccessMixin, View):
             return render(request, self.template_name, {
                 'form': form,
                 'page_title': 'Nouvelle notification interne',
-                'email_ready': email_delivery_is_configured(),
+                'email_ready': email_backend_can_send(),
             })
 
         users = User.objects.filter(is_active=True).filter(
@@ -1699,8 +1699,8 @@ class NotificationCreateView(UserManagementMixin, DashboardAccessMixin, View):
 
         email_sent = 0
         if form.cleaned_data['send_email']:
-            if not email_delivery_is_configured():
-                messages.warning(request, 'Notification créée, mais email non envoyé: SMTP non configuré.')
+            if not email_backend_can_send():
+                messages.warning(request, 'Notification créée, mais email non envoyé: aucun backend email utilisable.')
             else:
                 recipient_list = [user.email for user in users if user.email]
                 if recipient_list:
@@ -1836,11 +1836,14 @@ class TestimonialDeleteView(ContentAccessMixin, DashboardAccessMixin, DeleteView
     success_url = reverse_lazy('dashboard:testimonial_list')
 
 
-class TeamMemberListView(ContentAccessMixin, DashboardAccessMixin, ListView):
-    model = TeamMember
+class CoreTeamMemberListView(ContentAccessMixin, DashboardAccessMixin, ListView):
+    model = User
     template_name = 'dashboard/content/team_list.html'
     context_object_name = 'members'
     paginate_by = 20
+
+    def get_queryset(self):
+        return User.objects.filter(is_core_team=True).order_by('display_order', 'first_name')
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -1848,27 +1851,14 @@ class TeamMemberListView(ContentAccessMixin, DashboardAccessMixin, ListView):
         return context
 
 
-class TeamMemberCreateView(ContentAccessMixin, DashboardAccessMixin, CreateView):
-    model = TeamMember
-    form_class = TeamMemberForm
+class CoreTeamMemberUpdateView(ContentAccessMixin, DashboardAccessMixin, UpdateView):
+    model = User
+    form_class = CoreTeamMemberForm
     template_name = 'dashboard/content/team_form.html'
     success_url = reverse_lazy('dashboard:team_list')
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context['page_title'] = 'Nouveau Membre'
-        return context
-
-    def form_valid(self, form):
-        messages.success(self.request, 'Membre ajouté avec succès.')
-        return super().form_valid(form)
-
-
-class TeamMemberUpdateView(ContentAccessMixin, DashboardAccessMixin, UpdateView):
-    model = TeamMember
-    form_class = TeamMemberForm
-    template_name = 'dashboard/content/team_form.html'
-    success_url = reverse_lazy('dashboard:team_list')
+    def get_queryset(self):
+        return User.objects.filter(is_core_team=True)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -1876,10 +1866,19 @@ class TeamMemberUpdateView(ContentAccessMixin, DashboardAccessMixin, UpdateView)
         return context
 
 
-class TeamMemberDeleteView(ContentAccessMixin, DashboardAccessMixin, DeleteView):
-    model = TeamMember
+class CoreTeamMemberDeleteView(ContentAccessMixin, DashboardAccessMixin, DeleteView):
+    model = User
     template_name = 'dashboard/content/team_confirm_delete.html'
     success_url = reverse_lazy('dashboard:team_list')
+
+    def get_queryset(self):
+        return User.objects.filter(is_core_team=True)
+
+    def form_valid(self, form):
+        self.object.is_core_team = False
+        self.object.save()
+        messages.success(self.request, 'Membre retiré de l\'équipe principale.')
+        return redirect(self.success_url)
 
 
 class TechnologyListView(ContentAccessMixin, DashboardAccessMixin, ListView):
