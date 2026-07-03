@@ -1,0 +1,41 @@
+{% if messages %}
+<div id="toastRoot" class="toast-root" aria-live="polite" aria-atomic="false">
+    {% for message in messages %}
+        <article
+            class="toast{% if 'success' in message.tags %} toast-success{% elif 'error' in message.tags %} toast-error{% elif 'warning' in message.tags %} toast-warning{% else %} toast-info{% endif %}"
+            data-toast
+            role="status"
+        >
+            <div class="toast-icon" aria-hidden="true">
+                {% if 'success' in message.tags %}
+                    <i class="fa-solid fa-check"></i>
+                {% elif 'error' in message.tags %}
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                {% elif 'warning' in message.tags %}
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                {% else %}
+                    <i class="fa-solid fa-circle-info"></i>
+                {% endif %}
+            </div>
+            <div class="toast-content">
+                <p class="toast-title">
+                    {% if 'success' in message.tags %}
+                        Succes
+                    {% elif 'error' in message.tags %}
+                        Erreur
+                    {% elif 'warning' in message.tags %}
+                        Attention
+                    {% else %}
+                        Information
+                    {% endif %}
+                </p>
+                <p class="toast-message">{{ message }}</p>
+            </div>
+            <button type="button" class="toast-close" data-toast-close aria-label="Fermer la notification">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="toast-progress" data-toast-progress></div>
+        </article>
+    {% endfor %}
+</div>
+{% endif %}
