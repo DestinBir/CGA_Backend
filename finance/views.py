@@ -9,7 +9,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 from datetime import timedelta
 
-from .models import Invoice, Payment, InvoiceLineItem
+from .models import Invoice, Payment, InvoiceLineItem, Expense
 from finance.models import Proforma
 from finance.models import ProformaLineItem
 from .forms import InvoiceForm, InvoiceLineItemFormSet, ProformaForm, ProformaLineItemFormSet, PaymentForm
@@ -474,7 +474,7 @@ def finance_dashboard(request):
     # ========== INVOICES BY STATUS ==========
     invoices_draft = Invoice.objects.filter(status=InvoiceStatus.DRAFT).order_by('-issue_date')
     invoices_sent = Invoice.objects.filter(status=InvoiceStatus.SENT).order_by('-issue_date')
-    invoices_paid = Invoice.objects.filter(status=InvoiceStatus.PAID).order_by('-issued_date')
+    invoices_paid = Invoice.objects.filter(status=InvoiceStatus.PAID).order_by('-issue_date')
     invoices_canceled = Invoice.objects.filter(status=InvoiceStatus.CANCELLED).order_by('-issue_date')
     
     # Calculate invoice statistics
@@ -555,26 +555,92 @@ def finance_dashboard(request):
         },
     }
     
+    # ========== EXPENSES ==========
+    all_expenses = Expense.objects.all()
+    total_expenses = all_expenses.aggregate(total=Sum('amount'))['total'] or 0
+    EXPENSE_CATEGORY_DISPLAY = dict(Expense.EXPENSE_CATEGORY)
+    expense_by_category = (
+        all_expenses.values('category')
+        .annotate(total=Sum('amount'), count=Count('id'))
+        .order_by('-total')
+    )
+    for ec in expense_by_category:
+        ec['label'] = EXPENSE_CATEGORY_DISPLAY.get(ec['category'], ec['category'])
+    recent_expenses = all_expenses.order_by('-expense_date')[:5]
+
+    # ========== PAYMENTS ==========
+    all_payments = Payment.objects.all()
+    total_payments = all_payments.aggregate(total=Sum('amount'))['total'] or 0
+    recent_payments = all_payments.select_related('client').order_by('-payment_date')[:5]
+    PAYMENT_METHOD_DISPLAY = dict(Payment.PAYMENT_METHOD)
+    payment_by_method = (
+        all_payments.values('payment_method')
+        .annotate(total=Sum('amount'), count=Count('id'))
+        .order_by('-total')
+    )
+    for pm in payment_by_method:
+        pm['label'] = PAYMENT_METHOD_DISPLAY.get(pm['payment_method'], pm['payment_method'])
+
+    # ========== MONTHLY TRENDS (last 6 months) ==========
+    today = timezone.now().date()
+    monthly_data = []
+    for i in range(5, -1, -1):
+        first = today.replace(day=1) - timedelta(days=30 * i)
+        last = (first + timedelta(days=35)).replace(day=1) - timedelta(days=1)
+        month_label = first.strftime('%m/%y')
+        rev = all_payments.filter(payment_date__gte=first, payment_date__lte=last) \
+            .aggregate(total=Sum('amount'))['total'] or 0
+        exp = all_expenses.filter(expense_date__gte=first, expense_date__lte=last) \
+            .aggregate(total=Sum('amount'))['total'] or 0
+        monthly_data.append({'label': month_label, 'revenue': rev, 'expense': exp})
+
+    # ========== NET PROFIT ==========
+    net_profit = total_payments - total_expenses
+
+    # ========== OVERDUE AMOUNT ==========
+    overdue_amount = sum(inv.total_amount or inv.amount for inv in overdue_invoices)
+
+    # ========== PENDING AMOUNT ==========
+    pending_amount = sum(inv.total_amount or inv.amount for inv in invoices_sent)
+
     context = {
         # Summary statistics
         'summary': summary,
-        
+
+        # Revenue / Expenses / Profit
+        'total_revenue': total_payments,
+        'total_expenses': total_expenses,
+        'net_profit': net_profit,
+        'pending_amount': pending_amount,
+        'overdue_amount': overdue_amount,
+
         # Invoice data
         'invoice_stats': invoice_stats,
         'invoices_draft': invoices_draft[:5],
         'invoices_sent': invoices_sent[:5],
         'invoices_paid': invoices_paid[:5],
         'invoices_canceled': invoices_canceled[:5],
-        
+
         # Proforma data
         'proforma_stats': proforma_stats,
         'proformas_draft': proformas_draft[:5],
         'proformas_sent': proformas_sent[:5],
         'proformas_canceled': proformas_canceled[:5],
-        
+
+        # Expenses
+        'expense_by_category': expense_by_category,
+        'recent_expenses': recent_expenses,
+
+        # Payments
+        'payment_by_method': payment_by_method,
+        'recent_payments': recent_payments,
+
+        # Trends
+        'monthly_data': monthly_data,
+
         # Alerts
         'overdue_invoices': overdue_invoices[:10],
         'expired_proformas': expired_proformas[:10],
     }
-    
+
     return render(request, 'dashboard/finance/dashboard.html', context)
