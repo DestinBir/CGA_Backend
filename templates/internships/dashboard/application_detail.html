@@ -11,11 +11,11 @@
             <div><dt class="text-sm text-slate-500">Université</dt><dd class="font-semibold">{{ application.university }}</dd></div>
             <div><dt class="text-sm text-slate-500">Stage</dt><dd class="font-semibold">{{ application.internship.title }}</dd></div>
         </dl>
-        <section class="mt-6"><h2 class="font-bold">Motivation</h2><p class="mt-2 whitespace-pre-wrap text-slate-700">{{ application.motivation }}</p></section>
+        <section class="mt-6"><h2 class="font-bold">Motivation</h2><p class="mt-2 whitespace-pre-wrap text-slate-700">{{ application.cover_letter }}</p></section>
         <section class="mt-6"><h2 class="font-bold">Compétences</h2><p class="mt-2 whitespace-pre-wrap text-slate-700">{{ application.skills }}</p></section>
         <div class="mt-6 flex flex-wrap gap-3">
-            {% if application.resume %}<a href="{{ application.resume.url }}" class="rounded-lg border px-4 py-2 font-semibold">CV</a>{% endif %}
-            {% if application.cover_letter %}<a href="{{ application.cover_letter.url }}" class="rounded-lg border px-4 py-2 font-semibold">Lettre</a>{% endif %}
+            {% if application.cv %}<a href="{{ application.cv.url }}" class="rounded-lg border px-4 py-2 font-semibold">CV</a>{% endif %}
+            {% if application.cover_letter_file %}<a href="{{ application.cover_letter_file.url }}" class="rounded-lg border px-4 py-2 font-semibold">Lettre</a>{% endif %}
             {% if application.transcript %}<a href="{{ application.transcript.url }}" class="rounded-lg border px-4 py-2 font-semibold">Relevé</a>{% endif %}
         </div>
     </article>
@@ -23,7 +23,7 @@
         <form method="post" class="space-y-3">
             {% csrf_token %}
             <label class="block font-semibold">Statut</label>
-            <select name="status" class="form-control">{% for value,label in application.STATUS_CHOICES %}<option value="{{ value }}" {% if application.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+            <select name="status" class="form-control">{% for value,label in view.model.STATUS_CHOICES %}<option value="{{ value }}" {% if application.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
             <button class="w-full rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white">Mettre à jour</button>
         </form>
     </aside>
