@@ -62,6 +62,12 @@ class User(AbstractUser):
             return [s.strip() for s in self.skills.split(',') if s.strip()]
         return []
 
+    def get_avatar_url(self):
+        """Retourne l'URL de l'avatar ou une image par défaut"""
+        if self.avatar:
+            return self.avatar.url
+        return '/static/images/default_avatar.png'
+
     @property
     def is_admin_or_direction(self):
         return self.role in ['admin', 'direction']
@@ -121,3 +127,4 @@ class User(AbstractUser):
     @property
     def portfolio_bio_en(self):
         return self.portfolio_bio
+
