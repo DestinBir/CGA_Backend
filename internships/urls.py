@@ -14,6 +14,8 @@ urlpatterns = [
     path('certificate/verify/<uuid:uuid>/', views.CertificateVerifyResultView.as_view(), name='certificate_verify_result'),
     path('certificates/<int:pk>/download/', views.CertificateDownloadView.as_view(), name='certificate_download'),
     path('my/internships/', views.ApplicantDashboardView.as_view(), name='applicant_dashboard'),
+    path('my/internships/tasks/<int:pk>/update/', views.InternTaskUpdateView.as_view(), name='intern_task_update'),
+    path('my/internships/chat/', views.InternMentorChatView.as_view(), name='intern_mentor_chat'),
 
     path('dashboard/internships/', views.DashboardInternshipListView.as_view(), name='dashboard_list'),
     path('dashboard/internships/create/', views.DashboardInternshipCreateView.as_view(), name='dashboard_create'),
@@ -22,4 +24,10 @@ urlpatterns = [
     path('dashboard/internships/applications/', views.DashboardApplicationListView.as_view(), name='dashboard_applications'),
     path('dashboard/internships/applications/<int:pk>/', views.DashboardApplicationDetailView.as_view(), name='dashboard_application_detail'),
     path('dashboard/internships/mentor/', views.MentorProgressDashboardView.as_view(), name='mentor_dashboard'),
+    path('dashboard/internships/mentor/tasks/<int:pk>/toggle/', views.MentorTaskToggleView.as_view(), name='mentor_task_toggle'),
+    path('dashboard/internships/interns/', views.DashboardInternListView.as_view(), name='dashboard_intern_list'),
+    path('dashboard/internships/interns/<int:pk>/', views.DashboardInternDetailView.as_view(), name='dashboard_intern_detail'),
+    path('dashboard/internships/interns/<int:pk>/edit/', views.DashboardInternUpdateView.as_view(), name='dashboard_intern_update'),
+    path('dashboard/internships/interns/<int:pk>/delete/', views.DashboardInternDeleteView.as_view(), name='dashboard_intern_delete'),
+    path('dashboard/internships/interns/<int:pk>/send-certificate/', views.DashboardInternSendCertificateView.as_view(), name='dashboard_intern_send_certificate'),
 ]
