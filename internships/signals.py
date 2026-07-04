@@ -4,13 +4,14 @@ from django.urls import reverse
 
 from accounts.models import User
 from dashboard.models import Notification
+from website.models import JobApplication
 
-from .models import Application, Certificate, Intern
+from .models import Certificate, Intern
 
 
-@receiver(post_save, sender=Application)
+@receiver(post_save, sender=JobApplication)
 def notify_application_status(sender, instance, created, **kwargs):
-    if created:
+    if created or instance.application_type != 'internship':
         return
     if instance.status in {'accepted', 'rejected', 'interview'} and instance.applicant:
         Notification.objects.create(

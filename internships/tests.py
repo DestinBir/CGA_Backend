@@ -5,8 +5,10 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
+from website.models import JobApplication
+
 from .forms import InternshipApplicationForm
-from .models import Application, Certificate, Department, Intern, Internship, InternshipCategory
+from .models import Certificate, Department, Intern, Internship, InternshipCategory
 
 
 class InternshipTestDataMixin:
@@ -68,10 +70,10 @@ class InternshipFormTests(InternshipTestDataMixin, TestCase):
                 'city': 'Bukavu',
                 'university': 'UCB',
                 'skills': 'Python',
-                'motivation': 'Je veux apprendre.',
+                'cover_letter': 'Je veux apprendre.',
                 'availability': 'Immédiate',
             },
-            files={'resume': upload},
+            files={'cv': upload},
         )
         self.assertFalse(form.is_valid())
         self.assertIn('consent', form.errors)
@@ -100,14 +102,18 @@ class InternshipViewTests(InternshipTestDataMixin, TestCase):
                 'graduation_year': 2027,
                 'skills': 'Python',
                 'experience': 'Projets académiques',
-                'motivation': 'Je veux apprendre.',
+                'cover_letter': 'Je veux apprendre.',
                 'availability': 'Immédiate',
-                'resume': upload,
                 'consent': 'on',
             },
+            files={'cv': upload},
         )
         self.assertEqual(response.status_code, 302)
-        self.assertTrue(Application.objects.filter(email='jane@example.com', internship=self.internship).exists())
+        self.assertTrue(JobApplication.objects.filter(
+            email='jane@example.com',
+            internship=self.internship,
+            application_type='internship',
+        ).exists())
 
     def test_dashboard_requires_login(self):
         response = self.client.get(reverse('internships:dashboard_list'))
