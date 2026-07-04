@@ -54,6 +54,8 @@ CSRF_TRUSTED_ORIGINS = env_list(
     'http://localhost:8000,http://127.0.0.1:8000',
 )
 
+CSRF_FAILURE_VIEW = 'main.urls.csrf_failure_view'
+
 SECURE_SSL_REDIRECT = env_bool('DJANGO_SECURE_SSL_REDIRECT', False)
 SECURE_HSTS_SECONDS = int(os.getenv('DJANGO_SECURE_HSTS_SECONDS', '0'))
 SECURE_HSTS_INCLUDE_SUBDOMAINS = env_bool('DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS', False)
@@ -159,19 +161,9 @@ AUTH_PASSWORD_VALIDATORS = [
 
 
 # Internationalization
-# https://docs.djangoproject.com/en/6.0/topics/i18n/
 
 LANGUAGE_CODE = 'fr'
-
-LANGUAGES = [
-    ('fr', 'Français'),
-    ('en', 'English'),
-]
-
 TIME_ZONE = 'Africa/Lubumbashi'
-
-USE_I18N = True
-
 USE_TZ = True
 
 
