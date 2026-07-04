@@ -279,6 +279,9 @@ class AboutView(TemplateView):
         context['core_team'] = User.objects.filter(is_core_team=True, is_active=True).order_by('display_order', 'first_name')
         context['partners'] = Partner.objects.filter(is_featured=True).order_by('order')
 
+        from internships.models import Intern
+        context['interns'] = Intern.objects.filter(is_public=True, status='active').select_related('internship', 'mentor').order_by('full_name')
+
         site_settings = SiteSettings.get_settings().sync_public_statistics()
         context['services_count'] = site_settings.services_count
         context['projects_count'] = site_settings.projects_completed

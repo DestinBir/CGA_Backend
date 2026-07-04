@@ -1,0 +1,20 @@
+{% extends 'dashboard_base.html' %}
+{% block page_title %}Quitter la conversation{% endblock %}
+{% block dashboard_content %}
+<div class="max-w-lg mx-auto">
+    <div class="rounded-xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+        <i class="fas fa-sign-out-alt text-5xl text-slate-300"></i>
+        <h2 class="mt-4 text-2xl font-bold text-slate-900">Quitter la conversation</h2>
+        <p class="mt-2 text-slate-600">Êtes-vous sûr de vouloir quitter « {{ conversation.subject|default:'Sans objet' }} » ?</p>
+        <p class="text-sm text-slate-500">Vous ne recevrez plus les nouveaux messages.</p>
+
+        <form method="post" class="mt-6 flex justify-center gap-3">
+            {% csrf_token %}
+            <a href="{% url 'dashboard:conversation_detail' conversation.pk %}" class="rounded-lg border border-slate-300 px-6 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Annuler</a>
+            <button type="submit" class="rounded-lg bg-red-600 px-6 py-2 text-sm font-medium text-white hover:bg-red-700">
+                <i class="fas fa-trash"></i> Quitter
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

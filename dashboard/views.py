@@ -11,14 +11,14 @@ from django.http import HttpResponse
 from django.template.loader import render_to_string
 from django.utils.html import escape, linebreaks
 from datetime import timedelta
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_UP
 
 from clients.models import Client
 from projects.models import Project
 from finance.models import Invoice, Payment, Expense, FinancialReport
 from finance.models import Proforma
 from services.models import Service, ServiceCarousel
-from dashboard.models import Notification, TeamReportHistory
+from dashboard.models import Conversation, Message, Notification, TeamReportHistory
 from ai_engine.models import RiskAlert
 from website.models import (
     Contact, Quote, SiteSettings, Partner, Feedback, NewsletterSubscription,
@@ -29,7 +29,8 @@ from accounts.models import User
 from .forms import (ClientForm, ProjectForm, InvoiceForm, PaymentForm, ExpenseForm, ProformaForm,
                     ServiceForm, ServiceCarouselForm, PartnerForm, UserCreateForm, UserUpdateForm,
                     HomePageForm, TestimonialForm, CoreTeamMemberForm, TechnologyForm,
-                    PortfolioProjectForm, LegalPageForm, NewsletterForm, ManualNotificationForm)
+                    PortfolioProjectForm, LegalPageForm, NewsletterForm, ManualNotificationForm,
+                    ConversationForm, MessageForm)
 from core.notifications.email import (
     collect_team_report_data,
     email_backend_can_send,
@@ -433,9 +434,12 @@ class FinanceOverviewView(FinanceAccessMixin, DashboardAccessMixin, TemplateView
         context['net_profit'] = context['total_revenue'] - context['total_expenses']
         
         # Factures en attente
-        context['pending_invoices'] = Invoice.objects.filter(status__in=['sent', 'overdue'])
-        context['pending_amount'] = _sum_document_totals(
-            context['pending_invoices'].prefetch_related('line_items')
+        context['pending_invoices'] = Invoice.objects.filter(
+            status__in=['sent', 'overdue']
+        )
+        
+        context['pending_amount'] = (
+            _sum_document_totals(context['pending_invoices'].prefetch_related('line_items')).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
         )
         
         # Derniers paiements
@@ -849,6 +853,13 @@ class ProformaSendView(FinanceAccessMixin, DashboardAccessMixin, View):
             if sent > 0:
                 proforma.sent_date = timezone.now()
                 proforma.save(update_fields=['sent_date', 'updated_at'])
+                Notification.objects.create(
+                    user=request.user,
+                    title='Proforma envoyé',
+                    message=f'Proforma {proforma.proforma_number} envoyé à {proforma.client.email}',
+                    notification_type='general',
+                    link=reverse_lazy('dashboard:proforma_detail', kwargs={'pk': proforma.pk}),
+                )
                 messages.success(
                     request, 
                     f'Proforma {proforma.proforma_number} envoyé à {proforma.client.email}'
@@ -863,6 +874,59 @@ class ProformaSendView(FinanceAccessMixin, DashboardAccessMixin, View):
             messages.error(request, f'Erreur lors de l\'envoi: {str(e)}')
         
         return redirect('dashboard:proforma_detail', pk=proforma.pk)
+
+
+class InvoiceSendView(FinanceAccessMixin, DashboardAccessMixin, View):
+    """Send invoice by email to client"""
+    def post(self, request, pk):
+        invoice = get_object_or_404(Invoice, pk=pk)
+
+        try:
+            from core.notifications import send_email_with_template
+
+            context = {
+                'invoice': invoice,
+                'client': invoice.client,
+                'company': {
+                    'name': 'Code Growth Alive',
+                    'address': 'Bukavu, République Démocratique du Congo',
+                    'email': 'info@codegrowthalive.com',
+                    'phone': '+243 XXX XXX XXX',
+                }
+            }
+
+            sent = send_email_with_template(
+                subject=f'Facture {invoice.invoice_number} - {invoice.client.name}',
+                recipient_list=[invoice.client.email],
+                template_name='invoice_email.html',
+                context=context,
+                from_email='info@codegrowthalive.com'
+            )
+
+            if sent > 0:
+                invoice.sent_date = timezone.now()
+                invoice.save(update_fields=['sent_date', 'updated_at'])
+                Notification.objects.create(
+                    user=request.user,
+                    title='Facture envoyée',
+                    message=f'Facture {invoice.invoice_number} envoyée à {invoice.client.email}',
+                    notification_type='general',
+                    link=reverse_lazy('dashboard:invoice_detail', kwargs={'pk': invoice.pk}),
+                )
+                messages.success(
+                    request,
+                    f'Facture {invoice.invoice_number} envoyée à {invoice.client.email}'
+                )
+            else:
+                messages.warning(
+                    request,
+                    f'La facture n\'a pas pu être envoyée. Vérifiez la configuration email.'
+                )
+
+        except Exception as e:
+            messages.error(request, f'Erreur lors de l\'envoi: {str(e)}')
+
+        return redirect('dashboard:invoice_detail', pk=invoice.pk)
 
 
 class ProformaConvertToInvoiceView(FinanceAccessMixin, DashboardAccessMixin, View):
@@ -2657,3 +2721,93 @@ class RiskAlertsView(DashboardAccessMixin, ListView):
         context = super().get_context_data(**kwargs)
         context['page_title'] = 'Alertes de Risque'
         return context
+
+
+# ─── Messagerie interne ─────────────────────────────────────────────
+
+class InboxView(DashboardAccessMixin, ListView):
+    """Boîte de réception — conversations de l'utilisateur"""
+    template_name = 'dashboard/messaging/inbox.html'
+    context_object_name = 'conversations'
+    paginate_by = 20
+
+    def get_queryset(self):
+        return self.request.user.conversations.prefetch_related('participants').order_by('-updated_at')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Boîte de réception'
+        user = self.request.user
+        for c in context['conversations']:
+            c.unread = c.messages.exclude(sender=user).filter(is_read=False).count()
+        return context
+
+
+class ConversationDetailView(DashboardAccessMixin, DetailView):
+    """Détail d'une conversation avec ses messages"""
+    template_name = 'dashboard/messaging/conversation_detail.html'
+    context_object_name = 'conversation'
+
+    def get_queryset(self):
+        return self.request.user.conversations.prefetch_related(
+            'messages', 'messages__sender', 'participants'
+        )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = self.object.subject or 'Conversation'
+        context['form'] = MessageForm()
+        # Mark unread messages as read
+        self.object.messages.exclude(sender=self.request.user).filter(is_read=False).update(is_read=True)
+        return context
+
+    def post(self, request, pk):
+        conversation = self.get_object()
+        form = MessageForm(request.POST)
+        if form.is_valid():
+            Message.objects.create(
+                conversation=conversation,
+                sender=request.user,
+                body=form.cleaned_data['body'],
+            )
+        return redirect('dashboard:conversation_detail', pk=conversation.pk)
+
+
+class ConversationCreateView(DashboardAccessMixin, CreateView):
+    """Nouvelle conversation"""
+    model = Conversation
+    form_class = ConversationForm
+    template_name = 'dashboard/messaging/conversation_form.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Nouvelle conversation'
+        return context
+
+    def form_valid(self, form):
+        conversation = form.save()
+        conversation.participants.add(self.request.user)
+        return redirect('dashboard:conversation_detail', pk=conversation.pk)
+
+
+class ConversationDeleteView(DashboardAccessMixin, DeleteView):
+    """Quitter / supprimer une conversation"""
+    template_name = 'dashboard/messaging/conversation_confirm_delete.html'
+    context_object_name = 'conversation'
+
+    def get_queryset(self):
+        return self.request.user.conversations.all()
+
+    def get_success_url(self):
+        return reverse_lazy('dashboard:inbox')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Supprimer la conversation'
+        return context
+
+    def delete(self, request, *args, **kwargs):
+        conversation = self.get_object()
+        conversation.participants.remove(request.user)
+        messages.success(request, 'Vous avez quitté la conversation.')
+        return redirect(self.get_success_url())

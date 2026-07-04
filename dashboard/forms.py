@@ -4,7 +4,7 @@ from clients.models import Client, ClientDocument
 from projects.models import Project, ProjectMilestone
 from finance.models import Invoice, Payment, Expense
 from finance.models import Proforma
-from dashboard.models import Notification
+from dashboard.models import Conversation, Message, Notification
 from services.models import Service, ServiceCarousel
 from website.models import (
     Partner, HomePage, Testimonial, Technology, PortfolioProject, LegalPage, Newsletter
@@ -440,3 +440,30 @@ class ManualNotificationForm(forms.Form):
         if not cleaned_data.get('roles') and not cleaned_data.get('users'):
             raise forms.ValidationError('Sélectionnez au moins un rôle ou un utilisateur destinataire.')
         return cleaned_data
+
+
+class ConversationForm(forms.ModelForm):
+    participants = forms.ModelMultipleChoiceField(
+        label='Participants',
+        queryset=User.objects.filter(is_active=True).order_by('first_name', 'last_name'),
+        widget=forms.SelectMultiple(attrs={'class': 'form-control'}),
+    )
+
+    class Meta:
+        model = Conversation
+        fields = ['subject', 'participants']
+        widgets = {
+            'subject': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Objet de la conversation'}),
+        }
+
+
+class MessageForm(forms.ModelForm):
+    class Meta:
+        model = Message
+        fields = ['body']
+        widgets = {
+            'body': forms.Textarea(attrs={'class': 'form-control', 'rows': 4, 'placeholder': 'Écrivez votre message...'}),
+        }
+        labels = {
+            'body': 'Message',
+        }

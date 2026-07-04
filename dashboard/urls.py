@@ -30,6 +30,7 @@ urlpatterns = [
     path('finance/invoices/<int:pk>/delete/', views.InvoiceDeleteView.as_view(), name='invoice_delete'),
     path('finance/invoices/<int:pk>/status/<str:new_status>/', views.InvoiceStatusUpdateView.as_view(), name='invoice_status_update'),
     path('finance/invoices/<int:pk>/pdf/', views.InvoicePDFView.as_view(), name='invoice_pdf'),
+    path('finance/invoices/<int:pk>/send/', views.InvoiceSendView.as_view(), name='invoice_send'),
     
     # Proformas
     path('finance/proformas/', views.ProformaListView.as_view(), name='proforma_list'),
@@ -104,6 +105,12 @@ urlpatterns = [
     
     # AI Engine - Risk Alerts
     path('ai/risk-alerts/', views.RiskAlertsView.as_view(), name='risk_alerts'),
+
+    # Messagerie interne
+    path('messaging/', views.InboxView.as_view(), name='inbox'),
+    path('messaging/new/', views.ConversationCreateView.as_view(), name='conversation_create'),
+    path('messaging/<int:pk>/', views.ConversationDetailView.as_view(), name='conversation_detail'),
+    path('messaging/<int:pk>/delete/', views.ConversationDeleteView.as_view(), name='conversation_delete'),
     
     # Partners
     path('partners/', views.PartnerListView.as_view(), name='partner_list'),
