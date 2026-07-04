@@ -12,7 +12,7 @@ def update_contact_info(apps, schema_editor):
     # Nouvelles informations
     new_email = 'info@codegrowthalive.com'
     new_website = 'www.codegrowthalive.com'
-    new_phones = '+243 983 728 624 / +243 970 075 385 / +243 894 097 071'
+    new_phones = '+243 893 027 075 / +243 970 075 385 / +243 894 097 071'
     new_headquarters = 'Bukavu, RD Congo'
     
     # Mettre à jour la page Mentions Légales

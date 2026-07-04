@@ -40,7 +40,7 @@ def update_legal_pages_minimal(apps, schema_editor):
 <ul>
     <li><strong>Site web :</strong> www.codegrowthalive.com</li>
     <li><strong>Email :</strong> info@codegrowthalive.com</li>
-    <li><strong>Téléphone :</strong> +243 983 728 624 / +243 970 075 385 / +243 894 097 071</li>
+    <li><strong>Téléphone :</strong> +243 893 027 075 / +243 970 075 385 / +243 894 097 071</li>
     <li><strong>Localisation :</strong> Bukavu, RD Congo</li>
 </ul>
 
@@ -60,7 +60,7 @@ def update_legal_pages_minimal(apps, schema_editor):
 <h2>2. Identification</h2>
 <ul>
     <li><strong>Company name:</strong> Code, Growth Alive (CGA)</li>
-    <li><strong>Headquarters:</strong> Bukavu, Democratic Republic of Congo</li>
+    <li><strong>Headquarters:</strong> Bukavu, République Démocratique du Congo</li>
     <li><strong>Sector:</strong> Information technology and digital services</li>
 </ul>
 
@@ -79,7 +79,7 @@ def update_legal_pages_minimal(apps, schema_editor):
 <ul>
     <li><strong>Website:</strong> www.codegrowthalive.com</li>
     <li><strong>Email:</strong> info@codegrowthalive.com</li>
-    <li><strong>Phone:</strong> +243 983 728 624 / +243 970 075 385 / +243 894 097 071</li>
+    <li><strong>Phone:</strong> +243 893 027 075 / +243 970 075 385 / +243 894 097 071</li>
     <li><strong>Location:</strong> Bukavu, DR Congo</li>
 </ul>
 
@@ -305,7 +305,7 @@ def update_legal_pages_minimal(apps, schema_editor):
 <p>We reserve the right to modify these terms at any time. Modifications take effect upon publication on the site.</p>
 
 <h2>8. Applicable Law</h2>
-<p>These terms are governed by Congolese law. Any dispute will be submitted to the competent courts of the Democratic Republic of Congo.</p>
+<p>These terms are governed by Congolese law. Any dispute will be submitted to the competent courts of the République Démocratique du Congo.</p>
 
 <h2>9. Contact</h2>
 <p>For any questions regarding these terms:</p>
@@ -358,7 +358,7 @@ def update_legal_pages_minimal(apps, schema_editor):
 <ul>
     <li><strong>Site web :</strong> www.codegrowthalive.com</li>
     <li><strong>Email :</strong> info@codegrowthalive.com</li>
-    <li><strong>Téléphone :</strong> +243 983 728 624 / +243 970 075 385 / +243 894 097 071</li>
+    <li><strong>Téléphone :</strong> +243 893 027 075 / +243 970 075 385 / +243 894 097 071</li>
 </ul>
         '''
         statuts.content_en = '''
@@ -389,13 +389,13 @@ def update_legal_pages_minimal(apps, schema_editor):
 </ul>
 
 <h2>Location</h2>
-<p>Based in Bukavu, Democratic Republic of Congo, CGA operates throughout the national territory and internationally.</p>
+<p>Based in Bukavu, République Démocratique du Congo, CGA operates throughout the national territory and internationally.</p>
 
 <h2>Contact</h2>
 <ul>
     <li><strong>Website:</strong> www.codegrowthalive.com</li>
     <li><strong>Email:</strong> info@codegrowthalive.com</li>
-    <li><strong>Phone:</strong> +243 983 728 624 / +243 970 075 385 / +243 894 097 071</li>
+    <li><strong>Phone:</strong> +243 893 027 075 / +243 970 075 385 / +243 894 097 071</li>
 </ul>
         '''
         statuts.company_name = 'Code, Growth Alive (CGA)'

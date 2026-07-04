@@ -22,7 +22,7 @@ def update_site_settings(apps, schema_editor):
     )
     
     # Mettre à jour les informations de contact
-    settings_obj.phone_number = '+243 983 728 624 / +243 970 075 385 / +243 894 097 071'
+    settings_obj.phone_number = '+243 893 027 075 / +243 970 075 385 / +243 894 097 071'
     settings_obj.email_address = 'info@codegrowthalive.com'
     settings_obj.address_fr = 'Bukavu, RD Congo'
     settings_obj.address_en = 'Bukavu, DR Congo'

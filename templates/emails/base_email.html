@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -257,11 +258,9 @@
   <div class="container">
     <div class="card">
       <div class="header">
-        {% if site_url %}
         <div class="header-logo">
-          <img src="{{ site_url }}/static/images/logo.svg" alt="Code, Growth Alive" width="160">
+          <img src="static/images/logo.svg" alt="Code, Growth Alive" width="160">
         </div>
-        {% endif %}
         <h1>{% block header_title %}Code, Growth Alive{% endblock %}</h1>
         {% block header_subtitle %}{% endblock %}
       </div>
@@ -273,8 +272,8 @@
       {% block company_footer %}
       <div class="company-footer">
         <p><strong>Code Growth Alive</strong></p>
-        <p>Bukavu, Democratic Republic of Congo</p>
-        <p><a href="mailto:info@codegrowthalive.com">info@codegrowthalive.com</a> | +243 983 728 624</p>
+        <p>Bukavu, République Démocratique du Congo</p>
+        <p><a href="mailto:info@codegrowthalive.com">info@codegrowthalive.com</a> | +243 893 027 075</p>
         <p style="margin-top: 8px;">&copy; 2026 Code Growth Alive. Tous droits reserves.</p>
       </div>
       {% endblock %}

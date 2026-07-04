@@ -202,7 +202,7 @@ class InvoiceService:
                 'client': invoice.client,
                 'company': {
                     'name': 'Code Growth Alive',
-                    'address': 'Bukavu, Democratic Republic of Congo',
+                    'address': 'Bukavu, République Démocratique du Congo',
                     'email': settings.INFO_EMAIL,
                     'website': 'www.codegrowthalive.com',
                 },
@@ -382,7 +382,7 @@ class ProformaService:
                 'client': proforma.client,
                 'company': {
                     'name': 'Code Growth Alive',
-                    'address': 'Bukavu, Democratic Republic of Congo',
+                    'address': 'Bukavu, République Démocratique du Congo',
                     'email': settings.INFO_EMAIL,
                     'website': 'www.codegrowthalive.com',
                 },

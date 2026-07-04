@@ -72,7 +72,7 @@ def create_legal_pages(apps, schema_editor):
 </ul>
 
 <h2>3. Corporate Purpose</h2>
-<p>The Company's purpose, both in the Democratic Republic of Congo and abroad, is:</p>
+<p>The Company's purpose, both in the République Démocratique du Congo and abroad, is:</p>
 <ul>
     <li>Development, design, sale and implementation of software solutions and computer applications</li>
     <li>Creation and development of websites, mobile applications and digital platforms</li>
@@ -294,7 +294,7 @@ def create_legal_pages(apps, schema_editor):
 <p>CGA reserves the right to modify these terms of use at any time. Modifications take effect upon publication on the site. It is your responsibility to regularly consult these terms.</p>
 
 <h2>8. Applicable Law</h2>
-<p>These general terms are governed by Congolese law. Any dispute relating to the use of the site will be submitted to the exclusive jurisdiction of the courts of Bukavu, Democratic Republic of Congo.</p>
+<p>These general terms are governed by Congolese law. Any dispute relating to the use of the site will be submitted to the exclusive jurisdiction of the courts of Bukavu, République Démocratique du Congo.</p>
 
 <h2>9. Contact</h2>
 <p>For any questions regarding these terms of use, contact us at: <strong>legal@cga.cd</strong></p>
@@ -393,11 +393,11 @@ def create_legal_pages(apps, schema_editor):
 <p>The Company's name is: <strong>CODE, GROWTH ALIVE "CGA"</strong></p>
 
 <h3>Article 3: Headquarters</h3>
-<p>The registered office is located at: <strong>14, Avenue Mulendema, Cahi District, Ibanda Commune, City of Bukavu, South Kivu Province, Democratic Republic of Congo.</strong></p>
+<p>The registered office is located at: <strong>14, Avenue Mulendema, Cahi District, Ibanda Commune, City of Bukavu, South Kivu Province, République Démocratique du Congo.</strong></p>
 <p>It may be transferred to any other location in the same city or to another city by simple decision of the Company's President, subject to ratification by the next ordinary general meeting of shareholders.</p>
 
 <h3>Article 4: Purpose</h3>
-<p>The Company's purpose, both in the Democratic Republic of Congo and abroad, is:</p>
+<p>The Company's purpose, both in the République Démocratique du Congo and abroad, is:</p>
 <ul>
     <li>Development, design, sale and implementation of software solutions and computer applications for businesses, institutions and individuals</li>
     <li>Creation and development of websites, mobile applications and digital platforms</li>
@@ -451,7 +451,7 @@ def create_legal_pages(apps, schema_editor):
 <h2>TITLE VII: DISPUTES</h2>
 
 <h3>Article 13: Disputes</h3>
-<p>All disputes that may arise during the life of the Company or during its liquidation, either between shareholders and the Company, or between shareholders themselves, concerning corporate affairs, execution or interpretation of these statutes, shall be submitted to the jurisdiction of the competent courts of Bukavu, Democratic Republic of Congo.</p>
+<p>All disputes that may arise during the life of the Company or during its liquidation, either between shareholders and the Company, or between shareholders themselves, concerning corporate affairs, execution or interpretation of these statutes, shall be submitted to the jurisdiction of the competent courts of Bukavu, République Démocratique du Congo.</p>
             ''',
             'is_active': True,
         }

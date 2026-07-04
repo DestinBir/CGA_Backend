@@ -830,7 +830,7 @@ class ProformaSendView(FinanceAccessMixin, DashboardAccessMixin, View):
                 'client': proforma.client,
                 'company': {
                     'name': 'Code Growth Alive',
-                    'address': 'Kinshasa, Democratic Republic of Congo',
+                    'address': 'Bukavu, République Démocratique du Congo',
                     'email': 'info@codegrowthalive.com',
                     'phone': '+243 XXX XXX XXX',
                 }
