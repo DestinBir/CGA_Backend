@@ -7,7 +7,6 @@ from io import BytesIO
 from datetime import datetime, timedelta
 from decimal import ROUND_HALF_UP
 from django.conf import settings
-from django.utils.translation import gettext as _
 from django.template.loader import render_to_string
 
 try:
