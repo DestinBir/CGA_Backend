@@ -82,6 +82,7 @@ urlpatterns = [
     
     # Newsletter - Abonnés
     path('newsletter/subscribers/', views.NewsletterSubscriberListView.as_view(), name='newsletter_subscribers'),
+    path('newsletter/subscribers/export/', views.NewsletterExportSubscribersView.as_view(), name='newsletter_subscribers_export'),
     
     # Newsletter - Gestion des newsletters
     path('newsletter/', views.NewsletterListView.as_view(), name='newsletter_list'),

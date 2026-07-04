@@ -8,6 +8,7 @@ from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.views.generic import CreateView, DetailView, FormView, ListView, TemplateView, UpdateView, View
+import logging
 
 from accounts.models import User
 from dashboard.models import Notification
@@ -18,6 +19,7 @@ from .pdf import attach_certificate_pdf, render_certificate_pdf
 
 
 STAFF_ROLES = ('admin', 'direction', 'marketing', 'project_manager')
+logger = logging.getLogger(__name__)
 
 
 class InternshipListView(ListView):
@@ -119,7 +121,12 @@ class InternshipApplyView(CreateView):
             'Notre équipe reviendra vers vous après analyse.\n\n'
             'Cordialement,\nL’équipe CGA'
         )
-        send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, [application.email], fail_silently=True)
+        try:
+            sent = send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, [application.email], fail_silently=False)
+            if not sent:
+                logger.warning('Internship confirmation email not sent for application %s to %s.', application.pk, application.email)
+        except Exception as exc:
+            logger.exception('Failed to send internship confirmation email for application %s: %s', application.pk, exc)
 
         recipients = User.objects.filter(is_active=True, role__in=STAFF_ROLES)
         Notification.objects.bulk_create([

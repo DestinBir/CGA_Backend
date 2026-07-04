@@ -103,7 +103,7 @@ def collect_team_report_data(report_type='daily', now=None):
         ),
         (
             'Nouveaux abonnements newsletter',
-            NewsletterSubscription.objects.filter(subscribed_at__gte=period_start, subscribed_at__lte=period_end, is_active=True).order_by('-subscribed_at'),
+            NewsletterSubscription.objects.filter(subscribed_at__gte=period_start, subscribed_at__lte=period_end, status='active').order_by('-subscribed_at'),
             lambda obj: obj.email,
             lambda obj: obj.name or 'Abonné',
         ),
@@ -209,27 +209,28 @@ def send_team_report(report_type='daily', now=None):
 
     for member in recipients:
         member_payload = _build_member_payload(member, report_data)
-        try:
-            send_email_with_template(
-                subject=f"[CGA] {report_type == 'weekly' and 'Rapport hebdomadaire' or 'Rapport quotidien'} - {report_data['period_label']}",
-                recipient_list=[member.email],
-                template_name='core_team_report.html',
-                context={
-                    'member': member,
-                    'report_type': report_type,
-                    'report_label': report_type == 'weekly' and 'Rapport hebdomadaire' or 'Rapport quotidien',
-                    'period_label': report_data['period_label'],
-                    'report_sections': report_data['sections'],
-                    'unread_notifications': member_payload['unread_notifications'],
-                    'unread_count': member_payload['unread_count'],
-                    'dashboard_url': getattr(settings, 'DASHBOARD_URL', 'http://localhost:8000/dashboard/'),
-                },
-            )
+        sent = send_email_with_template(
+            subject=f"[CGA] {report_type == 'weekly' and 'Rapport hebdomadaire' or 'Rapport quotidien'} - {report_data['period_label']}",
+            recipient_list=[member.email],
+            template_name='core_team_report.html',
+            context={
+                'member': member,
+                'report_type': report_type,
+                'report_label': report_type == 'weekly' and 'Rapport hebdomadaire' or 'Rapport quotidien',
+                'period_label': report_data['period_label'],
+                'report_sections': report_data['sections'],
+                'unread_notifications': member_payload['unread_notifications'],
+                'unread_count': member_payload['unread_count'],
+                'dashboard_url': getattr(settings, 'DASHBOARD_URL', 'http://localhost:8000/dashboard/'),
+            },
+            fail_silently=True,
+        )
+        if sent:
             member_payload['status'] = 'sent'
             sent_count += 1
-        except Exception as exc:
+        else:
             member_payload['status'] = 'failed'
-            member_payload['error'] = str(exc)
+            member_payload['error'] = 'Delivery failed or message rejected by backend.'
             failed_count += 1
 
         recipient_payloads.append(member_payload)
@@ -266,6 +267,10 @@ def get_email_runtime_config():
         'port': settings.EMAIL_PORT,
         'username': settings.EMAIL_HOST_USER,
         'password': settings.EMAIL_HOST_PASSWORD,
+        'info_username': getattr(settings, 'INFO_EMAIL_HOST_USER', settings.EMAIL_HOST_USER),
+        'info_password': getattr(settings, 'INFO_EMAIL_HOST_PASSWORD', settings.EMAIL_HOST_PASSWORD),
+        'newsletter_username': getattr(settings, 'NEWSLETTER_EMAIL_HOST_USER', settings.EMAIL_HOST_USER),
+        'newsletter_password': getattr(settings, 'NEWSLETTER_EMAIL_HOST_PASSWORD', settings.EMAIL_HOST_PASSWORD),
         'use_tls': settings.EMAIL_USE_TLS,
         'use_ssl': settings.EMAIL_USE_SSL,
         'timeout': getattr(settings, 'EMAIL_TIMEOUT', None),
@@ -301,7 +306,17 @@ def get_email_runtime_config():
 
 def email_delivery_is_configured():
     config = get_email_runtime_config()
-    return bool(config['host'] and config['username'] and config['password'])
+    has_info = bool(config['host'] and config['info_username'] and config['info_password'])
+    has_newsletter = bool(config['host'] and config['newsletter_username'] and config['newsletter_password'])
+    has_legacy = bool(config['host'] and config['username'] and config['password'])
+    return has_info or has_newsletter or has_legacy
+
+
+def email_delivery_is_configured_for(sender_type='info'):
+    config = get_email_runtime_config()
+    username = config['newsletter_username'] if sender_type == 'newsletter' else config['info_username']
+    password = config['newsletter_password'] if sender_type == 'newsletter' else config['info_password']
+    return bool(config['host'] and username and password)
 
 
 def email_backend_can_send():
@@ -316,7 +331,7 @@ def email_backend_can_send():
     return email_delivery_is_configured() or settings.EMAIL_BACKEND != smtp_backend
 
 
-def get_email_connection_for_runtime(fail_silently=False):
+def get_email_connection_for_runtime(sender_type='info', fail_silently=False):
     """
     Build an email connection without bypassing Django's EMAIL_BACKEND.
 
@@ -324,15 +339,17 @@ def get_email_connection_for_runtime(fail_silently=False):
     Otherwise Django's configured backend is used as-is, which keeps the console
     backend working for development and scheduled task tests.
     """
-    if not email_delivery_is_configured():
+    if not email_delivery_is_configured_for(sender_type=sender_type):
         return get_connection(fail_silently=fail_silently)
 
     email_config = get_email_runtime_config()
+    username = email_config['newsletter_username'] if sender_type == 'newsletter' else email_config['info_username']
+    password = email_config['newsletter_password'] if sender_type == 'newsletter' else email_config['info_password']
     return get_connection(
         host=email_config['host'],
         port=email_config['port'],
-        username=email_config['username'],
-        password=email_config['password'],
+        username=username,
+        password=password,
         use_tls=email_config['use_tls'],
         use_ssl=email_config['use_ssl'],
         timeout=email_config['timeout'],
@@ -347,6 +364,7 @@ def send_email_with_template(
     context=None,
     html_message=None,
     from_email=None,
+    sender_type='info',
     fail_silently=False,
 ):
     """
@@ -358,41 +376,62 @@ def send_email_with_template(
         template_name: Path to email template (relative to templates/emails/)
         context: Template context dict
         html_message: Raw HTML if not using template
-        from_email: Sender email (defaults to DEFAULT_FROM_EMAIL)
+        from_email: Sender email (overrides sender_type if provided)
+        sender_type: 'info' (system outreach) or 'newsletter'
         fail_silently: Whether to suppress exceptions
         
     Returns:
         Number of messages sent
     """
     email_config = get_email_runtime_config()
-    from_email = from_email or email_config['default_from_email']
-    
-    if template_name and context:
-        html_message = render_to_string(f'emails/{template_name}', context)
-    
-    if html_message:
-        text_message = strip_tags(html_message)
-        connection = get_email_connection_for_runtime(fail_silently=fail_silently)
-        msg = EmailMultiAlternatives(
-            subject=subject,
-            body=text_message,
-            from_email=from_email,
-            to=recipient_list,
-            connection=connection,
+    if not from_email:
+        from_email = (
+            email_config['newsletter_email']
+            if sender_type == 'newsletter'
+            else email_config['info_email']
         )
-        msg.attach_alternative(html_message, 'text/html')
-        return msg.send(fail_silently=fail_silently)
     
-    # Fallback to simple email
-    connection = get_email_connection_for_runtime(fail_silently=fail_silently)
-    return send_mail(
-        subject,
-        '',  # No message body; template should be used
-        from_email,
-        recipient_list,
-        connection=connection,
-        fail_silently=fail_silently,
-    )
+    # Inject site_url for absolute URLs in email templates (logo, links)
+    if context is None:
+        context = {}
+    context.setdefault('site_url', getattr(settings, 'SITE_URL', 'http://127.0.0.1:8100').rstrip('/'))
+
+    try:
+        if template_name and context:
+            html_message = render_to_string(f'emails/{template_name}', context)
+
+        if html_message:
+            text_message = strip_tags(html_message)
+            connection = get_email_connection_for_runtime(sender_type=sender_type, fail_silently=fail_silently)
+            msg = EmailMultiAlternatives(
+                subject=subject,
+                body=text_message,
+                from_email=from_email,
+                to=recipient_list,
+                connection=connection,
+            )
+            msg.attach_alternative(html_message, 'text/html')
+            return msg.send(fail_silently=fail_silently)
+
+        # Fallback to simple email
+        connection = get_email_connection_for_runtime(sender_type=sender_type, fail_silently=fail_silently)
+        return send_mail(
+            subject,
+            '',  # No message body; template should be used
+            from_email,
+            recipient_list,
+            connection=connection,
+            fail_silently=fail_silently,
+        )
+    except Exception as exc:
+        logger.exception(
+            'Email send failed (sender_type=%s, subject=%s, recipients=%s): %s',
+            sender_type,
+            subject,
+            recipient_list,
+            exc,
+        )
+        return 0
 
 
 def send_new_client_notification(client):
@@ -442,13 +481,19 @@ def send_new_invoice_notification(invoice):
     )
 
 
-def send_newsletter_confirmation(email):
-    """Send confirmation email to newsletter subscriber"""
+def send_newsletter_confirmation(subscription, confirm_url=''):
+    """Send confirmation email to newsletter subscriber (double opt-in)."""
     send_email_with_template(
-        subject='Bienvenue à la CGA Newsletter / Welcome to CGA Newsletter',
-        recipient_list=[email],
+        subject='Confirmez votre abonnement à la newsletter CGA',
+        recipient_list=[subscription.email],
         template_name='newsletter_confirmation.html',
-        context={'email': email},
+        context={
+            'email': subscription.email,
+            'name': subscription.name,
+            'confirm_url': confirm_url,
+            'subscription': subscription,
+        },
+        sender_type='newsletter',
     )
 
 
@@ -465,6 +510,7 @@ def notify_newsletter_system(email, name=''):
             'name': name,
             'timestamp': timezone.now(),
         },
+        sender_type='newsletter',
     )
 
 
@@ -493,12 +539,26 @@ def notify_contact_received(contact_message):
     )
 
 
+def _build_newsletter_context(subscriber, newsletter, base_unsubscribe_url):
+    """Build template context for a single newsletter recipient."""
+    from django.conf import settings
+    site_url = getattr(settings, 'SITE_URL', 'http://127.0.0.1:8100').rstrip('/')
+    return {
+        'subscriber_name': subscriber.name or subscriber.email.split('@')[0],
+        'subscriber_email': subscriber.email,
+        'content_html': newsletter.content_html,
+        'unsubscribe_url': base_unsubscribe_url + str(subscriber.token) + '/',
+        'newsletter_title': newsletter.title,
+        'site_url': site_url,
+    }
+
+
 def send_newsletter_to_subscribers(newsletter):
     """
-    Envoie une newsletter à tous les abonnés actifs
-    
-    Args:
-        newsletter: Instance Newsletter à envoyer
+    Envoie une newsletter à tous les abonnés actifs par lots.
+
+    Chaque email contient un lien de désabonnement personnalisé.
+    Les logs sont créés par lot pour réduire le nombre de requêtes DB.
     """
     from website.models import NewsletterLog
 
@@ -518,25 +578,37 @@ def send_newsletter_to_subscribers(newsletter):
     newsletter.status = 'sending'
     newsletter.sent_count = 0
     newsletter.failed_count = 0
+    newsletter.unsubscribed_count = 0
+    newsletter.bounced_count = 0
     newsletter.sent_at = None
-    newsletter.save(update_fields=['status', 'recipient_count', 'sent_count', 'failed_count', 'sent_at', 'updated_at'])
+    newsletter.save(update_fields=[
+        'status', 'recipient_count', 'sent_count', 'failed_count',
+        'unsubscribed_count', 'bounced_count', 'sent_at', 'updated_at',
+    ])
+
+    from django.conf import settings
+    base_unsubscribe_url = getattr(
+        settings, 'SITE_URL', 'http://127.0.0.1:8100'
+    ).rstrip('/') + '/newsletter/unsubscribe/'
 
     sent_count = 0
     failed_count = 0
+    unsubscribed_count = 0
+    bounced_count = 0
+    batch_size = newsletter.batch_size or 50
 
     try:
         email_config = get_email_runtime_config()
-        from_email = email_config['default_from_email']
-        connection = get_email_connection_for_runtime()
+        from_email = email_config['newsletter_email']
+        connection = get_email_connection_for_runtime(sender_type='newsletter')
+
+        subscriber_list = list(subscribers.iterator())
+        log_entries = []
 
         with connection:
-            for subscriber in subscribers.iterator():
+            for i, subscriber in enumerate(subscriber_list):
                 try:
-                    context = {
-                        'subscriber_name': subscriber.name or subscriber.email.split('@')[0],
-                        'subscriber_email': subscriber.email,
-                        'content_html': newsletter.content_html,
-                    }
+                    context = _build_newsletter_context(subscriber, newsletter, base_unsubscribe_url)
                     html_message = render_to_string('emails/newsletter_send.html', context)
                     text_message = strip_tags(html_message)
 
@@ -551,33 +623,77 @@ def send_newsletter_to_subscribers(newsletter):
                     msg.send(fail_silently=False)
 
                     sent_count += 1
-                    NewsletterLog.objects.create(
+                    log_entries.append(NewsletterLog(
                         newsletter=newsletter,
+                        subscriber=subscriber,
                         email=subscriber.email,
                         status='success',
-                    )
+                    ))
                 except Exception as exc:
-                    failed_count += 1
-                    NewsletterLog.objects.create(
-                        newsletter=newsletter,
-                        email=subscriber.email,
-                        status='failed',
-                        error_message=str(exc),
-                    )
+                    error_str = str(exc)
+                    if 'unsubscribed' in error_str.lower() or 'bounced' in error_str.lower():
+                        if 'unsubscribed' in error_str.lower():
+                            unsubscribed_count += 1
+                            subscriber.unsubscribe()
+                            log_entries.append(NewsletterLog(
+                                newsletter=newsletter,
+                                subscriber=subscriber,
+                                email=subscriber.email,
+                                status='unsubscribed',
+                                error_message=error_str,
+                            ))
+                        else:
+                            bounced_count += 1
+                            log_entries.append(NewsletterLog(
+                                newsletter=newsletter,
+                                subscriber=subscriber,
+                                email=subscriber.email,
+                                status='bounced',
+                                error_message=error_str,
+                            ))
+                    else:
+                        failed_count += 1
+                        log_entries.append(NewsletterLog(
+                            newsletter=newsletter,
+                            subscriber=subscriber,
+                            email=subscriber.email,
+                            status='failed',
+                            error_message=error_str,
+                        ))
+
+                # Bulk-create logs in batches
+                if len(log_entries) >= batch_size:
+                    NewsletterLog.objects.bulk_create(log_entries)
+                    log_entries = []
+
+            # Flush remaining logs
+            if log_entries:
+                NewsletterLog.objects.bulk_create(log_entries)
+
     except Exception as exc:
         newsletter.sent_count = sent_count
         newsletter.failed_count = failed_count
-        newsletter.sent_at = timezone.now() if (sent_count or failed_count) else None
+        newsletter.unsubscribed_count = unsubscribed_count
+        newsletter.bounced_count = bounced_count
+        newsletter.sent_at = timezone.now() if (sent_count or failed_count or unsubscribed_count) else None
         newsletter.status = 'failed'
-        newsletter.save(update_fields=['sent_count', 'failed_count', 'sent_at', 'status', 'updated_at'])
+        newsletter.save(update_fields=[
+            'sent_count', 'failed_count', 'unsubscribed_count', 'bounced_count',
+            'sent_at', 'status', 'updated_at',
+        ])
         logger.exception('Unexpected error while sending newsletter %s: %s', newsletter.pk, exc)
-        raise
+        return sent_count
 
     newsletter.sent_count = sent_count
     newsletter.failed_count = failed_count
+    newsletter.unsubscribed_count = unsubscribed_count
+    newsletter.bounced_count = bounced_count
     newsletter.sent_at = timezone.now()
-    newsletter.status = 'sent' if failed_count == 0 else 'failed'
-    newsletter.save(update_fields=['sent_count', 'failed_count', 'sent_at', 'status', 'updated_at'])
+    newsletter.status = 'sent' if failed_count == 0 else 'partial'
+    newsletter.save(update_fields=[
+        'sent_count', 'failed_count', 'unsubscribed_count', 'bounced_count',
+        'sent_at', 'status', 'updated_at',
+    ])
 
     return sent_count
 

@@ -14,7 +14,8 @@ from services.models import Service
 from projects.models import Project
 from website.models import (
     HomePage, Testimonial, TeamMember, Contact, Quote, SiteSettings, NewsletterSubscription,
-    Partner, LegalPage, Technology, PortfolioProject, Feedback, JobApplication, JobListing,
+    NewsletterUnsubscribe, Partner, LegalPage, Technology, PortfolioProject, Feedback,
+    JobApplication, JobListing,
 )
 from accounts.models import User
 from .forms import ContactForm, NewsletterForm, QuoteForm, FeedbackForm, JobApplicationForm
@@ -550,7 +551,7 @@ class NewsletterSubscribeView(FormView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['page_title'] = 'Newsletter'
-        context['subscriber_count'] = NewsletterSubscription.objects.filter(is_active=True).count()
+        context['subscriber_count'] = NewsletterSubscription.objects.filter(status='active').count()
         return context
 
     def form_valid(self, form):
@@ -561,10 +562,12 @@ class NewsletterSubscribeView(FormView):
         )
         
         try:
-            # Send confirmation email to subscriber
-            send_newsletter_confirmation(newsletter_subscription.email)
-            
-            # Notify newsletter system
+            send_newsletter_confirmation(
+                newsletter_subscription,
+                confirm_url=self.request.build_absolute_uri(
+                    newsletter_subscription.get_confirm_url()
+                ),
+            )
             notify_newsletter_system(
                 newsletter_subscription.email,
                 newsletter_subscription.name
@@ -572,8 +575,61 @@ class NewsletterSubscribeView(FormView):
         except Exception as e:
             print(f"Error sending newsletter email: {e}")
         
-        messages.success(self.request, 'Merci de vous être abonné à notre newsletter!')
+        messages.success(
+            self.request,
+            'Un email de confirmation vous a été envoyé. '
+            'Veuillez cliquer sur le lien pour confirmer votre abonnement.'
+        )
         return super().form_valid(form)
+
+
+class NewsletterConfirmSubscribeView(View):
+    """Confirme l'abonnement d'un visiteur via le lien reçu par email."""
+
+    def get(self, request, token):
+        sub = get_object_or_404(NewsletterSubscription, token=token)
+
+        if sub.status == 'active':
+            messages.info(request, 'Votre abonnement est déjà confirmé.')
+        elif sub.status == 'unsubscribed':
+            messages.warning(request, 'Cet abonnement a été désactivé.')
+        else:
+            sub.confirm()
+            messages.success(request, 'Merci ! Votre abonnement est confirmé.')
+
+        return redirect('website:newsletter')
+
+
+class NewsletterUnsubscribeView(View):
+    """Désabonne un visiteur via le lien présent en bas des newsletters."""
+
+    def get(self, request, token):
+        sub = get_object_or_404(NewsletterSubscription, token=token)
+
+        if sub.status == 'unsubscribed':
+            messages.info(request, 'Vous êtes déjà désabonné.')
+            return redirect('website:newsletter')
+
+        context = {
+            'page_title': 'Se désabonner',
+            'subscription': sub,
+        }
+        return render(request, 'website/newsletter_unsubscribe.html', context)
+
+    def post(self, request, token):
+        sub = get_object_or_404(NewsletterSubscription, token=token)
+        reason = request.POST.get('reason', '').strip()
+
+        sub.unsubscribe()
+
+        NewsletterUnsubscribe.objects.create(
+            subscription=sub,
+            email=sub.email,
+            reason=reason,
+        )
+
+        messages.success(request, 'Vous êtes désabonné. Vous ne recevrez plus nos communications.')
+        return redirect('website:newsletter')
 
 
 class LegalPageView(DetailView):

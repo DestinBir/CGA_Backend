@@ -1,225 +1,89 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Proforma {{ proforma.proforma_number }}</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            color: #333;
-            line-height: 1.6;
-            background-color: #f5f5f5;
-        }
-        .container {
-            max-width: 600px;
-            margin: 0 auto;
-            background-color: #fff;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
-        .header {
-            border-bottom: 2px solid #f59e0b;
-            padding-bottom: 20px;
-            margin-bottom: 30px;
-            background: linear-gradient(135deg, #fef3c7 0%, #fed7aa 100%);
-            padding: 20px;
-            border-radius: 4px;
-        }
-        .company-name {
-            font-size: 24px;
-            font-weight: bold;
-            color: #111;
-            margin-bottom: 10px;
-        }
-        .badge {
-            display: inline-block;
-            background-color: #fcd34d;
-            color: #92400e;
-            padding: 4px 8px;
-            border-radius: 4px;
-            font-size: 11px;
-            font-weight: bold;
-            margin-bottom: 10px;
-        }
-        .proforma-number {
-            font-size: 16px;
-            color: #ea580c;
-            font-weight: bold;
-        }
-        .section {
-            margin-bottom: 20px;
-        }
-        .section-title {
-            font-size: 14px;
-            font-weight: bold;
-            color: #555;
-            text-transform: uppercase;
-            border-bottom: 1px solid #ddd;
-            padding-bottom: 10px;
-            margin-bottom: 10px;
-        }
-        .info-row {
-            display: flex;
-            justify-content: space-between;
-            padding: 8px 0;
-            border-bottom: 1px solid #f0f0f0;
-        }
-        .info-label {
-            color: #666;
-            font-weight: bold;
-        }
-        .info-value {
-            color: #333;
-        }
-        .amount-box {
-            background-color: #fef3c7;
-            padding: 15px;
-            border-radius: 4px;
-            margin: 20px 0;
-            border: 2px solid #f59e0b;
-        }
-        .total {
-            display: flex;
-            justify-content: space-between;
-            font-size: 18px;
-            font-weight: bold;
-            color: #111;
-            padding: 10px 0;
-        }
-        .btn {
-            display: inline-block;
-            background-color: #f59e0b;
-            color: #fff;
-            padding: 12px 24px;
-            text-decoration: none;
-            border-radius: 4px;
-            margin-top: 20px;
-            text-align: center;
-        }
-        .footer {
-            border-top: 1px solid #ddd;
-            margin-top: 30px;
-            padding-top: 20px;
-            font-size: 12px;
-            color: #666;
-            text-align: center;
-        }
-        .status {
-            display: inline-block;
-            padding: 4px 8px;
-            border-radius: 4px;
-            font-size: 12px;
-            font-weight: bold;
-        }
-        .status-draft {
-            background-color: #fef3c7;
-            color: #92400e;
-        }
-        .status-sent {
-            background-color: #bfdbfe;
-            color: #1e40af;
-        }
-        .status-accepted {
-            background-color: #dcfce7;
-            color: #166534;
-        }
-        .warning {
-            background-color: #fef2f2;
-            border-left: 4px solid #f59e0b;
-            padding: 12px;
-            margin: 15px 0;
-            border-radius: 4px;
-        }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <!-- Header -->
-        <div class="header">
-            <div class="badge">DEVIS PRO-FORMA</div>
-            <div class="company-name">{{ company.name }}</div>
-            <div class="proforma-number">{{ proforma.proforma_number }}</div>
-        </div>
+{% extends 'emails/base_email.html' %}
 
-        <!-- Greeting -->
-        <p>Bonjour {{ client.name }},</p>
-        
-        <p>Veuillez trouver ci-joint notre devis pro-forma pour les services proposés. Les détails sont résumés ci-dessous.</p>
+{% block subject %}Devis Pro-forma {{ proforma.proforma_number }} | Code Growth Alive{% endblock %}
 
-        <!-- Proforma Details Section -->
-        <div class="section">
-            <div class="section-title">Détails du Devis</div>
-            <div class="info-row">
-                <span class="info-label">Devis:</span>
-                <span class="info-value">{{ proforma.proforma_number }}</span>
-            </div>
-            <div class="info-row">
-                <span class="info-label">Date d'émission:</span>
-                <span class="info-value">{{ proforma.issue_date|date:"d/m/Y" }}</span>
-            </div>
-            <div class="info-row">
-                <span class="info-label">Date d'expiration:</span>
-                <span class="info-value">{{ proforma.expiry_date|date:"d/m/Y" }}</span>
-            </div>
-            {% if proforma.project %}
-            <div class="info-row">
-                <span class="info-label">Projet/Service:</span>
-                <span class="info-value">{{ proforma.project.name }}</span>
-            </div>
-            {% endif %}
-            <div class="info-row">
-                <span class="info-label">Devise:</span>
-                <span class="info-value">{{ proforma.currency }}</span>
-            </div>
-            <div class="info-row">
-                <span class="info-label">Statut:</span>
-                <span class="info-value"><span class="status status-{{ proforma.status }}">{{ proforma.get_status_display }}</span></span>
-            </div>
-        </div>
+{% block header_title %}Devis Pro-forma {{ proforma.proforma_number }}{% endblock %}
+{% block header_subtitle %}<p>Code Growth Alive</p>{% endblock %}
 
-        <!-- Amount Section -->
-        <div class="amount-box">
-            <div class="info-row">
-                <span class="info-label">Montant HT:</span>
-                <span class="info-value">{{ proforma.currency }} {{ proforma.amount|floatformat:2 }}</span>
-            </div>
-            <div class="info-row">
-                <span class="info-label">TVA ({{ proforma.tax_rate }}%):</span>
-                <span class="info-value">{{ proforma.currency }} {{ proforma.tax_amount|floatformat:2 }}</span>
-            </div>
-            <div class="total">
-                <span>TOTAL TTC:</span>
-                <span>{{ proforma.currency }} {{ proforma.total_amount|floatformat:2 }}</span>
-            </div>
-        </div>
+{% block content %}
+<p>Bonjour {{ client.contact_person|default:client.name }},</p>
 
-        <!-- Validity Warning -->
-        <div class="warning">
-            <strong>Important:</strong> Ce devis est valable jusqu'au <strong>{{ proforma.expiry_date|date:"d/m/Y" }}</strong>. 
-            Veuillez nous confirmer votre acceptation avant cette date.
-        </div>
+<p>Veuillez trouver ci-dessous les details de notre devis pro-forma. Un fichier PDF est joint a cet email pour vos archives.</p>
 
-        <!-- Next Steps -->
-        <div class="section">
-            <div class="section-title">Prochaines Étapes</div>
-            <p>Pour accepter ce devis pro-forma et procéder, veuillez:</p>
-            <ol>
-                <li>Consulter les détails complets du devis en pièce jointe</li>
-                <li>Nous confirmer par email votre acceptation</li>
-                <li>Nous transmettre tout document nécessaire</li>
-            </ol>
-            <p>Une fois accepté, ce devis sera converti en facture officielle.</p>
-        </div>
+<div class="details-box">
+  <h3>Resume</h3>
+  <div class="info-row">
+    <span class="info-label">Numero</span>
+    <span class="info-value"><strong>{{ proforma.proforma_number }}</strong></span>
+  </div>
+  <div class="info-row">
+    <span class="info-label">Date d'emission</span>
+    <span class="info-value">{{ proforma.issue_date|date:"d/m/Y" }}</span>
+  </div>
+  <div class="info-row">
+    <span class="info-label">Date d'expiration</span>
+    <span class="info-value">{{ proforma.expiry_date|date:"d/m/Y" }}</span>
+  </div>
+  {% if proforma.project %}
+  <div class="info-row">
+    <span class="info-label">Projet</span>
+    <span class="info-value">{{ proforma.project.name }}</span>
+  </div>
+  {% endif %}
+  <div class="info-row">
+    <span class="info-label">Devise</span>
+    <span class="info-value">{{ proforma.currency }}</span>
+  </div>
+  <div class="info-row">
+    <span class="info-label">Statut</span>
+    <span class="info-value"><span class="badge badge-{{ proforma.status }}">{{ proforma.get_status_display }}</span></span>
+  </div>
+</div>
 
-        <!-- Footer -->
-        <div class="footer">
-            <p><strong>{{ company.name }}</strong></p>
-            <p>{{ company.address }}</p>
-            <p>Email: <a href="mailto:{{ company.email }}">{{ company.email }}</a></p>
-            <p style="margin-top: 20px; color: #999;">© 2026 {{ company.name }}. Tous droits réservés.</p>
-        </div>
-    </div>
-</body>
-</html>
+{% if proforma.description %}
+<div class="details-box">
+  <h3>Description</h3>
+  <p style="color: #475569; margin: 0;">{{ proforma.description|linebreaksbr }}</p>
+</div>
+{% endif %}
+
+<div class="details-box" style="background: #fffbeb; border: 2px solid #D4A017;">
+  <div class="info-row">
+    <span class="info-label">Montant HT</span>
+    <span class="info-value">{{ proforma.currency }} {{ proforma.amount|floatformat:2 }}</span>
+  </div>
+  <div class="info-row">
+    <span class="info-label">TVA ({{ proforma.tax_rate|floatformat:2 }}%)</span>
+    <span class="info-value">{{ proforma.currency }} {{ proforma.tax_amount|floatformat:2 }}</span>
+  </div>
+  <div class="info-row" style="border-bottom: none; padding-top: 8px;">
+    <span class="info-label" style="color: #0f172a; font-size: 16px;">Total TTC</span>
+    <span class="info-value amount-highlight">{{ proforma.currency }} {{ proforma.total_amount|floatformat:2 }}</span>
+  </div>
+</div>
+
+{% if pdf_url %}
+<div class="pdf-download-section">
+  <p style="margin: 0 0 8px; font-size: 14px; color: #64748b;">
+    Telechargez la version PDF de votre devis :
+  </p>
+  <a href="{{ pdf_url }}" class="button-outline">
+    Telecharger le devis (PDF)
+  </a>
+</div>
+{% endif %}
+
+<div class="status-block status-block-warning" style="margin-top: 16px;">
+  <strong>Important :</strong> Ce devis est valable jusqu'au <strong>{{ proforma.expiry_date|date:"d/m/Y" }}</strong>. Pour l'accepter, veuillez nous contacter par email ou par telephone.
+</div>
+
+{% if proforma.notes %}
+<div class="divider"></div>
+<h3 style="font-size: 15px; color: #0f172a;">Conditions</h3>
+<p style="color: #475569; white-space: pre-line;">{{ proforma.notes }}</p>
+{% endif %}
+
+<p style="margin-top: 24px;">Cordialement,<br><strong>L'equipe Code Growth Alive</strong></p>
+{% endblock %}
+
+{% block company_footer %}{% endblock %}

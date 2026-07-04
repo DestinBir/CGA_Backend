@@ -24,6 +24,8 @@ urlpatterns = [
     path('careers/internships/', views.InternshipListingsView.as_view(), name='internship_listings'),
     path('newsletter/', views.NewsletterSubscribeView.as_view(), name='newsletter'),
     path('newsletter/subscribe/', views.NewsletterSubscribeView.as_view(), name='newsletter_subscribe'),
+    path('newsletter/confirm/<uuid:token>/', views.NewsletterConfirmSubscribeView.as_view(), name='newsletter_confirm'),
+    path('newsletter/unsubscribe/<uuid:token>/', views.NewsletterUnsubscribeView.as_view(), name='newsletter_unsubscribe'),
     path('legal/<slug:slug>/', views.LegalPageView.as_view(), name='legal_page'),
     
     # Feedbacks (Avis & évaluations)

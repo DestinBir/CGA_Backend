@@ -219,8 +219,8 @@ class DashboardHomeView(DashboardAccessMixin, TemplateView):
         
         # Nouveaux messages
         context['new_contacts'] = Contact.objects.filter(status='new').order_by('-created_at')[:4]
-        context['newsletter_subscribers'] = NewsletterSubscription.objects.filter(is_active=True).count()
-        context['recent_newsletter_subscribers'] = NewsletterSubscription.objects.filter(is_active=True)[:5]
+        context['newsletter_subscribers'] = NewsletterSubscription.objects.filter(status='active').count()
+        context['recent_newsletter_subscribers'] = NewsletterSubscription.objects.filter(status='active')[:5]
         
         # Notifications non lues
         context['unread_notifications'] = Notification.objects.filter(
@@ -1377,9 +1377,11 @@ class NewsletterSubscriberListView(ContentAccessMixin, DashboardAccessMixin, Lis
         search = self.request.GET.get('search')
 
         if status == 'active':
-            queryset = queryset.filter(is_active=True)
-        elif status == 'inactive':
-            queryset = queryset.filter(is_active=False)
+            queryset = queryset.filter(status='active')
+        elif status == 'pending':
+            queryset = queryset.filter(status='pending')
+        elif status == 'unsubscribed':
+            queryset = queryset.filter(status='unsubscribed')
 
         if search:
             queryset = queryset.filter(
@@ -1394,8 +1396,37 @@ class NewsletterSubscriberListView(ContentAccessMixin, DashboardAccessMixin, Lis
         context = super().get_context_data(**kwargs)
         context['page_title'] = 'Newsletter'
         context['total_subscribers'] = NewsletterSubscription.objects.count()
-        context['active_subscribers'] = NewsletterSubscription.objects.filter(is_active=True).count()
+        context['active_subscribers'] = NewsletterSubscription.objects.filter(status='active').count()
         return context
+
+
+class NewsletterExportSubscribersView(ContentAccessMixin, DashboardAccessMixin, View):
+    """Export CSV des abonnés"""
+
+    def get(self, request):
+        import csv
+        from django.http import HttpResponse
+
+        response = HttpResponse(content_type='text/csv; charset=utf-8')
+        response['Content-Disposition'] = 'attachment; filename="newsletter_subscribers.csv"'
+        response.write('\ufeff')  # BOM for Excel
+
+        writer = csv.writer(response)
+        writer.writerow(['Email', 'Nom', 'Téléphone', 'Statut', 'Source', 'Abonné le', 'Confirmé le'])
+
+        qs = NewsletterSubscription.objects.all().order_by('-subscribed_at')
+        for sub in qs:
+            writer.writerow([
+                sub.email,
+                sub.name,
+                sub.phone,
+                sub.get_status_display(),
+                sub.get_source_display(),
+                sub.subscribed_at.strftime('%d/%m/%Y %H:%M') if sub.subscribed_at else '',
+                sub.confirmed_at.strftime('%d/%m/%Y %H:%M') if sub.confirmed_at else '',
+            ])
+
+        return response
 
 
 # ==================== NEWSLETTER MANAGEMENT ====================
@@ -1421,7 +1452,7 @@ class NewsletterListView(ContentAccessMixin, DashboardAccessMixin, ListView):
         context['sent_newsletters'] = Newsletter.objects.filter(status='sent').count()
         context['draft_newsletters'] = Newsletter.objects.filter(status='draft').count()
         context['scheduled_newsletters'] = Newsletter.objects.filter(status='scheduled').count()
-        context['active_subscribers'] = NewsletterSubscription.objects.filter(is_active=True).count()
+        context['active_subscribers'] = NewsletterSubscription.objects.filter(status='active').count()
         context['uses_console_email_backend'] = not email_delivery_is_configured()
         return context
 
@@ -1435,7 +1466,7 @@ class NewsletterCreateView(ContentAccessMixin, DashboardAccessMixin, CreateView)
     def form_valid(self, form):
         self.object = form.save(commit=False)
         self.object.created_by = self.request.user
-        self.object.recipient_count = NewsletterSubscription.objects.filter(is_active=True).count()
+        self.object.recipient_count = NewsletterSubscription.objects.filter(status='active').count()
         self.object.status = 'scheduled' if self.object.scheduled_at else 'draft'
         self.object.save()
         messages.success(self.request, '✅ Newsletter créée avec succès!')
@@ -1444,7 +1475,7 @@ class NewsletterCreateView(ContentAccessMixin, DashboardAccessMixin, CreateView)
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['page_title'] = 'Créer une Newsletter'
-        context['active_subscribers'] = NewsletterSubscription.objects.filter(is_active=True).count()
+        context['active_subscribers'] = NewsletterSubscription.objects.filter(status='active').count()
         context['uses_console_email_backend'] = not email_delivery_is_configured()
         return context
     
@@ -1464,7 +1495,7 @@ class NewsletterEditView(ContentAccessMixin, DashboardAccessMixin, UpdateView):
     
     def form_valid(self, form):
         self.object = form.save(commit=False)
-        self.object.recipient_count = NewsletterSubscription.objects.filter(is_active=True).count()
+        self.object.recipient_count = NewsletterSubscription.objects.filter(status='active').count()
         self.object.status = 'scheduled' if self.object.scheduled_at else 'draft'
         self.object.save()
         messages.success(self.request, '✅ Newsletter mise à jour!')
@@ -1473,7 +1504,7 @@ class NewsletterEditView(ContentAccessMixin, DashboardAccessMixin, UpdateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['page_title'] = f'Éditer: {self.object.title}'
-        context['active_subscribers'] = NewsletterSubscription.objects.filter(is_active=True).count()
+        context['active_subscribers'] = NewsletterSubscription.objects.filter(status='active').count()
         context['uses_console_email_backend'] = not email_delivery_is_configured()
         return context
     
@@ -1511,7 +1542,7 @@ class NewsletterSendView(ContentAccessMixin, DashboardAccessMixin, View):
             return redirect('dashboard:newsletter_detail', pk=pk)
         
         # Vérifier qu'il y a des abonnés
-        active_subs = NewsletterSubscription.objects.filter(is_active=True).count()
+        active_subs = NewsletterSubscription.objects.filter(status='active').count()
         if active_subs == 0:
             messages.error(request, '❌ Aucun abonné actif trouvé!')
             return redirect('dashboard:newsletter_detail', pk=pk)

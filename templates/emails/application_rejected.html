@@ -1,86 +1,32 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            color: #333;
-            line-height: 1.6;
-        }
-        .container {
-            max-width: 600px;
-            margin: 0 auto;
-            padding: 20px;
-            background-color: #f9f9f9;
-        }
-        .header {
-            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
-            color: white;
-            padding: 30px;
-            text-align: center;
-            border-radius: 8px 8px 0 0;
-        }
-        .content {
-            background-color: white;
-            padding: 30px;
-            border-radius: 0 0 8px 8px;
-        }
-        .details {
-            background-color: #fadbd8;
-            padding: 20px;
-            border-left: 4px solid #e74c3c;
-            margin: 20px 0;
-            border-radius: 4px;
-        }
-        .footer {
-            text-align: center;
-            color: #777;
-            font-size: 12px;
-            margin-top: 30px;
-            padding-top: 20px;
-            border-top: 1px solid #ddd;
-        }
-    </style>
-</head>
-<body>
-<div class="container">
-    <div class="header">
-        <h1>Décision concernant votre candidature</h1>
-    </div>
-    
-    <div class="content">
-        <p>Chère {{ application.full_name }},</p>
-        
-        <p>Merci beaucoup d'avoir postulé pour le poste de <strong>{{ application.desired_position }}</strong> chez CGA. Nous avons examiné votre candidature avec attention.</p>
-        
-        <div class="details">
-            <h3 style="margin-top: 0;">Résultat de la sélection</h3>
-            <p>Malheureusement, après un examen approfondi, nous avons décidé de ne pas poursuivre avec votre candidature pour cette position. Nous avons retenu d'autres candidats dont le profil correspondait plus précisément aux exigences spécifiques du poste à ce moment.</p>
-        </div>
-        
-        {% if feedback %}
-            <div class="details">
-                <h3 style="margin-top: 0;">Commentaires</h3>
-                <p>{{ feedback }}</p>
-            </div>
-        {% endif %}
-        
-        <p>Cependant, ne vous découragez pas! Ce rejet n'est pas une réflexion sur votre valeur en tant que professionnel. Le recrutement dépend souvent de besoins spécifiques à un moment donné.</p>
-        
-        <p>Nous vous encourageons à consulter nos autres offres d'emploi et à candidater pour d'autres positions qui pourraient correspondre à votre profil et vos compétences.</p>
-        
-        <p>Nous apprécions l'intérêt que vous portez à CGA et vous souhaitons beaucoup de succès dans vos futures démarches professionnelles.</p>
-        
-        <p>Cordialement,</p>
-        <p><strong>L'équipe Ressources Humaines</strong><br>
-        <strong>CGA - Code Growth Alive</strong></p>
-    </div>
-    
-    <div class="footer">
-        <p>© {% now "Y" %} CGA - Code Growth Alive. Tous droits réservés.</p>
-    </div>
+{% extends 'emails/base_email.html' %}
+
+{% block header_title %}Decision concernant votre candidature{% endblock %}
+{% block header_subtitle %}<p>CGA - Code Growth Alive</p>{% endblock %}
+
+{% block content %}
+<p>Cher {{ application.full_name }},</p>
+
+<p>Merci beaucoup d'avoir postule pour le poste de <strong>{{ application.desired_position }}</strong> chez CGA. Nous avons examine votre candidature avec attention.</p>
+
+<div class="details-box" style="background: #fef2f2; border-left: 4px solid #dc2626;">
+  <h3>Resultat de la selection</h3>
+  <p>Malheureusement, apres un examen approfondi, nous avons decide de ne pas poursuivre avec votre candidature pour cette position. Nous avons retenu d'autres candidats dont le profil correspondait plus precisement aux exigences specifiques du poste a ce moment.</p>
 </div>
-</body>
-</html>
+
+{% if feedback %}
+<div class="details-box" style="background: #fef2f2; border-left: 4px solid #dc2626;">
+  <h3>Commentaires</h3>
+  <p>{{ feedback }}</p>
+</div>
+{% endif %}
+
+<p>Cependant, ne vous decouragez pas. Ce rejet n'est pas une reflet de votre valeur en tant que professionnel. Le recrutement depend souvent de besoins specifiques a un moment donne.</p>
+
+<p>Nous vous encourageons a consulter nos autres offres d'emploi et a candidater pour d'autres positions qui pourraient correspondre a votre profil et vos competences.</p>
+
+<p>Nous apprecons l'interet que vous portez a CGA et vous souhaitons beaucoup de succes dans vos futures demarches professionnelles.</p>
+
+<p>Cordialement,<br>
+<strong>L'equipe Ressources Humaines</strong><br>
+<strong>CGA - Code Growth Alive</strong></p>
+{% endblock %}

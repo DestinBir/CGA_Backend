@@ -1,94 +1,29 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            color: #333;
-            line-height: 1.6;
-        }
-        .container {
-            max-width: 600px;
-            margin: 0 auto;
-            padding: 20px;
-            background-color: #f9f9f9;
-        }
-        .header {
-            background: linear-gradient(135deg, #27ae60 0%, #1e8449 100%);
-            color: white;
-            padding: 30px;
-            text-align: center;
-            border-radius: 8px 8px 0 0;
-        }
-        .content {
-            background-color: white;
-            padding: 30px;
-            border-radius: 0 0 8px 8px;
-        }
-        .details {
-            background-color: #e8f8f5;
-            padding: 20px;
-            border-left: 4px solid #27ae60;
-            margin: 20px 0;
-            border-radius: 4px;
-        }
-        .footer {
-            text-align: center;
-            color: #777;
-            font-size: 12px;
-            margin-top: 30px;
-            padding-top: 20px;
-            border-top: 1px solid #ddd;
-        }
-        .button {
-            display: inline-block;
-            background-color: #27ae60;
-            color: white;
-            padding: 12px 30px;
-            text-decoration: none;
-            border-radius: 4px;
-            margin-top: 20px;
-            font-weight: bold;
-        }
-    </style>
-</head>
-<body>
-<div class="container">
-    <div class="header">
-        <h1>🎉 Félicitations!</h1>
-        <p>Votre candidature a été acceptée</p>
-    </div>
-    
-    <div class="content">
-        <p>Chère {{ application.full_name }},</p>
-        
-        <p>Nous sommes ravi de vous informer que <strong>votre candidature pour le poste de {{ application.desired_position }} a été acceptée</strong>!</p>
-        
-        <div class="details">
-            <h3 style="margin-top: 0;">Prochaines étapes</h3>
-            <p>Un membre de notre équipe Ressources Humaines vous contactera très prochainement pour discuter des détails de votre position et du processus d'intégration.</p>
-            <p>Veuillez vous assurer que les informations de contact fournies lors de votre candidature (email et téléphone) sont à jour.</p>
-        </div>
-        
-        {% if feedback %}
-            <div class="details">
-                <h3 style="margin-top: 0;">Commentaires</h3>
-                <p>{{ feedback }}</p>
-            </div>
-        {% endif %}
-        
-        <p>Nous attendons avec impatience de vous accueillir au sein de l'équipe CGA!</p>
-        
-        <p>Cordialement,</p>
-        <p><strong>L'équipe Ressources Humaines</strong><br>
-        <strong>CGA - Code Growth Alive</strong></p>
-    </div>
-    
-    <div class="footer">
-        <p>© {% now "Y" %} CGA - Code Growth Alive. Tous droits réservés.</p>
-    </div>
+{% extends 'emails/base_email.html' %}
+
+{% block header_title %}Felicitations{% endblock %}
+{% block header_subtitle %}<p>Votre candidature a ete acceptee</p>{% endblock %}
+
+{% block content %}
+<p>Cher {{ application.full_name }},</p>
+
+<p>Nous sommes ravis de vous informer que <strong>votre candidature pour le poste de {{ application.desired_position }} a ete acceptee</strong>.</p>
+
+<div class="details-box details-box-success" style="background: #f0fdf4; border-left: 4px solid #16a34a;">
+  <h3>Prochaines etapes</h3>
+  <p>Un membre de notre equipe Ressources Humaines vous contactera tres prochainement pour discuter des details de votre position et du processus d'integration.</p>
+  <p>Veuillez vous assurer que les informations de contact fournies lors de votre candidature (email et telephone) sont a jour.</p>
 </div>
-</body>
-</html>
+
+{% if feedback %}
+<div class="details-box" style="background: #f0fdf4; border-left: 4px solid #16a34a;">
+  <h3>Commentaires</h3>
+  <p>{{ feedback }}</p>
+</div>
+{% endif %}
+
+<p>Nous attendons avec impatience de vous accueillir au sein de l'equipe CGA.</p>
+
+<p>Cordialement,<br>
+<strong>L'equipe Ressources Humaines</strong><br>
+<strong>CGA - Code Growth Alive</strong></p>
+{% endblock %}

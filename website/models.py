@@ -1,7 +1,10 @@
+import uuid
+
 from django.db import models
 from django.conf import settings
 from django.utils import timezone
 from django.db.models import JSONField
+from django.urls import reverse
 
 class HomePage(models.Model):
     """
@@ -134,31 +137,67 @@ class NewsletterSubscription(models.Model):
         ('job_application', 'Candidature emploi'),
     ]
 
+    STATUS_CHOICES = [
+        ('pending', 'En attente de confirmation'),
+        ('active', 'Actif'),
+        ('unsubscribed', 'Désabonné'),
+    ]
+
     email = models.EmailField(unique=True)
     name = models.CharField(max_length=200, blank=True)
     phone = models.CharField(max_length=50, blank=True)
     source = models.CharField(max_length=30, choices=SOURCE_CHOICES, default='manual')
-    subscribed_at = models.DateTimeField(auto_now_add=True)
-    is_active = models.BooleanField(default=True)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending', verbose_name='Statut')
+    token = models.UUIDField(default=uuid.uuid4, editable=False, verbose_name='Token de désabonnement',
+                             help_text='Utilisé pour le lien de désabonnement', db_index=True)
+    subscribed_at = models.DateTimeField(auto_now_add=True, verbose_name='Abonné le')
+    confirmed_at = models.DateTimeField(null=True, blank=True, verbose_name='Confirmé le')
+    unsubscribed_at = models.DateTimeField(null=True, blank=True, verbose_name='Désabonné le')
 
     class Meta:
         ordering = ['-subscribed_at']
-    
+        verbose_name = 'Abonné newsletter'
+        verbose_name_plural = 'Abonnés newsletter'
+
     def __str__(self):
         return self.email
 
+    def get_unsubscribe_url(self):
+        return reverse('website:newsletter_unsubscribe', kwargs={'token': self.token})
+
+    def get_confirm_url(self):
+        return reverse('website:newsletter_confirm', kwargs={'token': self.token})
+
+    @property
+    def is_active(self):
+        return self.status == 'active'
+
+    def confirm(self):
+        self.status = 'active'
+        self.confirmed_at = timezone.now()
+        self.save(update_fields=['status', 'confirmed_at'])
+
+    def unsubscribe(self):
+        self.status = 'unsubscribed'
+        self.unsubscribed_at = timezone.now()
+        self.save(update_fields=['status', 'unsubscribed_at'])
+
     @classmethod
-    def subscribe(cls, email, name='', phone='', source='manual'):
+    def subscribe(cls, email, name='', phone='', source='manual', auto_confirm=False):
         """
-        Create or refresh a newsletter subscription without duplicating emails.
+        Create or refresh a newsletter subscription.
+
+        If auto_confirm is True (e.g. manual imports), the subscription is
+        immediately active. Otherwise it starts as 'pending' (double opt-in).
         """
         cleaned_email = (email or '').strip().lower()
         if not cleaned_email:
             return None
 
         defaults = {
-            'is_active': True,
+            'status': 'active' if auto_confirm else 'pending',
             'source': source or 'manual',
+            'confirmed_at': timezone.now() if auto_confirm else None,
         }
         if name:
             defaults['name'] = name.strip()
@@ -172,14 +211,17 @@ class NewsletterSubscription(models.Model):
 
         if not created:
             changed = False
+            if subscription.status in ('unsubscribed',):
+                subscription.status = 'active' if auto_confirm else 'pending'
+                subscription.unsubscribed_at = None
+                if auto_confirm:
+                    subscription.confirmed_at = timezone.now()
+                changed = True
+
             for field, value in defaults.items():
                 if value and getattr(subscription, field) != value:
                     setattr(subscription, field, value)
                     changed = True
-
-            if not subscription.is_active:
-                subscription.is_active = True
-                changed = True
 
             if changed:
                 subscription.save()
@@ -382,9 +424,13 @@ class Newsletter(models.Model):
     
     # Destination
     recipient_count = models.IntegerField(default=0, verbose_name='Nombre de destinataires')
-    sent_count = models.IntegerField(default=0, verbose_name='Nombre d\'envois réussis')
-    failed_count = models.IntegerField(default=0, verbose_name='Nombre d\'échecs')
-    
+    sent_count = models.IntegerField(default=0, verbose_name="Nombre d'envois réussis")
+    failed_count = models.IntegerField(default=0, verbose_name="Nombre d'échecs")
+    unsubscribed_count = models.IntegerField(default=0, verbose_name='Désabonnements')
+    bounced_count = models.IntegerField(default=0, verbose_name='Rebonds')
+    batch_size = models.IntegerField(default=50, verbose_name='Taille des lots',
+                                     help_text='Nombre d\'emails envoyés par lot')
+
     # Dates
     created_at = models.DateTimeField(auto_now_add=True, verbose_name='Créée le')
     updated_at = models.DateTimeField(auto_now=True, verbose_name='Mise à jour le')
@@ -401,7 +447,7 @@ class Newsletter(models.Model):
     
     def get_active_subscribers(self):
         """Retourne les abonnés actifs"""
-        return NewsletterSubscription.objects.filter(is_active=True)
+        return NewsletterSubscription.objects.filter(status='active')
     
     def update_recipient_count(self):
         """Met à jour le nombre de destinataires"""
@@ -414,10 +460,11 @@ class NewsletterLog(models.Model):
     Log d'envoi des newsletters (pour suivi/débogage)
     """
     newsletter = models.ForeignKey(Newsletter, on_delete=models.CASCADE, related_name='logs')
+    subscriber = models.ForeignKey(NewsletterSubscription, on_delete=models.SET_NULL, null=True, blank=True, verbose_name='Abonné')
     email = models.EmailField()
     status = models.CharField(
         max_length=20,
-        choices=[('success', 'Succès'), ('failed', 'Échoué')],
+        choices=[('success', 'Succès'), ('failed', 'Échoué'), ('bounced', 'Rebond'), ('unsubscribed', 'Désabonné')],
         default='failed'
     )
     error_message = models.TextField(blank=True)
@@ -426,9 +473,28 @@ class NewsletterLog(models.Model):
     class Meta:
         verbose_name = 'Log Newsletter'
         verbose_name_plural = 'Logs Newsletter'
+        ordering = ['-sent_at']
     
     def __str__(self):
         return f"{self.newsletter.title} -> {self.email}"
+
+
+class NewsletterUnsubscribe(models.Model):
+    """
+    Trace les désabonnements pour analyse.
+    """
+    subscription = models.ForeignKey(NewsletterSubscription, on_delete=models.CASCADE, related_name='unsubscribe_logs')
+    email = models.EmailField()
+    reason = models.TextField(blank=True, verbose_name='Raison')
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='Désabonné le')
+    
+    class Meta:
+        verbose_name = 'Désabonnement'
+        verbose_name_plural = 'Désabonnements'
+        ordering = ['-created_at']
+    
+    def __str__(self):
+        return f"{self.email} - {self.created_at.strftime('%d/%m/%Y')}"
 
 
 class SiteSettings(models.Model):

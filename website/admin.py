@@ -2,7 +2,7 @@ from django.contrib import admin
 from .models import (
     HomePage, Testimonial, TeamMember, NewsletterSubscription, Contact,
     Quote, SiteSettings, Partner, LegalPage, Technology, PortfolioProject,
-    Newsletter, NewsletterLog, JobApplication,
+    Newsletter, NewsletterLog, NewsletterUnsubscribe, JobApplication,
 )
 
 @admin.register(HomePage)
@@ -23,9 +23,10 @@ class TeamMemberAdmin(admin.ModelAdmin):
 
 @admin.register(NewsletterSubscription)
 class NewsletterSubscriptionAdmin(admin.ModelAdmin):
-    list_display = ['email', 'name', 'phone', 'source', 'subscribed_at', 'is_active']
-    list_filter = ['is_active', 'source', 'subscribed_at']
+    list_display = ['email', 'name', 'phone', 'source', 'status', 'subscribed_at', 'confirmed_at', 'unsubscribed_at']
+    list_filter = ['status', 'source', 'subscribed_at']
     search_fields = ['email', 'name', 'phone']
+    readonly_fields = ['token']
 
 
 @admin.register(Contact)
@@ -309,4 +310,18 @@ class NewsletterLogAdmin(admin.ModelAdmin):
     
     def has_delete_permission(self, request, obj=None):
         # Empêcher la suppression des logs
+        return False
+
+
+@admin.register(NewsletterUnsubscribe)
+class NewsletterUnsubscribeAdmin(admin.ModelAdmin):
+    list_display = ['email', 'created_at', 'reason']
+    list_filter = ['created_at']
+    search_fields = ['email', 'reason']
+    readonly_fields = ['subscription', 'email', 'reason', 'created_at']
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
         return False

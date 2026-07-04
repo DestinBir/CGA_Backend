@@ -1,195 +1,80 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Facture {{ invoice.invoice_number }}</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            color: #333;
-            line-height: 1.6;
-            background-color: #f5f5f5;
-        }
-        .container {
-            max-width: 600px;
-            margin: 0 auto;
-            background-color: #fff;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
-        .header {
-            border-bottom: 2px solid #ef2d50;
-            padding-bottom: 20px;
-            margin-bottom: 30px;
-        }
-        .company-name {
-            font-size: 24px;
-            font-weight: bold;
-            color: #111;
-            margin-bottom: 10px;
-        }
-        .invoice-number {
-            font-size: 16px;
-            color: #ef2d50;
-            font-weight: bold;
-        }
-        .section {
-            margin-bottom: 20px;
-        }
-        .section-title {
-            font-size: 14px;
-            font-weight: bold;
-            color: #555;
-            text-transform: uppercase;
-            border-bottom: 1px solid #ddd;
-            padding-bottom: 10px;
-            margin-bottom: 10px;
-        }
-        .info-row {
-            display: flex;
-            justify-content: space-between;
-            padding: 8px 0;
-            border-bottom: 1px solid #f0f0f0;
-        }
-        .info-label {
-            color: #666;
-            font-weight: bold;
-        }
-        .info-value {
-            color: #333;
-        }
-        .amount-box {
-            background-color: #fef3f3;
-            padding: 15px;
-            border-radius: 4px;
-            margin: 20px 0;
-        }
-        .total {
-            display: flex;
-            justify-content: space-between;
-            font-size: 18px;
-            font-weight: bold;
-            color: #111;
-            padding: 10px 0;
-        }
-        .btn {
-            display: inline-block;
-            background-color: #ef2d50;
-            color: #fff;
-            padding: 12px 24px;
-            text-decoration: none;
-            border-radius: 4px;
-            margin-top: 20px;
-            text-align: center;
-        }
-        .footer {
-            border-top: 1px solid #ddd;
-            margin-top: 30px;
-            padding-top: 20px;
-            font-size: 12px;
-            color: #666;
-            text-align: center;
-        }
-        .status {
-            display: inline-block;
-            padding: 4px 8px;
-            border-radius: 4px;
-            font-size: 12px;
-            font-weight: bold;
-        }
-        .status-draft {
-            background-color: #fef3c7;
-            color: #92400e;
-        }
-        .status-sent {
-            background-color: #bfdbfe;
-            color: #1e40af;
-        }
-        .status-paid {
-            background-color: #dcfce7;
-            color: #166534;
-        }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <!-- Header -->
-        <div class="header">
-            <div class="company-name">{{ company.name }}</div>
-            <div class="invoice-number">Facture {{ invoice.invoice_number }}</div>
-        </div>
+{% extends 'emails/base_email.html' %}
 
-        <!-- Greeting -->
-        <p>Bonjour {{ client.name }},</p>
-        
-        <p>Veuillez trouver ci-joint la facture pour les services rendus. Les détails sont résumés ci-dessous.</p>
+{% block subject %}Facture {{ invoice.invoice_number }} | Code Growth Alive{% endblock %}
 
-        <!-- Invoice Details Section -->
-        <div class="section">
-            <div class="section-title">Détails de la Facture</div>
-            <div class="info-row">
-                <span class="info-label">Facture:</span>
-                <span class="info-value">{{ invoice.invoice_number }}</span>
-            </div>
-            <div class="info-row">
-                <span class="info-label">Date d'émission:</span>
-                <span class="info-value">{{ invoice.issue_date|date:"d/m/Y" }}</span>
-            </div>
-            <div class="info-row">
-                <span class="info-label">Date limite de paiement:</span>
-                <span class="info-value">{{ invoice.due_date|date:"d/m/Y" }}</span>
-            </div>
-            {% if invoice.project %}
-            <div class="info-row">
-                <span class="info-label">Projet:</span>
-                <span class="info-value">{{ invoice.project.name }}</span>
-            </div>
-            {% endif %}
-            <div class="info-row">
-                <span class="info-label">Statut:</span>
-                <span class="info-value"><span class="status status-{{ invoice.status }}">{{ invoice.get_status_display }}</span></span>
-            </div>
-        </div>
+{% block header_title %}Facture {{ invoice.invoice_number }}{% endblock %}
+{% block header_subtitle %}<p>Code Growth Alive</p>{% endblock %}
 
-        <!-- Amount Section -->
-        <div class="amount-box">
-            <div class="info-row">
-                <span class="info-label">Montant HT:</span>
-                <span class="info-value">${{ invoice.amount|floatformat:2 }}</span>
-            </div>
-            <div class="info-row">
-                <span class="info-label">TVA ({{ invoice.tax_rate }}%):</span>
-                <span class="info-value">${{ invoice.tax_amount|floatformat:2 }}</span>
-            </div>
-            <div class="total">
-                <span>TOTAL TTC:</span>
-                <span>${{ invoice.total_amount|floatformat:2 }}</span>
-            </div>
-        </div>
+{% block content %}
+<p>Bonjour {{ client.contact_person|default:client.name }},</p>
 
-        <!-- Payment Instructions -->
-        {% if invoice.status != 'paid' %}
-        <div class="section">
-            <div class="section-title">Instructions de Paiement</div>
-            <p>Veuillez effectuer le paiement avant la date limite indiquée ci-dessus. Les modalités de paiement sont:</p>
-            <ul>
-                <li>Virement bancaire</li>
-                <li>Chèque</li>
-                <li>Carte bancaire</li>
-            </ul>
-            <p>Pour toute question, n'hésitez pas à nous contacter.</p>
-        </div>
-        {% endif %}
+<p>Veuillez trouver ci-dessous les details de votre facture. Un fichier PDF est joint a cet email pour vos archives.</p>
 
-        <!-- Footer -->
-        <div class="footer">
-            <p><strong>{{ company.name }}</strong></p>
-            <p>{{ company.address }}</p>
-            <p>Email: <a href="mailto:{{ company.email }}">{{ company.email }}</a></p>
-            <p style="margin-top: 20px; color: #999;">© 2026 {{ company.name }}. Tous droits réservés.</p>
-        </div>
-    </div>
-</body>
-</html>
+<div class="details-box">
+  <h3>Resume</h3>
+  <div class="info-row">
+    <span class="info-label">Numero</span>
+    <span class="info-value"><strong>{{ invoice.invoice_number }}</strong></span>
+  </div>
+  <div class="info-row">
+    <span class="info-label">Date d'emission</span>
+    <span class="info-value">{{ invoice.issue_date|date:"d/m/Y" }}</span>
+  </div>
+  <div class="info-row">
+    <span class="info-label">Echeance</span>
+    <span class="info-value">{{ invoice.due_date|date:"d/m/Y" }}</span>
+  </div>
+  {% if invoice.project %}
+  <div class="info-row">
+    <span class="info-label">Projet</span>
+    <span class="info-value">{{ invoice.project.name }}</span>
+  </div>
+  {% endif %}
+  <div class="info-row">
+    <span class="info-label">Statut</span>
+    <span class="info-value"><span class="badge badge-{{ invoice.status }}">{{ invoice.get_status_display }}</span></span>
+  </div>
+</div>
+
+<div class="details-box" style="background: #fffbeb;">
+  <div class="info-row">
+    <span class="info-label">Montant HT</span>
+    <span class="info-value">{{ invoice.amount|floatformat:2 }} USD</span>
+  </div>
+  <div class="info-row">
+    <span class="info-label">TVA ({{ invoice.tax_rate|floatformat:2 }}%)</span>
+    <span class="info-value">{{ invoice.tax_amount|floatformat:2 }} USD</span>
+  </div>
+  <div class="info-row" style="border-bottom: none; padding-top: 8px;">
+    <span class="info-label" style="color: #0f172a; font-size: 16px;">Total TTC</span>
+    <span class="info-value amount-highlight">{{ invoice.total_amount|floatformat:2 }} USD</span>
+  </div>
+</div>
+
+{% if pdf_url %}
+<div class="pdf-download-section">
+  <p style="margin: 0 0 8px; font-size: 14px; color: #64748b;">
+    Telechargez la version PDF de votre facture :
+  </p>
+  <a href="{{ pdf_url }}" class="button-outline">
+    Telecharger la facture (PDF)
+  </a>
+</div>
+{% endif %}
+
+{% if invoice.notes %}
+<div class="divider"></div>
+<h3 style="font-size: 15px; color: #0f172a;">Notes</h3>
+<p style="color: #475569; white-space: pre-line;">{{ invoice.notes }}</p>
+{% endif %}
+
+<div class="divider"></div>
+
+<h3 style="font-size: 15px; color: #0f172a;">Paiement</h3>
+<p>Veuillez effectuer le paiement avant le <strong>{{ invoice.due_date|date:"d/m/Y" }}</strong> par virement bancaire, cheque ou carte bancaire.</p>
+<p>Pour toute question, contactez-nous a <a href="mailto:info@codegrowthalive.com">info@codegrowthalive.com</a> ou au +243 983 728 624.</p>
+
+<p style="margin-top: 24px;">Cordialement,<br><strong>L'equipe Code Growth Alive</strong></p>
+{% endblock %}
+
+{% block company_footer %}{% endblock %}

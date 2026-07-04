@@ -9,6 +9,17 @@
 </section>
 
 <section class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+    <div class="mb-4 flex items-center justify-between">
+        <div class="flex gap-2">
+            <a href="?status=active" class="rounded-full px-4 py-1.5 text-xs font-semibold {% if request.GET.status == 'active' %}bg-cga-gold text-white{% else %}bg-slate-100 text-slate-600 hover:bg-slate-200{% endif %}">Actifs</a>
+            <a href="?status=pending" class="rounded-full px-4 py-1.5 text-xs font-semibold {% if request.GET.status == 'pending' %}bg-cga-gold text-white{% else %}bg-slate-100 text-slate-600 hover:bg-slate-200{% endif %}">En attente</a>
+            <a href="?status=unsubscribed" class="rounded-full px-4 py-1.5 text-xs font-semibold {% if request.GET.status == 'unsubscribed' %}bg-cga-gold text-white{% else %}bg-slate-100 text-slate-600 hover:bg-slate-200{% endif %}">Désabonnés</a>
+            <a href="{% url 'dashboard:newsletter_subscribers' %}" class="rounded-full px-4 py-1.5 text-xs font-semibold {% if not request.GET.status %}bg-cga-gold text-white{% else %}bg-slate-100 text-slate-600 hover:bg-slate-200{% endif %}">Tous</a>
+        </div>
+        <a href="{% url 'dashboard:newsletter_subscribers_export' %}" class="inline-flex items-center gap-1.5 rounded-full bg-cga-dark px-4 py-1.5 text-xs font-semibold text-white hover:bg-cga-gold hover:text-cga-dark">
+            <i class="fas fa-download"></i> Export CSV
+        </a>
+    </div>
     {% if subscribers %}
         <div class="overflow-x-auto">
             <table class="min-w-full text-left text-sm">
@@ -27,7 +38,17 @@
                             <td class="px-4 py-4 font-medium text-slate-900">{{ subscriber.email }}</td>
                             <td class="px-4 py-4 text-slate-700">{{ subscriber.name|default:'-' }}</td>
                             <td class="px-4 py-4 text-slate-700">{{ subscriber.get_source_display }}</td>
-                            <td class="px-4 py-4"><span class="rounded-full {% if subscriber.is_active %}bg-emerald-100 text-emerald-700{% else %}bg-slate-100 text-slate-600{% endif %} px-3 py-1 text-xs font-semibold">{% if subscriber.is_active %}Actif{% else %}Inactif{% endif %}</span></td>
+                            <td class="px-4 py-4">
+                                {% if subscriber.status == 'active' %}
+                                    <span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700">Actif</span>
+                                {% elif subscriber.status == 'pending' %}
+                                    <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-700">En attente</span>
+                                {% elif subscriber.status == 'unsubscribed' %}
+                                    <span class="rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700">Désabonné</span>
+                                {% else %}
+                                    <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">{{ subscriber.get_status_display }}</span>
+                                {% endif %}
+                            </td>
                             <td class="px-4 py-4 text-slate-500">{{ subscriber.subscribed_at|date:"d/m/Y H:i" }}</td>
                         </tr>
                     {% endfor %}

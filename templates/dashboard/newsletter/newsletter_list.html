@@ -35,34 +35,35 @@
     </section>
 {% endif %}
 
-<!-- Actions -->
-<div class="mb-6 flex gap-3">
-    <a href="{% url 'dashboard:newsletter_create' %}" class="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-3 text-sm font-semibold text-white hover:bg-slate-800">
-        <i class="fas fa-plus"></i> Nouvelle Newsletter
-    </a>
-    <a href="{% url 'dashboard:newsletter_subscribers' %}" class="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">
-        <i class="fas fa-users"></i> Voir les abonnés
-    </a>
-</div>
-
-<!-- Filtres -->
-<div class="mb-6 flex gap-2 flex-wrap">
-    <a href="{% url 'dashboard:newsletter_list' %}" class="rounded-full {% if not request.GET.status %}bg-slate-900 text-white{% else %}bg-white border border-slate-200 text-slate-700 hover:bg-slate-50{% endif %} px-4 py-2 text-sm font-medium">
-        Tous
-    </a>
-    <a href="?status=draft" class="rounded-full {% if request.GET.status == 'draft' %}bg-amber-100 text-amber-700{% else %}bg-white border border-slate-200 text-slate-700 hover:bg-slate-50{% endif %} px-4 py-2 text-sm font-medium">
-        Brouillons
-    </a>
-    <a href="?status=sent" class="rounded-full {% if request.GET.status == 'sent' %}bg-emerald-100 text-emerald-700{% else %}bg-white border border-slate-200 text-slate-700 hover:bg-slate-50{% endif %} px-4 py-2 text-sm font-medium">
-        Envoyées
-    </a>
-    <a href="?status=scheduled" class="rounded-full {% if request.GET.status == 'scheduled' %}bg-violet-100 text-violet-700{% else %}bg-white border border-slate-200 text-slate-700 hover:bg-slate-50{% endif %} px-4 py-2 text-sm font-medium">
-        Programmées
-    </a>
-    <a href="?status=failed" class="rounded-full {% if request.GET.status == 'failed' %}bg-red-100 text-red-700{% else %}bg-white border border-slate-200 text-slate-700 hover:bg-slate-50{% endif %} px-4 py-2 text-sm font-medium">
-        Échouées
-    </a>
-</div>
+<section class="mb-6 rounded-[2rem] border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex gap-2 flex-wrap">
+            <a href="{% url 'dashboard:newsletter_list' %}" class="rounded-full {% if not request.GET.status %}bg-slate-900 text-white{% else %}bg-white border border-slate-200 text-slate-700 hover:bg-slate-50{% endif %} px-4 py-2 text-sm font-medium">
+                Tous
+            </a>
+            <a href="?status=draft" class="rounded-full {% if request.GET.status == 'draft' %}bg-amber-100 text-amber-700{% else %}bg-white border border-slate-200 text-slate-700 hover:bg-slate-50{% endif %} px-4 py-2 text-sm font-medium">
+                Brouillons
+            </a>
+            <a href="?status=sent" class="rounded-full {% if request.GET.status == 'sent' %}bg-emerald-100 text-emerald-700{% else %}bg-white border border-slate-200 text-slate-700 hover:bg-slate-50{% endif %} px-4 py-2 text-sm font-medium">
+                Envoyées
+            </a>
+            <a href="?status=scheduled" class="rounded-full {% if request.GET.status == 'scheduled' %}bg-violet-100 text-violet-700{% else %}bg-white border border-slate-200 text-slate-700 hover:bg-slate-50{% endif %} px-4 py-2 text-sm font-medium">
+                Programmées
+            </a>
+            <a href="?status=failed" class="rounded-full {% if request.GET.status == 'failed' %}bg-red-100 text-red-700{% else %}bg-white border border-slate-200 text-slate-700 hover:bg-slate-50{% endif %} px-4 py-2 text-sm font-medium">
+                Échouées
+            </a>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            <a href="{% url 'dashboard:newsletter_subscribers' %}" class="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                <i class="fas fa-users"></i> Abonnés
+            </a>
+            <a href="{% url 'dashboard:newsletter_create' %}" class="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800">
+                <i class="fas fa-plus"></i> Nouvelle newsletter
+            </a>
+        </div>
+    </div>
+</section>
 
 <!-- Table des newsletters -->
 <section class="rounded-[2rem] border border-slate-200 bg-white shadow-sm">
@@ -86,6 +87,7 @@
                                 <a href="{% url 'dashboard:newsletter_detail' newsletter.pk %}" class="font-medium text-slate-900 hover:text-slate-600">
                                     {{ newsletter.title }}
                                 </a>
+                                <p class="mt-1 text-xs text-slate-500">{{ newsletter.subject|default:'Sans sujet'|truncatechars:80 }}</p>
                             </td>
                             <td class="px-6 py-4">
                                 <span class="
@@ -124,11 +126,11 @@
                             </td>
                             <td class="px-6 py-4 text-right">
                                 <div class="flex justify-end gap-2">
-                                    <a href="{% url 'dashboard:newsletter_detail' newsletter.pk %}" class="text-blue-600 hover:text-blue-700 font-medium text-sm">
+                                    <a href="{% url 'dashboard:newsletter_detail' newsletter.pk %}" class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-blue-600 hover:bg-blue-50 hover:text-blue-700">
                                         <i class="fas fa-eye"></i>
                                     </a>
                                     {% if newsletter.status == 'draft' or newsletter.status == 'failed' or newsletter.status == 'scheduled' %}
-                                        <a href="{% url 'dashboard:newsletter_edit' newsletter.pk %}" class="text-slate-600 hover:text-slate-700 font-medium text-sm">
+                                        <a href="{% url 'dashboard:newsletter_edit' newsletter.pk %}" class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-700">
                                             <i class="fas fa-edit"></i>
                                         </a>
                                     {% endif %}

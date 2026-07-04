@@ -1,111 +1,53 @@
-<!DOCTYPE html>
-<html dir="ltr" lang="fr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <style>
-    body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      line-height: 1.6;
-      color: #1f2937;
-      margin: 0;
-      padding: 0;
-      background: #f8fafc;
-    }
-    .container {
-      max-width: 700px;
-      margin: 0 auto;
-      padding: 24px 12px;
-    }
-    .panel {
-      background: #fff;
-      border: 1px solid #e2e8f0;
-      border-radius: 18px;
-      overflow: hidden;
-      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
-    }
-    .header {
-      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-      color: #fff;
-      padding: 28px;
-    }
-    .header p { margin: 0; color: #cbd5e1; font-size: 14px; }
-    .header h1 { margin: 8px 0 0; font-size: 26px; line-height: 1.2; }
-    .body { padding: 28px; }
-    .section { margin-top: 22px; padding-top: 22px; border-top: 1px solid #e2e8f0; }
-    .section h2 { margin: 0 0 12px; font-size: 18px; color: #0f172a; }
-    .badge {
-      display: inline-block;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: #f1f5f9;
-      color: #0f172a;
-      font-size: 12px;
-      font-weight: 700;
-      margin-bottom: 10px;
-    }
-    .item {
-      border: 1px solid #e2e8f0;
-      border-radius: 14px;
-      padding: 14px 16px;
-      margin-bottom: 10px;
-      background: #f8fafc;
-    }
-    .title { font-weight: 700; color: #0f172a; margin: 0; }
-    .muted { color: #64748b; font-size: 14px; margin: 4px 0 0; }
-    .link { color: #0f172a; font-weight: 700; text-decoration: none; }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <div class="panel">
-      <div class="header">
-        <p>Rapport {{ report_label }}</p>
-        <h1>Bonjour {{ member.get_full_name|default:member.username }},</h1>
-        <p>Voici le récapitulatif du {{ period_label }} et vos notifications non lues.</p>
-      </div>
+{% extends 'emails/base_email.html' %}
 
-      <div class="body">
-        <div>
-          <span class="badge">Notifications non lues: {{ unread_count }}</span>
-          {% if unread_notifications %}
-            {% for notification in unread_notifications %}
-              <div class="item">
-                <p class="title">{{ notification.title }}</p>
-                <p class="muted">{{ notification.message }}</p>
-              </div>
-            {% endfor %}
-          {% else %}
-            <p class="muted">Aucune notification non lue pour le moment.</p>
-          {% endif %}
-        </div>
+{% block subject %}Rapport {{ report_label }} | CGA{% endblock %}
 
-        <div class="section">
-          <h2>Activités</h2>
-          {% if report_sections %}
-            {% for section in report_sections %}
-              <div class="item">
-                <p class="title">{{ section.title }}</p>
-                <p class="muted">{{ section.count }} élément(s)</p>
-                {% if section.items %}
-                  {% for item in section.items %}
-                    <p class="muted"><strong>{{ item.title }}</strong>{% if item.subtitle %} - {{ item.subtitle }}{% endif %}</p>
-                  {% endfor %}
-                {% endif %}
-              </div>
-            {% endfor %}
-          {% else %}
-            <p class="muted">Aucune activité enregistrée sur cette période.</p>
-          {% endif %}
-        </div>
+{% block header_title %}Rapport {{ report_label }}{% endblock %}
+{% block header_subtitle %}<p>Voici le recapitulatif de la periode et vos notifications non lues.</p>{% endblock %}
 
-        <div class="section">
-          <p class="muted" style="margin: 0;">
-            <a href="{{ dashboard_url }}" class="link">Ouvrir le dashboard</a> pour traiter les éléments en attente.
-          </p>
-        </div>
-      </div>
-    </div>
+{% block content %}
+<p>Bonjour {{ member.get_full_name|default:member.username }},</p>
+
+<div class="badge" style="background: #f1f5f9; color: #0f172a; margin-bottom: 16px;">
+  Notifications non lues : {{ unread_count }}
+</div>
+
+{% if unread_notifications %}
+  {% for notification in unread_notifications %}
+  <div class="details-box" style="padding: 14px 16px;">
+    <p style="font-weight: 700; margin: 0; color: #0f172a;">{{ notification.title }}</p>
+    <p style="margin: 4px 0 0; color: #64748b; font-size: 14px;">{{ notification.message }}</p>
   </div>
-</body>
-</html>
+  {% endfor %}
+{% else %}
+<p style="color: #64748b;">Aucune notification non lue pour le moment.</p>
+{% endif %}
+
+<div class="divider"></div>
+
+<h2 style="font-size: 18px; color: #0f172a; margin: 0 0 12px;">Activites</h2>
+
+{% if report_sections %}
+  {% for section in report_sections %}
+  <div class="details-box" style="padding: 14px 16px;">
+    <p style="font-weight: 700; margin: 0; color: #0f172a;">{{ section.title }}</p>
+    <p style="margin: 4px 0 0; color: #64748b; font-size: 14px;">{{ section.count }} element(s)</p>
+    {% if section.items %}
+      {% for item in section.items %}
+      <p style="margin: 4px 0 0; color: #64748b; font-size: 13px;">
+        <strong>{{ item.title }}</strong>{% if item.subtitle %} - {{ item.subtitle }}{% endif %}
+      </p>
+      {% endfor %}
+    {% endif %}
+  </div>
+  {% endfor %}
+{% else %}
+<p style="color: #64748b;">Aucune activite enregistree sur cette periode.</p>
+{% endif %}
+
+<div class="divider"></div>
+
+<p style="margin: 0;">
+  <a href="{{ dashboard_url }}" class="button">Ouvrir le dashboard</a>
+</p>
+{% endblock %}

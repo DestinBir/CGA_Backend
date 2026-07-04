@@ -6,36 +6,39 @@
     <style>
         @page { size: A4; margin: 12mm; }
         * { box-sizing: border-box; }
-        body { margin: 0; background: #fff; color: #0f172a; font-family: "Segoe UI", Arial, sans-serif; font-size: 10pt; }
-        .document { border: 1px solid #fde68a; border-radius: 14px; overflow: hidden; }
-        .header { background: #fffbeb; border-bottom: 1px solid #fde68a; padding: 22px 26px; }
+        body { margin: 0; background: #fff; color: #1a1a1a; font-family: "Segoe UI", Arial, sans-serif; font-size: 10pt; }
+        .document { border: 1px solid #fde68a; border-radius: 14px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+        .header { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); padding: 24px 28px; border-bottom: 4px solid #D4A017; }
         .header-grid { display: table; width: 100%; }
         .header-left, .header-right { display: table-cell; vertical-align: top; width: 50%; }
         .brand { display: table; }
         .brand img, .brand span { display: table-cell; vertical-align: middle; }
         .brand img { width: 48px; height: 48px; object-fit: contain; padding-right: 12px; }
-        .badge { display: inline-block; border-radius: 999px; background: #fef3c7; color: #b45309; font-weight: 700; padding: 5px 12px; }
-        .company { margin-top: 12px; color: #475569; line-height: 1.55; }
-        .company strong { color: #0f172a; }
+        .badge { display: inline-block; border-radius: 999px; background: #fef3c7; color: #92400e; font-weight: 700; padding: 5px 14px; font-size: 11px; letter-spacing: 1px; }
+        .company { margin-top: 10px; color: #cbd5e1; line-height: 1.55; font-size: 9pt; }
+        .company strong { color: #ffffff; }
         .meta { text-align: right; }
         .label { color: #94a3b8; font-size: 7.5pt; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; }
-        .number { color: #b45309; font-size: 19pt; font-weight: 800; margin: 6px 0 16px; }
-        .section { padding: 20px 26px; border-bottom: 1px solid #e2e8f0; }
+        .number { color: #D4A017; font-size: 19pt; font-weight: 800; margin: 4px 0 14px; }
+        .section { padding: 20px 28px; border-bottom: 1px solid #e2e8f0; }
         .two-col { display: table; width: 100%; }
         .col { display: table-cell; width: 50%; vertical-align: top; }
-        .client-name { color: #0f172a; font-size: 14pt; font-weight: 700; margin-top: 8px; }
+        .client-name { color: #0f172a; font-size: 14pt; font-weight: 700; margin-top: 6px; }
         .muted { color: #475569; line-height: 1.55; }
         table { width: 100%; border-collapse: collapse; }
         th { border-bottom: 1px solid #cbd5e1; color: #64748b; font-size: 9pt; padding: 0 8px 10px; text-align: left; }
         td { border-bottom: 1px solid #f1f5f9; padding: 13px 8px; vertical-align: top; }
         .right { text-align: right; }
         .line-label { font-weight: 700; color: #0f172a; }
-        .totals { background: #f8fafc; padding: 18px 26px; }
+        .totals { background: #fffbeb; padding: 18px 28px; }
         .totals-table { margin-left: auto; width: 280px; }
         .totals-table td { border: 0; padding: 5px 0; color: #475569; }
-        .totals-table .final td { border-top: 1px solid #cbd5e1; color: #0f172a; font-weight: 800; padding-top: 10px; }
-        .totals-table .final .amount { color: #b45309; font-size: 15pt; }
-        .notes { padding: 20px 26px; white-space: pre-line; color: #334155; }
+        .totals-table .final td { border-top: 2px solid #D4A017; color: #0f172a; font-weight: 800; padding-top: 10px; }
+        .totals-table .final .amount { color: #D4A017; font-size: 15pt; }
+        .notes { padding: 20px 28px; white-space: pre-line; color: #334155; }
+        .footer-bar { background: #0f172a; color: #94a3b8; padding: 14px 28px; text-align: center; font-size: 8pt; }
+        .footer-bar strong { color: #ffffff; }
+        .footer-bar a { color: #D4A017; text-decoration: none; }
     </style>
 </head>
 <body>
@@ -44,7 +47,7 @@
         <div class="header-grid">
             <div class="header-left">
                 <div class="brand">
-                    <img src="static/images/logo.png" alt="Code Growth Alive">
+                    <img src="static/images/logo.svg" alt="Code Growth Alive">
                     <span class="badge">PROFORMA</span>
                 </div>
                 <div class="company">
@@ -55,17 +58,17 @@
                 </div>
             </div>
             <div class="header-right meta">
-                <div class="label">Numéro</div>
+                <div class="label">Numero</div>
                 <div class="number">{{ document.proforma_number }}</div>
                 <div class="label">Devise</div>
-                <div class="muted"><strong>{{ document.currency }}</strong></div>
+                <div class="muted" style="color: #cbd5e1;"><strong>{{ document.currency }}</strong></div>
             </div>
         </div>
     </header>
 
     <section class="section two-col">
         <div class="col">
-            <div class="label">Adressé à</div>
+            <div class="label">Adresse a</div>
             <div class="client-name">{{ document.client.name }}</div>
             <div class="muted">
                 {% if document.client.email %}{{ document.client.email }}<br>{% endif %}
@@ -76,7 +79,7 @@
         <div class="col">
             <div class="two-col">
                 <div class="col">
-                    <div class="label">Émission</div>
+                    <div class="label">Emission</div>
                     <p><strong>{{ document.issue_date|date:"d/m/Y" }}</strong></p>
                 </div>
                 <div class="col">
@@ -89,7 +92,7 @@
 
     {% if document.description %}
     <section class="section">
-        <div class="label">Résumé</div>
+        <div class="label">Resume</div>
         <p class="muted">{{ document.description|linebreaksbr }}</p>
     </section>
     {% endif %}
@@ -98,8 +101,8 @@
         <table>
             <thead>
                 <tr>
-                    <th>Libellé</th>
-                    <th class="right">Qté</th>
+                    <th>Libelle</th>
+                    <th class="right">Qte</th>
                     <th class="right">P.U.</th>
                     <th class="right">Remise</th>
                     <th class="right">Total</th>
@@ -115,7 +118,7 @@
                     <td class="right"><strong>{{ document.currency }} {{ item.total|floatformat:2 }}</strong></td>
                 </tr>
                 {% empty %}
-                <tr><td colspan="5" class="right muted">Aucune ligne enregistrée</td></tr>
+                <tr><td colspan="5" class="right muted">Aucune ligne enregistree</td></tr>
                 {% endfor %}
             </tbody>
         </table>
@@ -135,6 +138,11 @@
         {{ document.notes }}
     </section>
     {% endif %}
+
+    <footer class="footer-bar">
+        <strong>Code Growth Alive</strong> &mdash; Bukavu, Democratic Republic of Congo &mdash;
+        <a href="mailto:info@codegrowthalive.com">info@codegrowthalive.com</a> &mdash; +243 983 728 624
+    </footer>
 </main>
 </body>
 </html>

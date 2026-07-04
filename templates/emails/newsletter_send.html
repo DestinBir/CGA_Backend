@@ -1,177 +1,30 @@
-<!DOCTYPE html>
-<html dir="ltr" lang="fr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <style>
-    body { 
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
-      line-height: 1.6; 
-      color: #333; 
-      margin: 0;
-      padding: 0;
-    }
-    .container { 
-      max-width: 600px; 
-      margin: 0 auto; 
-      padding: 0;
-      background-color: #f8f9fa;
-    }
-    .header { 
-      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); 
-      color: white; 
-      padding: 30px 20px; 
-      text-align: center;
-      border-bottom: 4px solid #d4a017;
-    }
-    .header h1 {
-      margin: 0;
-      font-size: 28px;
-      font-weight: 700;
-    }
-    .header p {
-      margin: 8px 0 0 0;
-      opacity: 0.9;
-      font-size: 14px;
-    }
-    .content { 
-      background-color: white;
-      padding: 30px 20px; 
-      margin: 0;
-    }
-    .content-inner {
-      max-width: 100%;
-    }
-    .content-inner h2 {
-      margin-top: 0;
-      color: #1e293b;
-      font-size: 20px;
-    }
-    .content-inner h3 {
-      color: #d4a017;
-      margin-top: 20px;
-    }
-    .content-inner p {
-      margin: 15px 0;
-      line-height: 1.8;
-    }
-    .content-inner a {
-      color: #d4a017;
-      text-decoration: none;
-      font-weight: 600;
-    }
-    .content-inner a:hover {
-      text-decoration: underline;
-    }
-    .content-inner img {
-      max-width: 100%;
-      height: auto;
-      margin: 15px 0;
-    }
-    .cta-button {
-      display: inline-block;
-      background-color: #d4a017;
-      color: #1e293b;
-      padding: 12px 30px;
-      text-decoration: none;
-      border-radius: 6px;
-      font-weight: 600;
-      margin: 20px 0;
-      transition: background-color 0.3s ease;
-    }
-    .cta-button:hover {
-      background-color: #c89014;
-      text-decoration: none;
-    }
-    .divider {
-      border-top: 1px solid #e5e7eb;
-      margin: 20px 0;
-    }
-    .footer { 
-      background-color: #f3f4f6;
-      padding: 20px; 
-      color: #666; 
-      font-size: 12px;
-      border-top: 1px solid #e5e7eb;
-      text-align: center;
-    }
-    .footer-content {
-      max-width: 100%;
-      word-break: break-word;
-    }
-    .footer a {
-      color: #d4a017;
-      text-decoration: none;
-    }
-    .footer a:hover {
-      text-decoration: underline;
-    }
-    .unsubscribe {
-      margin-top: 15px;
-      font-size: 11px;
-      opacity: 0.8;
-    }
-    code {
-      background-color: #f3f4f6;
-      padding: 2px 6px;
-      border-radius: 3px;
-      font-family: 'Courier New', monospace;
-      font-size: 13px;
-    }
-    pre {
-      background-color: #f3f4f6;
-      padding: 10px;
-      border-radius: 4px;
-      overflow-x: auto;
-      font-size: 12px;
-      line-height: 1.4;
-    }
-    blockquote {
-      border-left: 4px solid #d4a017;
-      padding-left: 15px;
-      margin-left: 0;
-      color: #555;
-    }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <div class="header">
-      <h1>💌 Code, Growth Alive</h1>
-      <p>Votre newsletter hebdomadaire</p>
-    </div>
+{% extends 'emails/base_email.html' %}
 
-    <div class="content">
-      <div class="content-inner">
-        <p>Bonjour {{ subscriber_name }},</p>
-        
-        {{ content_html|safe }}
-        
-        <div class="divider"></div>
-        
-        <p style="font-size: 13px; color: #666;">
-          Merci de lire notre newsletter. Continuez à construire avec CGA! 🚀
-        </p>
-      </div>
-    </div>
+{% block header_title %}Code, Growth Alive{% endblock %}
+{% block header_subtitle %}{% if newsletter_title %}<p>{{ newsletter_title }}</p>{% endif %}{% endblock %}
 
-    <div class="footer">
-      <div class="footer-content">
-        <p style="margin: 0 0 10px 0;">
-          <strong>Code, Growth Alive</strong><br>
-          Plateforme de croissance digitale
-        </p>
-        
-        <div class="unsubscribe">
-          <p style="margin: 0;">
-            Vous avez reçu cet email car vous êtes abonné à notre newsletter.
-          </p>
-          <p style="margin: 8px 0 0 0;">
-            © 2026 Code, Growth Alive. Tous les droits réservés.
-          </p>
-        </div>
-      </div>
-    </div>
-  </div>
-</body>
-</html>
+{% block content %}
+<p>Bonjour {{ subscriber_name }},</p>
+
+{{ content_html|safe }}
+
+<div class="divider"></div>
+
+<p style="font-size: 13px; color: #64748b;">
+  Merci de lire notre newsletter. Continuez a construire avec CGA.
+</p>
+
+{% if unsubscribe_url %}
+<p style="margin-top: 16px; font-size: 12px;">
+  <a href="{{ unsubscribe_url }}" style="color: #94a3b8; text-decoration: underline;">
+    Se desabonner de cette newsletter
+  </a>
+</p>
+{% endif %}
+{% endblock %}
+
+{% block footer_extra %}
+<p style="margin-top: 8px; font-size: 11px;">
+  Vous avez recu cet email car vous etes abonne a notre newsletter.
+</p>
+{% endblock %}
