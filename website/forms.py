@@ -133,11 +133,15 @@ class JobApplicationForm(forms.ModelForm):
     class Meta:
         model = JobApplication
         fields = [
-            'application_type', 'full_name', 'email', 'phone', 'desired_position',
+            'photo', 'application_type', 'full_name', 'email', 'phone', 'desired_position',
             'service_pole', 'experience_level', 'availability_date', 'portfolio_url',
             'linkedin_url', 'cover_letter', 'cv'
         ]
         widgets = {
+            'photo': forms.FileInput(attrs={
+                'class': 'w-full px-4 py-2.5 border border-gray-200 rounded-lg bg-white text-sm focus:border-cga-gold focus:outline-none transition-colors',
+                'accept': '.jpg,.jpeg,.png,.webp'
+            }),
             'application_type': forms.Select(attrs={
                 'class': 'w-full px-4 py-2.5 border border-gray-200 rounded-lg bg-white text-sm focus:border-cga-gold focus:outline-none transition-colors'
             }),
@@ -186,6 +190,7 @@ class JobApplicationForm(forms.ModelForm):
             })
         }
         labels = {
+            'photo': 'Photo de profil',
             'application_type': 'Type de candidature',
             'full_name': 'Nom complet',
             'email': 'Email',
@@ -204,7 +209,7 @@ class JobApplicationForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         # Make all fields optional that have blank=True in the model
         for field_name, field in self.fields.items():
-            if self.fields[field_name].required and field_name in ['phone', 'service_pole', 'availability_date', 'portfolio_url', 'linkedin_url', 'cv']:
+            if self.fields[field_name].required and field_name in ['phone', 'service_pole', 'availability_date', 'portfolio_url', 'linkedin_url', 'cv', 'photo']:
                 self.fields[field_name].required = False
 
     def clean_cv(self):

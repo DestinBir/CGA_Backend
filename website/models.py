@@ -1,10 +1,18 @@
 import uuid
 
+from django.core.exceptions import ValidationError
+from django.core.validators import FileExtensionValidator, MaxValueValidator, MinValueValidator
 from django.db import models
 from django.conf import settings
 from django.utils import timezone
 from django.db.models import JSONField
 from django.urls import reverse
+
+
+def validate_document_size(file):
+    max_size = 8 * 1024 * 1024
+    if file and file.size > max_size:
+        raise ValidationError('Le fichier ne doit pas dépasser 8 Mo.')
 
 class HomePage(models.Model):
     """
@@ -346,6 +354,7 @@ class Quote(models.Model):
 class JobApplication(models.Model):
     """
     Candidatures emploi et stage reçues depuis le site public.
+    Modèle unifié pour toutes les candidatures (jobs + internships).
     """
     APPLICATION_TYPE_CHOICES = [
         ('job', 'Emploi'),
@@ -369,19 +378,43 @@ class JobApplication(models.Model):
     ]
 
     application_type = models.CharField(max_length=20, choices=APPLICATION_TYPE_CHOICES, default='job', verbose_name='Type')
+
+    internship = models.ForeignKey('internships.Internship', on_delete=models.SET_NULL, null=True, blank=True, related_name='job_applications', verbose_name='Stage')
+    applicant = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='job_applications')
+
+    photo = models.ImageField(upload_to='careers/photos/', blank=True, null=True, verbose_name='Photo de profil')
     full_name = models.CharField(max_length=200, verbose_name='Nom complet')
+    first_name = models.CharField(max_length=120, blank=True, verbose_name='Prénom')
+    last_name = models.CharField(max_length=120, blank=True, verbose_name='Nom')
     email = models.EmailField(verbose_name='Email')
     phone = models.CharField(max_length=50, blank=True, verbose_name='Téléphone')
+    country = models.CharField(max_length=120, blank=True, verbose_name='Pays')
+    city = models.CharField(max_length=120, blank=True, verbose_name='Ville')
+    university = models.CharField(max_length=180, blank=True, verbose_name='Université')
+    faculty = models.CharField(max_length=180, blank=True, verbose_name='Faculté')
+    degree = models.CharField(max_length=180, blank=True, verbose_name='Diplôme')
+    graduation_year = models.PositiveIntegerField(null=True, blank=True, validators=[MinValueValidator(2000), MaxValueValidator(2100)], verbose_name='Année de diplomation')
+
+    skills = models.TextField(blank=True, verbose_name='Compétences')
+    experience = models.TextField(blank=True, verbose_name='Expérience')
+    availability = models.CharField(max_length=180, blank=True, verbose_name='Disponibilité')
+
     desired_position = models.CharField(max_length=200, verbose_name='Poste ou domaine souhaité')
     service_pole = models.CharField(max_length=100, blank=True, verbose_name='Pôle souhaité')
     experience_level = models.CharField(max_length=20, choices=EXPERIENCE_LEVEL_CHOICES, default='junior', verbose_name='Niveau')
     availability_date = models.DateField(null=True, blank=True, verbose_name='Disponibilité')
+
+    github_url = models.URLField(blank=True, verbose_name='GitHub')
     portfolio_url = models.URLField(blank=True, verbose_name='Portfolio')
     linkedin_url = models.URLField(blank=True, verbose_name='LinkedIn')
+
     cover_letter = models.TextField(verbose_name='Motivation')
+    cover_letter_file = models.FileField(upload_to='careers/cover_letters/', blank=True, null=True, validators=[FileExtensionValidator(['pdf', 'doc', 'docx']), validate_document_size], verbose_name='Lettre de motivation (fichier)')
     cv = models.FileField(upload_to='careers/cv/', null=True, blank=True, verbose_name='CV')
-    
-    # Réponses aux questions personnalisées
+    transcript = models.FileField(upload_to='careers/transcripts/', blank=True, null=True, validators=[FileExtensionValidator(['pdf', 'jpg', 'jpeg', 'png']), validate_document_size], verbose_name='Relevé de notes')
+    additional_files = models.FileField(upload_to='careers/additional/', blank=True, null=True, validators=[FileExtensionValidator(['pdf', 'zip', 'doc', 'docx', 'jpg', 'jpeg', 'png']), validate_document_size], verbose_name='Fichiers additionnels')
+    consent = models.BooleanField(default=False, verbose_name='Consentement')
+
     answers = JSONField(default=dict, blank=True, verbose_name='Réponses aux questions', help_text='Format: {"q1": "answer", "q2": ["option1", "option2"]}')
 
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='new', verbose_name='Statut')
@@ -394,8 +427,15 @@ class JobApplication(models.Model):
         ordering = ['-created_at']
         verbose_name = 'Candidature'
         verbose_name_plural = 'Candidatures'
+        indexes = [
+            models.Index(fields=['email']),
+            models.Index(fields=['status', 'created_at']),
+            models.Index(fields=['internship', 'status']),
+        ]
 
     def __str__(self):
+        if self.application_type == 'internship' and self.internship_id:
+            return f"{self.full_name} - {self.internship.title}"
         return f"{self.full_name} - {self.get_application_type_display()} - {self.desired_position}"
 
     @property

@@ -100,10 +100,14 @@ class JobApplicationAdmin(admin.ModelAdmin):
     date_hierarchy = 'created_at'
     fieldsets = (
         ('Candidat', {
-            'fields': ('application_type', 'full_name', 'email', 'phone')
+            'fields': ('application_type', 'full_name', 'first_name', 'last_name', 'email', 'phone', 'photo')
+        }),
+        ('Informations stage', {
+            'fields': ('internship', 'country', 'city', 'university', 'faculty', 'degree', 'graduation_year'),
+            'classes': ('collapse',),
         }),
         ('Profil', {
-            'fields': ('desired_position', 'service_pole', 'experience_level', 'availability_date', 'portfolio_url', 'linkedin_url', 'cover_letter', 'cv')
+            'fields': ('desired_position', 'service_pole', 'experience_level', 'availability_date', 'availability', 'skills', 'experience', 'portfolio_url', 'linkedin_url', 'github_url', 'cover_letter', 'cv', 'cover_letter_file', 'transcript', 'additional_files', 'consent')
         }),
         ('Suivi interne', {
             'fields': ('status', 'assigned_to', 'notes')
