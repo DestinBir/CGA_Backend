@@ -54,6 +54,13 @@
 
     <script src="{% static 'js/messages-toast.js' %}"></script>
     <script src="{% static 'js/public-site.js' %}"></script>
+    <script>
+    const video = document.getElementById("heroVideo");
+        
+    video.addEventListener("loadedmetadata", () => {
+        video.playbackRate = 0.2;
+    });
+    </script>
     {% block extra_js %}{% endblock %}
 </body>
 </html>

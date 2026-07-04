@@ -64,6 +64,20 @@
                 {% endif %}
                 
                 <div>
+                    <p class="text-xs uppercase tracking-widest font-bold text-cga-gold mb-4">Photo de profil</p>
+                    <div class="flex items-center gap-6 mb-6">
+                        <div id="photoPreview" class="flex h-24 w-24 flex-shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-dashed border-gray-300 bg-gray-50 text-gray-400">
+                            <i class="fas fa-camera text-2xl"></i>
+                        </div>
+                        <div class="flex-1">
+                            <label for="id_photo" class="cursor-pointer inline-flex items-center gap-2 rounded-lg bg-cga-gold px-4 py-2 text-sm font-bold text-cga-dark hover:bg-cga-dark hover:text-cga-gold transition-colors">
+                                <i class="fas fa-upload"></i>Choisir une photo
+                                <input type="file" name="photo" accept=".jpg,.jpeg,.png,.webp" id="id_photo" class="hidden" onchange="previewPhoto(event)">
+                            </label>
+                            <p class="mt-1.5 text-xs text-gray-500">JPG, PNG ou WebP. Optionnel.</p>
+                            {% if form.photo.errors %}<p class="mt-1 text-xs text-red-600"><i class="fa-solid fa-circle-xmark mr-1"></i>{{ form.photo.errors.0 }}</p>{% endif %}
+                        </div>
+                    </div>
                     <p class="text-xs uppercase tracking-widest font-bold text-cga-gold mb-4">Informations de base</p>
                     <div class="grid md:grid-cols-2 gap-4">
                         <div>
@@ -188,4 +202,18 @@
         </div>
     </div>
 </section>
+
+<script>
+function previewPhoto(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const preview = document.getElementById('photoPreview');
+        preview.innerHTML = '<img src="' + e.target.result + '" class="h-full w-full rounded-full object-cover">';
+        preview.classList.remove('border-dashed', 'border-gray-300');
+    };
+    reader.readAsDataURL(file);
+}
+</script>
 {% endblock %}

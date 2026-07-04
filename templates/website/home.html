@@ -10,9 +10,16 @@
 
 {% block content %}
 <section class="hero-centered min-h-screen flex items-center pt-24 text-white">
-    <video class="hero-video" autoplay muted loop playsinline preload="none">
+    <video id="heroVideo" class="hero-video" autoplay muted loop playsinline preload="none">
         <source src="{% static 'videos/6994780_Generative_Ai_Hacking_3840x2160.mp4' %}" type="video/mp4">
     </video>
+
+    <script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const video = document.getElementById("heroVideo");
+        video.playbackRate = 0.2; // 0.5 = moitié de la vitesse
+    });
+    </script>
     <div class="hero-overlay"></div>
     <div class="hero-grid"></div>
 
