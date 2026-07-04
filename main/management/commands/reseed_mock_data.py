@@ -126,6 +126,7 @@ class Command(BaseCommand):
     # ─── INVOICES ─────────────────────────────────────────────
 
     def _create_invoices(self):
+        from datetime import datetime
         from finance.models import Invoice
         from clients.models import Client
         from core.status import InvoiceStatus
@@ -139,7 +140,11 @@ class Command(BaseCommand):
             amount = Decimal(str(round(uniform(500, 25000), 2)))
             issue = date.today() - timedelta(days=randint(1, 180))
             due = issue + timedelta(days=30)
-            sent = (issue + timedelta(days=randint(1, 5))) if status in [InvoiceStatus.SENT, InvoiceStatus.PAID] else None
+            sent = None
+            if status in [InvoiceStatus.SENT, InvoiceStatus.PAID]:
+                sent = timezone.make_aware(
+                    datetime.combine(issue + timedelta(days=randint(1, 5)), datetime.min.time())
+                )
 
             Invoice.objects.create(
                 client=client,
@@ -156,6 +161,7 @@ class Command(BaseCommand):
     # ─── PROFORMAS ────────────────────────────────────────────
 
     def _create_proformas(self):
+        from datetime import datetime
         from finance.models import Proforma
         from clients.models import Client
         from core.status import InvoiceStatus
@@ -168,7 +174,11 @@ class Command(BaseCommand):
             status = choice(statuses)
             amount = Decimal(str(round(uniform(300, 15000), 2)))
             issue = date.today() - timedelta(days=randint(1, 90))
-            sent = (issue + timedelta(days=randint(1, 3))) if status == InvoiceStatus.SENT else None
+            sent = None
+            if status == InvoiceStatus.SENT:
+                sent = timezone.make_aware(
+                    datetime.combine(issue + timedelta(days=randint(1, 3)), datetime.min.time())
+                )
 
             Proforma.objects.create(
                 client=client,
@@ -209,7 +219,7 @@ class Command(BaseCommand):
                 payment_method=choice(PAYMENT_METHODS),
                 payment_date=date.today() - timedelta(days=randint(1, 60)),
             )
-        self.stdout.write(f'  Created payments for {paid_invoices.count()} paid invoices + 5 extras')
+        self.stdout.write(f'  Created payments for {len(paid_invoices)} paid invoices + 5 extras')
 
     # ─── EXPENSES ─────────────────────────────────────────────
 
