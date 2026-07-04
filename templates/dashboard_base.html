@@ -5,6 +5,27 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block meta_title %}{{ page_title|default:"Dashboard CGA" }}{% endblock %}</title>
+
+    <meta name="description" content="{% block meta_description %}Dashboard d'administration CGA - Code, Growth Alive{% endblock %}">
+    <meta name="keywords" content="{% block meta_keywords %}CGA, Code Growth Alive, dashboard, administration, gestion{% endblock %}">
+    <meta name="author" content="Code, Growth Alive">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#D4A017">
+    <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Code, Growth Alive">
+    <meta property="og:title" content="{% block og_title %}{{ page_title|default:'CGA Dashboard' }}{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}Dashboard d'administration CGA{% endblock %}">
+    <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'images/cga_home.png' %}">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{% block twitter_title %}{{ page_title|default:'CGA Dashboard' }}{% endblock %}">
+    <meta name="twitter:description" content="{% block twitter_description %}Dashboard d'administration CGA{% endblock %}">
+    <meta name="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'images/cga_home.png' %}">
+
     <link rel="icon" type="image/png" href="{% static 'images/logo dark.png' %}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -173,9 +194,12 @@
                             <a href="{% url 'dashboard:job_applications' %}" class="flex items-center gap-3 rounded-2xl px-3 py-3 text-slate-300 hover:bg-white/10 hover:text-white"><i class="fas fa-file-pdf"></i> Candidatures</a>
                             <a href="{% url 'dashboard:job_listings' %}" class="flex items-center gap-3 rounded-2xl px-3 py-3 text-slate-300 hover:bg-white/10 hover:text-white"><i class="fas fa-briefcase"></i> Annonces d'emploi</a>
                         {% endif %}
-                        {% if request.user.can_manage_crm %}
+                        {% if request.user.role in STAFF_ROLES %}
                             <a href="{% url 'internships:dashboard_list' %}" class="flex items-center gap-3 rounded-2xl px-3 py-3 text-slate-300 hover:bg-white/10 hover:text-white"><i class="fas fa-graduation-cap"></i> Stages</a>
-                            <a href="{% url 'internships:dashboard_applications' %}" class="flex items-center gap-3 rounded-2xl px-3 py-3 text-slate-300 hover:bg-white/10 hover:text-white"><i class="fas fa-users"></i> Stagiaires</a>
+                            <a href="{% url 'internships:dashboard_intern_list' %}" class="flex items-center gap-3 rounded-2xl px-3 py-3 text-slate-300 hover:bg-white/10 hover:text-white"><i class="fas fa-users"></i> Stagiaires</a>
+                        {% endif %}
+                        {% if request.user.role in STAFF_ROLES or is_mentor %}
+                            <a href="{% url 'internships:mentor_dashboard' %}" class="flex items-center gap-3 rounded-2xl px-3 py-3 text-slate-300 hover:bg-white/10 hover:text-white"><i class="fas fa-chart-simple"></i> Mes stagiaires</a>
                         {% endif %}
                     </div>
                 </div>
@@ -267,8 +291,8 @@
                                 <i class="fas fa-right-from-bracket"></i>
                             </button>
                         </form>
-                        <a href="{% url 'dashboard:profile' %}" class="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-950 font-semibold text-white transition hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500" aria-label="Mon profil">
-                            {{ request.user.first_name.0|default:request.user.username.0|upper }}
+                        <a href="{% url 'dashboard:profile' %}" class="inline-flex h-11 w-11 items-center justify-center overflow-hidden rounded-2xl bg-slate-950 transition hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500" aria-label="Mon profil">
+                            <img src="{{ request.user.get_avatar_url }}" alt="{{ request.user.get_full_name|default:request.user.username }}" class="h-full w-full object-cover">
                         </a>
                     </div>
                 </div>
