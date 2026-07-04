@@ -1,7 +1,9 @@
 from django.contrib import admin
 
+from website.models import JobApplication
+
 from .models import (
-    Application, Certificate, CertificateVerification, Department, Evaluation,
+    Certificate, CertificateVerification, Department, Evaluation,
     Intern, Internship, InternshipCategory, Mentor, Task, WeeklyReport,
 )
 
@@ -33,14 +35,16 @@ class InternshipCategoryAdmin(AuditAdminMixin, admin.ModelAdmin):
 
 
 class ApplicationInline(admin.TabularInline):
-    model = Application
+    model = JobApplication
     extra = 0
     fields = ('full_name', 'email', 'status', 'created_at')
     readonly_fields = ('created_at',)
     can_delete = False
+    verbose_name = 'Candidature stage'
+    verbose_name_plural = 'Candidatures stage'
 
-    def full_name(self, obj):
-        return obj.full_name
+    def get_queryset(self, request):
+        return super().get_queryset(request).filter(application_type='internship')
 
 
 @admin.register(Internship)
@@ -68,24 +72,6 @@ class InternshipAdmin(AuditAdminMixin, admin.ModelAdmin):
     @admin.action(description='Fermer les stages sélectionnés')
     def close(self, request, queryset):
         queryset.update(status='closed')
-
-
-@admin.register(Application)
-class ApplicationAdmin(AuditAdminMixin, admin.ModelAdmin):
-    list_display = ('full_name', 'internship', 'email', 'status', 'created_at')
-    list_filter = ('status', 'internship__department', 'created_at')
-    search_fields = ('first_name', 'last_name', 'email', 'university', 'skills')
-    autocomplete_fields = ('internship', 'applicant', 'created_by', 'updated_by')
-    date_hierarchy = 'created_at'
-    readonly_fields = AuditAdminMixin.readonly_fields
-    fieldsets = (
-        ('Candidature', {'fields': ('internship', 'applicant', 'status', 'internal_notes')}),
-        ('Identité', {'fields': ('first_name', 'last_name', 'email', 'phone', 'country', 'city')}),
-        ('Formation', {'fields': ('university', 'faculty', 'degree', 'graduation_year')}),
-        ('Profil', {'fields': ('skills', 'experience', 'motivation', 'availability', 'github', 'linkedin', 'portfolio')}),
-        ('Documents', {'fields': ('resume', 'cover_letter', 'transcript', 'additional_files', 'consent')}),
-        ('Audit', {'fields': ('created_by', 'updated_by', 'created_at', 'updated_at')}),
-    )
 
 
 @admin.register(Mentor)

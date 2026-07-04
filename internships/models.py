@@ -1,9 +1,12 @@
 import uuid
+from datetime import date, timedelta
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.core.mail import send_mail
 from django.core.validators import FileExtensionValidator, MinValueValidator, MaxValueValidator
 from django.db import models
+from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.text import slugify
@@ -161,64 +164,6 @@ class Internship(AuditModel):
         return reverse('internships:detail', kwargs={'slug': self.slug})
 
 
-class Application(AuditModel):
-    STATUS_CHOICES = [
-        ('submitted', 'Soumise'),
-        ('screening', 'Présélection'),
-        ('interview', 'Entretien programmé'),
-        ('accepted', 'Acceptée'),
-        ('rejected', 'Rejetée'),
-        ('withdrawn', 'Retirée'),
-    ]
-
-    internship = models.ForeignKey(Internship, on_delete=models.CASCADE, related_name='applications', verbose_name='Stage')
-    applicant = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='internship_applications')
-    first_name = models.CharField(max_length=120, verbose_name='Prénom')
-    last_name = models.CharField(max_length=120, verbose_name='Nom')
-    email = models.EmailField(verbose_name='Email')
-    phone = models.CharField(max_length=60, blank=True, verbose_name='Téléphone')
-    country = models.CharField(max_length=120, verbose_name='Pays')
-    city = models.CharField(max_length=120, verbose_name='Ville')
-    university = models.CharField(max_length=180, verbose_name='Université')
-    faculty = models.CharField(max_length=180, blank=True, verbose_name='Faculté')
-    degree = models.CharField(max_length=180, blank=True, verbose_name='Diplôme')
-    graduation_year = models.PositiveIntegerField(null=True, blank=True, validators=[MinValueValidator(2000), MaxValueValidator(2100)], verbose_name='Année de diplomation')
-    skills = models.TextField(verbose_name='Compétences')
-    experience = models.TextField(blank=True, verbose_name='Expérience')
-    motivation = models.TextField(verbose_name='Motivation')
-    availability = models.CharField(max_length=180, verbose_name='Disponibilité')
-    github = models.URLField(blank=True, verbose_name='GitHub')
-    linkedin = models.URLField(blank=True, verbose_name='LinkedIn')
-    portfolio = models.URLField(blank=True, verbose_name='Portfolio')
-    resume = models.FileField(upload_to='internships/applications/resumes/', validators=[FileExtensionValidator(['pdf', 'doc', 'docx']), validate_document_size], verbose_name='CV')
-    cover_letter = models.FileField(upload_to='internships/applications/cover_letters/', blank=True, null=True, validators=[FileExtensionValidator(['pdf', 'doc', 'docx']), validate_document_size], verbose_name='Lettre de motivation')
-    transcript = models.FileField(upload_to='internships/applications/transcripts/', blank=True, null=True, validators=[FileExtensionValidator(['pdf', 'jpg', 'jpeg', 'png']), validate_document_size], verbose_name='Relevé de notes')
-    additional_files = models.FileField(upload_to='internships/applications/additional/', blank=True, null=True, validators=[FileExtensionValidator(['pdf', 'zip', 'doc', 'docx', 'jpg', 'jpeg', 'png']), validate_document_size], verbose_name='Fichiers additionnels')
-    consent = models.BooleanField(default=False, verbose_name='Consentement')
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='submitted', verbose_name='Statut')
-    internal_notes = models.TextField(blank=True, verbose_name='Notes internes')
-
-    class Meta:
-        ordering = ['-created_at']
-        verbose_name = 'Candidature stage'
-        verbose_name_plural = 'Candidatures stage'
-        constraints = [
-            models.UniqueConstraint(fields=['internship', 'email'], name='unique_application_per_email_internship'),
-        ]
-        indexes = [
-            models.Index(fields=['email']),
-            models.Index(fields=['status', 'created_at']),
-            models.Index(fields=['internship', 'status']),
-        ]
-
-    def __str__(self):
-        return f'{self.full_name} - {self.internship.title}'
-
-    @property
-    def full_name(self):
-        return f'{self.first_name} {self.last_name}'.strip()
-
-
 class Mentor(AuditModel):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='mentor_profile', verbose_name='Utilisateur')
     department = models.ForeignKey(Department, on_delete=models.SET_NULL, null=True, blank=True, related_name='mentors')
@@ -248,7 +193,7 @@ class Intern(AuditModel):
         ('withdrawn', 'Retiré'),
     ]
 
-    application = models.OneToOneField(Application, on_delete=models.SET_NULL, null=True, blank=True, related_name='intern_profile')
+    application = models.OneToOneField('website.JobApplication', on_delete=models.SET_NULL, null=True, blank=True, related_name='intern_profile')
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='intern_profiles')
     internship = models.ForeignKey(Internship, on_delete=models.PROTECT, related_name='interns')
     mentor = models.ForeignKey(Mentor, on_delete=models.SET_NULL, null=True, blank=True, related_name='interns')
@@ -294,7 +239,64 @@ class Intern(AuditModel):
             while Intern.objects.filter(slug=self.slug).exclude(pk=self.pk).exists():
                 self.slug = f'{base}-{counter}'
                 counter += 1
+
+        old = None
+        if self.pk:
+            try:
+                old = Intern.objects.get(pk=self.pk)
+            except Intern.DoesNotExist:
+                pass
+
+        auto_completed = False
+        if self.end_date and self.end_date <= date.today() and self.status == 'active':
+            self.status = 'completed'
+            self.completion_percentage = 100
+            auto_completed = True
+
         super().save(*args, **kwargs)
+
+        if old and old.completion_percentage < 100 and self.completion_percentage >= 100 and not auto_completed:
+            self._notify_certificate_ready()
+
+    def _notify_certificate_ready(self):
+        from accounts.models import User
+        from dashboard.models import Notification
+
+        staff = User.objects.filter(is_active=True, role__in=['admin', 'direction', 'project_manager', 'marketing'])
+        domain = settings.DEFAULT_FROM_EMAIL.split('@')[-1] if '@' in settings.DEFAULT_FROM_EMAIL else 'codegrowthalive.com'
+        site_url = f'https://{domain}'
+        link = reverse('internships:dashboard_intern_detail', kwargs={'pk': self.pk})
+        full_link = f'{site_url}{link}'
+        for user in staff:
+            Notification.objects.create(
+                user=user,
+                title='Certificat à générer',
+                message=f'Le stagiaire {self.full_name} a atteint 100% de progression.',
+                notification_type='general',
+                link=link,
+            )
+        subject = f'Certificat à générer — {self.full_name}'
+        message = render_to_string('internships/emails/certificate_ready.txt', {
+            'intern': self,
+            'link': full_link,
+        })
+        try:
+            send_mail(subject, message, settings.DEFAULT_FROM_EMAIL,
+                      [u.email for u in staff if u.email], fail_silently=True)
+        except Exception:
+            pass
+
+    @property
+    def access_expired(self):
+        if not self.end_date:
+            return False
+        return date.today() > self.end_date + timedelta(days=20)
+
+    def recalc_completion(self):
+        total = self.tasks.count()
+        done = self.tasks.filter(status='done').count()
+        self.completion_percentage = int(done / total * 100) if total > 0 else 0
+        self.save(update_fields=['completion_percentage'])
 
     @property
     def skills_list(self):
@@ -456,3 +458,18 @@ class CertificateVerification(AuditModel):
 
     def __str__(self):
         return f'{self.query} - {"valide" if self.is_valid else "invalide"}'
+
+
+class Remark(AuditModel):
+    intern = models.ForeignKey(Intern, on_delete=models.CASCADE, related_name='remarks')
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, verbose_name='Auteur')
+    content = models.TextField(verbose_name='Remarque')
+    is_private = models.BooleanField(default=True, verbose_name='Privée')
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'Remarque'
+        verbose_name_plural = 'Remarques'
+
+    def __str__(self):
+        return f'Remarque sur {self.intern} par {self.author}'
