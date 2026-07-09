@@ -1,8 +1,3 @@
-function getCsrfToken() {
-    const csrfMeta = document.querySelector('meta[name="csrf-token"]');
-    return csrfMeta ? csrfMeta.getAttribute('content') : '';
-}
-
 function resolveAlert(alertId) {
     if (!confirm('Marquer cette alerte comme résolue ?')) {
         return;
