@@ -9,7 +9,6 @@ function resolveAlert(alertId) {
     fetch(endpoint, {
         method: 'POST',
         headers: {
-            'X-CSRFToken': getCsrfToken(),
             'Content-Type': 'application/json'
         }
     })
