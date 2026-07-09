@@ -49,11 +49,6 @@ SECRET_KEY = os.getenv('DJANGO_SECRET_KEY') or hashlib.sha256(
 DEBUG = env_bool('DJANGO_DEBUG', True)
 
 ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1')
-CSRF_TRUSTED_ORIGINS = env_list(
-    'DJANGO_CSRF_TRUSTED_ORIGINS',
-    'http://localhost:8000,http://127.0.0.1:8000',
-)
-
 CSRF_FAILURE_VIEW = 'main.urls.csrf_failure_view'
 
 SECURE_SSL_REDIRECT = env_bool('DJANGO_SECURE_SSL_REDIRECT', False)
