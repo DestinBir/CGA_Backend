@@ -222,6 +222,7 @@ def download_proforma_pdf(request, proforma_id):
 
 
 @login_required
+@require_http_methods(["POST"])
 def send_invoice_email(request, invoice_id):
     """Send invoice via email to client"""
     invoice = get_object_or_404(Invoice, id=invoice_id)
@@ -248,6 +249,7 @@ def send_invoice_email(request, invoice_id):
 
 
 @login_required
+@require_http_methods(["POST"])
 def send_proforma_email(request, proforma_id):
     """Send proforma via email to client"""
     proforma = get_object_or_404(Proforma, id=proforma_id)
