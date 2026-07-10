@@ -35,6 +35,18 @@ urlpatterns = [
     
     # Finance module (proformas and other finance models)
     path('finance/', include('finance.urls')),
+
+    # CRM - Clients module
+    path('clients/', include('clients.urls')),
+
+    # Projects module
+    path('projects/', include('projects.urls')),
+
+    # Services module
+    path('services/', include('services.urls')),
+
+    # AI Engine module
+    path('ai/', include('ai_engine.urls')),
 ]
 
 if settings.DEBUG or 'runserver' in sys.argv:
