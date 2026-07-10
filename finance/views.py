@@ -465,6 +465,110 @@ def record_payment(request, invoice_id):
     return redirect('finance:invoice_detail', pk=invoice_id)
 
 
+class InvoiceDeleteView(LoginRequiredMixin, DeleteView):
+    """Delete an invoice"""
+    model = Invoice
+    template_name = 'dashboard/finance/confirm_delete.html'
+    context_object_name = 'invoice'
+
+    def get_success_url(self):
+        return reverse_lazy('finance:invoice_list')
+
+    def delete(self, request, *args, **kwargs):
+        messages.success(request, 'Facture supprimée avec succès.')
+        return super().delete(request, *args, **kwargs)
+
+
+class ProformaDeleteView(LoginRequiredMixin, DeleteView):
+    """Delete a proforma"""
+    model = Proforma
+    template_name = 'dashboard/finance/confirm_delete.html'
+    context_object_name = 'proforma'
+
+    def get_success_url(self):
+        return reverse_lazy('finance:proforma_list')
+
+    def delete(self, request, *args, **kwargs):
+        messages.success(request, 'Proforma supprimé avec succès.')
+        return super().delete(request, *args, **kwargs)
+
+
+# ============================================================================
+# Expense Views
+# ============================================================================
+
+class ExpenseListView(LoginRequiredMixin, ListView):
+    """List all expenses with filtering"""
+    model = Expense
+    template_name = 'dashboard/finance/expense_list.html'
+    context_object_name = 'expenses'
+    paginate_by = 20
+
+    def get_queryset(self):
+        queryset = Expense.objects.select_related('project', 'recorded_by')
+
+        category = self.request.GET.get('category')
+        if category:
+            queryset = queryset.filter(category=category)
+
+        search = self.request.GET.get('search')
+        if search:
+            queryset = queryset.filter(description__icontains=search)
+
+        return queryset.order_by('-expense_date')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['total_expenses'] = Expense.objects.aggregate(
+            total=Sum('amount')
+        )['total'] or 0
+        context['categories'] = Expense.EXPENSE_CATEGORY
+        return context
+
+
+class ExpenseCreateView(LoginRequiredMixin, CreateView):
+    """Create a new expense"""
+    model = Expense
+    template_name = 'dashboard/finance/expense_form.html'
+    fields = ['category', 'description', 'amount', 'expense_date', 'project', 'receipt', 'notes']
+
+    def form_valid(self, form):
+        form.instance.recorded_by = self.request.user
+        messages.success(self.request, 'Dépense créée avec succès.')
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        return reverse_lazy('finance:expense_list')
+
+
+class ExpenseUpdateView(LoginRequiredMixin, UpdateView):
+    """Update an expense"""
+    model = Expense
+    template_name = 'dashboard/finance/expense_form.html'
+    fields = ['category', 'description', 'amount', 'expense_date', 'project', 'receipt', 'notes']
+
+    def form_valid(self, form):
+        messages.success(self.request, 'Dépense mise à jour avec succès.')
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        return reverse_lazy('finance:expense_list')
+
+
+class ExpenseDeleteView(LoginRequiredMixin, DeleteView):
+    """Delete an expense"""
+    model = Expense
+    template_name = 'dashboard/finance/confirm_delete.html'
+    context_object_name = 'expense'
+
+    def get_success_url(self):
+        return reverse_lazy('finance:expense_list')
+
+    def delete(self, request, *args, **kwargs):
+        messages.success(request, 'Dépense supprimée avec succès.')
+        return super().delete(request, *args, **kwargs)
+
+
 # ============================================================================
 # Finance Dashboard
 # ============================================================================
