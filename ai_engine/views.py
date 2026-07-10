@@ -25,6 +25,7 @@ class PredictionModelListView(LoginRequiredMixin, ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['model_types'] = PredictionModel.MODEL_TYPE
+        context['create_url'] = reverse_lazy('ai_engine:model_create')
         return context
 
 
@@ -37,6 +38,7 @@ class PredictionModelDetailView(LoginRequiredMixin, DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['analyses'] = self.object.analyses.all().order_by('-created_at')[:10]
+        context['edit_url'] = reverse_lazy('ai_engine:model_edit', kwargs={'pk': self.object.pk})
         return context
 
 
@@ -45,6 +47,11 @@ class PredictionModelCreateView(LoginRequiredMixin, CreateView):
     model = PredictionModel
     template_name = 'ai_engine/model_form.html'
     fields = ['name', 'model_type', 'description', 'version', 'is_active', 'accuracy']
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Nouveau modèle IA'
+        return context
 
     def form_valid(self, form):
         messages.success(self.request, 'Modèle IA créé avec succès.')
@@ -60,6 +67,11 @@ class PredictionModelUpdateView(LoginRequiredMixin, UpdateView):
     template_name = 'ai_engine/model_form.html'
     fields = ['name', 'model_type', 'description', 'version', 'is_active', 'accuracy']
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = f'Modifier {self.object.name}'
+        return context
+
     def form_valid(self, form):
         messages.success(self.request, 'Modèle IA mis à jour avec succès.')
         return super().form_valid(form)
@@ -73,6 +85,11 @@ class PredictionModelDeleteView(LoginRequiredMixin, DeleteView):
     model = PredictionModel
     template_name = 'ai_engine/confirm_delete.html'
     context_object_name = 'model'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['cancel_url'] = reverse_lazy('ai_engine:model_list')
+        return context
 
     def get_success_url(self):
         return reverse_lazy('ai_engine:model_list')
@@ -110,6 +127,7 @@ class RiskAlertListView(LoginRequiredMixin, ListView):
         context = super().get_context_data(**kwargs)
         context['severity_choices'] = RiskAlert.SEVERITY_CHOICES
         context['unresolved_count'] = RiskAlert.objects.filter(is_resolved=False).count()
+        context['create_url'] = reverse_lazy('ai_engine:model_create')
         return context
 
 

@@ -471,6 +471,11 @@ class InvoiceDeleteView(LoginRequiredMixin, DeleteView):
     template_name = 'dashboard/finance/confirm_delete.html'
     context_object_name = 'invoice'
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['cancel_url'] = reverse_lazy('finance:invoice_detail', kwargs={'pk': self.object.pk})
+        return context
+
     def get_success_url(self):
         return reverse_lazy('finance:invoice_list')
 
@@ -484,6 +489,11 @@ class ProformaDeleteView(LoginRequiredMixin, DeleteView):
     model = Proforma
     template_name = 'dashboard/finance/confirm_delete.html'
     context_object_name = 'proforma'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['cancel_url'] = reverse_lazy('finance:proforma_detail', kwargs={'pk': self.object.pk})
+        return context
 
     def get_success_url(self):
         return reverse_lazy('finance:proforma_list')
@@ -523,6 +533,7 @@ class ExpenseListView(LoginRequiredMixin, ListView):
             total=Sum('amount')
         )['total'] or 0
         context['categories'] = Expense.EXPENSE_CATEGORY
+        context['create_url'] = reverse_lazy('finance:expense_create')
         return context
 
 
@@ -531,6 +542,11 @@ class ExpenseCreateView(LoginRequiredMixin, CreateView):
     model = Expense
     template_name = 'dashboard/finance/expense_form.html'
     fields = ['category', 'description', 'amount', 'expense_date', 'project', 'receipt', 'notes']
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Nouvelle dépense'
+        return context
 
     def form_valid(self, form):
         form.instance.recorded_by = self.request.user
@@ -547,6 +563,11 @@ class ExpenseUpdateView(LoginRequiredMixin, UpdateView):
     template_name = 'dashboard/finance/expense_form.html'
     fields = ['category', 'description', 'amount', 'expense_date', 'project', 'receipt', 'notes']
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Modifier la dépense'
+        return context
+
     def form_valid(self, form):
         messages.success(self.request, 'Dépense mise à jour avec succès.')
         return super().form_valid(form)
@@ -560,6 +581,11 @@ class ExpenseDeleteView(LoginRequiredMixin, DeleteView):
     model = Expense
     template_name = 'dashboard/finance/confirm_delete.html'
     context_object_name = 'expense'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['cancel_url'] = reverse_lazy('finance:expense_list')
+        return context
 
     def get_success_url(self):
         return reverse_lazy('finance:expense_list')

@@ -1,0 +1,70 @@
+{% extends 'dashboard_base.html' %}
+{% block page_title %}{{ client.name }}{% endblock %}
+{% block dashboard_content %}
+{% include 'dashboard/includes/page_header.html' with title=client.name subtitle=client.customer_code action_url=edit_url action_label='Modifier' action_icon='fas fa-pen' %}
+
+<div class="grid gap-6 lg:grid-cols-3">
+    <section class="lg:col-span-2 rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+        <h3 class="font-display text-lg font-bold text-slate-950">Informations</h3>
+        <dl class="mt-4 grid gap-4 sm:grid-cols-2">
+            <div><dt class="text-xs font-semibold text-slate-500">Email</dt><dd class="mt-1 text-sm text-slate-900">{{ client.email }}</dd></div>
+            <div><dt class="text-xs font-semibold text-slate-500">Téléphone</dt><dd class="mt-1 text-sm text-slate-900">{{ client.phone }}</dd></div>
+            <div><dt class="text-xs font-semibold text-slate-500">Personne de contact</dt><dd class="mt-1 text-sm text-slate-900">{{ client.contact_person }}</dd></div>
+            <div><dt class="text-xs font-semibold text-slate-500">Fonction</dt><dd class="mt-1 text-sm text-slate-900">{{ client.contact_position|default:"—" }}</dd></div>
+            <div><dt class="text-xs font-semibold text-slate-500">Type</dt><dd class="mt-1 text-sm text-slate-900">{{ client.get_client_type_display }}</dd></div>
+            <div><dt class="text-xs font-semibold text-slate-500">Industrie</dt><dd class="mt-1 text-sm text-slate-900">{{ client.get_industry_display }}</dd></div>
+            <div><dt class="text-xs font-semibold text-slate-500">Statut</dt><dd class="mt-1"><span class="rounded-full {% if client.status == 'active' %}bg-emerald-100 text-emerald-700{% elif client.status == 'prospect' %}bg-blue-100 text-blue-700{% else %}bg-slate-100 text-slate-600{% endif %} px-3 py-1 text-xs font-semibold">{{ client.get_status_display }}</span></dd></div>
+            <div><dt class="text-xs font-semibold text-slate-500">Source</dt><dd class="mt-1 text-sm text-slate-900">{{ client.get_source_display }}</dd></div>
+        </dl>
+        {% if client.address %}
+        <div class="mt-6"><h4 class="text-sm font-semibold text-slate-500">Adresse</h4><p class="mt-2 text-sm text-slate-700 whitespace-pre-line">{{ client.address }}</p></div>
+        {% endif %}
+    </section>
+
+    <section class="space-y-6">
+        <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+            <h3 class="font-display text-lg font-bold text-slate-950">Résumé financier</h3>
+            <dl class="mt-3 space-y-3">
+                <div class="flex justify-between"><dt class="text-sm text-slate-500">Projets</dt><dd class="text-sm font-semibold text-slate-900">{{ client.total_projects }}</dd></div>
+                <div class="flex justify-between"><dt class="text-sm text-slate-500">Revenu total</dt><dd class="text-sm font-semibold text-slate-900">{{ client.total_revenue }} USD</dd></div>
+                <div class="flex justify-between"><dt class="text-sm text-slate-500">Solde impayé</dt><dd class="text-sm font-semibold {% if outstanding_balance > 0 %}text-red-600{% else %}text-emerald-600{% endif %}">{{ outstanding_balance }} USD</dd></div>
+            </dl>
+        </div>
+        <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+            <h3 class="font-display text-lg font-bold text-slate-950">Documents</h3>
+            <ul class="mt-3 space-y-2">
+                {% for doc in documents %}
+                <li class="flex items-center justify-between text-sm">
+                    <span class="text-slate-700">{{ doc.title }}</span>
+                    <a href="{% url 'clients:document_delete' doc.pk %}" class="text-xs text-red-600">Supprimer</a>
+                </li>
+                {% empty %}
+                <li class="text-sm text-slate-400">Aucun document</li>
+                {% endfor %}
+            </ul>
+            <a href="{% url 'clients:document_upload' client.pk %}" class="mt-3 inline-block text-sm font-semibold text-blue-600 hover:text-blue-700">+ Ajouter</a>
+        </div>
+    </section>
+</div>
+
+{% if projects %}
+<section class="mt-6 rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+    <h3 class="font-display text-lg font-bold text-slate-950">Projets</h3>
+    <div class="mt-4 overflow-x-auto">
+        <table class="min-w-full text-left text-sm">
+            <thead class="border-b border-slate-200 text-slate-500"><tr><th class="px-4 py-3 font-semibold">Nom</th><th class="px-4 py-3 font-semibold">Statut</th><th class="px-4 py-3 font-semibold">Budget</th><th class="px-4 py-3 font-semibold">Échéance</th></tr></thead>
+            <tbody class="divide-y divide-slate-100">
+                {% for p in projects %}
+                <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-3"><a href="{% url 'projects:detail' p.pk %}" class="font-semibold text-blue-600">{{ p.name }}</a></td>
+                    <td class="px-4 py-3"><span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold">{{ p.get_status_display }}</span></td>
+                    <td class="px-4 py-3 text-slate-700">{{ p.budget }} {{ p.currency }}</td>
+                    <td class="px-4 py-3 text-slate-700">{{ p.deadline }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

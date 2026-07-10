@@ -30,6 +30,7 @@ class ServiceListView(LoginRequiredMixin, ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['categories'] = Service.SERVICE_CATEGORIES
+        context['create_url'] = reverse_lazy('services:create')
         return context
 
 
@@ -43,6 +44,7 @@ class ServiceDetailView(LoginRequiredMixin, DetailView):
         context = super().get_context_data(**kwargs)
         context['features'] = self.object.features.all().order_by('order')
         context['carousel_images'] = self.object.carousel_images.filter(is_active=True).order_by('order')
+        context['edit_url'] = reverse_lazy('services:edit', kwargs={'pk': self.object.pk})
         return context
 
 
@@ -52,6 +54,11 @@ class ServiceCreateView(LoginRequiredMixin, CreateView):
     template_name = 'services/service_form.html'
     fields = ['name', 'slug', 'category', 'description', 'icon', 'image',
               'base_price', 'is_active', 'order']
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Nouveau service'
+        return context
 
     def form_valid(self, form):
         messages.success(self.request, 'Service créé avec succès.')
@@ -68,6 +75,11 @@ class ServiceUpdateView(LoginRequiredMixin, UpdateView):
     fields = ['name', 'slug', 'category', 'description', 'icon', 'image',
               'base_price', 'is_active', 'order']
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = f'Modifier {self.object.name}'
+        return context
+
     def form_valid(self, form):
         messages.success(self.request, 'Service mis à jour avec succès.')
         return super().form_valid(form)
@@ -81,6 +93,11 @@ class ServiceDeleteView(LoginRequiredMixin, DeleteView):
     model = Service
     template_name = 'services/confirm_delete.html'
     context_object_name = 'service'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['cancel_url'] = reverse_lazy('services:detail', kwargs={'pk': self.object.pk})
+        return context
 
     def get_success_url(self):
         return reverse_lazy('services:list')

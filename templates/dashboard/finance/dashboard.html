@@ -8,23 +8,23 @@
 <section class="mb-6 grid gap-4 md:grid-cols-2 xl:grid-cols-5">
     <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
         <p class="text-sm text-slate-500">Revenus totaux</p>
-        <p class="mt-3 text-3xl font-bold text-emerald-600">${{ total_revenue|floatformat:0 }}</p>
+        <p class="mt-3 text-3xl font-bold text-emerald-600">${{ total_revenue|floatformat:2 }}</p>
     </div>
     <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
         <p class="text-sm text-slate-500">Dépenses totales</p>
-        <p class="mt-3 text-3xl font-bold text-red-500">${{ total_expenses|floatformat:0 }}</p>
+        <p class="mt-3 text-3xl font-bold text-red-500">${{ total_expenses|floatformat:2 }}</p>
     </div>
     <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
         <p class="text-sm text-slate-500">Résultat net</p>
-        <p class="mt-3 text-3xl font-bold {% if net_profit >= 0 %}text-slate-950{% else %}text-red-600{% endif %}">${{ net_profit|floatformat:0 }}</p>
+        <p class="mt-3 text-3xl font-bold {% if net_profit >= 0 %}text-slate-950{% else %}text-red-600{% endif %}">${{ net_profit|floatformat:2 }}</p>
     </div>
     <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
         <p class="text-sm text-slate-500">En attente</p>
-        <p class="mt-3 text-3xl font-bold text-amber-600">${{ pending_amount|floatformat:0 }}</p>
+        <p class="mt-3 text-3xl font-bold text-amber-600">${{ pending_amount|floatformat:2 }}</p>
     </div>
     <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
         <p class="text-sm text-slate-500">Impayés</p>
-        <p class="mt-3 text-3xl font-bold text-red-600">${{ overdue_amount|floatformat:0 }}</p>
+        <p class="mt-3 text-3xl font-bold text-red-600">${{ overdue_amount|floatformat:2 }}</p>
     </div>
 </section>
 
@@ -46,7 +46,7 @@
             {% for cat in expense_by_category %}
             <div class="flex items-center justify-between">
                     <span class="text-sm font-medium text-slate-700">{{ cat.label }}</span>
-                <span class="text-sm font-semibold text-slate-900">${{ cat.total|floatformat:0 }}</span>
+                <span class="text-sm font-semibold text-slate-900">${{ cat.total|floatformat:2 }}</span>
             </div>
             <div class="h-2 w-full rounded-full bg-slate-100">
                 <div class="h-2 rounded-full bg-blue-500" style="width:{% widthratio cat.total total_expenses 100 %}%"></div>
@@ -69,22 +69,22 @@
             <div class="rounded-xl border border-slate-200 p-3">
                 <p class="text-xs text-slate-500">Brouillons</p>
                 <p class="text-xl font-bold text-slate-900">{{ invoice_stats.draft.count }}</p>
-                <p class="text-sm text-slate-600">${{ invoice_stats.draft.amount|floatformat:0 }}</p>
+                <p class="text-sm text-slate-600">${{ invoice_stats.draft.amount|floatformat:2 }}</p>
             </div>
             <div class="rounded-xl border border-slate-200 p-3">
                 <p class="text-xs text-slate-500">Envoyées</p>
                 <p class="text-xl font-bold text-amber-600">{{ invoice_stats.sent.count }}</p>
-                <p class="text-sm text-slate-600">${{ invoice_stats.sent.amount|floatformat:0 }}</p>
+                <p class="text-sm text-slate-600">${{ invoice_stats.sent.amount|floatformat:2 }}</p>
             </div>
             <div class="rounded-xl border border-slate-200 p-3">
                 <p class="text-xs text-slate-500">Payées</p>
                 <p class="text-xl font-bold text-emerald-600">{{ invoice_stats.paid.count }}</p>
-                <p class="text-sm text-slate-600">${{ invoice_stats.paid.amount|floatformat:0 }}</p>
+                <p class="text-sm text-slate-600">${{ invoice_stats.paid.amount|floatformat:2 }}</p>
             </div>
             <div class="rounded-xl border border-slate-200 p-3">
                 <p class="text-xs text-slate-500">Annulées</p>
                 <p class="text-xl font-bold text-red-600">{{ invoice_stats.canceled.count }}</p>
-                <p class="text-sm text-slate-600">${{ invoice_stats.canceled.amount|floatformat:0 }}</p>
+                <p class="text-sm text-slate-600">${{ invoice_stats.canceled.amount|floatformat:2 }}</p>
             </div>
         </div>
     </section>
@@ -98,17 +98,17 @@
             <div class="rounded-xl border border-slate-200 p-3">
                 <p class="text-xs text-slate-500">Brouillons</p>
                 <p class="text-xl font-bold text-slate-900">{{ proforma_stats.draft.count }}</p>
-                <p class="text-sm text-slate-600">${{ proforma_stats.draft.amount|floatformat:0 }}</p>
+                <p class="text-sm text-slate-600">${{ proforma_stats.draft.amount|floatformat:2 }}</p>
             </div>
             <div class="rounded-xl border border-slate-200 p-3">
                 <p class="text-xs text-slate-500">Envoyés</p>
                 <p class="text-xl font-bold text-amber-600">{{ proforma_stats.sent.count }}</p>
-                <p class="text-sm text-slate-600">${{ proforma_stats.sent.amount|floatformat:0 }}</p>
+                <p class="text-sm text-slate-600">${{ proforma_stats.sent.amount|floatformat:2 }}</p>
             </div>
             <div class="rounded-xl border border-slate-200 p-3">
                 <p class="text-xs text-slate-500">Annulés</p>
                 <p class="text-xl font-bold text-red-600">{{ proforma_stats.canceled.count }}</p>
-                <p class="text-sm text-slate-600">${{ proforma_stats.canceled.amount|floatformat:0 }}</p>
+                <p class="text-sm text-slate-600">${{ proforma_stats.canceled.amount|floatformat:2 }}</p>
             </div>
         </div>
     </section>
@@ -122,7 +122,7 @@
             {% for pm in payment_by_method %}
             <div class="flex items-center justify-between">
                     <span class="text-sm font-medium text-slate-700">{{ pm.label }}</span>
-                <span class="text-sm font-semibold text-slate-900">${{ pm.total|floatformat:0 }}</span>
+                <span class="text-sm font-semibold text-slate-900">${{ pm.total|floatformat:2 }}</span>
             </div>
             <div class="h-2 w-full rounded-full bg-slate-100">
                 <div class="h-2 rounded-full bg-emerald-500" style="width:{% widthratio pm.total total_revenue 100 %}%"></div>
@@ -147,7 +147,7 @@
                         <p class="mt-1 text-sm text-slate-500">{{ payment.get_payment_method_display }}</p>
                     </div>
                     <div class="text-right">
-                        <p class="font-semibold text-slate-900">${{ payment.amount }}</p>
+                        <p class="font-semibold text-slate-900">${{ payment.amount|floatformat:2 }}</p>
                         <p class="mt-1 text-sm text-slate-500">{{ payment.payment_date|date:"d/m/Y" }}</p>
                     </div>
                 </div>
@@ -168,7 +168,7 @@
             <div class="rounded-2xl border border-slate-200 p-4">
                 <p class="font-semibold text-slate-900">{{ expense.description }}</p>
                 <p class="mt-1 text-sm text-slate-500">{{ expense.get_category_display }}</p>
-                <p class="mt-3 font-semibold text-slate-900">${{ expense.amount }}</p>
+                <p class="mt-3 font-semibold text-slate-900">${{ expense.amount|floatformat:2 }}</p>
             </div>
             {% empty %}
             <p class="text-sm text-slate-500">Aucune dépense enregistrée.</p>

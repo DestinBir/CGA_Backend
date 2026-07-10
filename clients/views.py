@@ -42,6 +42,7 @@ class ClientListView(LoginRequiredMixin, ListView):
         context['statuses'] = Client.CLIENT_STATUS
         context['client_types'] = Client.CLIENT_TYPE
         context['current_status'] = self.request.GET.get('status', '')
+        context['create_url'] = reverse_lazy('clients:create')
         return context
 
 
@@ -58,6 +59,7 @@ class ClientDetailView(LoginRequiredMixin, DetailView):
         context['payments'] = self.object.payments.all().order_by('-payment_date')[:5]
         context['documents'] = self.object.documents.all().order_by('-uploaded_at')
         context['outstanding_balance'] = self.object.outstanding_balance
+        context['edit_url'] = reverse_lazy('clients:edit', kwargs={'pk': self.object.pk})
         return context
 
 
@@ -68,6 +70,11 @@ class ClientCreateView(LoginRequiredMixin, CreateView):
     fields = ['name', 'client_type', 'industry', 'source', 'tax_identification_number',
               'email', 'phone', 'address', 'city', 'country', 'website',
               'contact_person', 'contact_position', 'status', 'notes']
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Nouveau client'
+        return context
 
     def form_valid(self, form):
         form.instance.created_by = self.request.user
@@ -86,6 +93,11 @@ class ClientUpdateView(LoginRequiredMixin, UpdateView):
               'email', 'phone', 'address', 'city', 'country', 'website',
               'contact_person', 'contact_position', 'status', 'notes']
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = f'Modifier {self.object.name}'
+        return context
+
     def form_valid(self, form):
         messages.success(self.request, 'Client mis à jour avec succès.')
         return super().form_valid(form)
@@ -99,6 +111,11 @@ class ClientDeleteView(LoginRequiredMixin, DeleteView):
     model = Client
     template_name = 'clients/confirm_delete.html'
     context_object_name = 'client'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['cancel_url'] = reverse_lazy('clients:detail', kwargs={'pk': self.object.pk})
+        return context
 
     def get_success_url(self):
         return reverse_lazy('clients:list')

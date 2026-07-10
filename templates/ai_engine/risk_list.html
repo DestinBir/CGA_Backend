@@ -1,0 +1,60 @@
+{% extends 'dashboard_base.html' %}
+{% block page_title %}Alertes de risques{% endblock %}
+{% block dashboard_content %}
+{% include 'dashboard/includes/page_header.html' with title='Alertes de risques' subtitle='Alertes détectées par les modèles IA.' %}
+
+<section class="mb-6 grid gap-4 md:grid-cols-3">
+    <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm"><p class="text-sm text-slate-500">Non résolues</p><p class="mt-3 text-3xl font-bold text-red-600">{{ unresolved_count }}</p></div>
+    <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm"><p class="text-sm text-slate-500">Total</p><p class="mt-3 text-3xl font-bold text-slate-950">{{ page_obj.paginator.count }}</p></div>
+</section>
+
+<section class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+    <form method="get" class="mb-6 flex flex-wrap gap-3">
+        <select name="severity" class="rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm">
+            <option value="">Toutes les sévérités</option>
+            {% for value, label in severity_choices %}<option value="{{ value }}" {% if request.GET.severity == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+        <select name="resolved" class="rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm">
+            <option value="">Tous les statuts</option>
+            <option value="false" {% if request.GET.resolved == 'false' %}selected{% endif %}>Non résolu</option>
+            <option value="true" {% if request.GET.resolved == 'true' %}selected{% endif %}>Résolu</option>
+        </select>
+        <button type="submit" class="rounded-2xl bg-slate-950 px-5 py-2.5 text-sm font-semibold text-white">Filtrer</button>
+    </form>
+
+    {% if alerts %}
+    <div class="overflow-x-auto">
+        <table class="min-w-full text-left text-sm">
+            <thead class="border-b border-slate-200 text-slate-500">
+                <tr>
+                    <th class="px-4 py-3 font-semibold">Titre</th>
+                    <th class="px-4 py-3 font-semibold">Sévérité</th>
+                    <th class="px-4 py-3 font-semibold">Score</th>
+                    <th class="px-4 py-3 font-semibold">Projet</th>
+                    <th class="px-4 py-3 font-semibold">Statut</th>
+                    <th class="px-4 py-3 font-semibold text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                {% for alert in alerts %}
+                <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-4"><a href="{% url 'ai_engine:alert_detail' alert.pk %}" class="font-semibold text-slate-900 hover:text-blue-600">{{ alert.title }}</a></td>
+                    <td class="px-4 py-4"><span class="rounded-full {% if alert.severity == 'critical' %}bg-red-100 text-red-700{% elif alert.severity == 'high' %}bg-orange-100 text-orange-700{% elif alert.severity == 'medium' %}bg-amber-100 text-amber-700{% else %}bg-slate-100 text-slate-600{% endif %} px-3 py-1 text-xs font-semibold">{{ alert.get_severity_display }}</span></td>
+                    <td class="px-4 py-4 text-slate-700">{{ alert.risk_score }}</td>
+                    <td class="px-4 py-4 text-slate-700">{{ alert.project.name|default:"—" }}</td>
+                    <td class="px-4 py-4"><span class="rounded-full {% if alert.is_resolved %}bg-emerald-100 text-emerald-700{% else %}bg-red-100 text-red-700{% endif %} px-3 py-1 text-xs font-semibold">{% if alert.is_resolved %}Résolu{% else %}En cours{% endif %}</span></td>
+                    <td class="px-4 py-4 text-right">
+                        <a href="{% url 'ai_engine:alert_detail' alert.pk %}" class="text-sm font-medium text-blue-600 hover:text-blue-700">Voir</a>
+                        {% if not alert.is_resolved %}<a href="{% url 'ai_engine:alert_resolve' alert.pk %}" class="ml-3 text-sm font-medium text-emerald-600 hover:text-emerald-700">Résoudre</a>{% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include 'dashboard/includes/pagination.html' %}
+    {% else %}
+        {% include 'dashboard/includes/empty_state.html' with icon='fas fa-shield-halved' title='Aucune alerte de risque.' text='Le système de détection de risques est tranquille pour le moment.' %}
+    {% endif %}
+</section>
+{% endblock %}

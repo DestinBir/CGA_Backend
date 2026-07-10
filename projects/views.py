@@ -42,6 +42,8 @@ class ProjectListView(LoginRequiredMixin, ListView):
         context['statuses'] = ProjectStatus.choices
         context['current_status'] = self.request.GET.get('status', '')
         context['current_priority'] = self.request.GET.get('priority', '')
+        context['create_url'] = reverse_lazy('projects:create')
+        context['active_count'] = Project.objects.filter(status=ProjectStatus.ACTIVE).count()
         return context
 
 
@@ -56,6 +58,7 @@ class ProjectDetailView(LoginRequiredMixin, DetailView):
         context['milestones'] = self.object.milestones.all().order_by('due_date')
         context['documents'] = self.object.documents.all().order_by('-uploaded_at')
         context['invoices'] = self.object.invoices.all().order_by('-issue_date')
+        context['edit_url'] = reverse_lazy('projects:edit', kwargs={'pk': self.object.pk})
         return context
 
 
@@ -66,6 +69,11 @@ class ProjectCreateView(LoginRequiredMixin, CreateView):
     fields = ['name', 'client', 'service', 'description', 'budget', 'currency',
               'billing_model', 'contract_reference', 'status', 'priority',
               'start_date', 'deadline', 'project_manager', 'team_members', 'notes']
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Nouveau projet'
+        return context
 
     def form_valid(self, form):
         form.instance.created_by = self.request.user
@@ -85,6 +93,11 @@ class ProjectUpdateView(LoginRequiredMixin, UpdateView):
               'status', 'priority', 'start_date', 'deadline', 'completion_date',
               'project_manager', 'team_members', 'notes']
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = f'Modifier {self.object.name}'
+        return context
+
     def form_valid(self, form):
         messages.success(self.request, 'Projet mis à jour avec succès.')
         return super().form_valid(form)
@@ -98,6 +111,11 @@ class ProjectDeleteView(LoginRequiredMixin, DeleteView):
     model = Project
     template_name = 'projects/confirm_delete.html'
     context_object_name = 'project'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['cancel_url'] = reverse_lazy('projects:detail', kwargs={'pk': self.object.pk})
+        return context
 
     def get_success_url(self):
         return reverse_lazy('projects:list')

@@ -1,31 +1,158 @@
 {% extends 'dashboard_base.html' %}
+{% load static %}
 
 {% block dashboard_content %}
-{% include 'dashboard/includes/page_header.html' with title='Finance' subtitle='Vue consolidée sur les revenus, dépenses et encours de facturation.' %}
+{% include 'dashboard/includes/page_header.html' with title='Finance' subtitle='Vue consolidée des revenus, dépenses et encours de facturation.' %}
 
-<section class="mb-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-    <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm"><p class="text-sm text-slate-500">Revenus totaux</p><p class="mt-3 text-3xl font-bold text-slate-950">${{ total_revenue }}</p></div>
-    <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm"><p class="text-sm text-slate-500">Dépenses totales</p><p class="mt-3 text-3xl font-bold text-slate-950">${{ total_expenses }}</p></div>
-    <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm"><p class="text-sm text-slate-500">Résultat net</p><p class="mt-3 text-3xl font-bold text-slate-950">${{ net_profit }}</p></div>
-    <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm"><p class="text-sm text-slate-500">Factures en attente</p><p class="mt-3 text-3xl font-bold text-slate-950">${{ pending_amount }}</p></div>
+<!-- KPI Cards -->
+<section class="mb-6 grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+    <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+        <p class="text-sm text-slate-500">Revenus totaux</p>
+        <p class="mt-3 text-3xl font-bold text-emerald-600">${{ total_revenue|floatformat:2 }}</p>
+    </div>
+    <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+        <p class="text-sm text-slate-500">Dépenses totales</p>
+        <p class="mt-3 text-3xl font-bold text-red-500">${{ total_expenses|floatformat:2 }}</p>
+    </div>
+    <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+        <p class="text-sm text-slate-500">Résultat net</p>
+        <p class="mt-3 text-3xl font-bold {% if net_profit >= 0 %}text-slate-950{% else %}text-red-600{% endif %}">${{ net_profit|floatformat:2 }}</p>
+        <p class="mt-1 text-xs {% if profit_margin >= 0 %}text-emerald-600{% else %}text-red-500{% endif %}">
+            <i class="fas {% if profit_margin >= 0 %}fa-arrow-up{% else %}fa-arrow-down{% endif %}"></i>
+            {{ profit_margin|floatformat:1 }} % de marge
+        </p>
+    </div>
+    <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+        <p class="text-sm text-slate-500">En attente</p>
+        <p class="mt-3 text-3xl font-bold text-amber-600">${{ pending_amount|floatformat:2 }}</p>
+        <p class="mt-1 text-xs text-slate-500">{{ invoice_stats.sent.count }} facture(s)</p>
+    </div>
+    <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+        <p class="text-sm text-slate-500">Impayés</p>
+        <p class="mt-3 text-3xl font-bold text-red-600">${{ overdue_amount|floatformat:2 }}</p>
+        <p class="mt-1 text-xs text-red-500">{{ overdue_invoices|length }} facture(s) en retard</p>
+    </div>
 </section>
 
-<div class="grid gap-6 xl:grid-cols-3">
+<!-- Monthly Trends Chart + Expense Category -->
+<div class="mb-6 grid gap-6 xl:grid-cols-3">
     <section class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm xl:col-span-2">
+        <h3 class="font-display mb-4 text-lg font-bold text-slate-950">Évolution Revenus / Dépenses</h3>
+        <canvas id="financeChart" height="220"></canvas>
+        {% if monthly_data %}
+        <div id="finance-chart-labels" class="hidden">[{% for m in monthly_data %}"{{ m.label }}"{% if not forloop.last %},{% endif %}{% endfor %}]</div>
+        <div id="finance-chart-revenue" class="hidden">[{% for m in monthly_data %}{{ m.revenue }}{% if not forloop.last %},{% endif %}{% endfor %}]</div>
+        <div id="finance-chart-expense" class="hidden">[{% for m in monthly_data %}{{ m.expense }}{% if not forloop.last %},{% endif %}{% endfor %}]</div>
+        {% endif %}
+    </section>
+
+    <section class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+        <h3 class="font-display mb-4 text-lg font-bold text-slate-950">Dépenses par catégorie</h3>
+        <div class="space-y-3">
+            {% for cat in expense_by_category %}
+            <div class="flex items-center justify-between">
+                <span class="text-sm font-medium text-slate-700">{{ cat.label }}</span>
+                <span class="text-sm font-semibold text-slate-900">${{ cat.total|floatformat:2 }}</span>
+            </div>
+            <div class="h-2 w-full rounded-full bg-slate-100">
+                <div class="h-2 rounded-full bg-blue-500" style="width:{% widthratio cat.total total_expenses 100 %}%"></div>
+            </div>
+            {% empty %}
+            <p class="text-sm text-slate-500">Aucune dépense enregistrée.</p>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+
+<!-- Factures & Proformas -->
+<div class="mb-6 grid gap-6 xl:grid-cols-2">
+    <section class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+        <div class="mb-4 flex items-center justify-between">
+            <h3 class="font-display text-lg font-bold text-slate-950">Factures par statut</h3>
+            <a href="{% url 'dashboard:invoice_list' %}" class="text-sm font-semibold text-blue-600">Voir tout</a>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+            <div class="rounded-xl border border-slate-200 p-3">
+                <p class="text-xs text-slate-500">Brouillons</p>
+                <p class="text-xl font-bold text-slate-900">{{ invoice_stats.draft.count }}</p>
+                <p class="text-sm text-slate-600">${{ invoice_stats.draft.amount|floatformat:2 }}</p>
+            </div>
+            <div class="rounded-xl border border-slate-200 p-3">
+                <p class="text-xs text-slate-500">Envoyées</p>
+                <p class="text-xl font-bold text-amber-600">{{ invoice_stats.sent.count }}</p>
+                <p class="text-sm text-slate-600">${{ invoice_stats.sent.amount|floatformat:2 }}</p>
+            </div>
+            <div class="rounded-xl border border-slate-200 p-3">
+                <p class="text-xs text-slate-500">Payées</p>
+                <p class="text-xl font-bold text-emerald-600">{{ invoice_stats.paid.count }}</p>
+                <p class="text-sm text-slate-600">${{ invoice_stats.paid.amount|floatformat:2 }}</p>
+            </div>
+            <div class="rounded-xl border border-slate-200 p-3">
+                <p class="text-xs text-slate-500">Annulées</p>
+                <p class="text-xl font-bold text-red-600">{{ invoice_stats.canceled.count }}</p>
+                <p class="text-sm text-slate-600">${{ invoice_stats.canceled.amount|floatformat:2 }}</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+        <div class="mb-4 flex items-center justify-between">
+            <h3 class="font-display text-lg font-bold text-slate-950">Proformas / Devis</h3>
+            <a href="{% url 'dashboard:proforma_list' %}" class="text-sm font-semibold text-blue-600">Voir tout</a>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+            <div class="rounded-xl border border-slate-200 p-3">
+                <p class="text-xs text-slate-500">Envoyés</p>
+                <p class="text-xl font-bold text-amber-600">{{ proforma_stats.sent.count }}</p>
+            </div>
+            <div class="rounded-xl border border-slate-200 p-3">
+                <p class="text-xs text-slate-500">Expirés</p>
+                <p class="text-xl font-bold text-red-600">{{ proforma_stats.sent.expired }}</p>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- Payment Methods + Recent Payments + Expenses -->
+<div class="mb-6 grid gap-6 xl:grid-cols-3">
+    <section class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+        <h3 class="font-display mb-4 text-lg font-bold text-slate-950">Moyens de paiement</h3>
+        <div class="space-y-3">
+            {% for pm in payment_by_method %}
+            <div class="flex items-center justify-between">
+                <span class="text-sm font-medium text-slate-700">{{ pm.label }}</span>
+                <span class="text-sm font-semibold text-slate-900">${{ pm.total|floatformat:2 }}</span>
+            </div>
+            <div class="h-2 w-full rounded-full bg-slate-100">
+                <div class="h-2 rounded-full bg-emerald-500" style="width:{% widthratio pm.total total_revenue 100 %}%"></div>
+            </div>
+            {% empty %}
+            <p class="text-sm text-slate-500">Aucun paiement.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
         <div class="mb-4 flex items-center justify-between">
             <h3 class="font-display text-lg font-bold text-slate-950">Derniers paiements</h3>
             <a href="{% url 'dashboard:payment_list' %}" class="text-sm font-semibold text-blue-600">Voir tout</a>
         </div>
         <div class="space-y-3">
             {% for payment in recent_payments %}
-                <div class="rounded-2xl border border-slate-200 p-4">
-                    <div class="flex items-center justify-between gap-4">
-                        <div><p class="font-semibold text-slate-900">{{ payment.client.name }}</p><p class="mt-1 text-sm text-slate-500">{{ payment.get_payment_method_display }}</p></div>
-                        <div class="text-right"><p class="font-semibold text-slate-900">${{ payment.amount }}</p><p class="mt-1 text-sm text-slate-500">{{ payment.payment_date|date:"d/m/Y" }}</p></div>
+            <div class="rounded-2xl border border-slate-200 p-4">
+                <div class="flex items-center justify-between gap-4">
+                    <div>
+                        <p class="font-semibold text-slate-900">{{ payment.client.name }}</p>
+                        <p class="mt-1 text-sm text-slate-500">{{ payment.get_payment_method_display }}</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-semibold text-slate-900">${{ payment.amount|floatformat:2 }}</p>
+                        <p class="mt-1 text-sm text-slate-500">{{ payment.payment_date|date:"d/m/Y" }}</p>
                     </div>
                 </div>
+            </div>
             {% empty %}
-                <p class="text-sm text-slate-500">Aucun paiement enregistré.</p>
+            <p class="text-sm text-slate-500">Aucun paiement enregistré.</p>
             {% endfor %}
         </div>
     </section>
@@ -37,15 +164,134 @@
         </div>
         <div class="space-y-3">
             {% for expense in recent_expenses %}
-                <div class="rounded-2xl border border-slate-200 p-4">
-                    <p class="font-semibold text-slate-900">{{ expense.description }}</p>
-                    <p class="mt-1 text-sm text-slate-500">{{ expense.get_category_display }}</p>
-                    <p class="mt-3 font-semibold text-slate-900">${{ expense.amount }}</p>
-                </div>
+            <div class="rounded-2xl border border-slate-200 p-4">
+                <p class="font-semibold text-slate-900">{{ expense.description }}</p>
+                <p class="mt-1 text-sm text-slate-500">{{ expense.get_category_display }}</p>
+                <p class="mt-3 font-semibold text-slate-900">${{ expense.amount|floatformat:2 }}</p>
+            </div>
             {% empty %}
-                <p class="text-sm text-slate-500">Aucune dépense enregistrée.</p>
+            <p class="text-sm text-slate-500">Aucune dépense enregistrée.</p>
             {% endfor %}
         </div>
     </section>
 </div>
+
+<!-- Alerts -->
+{% if overdue_invoices or expired_proformas %}
+<div class="mb-6 grid gap-4 lg:grid-cols-2">
+    {% if overdue_invoices %}
+    <div class="rounded-[2rem] border-2 border-red-200 bg-red-50 p-6">
+        <div class="flex items-center gap-3">
+            <i class="fas fa-exclamation-triangle text-red-600"></i>
+            <div class="flex-1">
+                <h3 class="font-semibold text-red-900">{{ overdue_invoices|length }} facture(s) impayée(s)</h3>
+                <p class="mt-1 text-sm text-red-700">${{ overdue_amount|floatformat:2 }} à recouvrer</p>
+                <ul class="mt-2 space-y-1">
+                    {% for invoice in overdue_invoices %}
+                    <li class="text-sm">
+                        <a href="{% url 'finance:invoice_detail' invoice.pk %}" class="text-red-700 hover:underline">
+                            {{ invoice.invoice_number }} — {{ invoice.client.name }} (échéance {{ invoice.due_date|date:"d/m/Y" }})
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    {% if expired_proformas %}
+    <div class="rounded-[2rem] border-2 border-orange-200 bg-orange-50 p-6">
+        <div class="flex items-center gap-3">
+            <i class="fas fa-calendar-times text-orange-600"></i>
+            <div class="flex-1">
+                <h3 class="font-semibold text-orange-900">{{ expired_proformas|length }} proforma(s) expirée(s)</h3>
+                <ul class="mt-2 space-y-1">
+                    {% for proforma in expired_proformas %}
+                    <li class="text-sm">
+                        <a href="{% url 'finance:proforma_detail' proforma.pk %}" class="text-orange-700 hover:underline">
+                            {{ proforma.proforma_number }} — {{ proforma.client.name }} (expiré {{ proforma.expiry_date|date:"d/m/Y" }})
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+
+<!-- Quick Actions -->
+<section class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+    <h3 class="font-display mb-4 text-lg font-bold text-slate-950">Actions rapides</h3>
+    <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <a href="{% url 'dashboard:invoice_create' %}" class="rounded-xl bg-blue-600 px-4 py-3 text-center font-medium text-white hover:bg-blue-700">
+            <i class="fas fa-file-invoice-dollar"></i> Nouvelle facture
+        </a>
+        <a href="{% url 'dashboard:proforma_create' %}" class="rounded-xl bg-amber-600 px-4 py-3 text-center font-medium text-white hover:bg-amber-700">
+            <i class="fas fa-file-lines"></i> Nouveau devis
+        </a>
+        <a href="{% url 'dashboard:payment_list' %}" class="rounded-xl bg-emerald-600 px-4 py-3 text-center font-medium text-white hover:bg-emerald-700">
+            <i class="fas fa-money-bill-wave"></i> Paiements
+        </a>
+        <a href="{% url 'dashboard:expense_list' %}" class="rounded-xl bg-red-600 px-4 py-3 text-center font-medium text-white hover:bg-red-700">
+            <i class="fas fa-cart-plus"></i> Dépenses
+        </a>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+(function() {
+    var labelsEl = document.getElementById('finance-chart-labels');
+    if (!labelsEl) return;
+    var labels = JSON.parse(labelsEl.textContent);
+    var revenue = JSON.parse(document.getElementById('finance-chart-revenue').textContent);
+    var expense = JSON.parse(document.getElementById('finance-chart-expense').textContent);
+
+    new Chart(document.getElementById('financeChart'), {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Revenus',
+                data: revenue,
+                borderColor: '#10b981',
+                backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                fill: true,
+                tension: 0.4,
+                borderWidth: 3,
+                pointRadius: 4,
+                pointBackgroundColor: '#10b981',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2,
+            }, {
+                label: 'Dépenses',
+                data: expense,
+                borderColor: '#ef4444',
+                backgroundColor: 'rgba(239, 68, 68, 0.08)',
+                fill: true,
+                tension: 0.4,
+                borderWidth: 3,
+                pointRadius: 4,
+                pointBackgroundColor: '#ef4444',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'top', labels: { boxWidth: 12, padding: 16 } }
+            },
+            scales: {
+                y: { beginAtZero: true, ticks: { callback: function(v) { return '$' + v; } } }
+            }
+        }
+    });
+})();
+</script>
 {% endblock %}
