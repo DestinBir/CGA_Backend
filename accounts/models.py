@@ -35,9 +35,6 @@ class User(AbstractUser):
     facebook = models.URLField(blank=True, verbose_name='Facebook')
     display_order = models.IntegerField(default=0, verbose_name='Ordre d\'affichage')
     
-    date_joined = models.DateTimeField(auto_now_add=True)
-    last_login = models.DateTimeField(auto_now=True)
-    
     class Meta:
         verbose_name = 'Utilisateur'
         verbose_name_plural = 'Utilisateurs'
