@@ -45,7 +45,7 @@ from finance.forms import (
     InvoiceLineItemFormSet,
     ProformaLineItemFormSet,
 )
-from core.status import InvoiceStatus
+from core.status import InvoiceStatus, ProjectStatus
 from core.status.enums import get_allowed_transitions
 from finance.ohada import ACCOUNTING_STANDARD
 from finance.services import _sum_document_totals
@@ -198,8 +198,8 @@ class DashboardHomeView(DashboardAccessMixin, TemplateView):
         # Statistiques générales
         context['total_clients'] = Client.objects.filter(status='active').count()
         context['total_projects'] = Project.objects.count()
-        context['active_projects'] = Project.objects.filter(status='active').count()
-        context['pending_invoices'] = Invoice.objects.filter(status='sent').count()
+        context['active_projects'] = Project.objects.filter(status=ProjectStatus.ACTIVE).count()
+        context['pending_invoices'] = Invoice.objects.filter(status=InvoiceStatus.SENT).count()
         context['total_revenue'] = _sum_document_totals(
             Invoice.objects.prefetch_related('line_items')
         )
@@ -237,9 +237,9 @@ class DashboardHomeView(DashboardAccessMixin, TemplateView):
 
         # Répartition des statuts projets
         context['project_status_counts'] = {
-            'active': Project.objects.filter(status='active').count(),
-            'completed': Project.objects.filter(status='completed').count(),
-            'pending': Project.objects.filter(status='pending').count(),
+            'active': Project.objects.filter(status=ProjectStatus.ACTIVE).count(),
+            'completed': Project.objects.filter(status=ProjectStatus.COMPLETED).count(),
+            'on_hold': Project.objects.filter(status=ProjectStatus.ON_HOLD).count(),
         }
 
         # Série de revenus sur 7 jours
@@ -428,25 +428,115 @@ class FinanceOverviewView(FinanceAccessMixin, DashboardAccessMixin, TemplateView
         context = super().get_context_data(**kwargs)
         context['page_title'] = 'Finance'
         
-        # Résumé financier
-        context['total_revenue'] = Payment.objects.aggregate(Sum('amount'))['amount__sum'] or 0
-        context['total_expenses'] = Expense.objects.aggregate(Sum('amount'))['amount__sum'] or 0
-        context['net_profit'] = context['total_revenue'] - context['total_expenses']
+        today = timezone.now().date()
         
-        # Factures en attente
-        context['pending_invoices'] = Invoice.objects.filter(
-            status__in=['sent', 'overdue']
+        # ========== REVENUES ==========
+        all_payments = Payment.objects.all()
+        total_revenue = all_payments.aggregate(total=Sum('amount'))['total'] or 0
+        recent_payments = all_payments.select_related('client').order_by('-payment_date')[:10]
+        
+        PAYMENT_METHOD_DISPLAY = dict(Payment.PAYMENT_METHOD)
+        payment_by_method = (
+            all_payments.values('payment_method')
+            .annotate(total=Sum('amount'), count=Count('id'))
+            .order_by('-total')
         )
+        for pm in payment_by_method:
+            pm['label'] = PAYMENT_METHOD_DISPLAY.get(pm['payment_method'], pm['payment_method'])
         
-        context['pending_amount'] = (
-            _sum_document_totals(context['pending_invoices'].prefetch_related('line_items')).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        # ========== EXPENSES ==========
+        all_expenses = Expense.objects.all()
+        total_expenses = all_expenses.aggregate(total=Sum('amount'))['total'] or 0
+        recent_expenses = all_expenses.order_by('-expense_date')[:10]
+        
+        EXPENSE_CATEGORY_DISPLAY = dict(Expense.EXPENSE_CATEGORY)
+        expense_by_category = (
+            all_expenses.values('category')
+            .annotate(total=Sum('amount'), count=Count('id'))
+            .order_by('-total')
         )
+        for ec in expense_by_category:
+            ec['label'] = EXPENSE_CATEGORY_DISPLAY.get(ec['category'], ec['category'])
         
-        # Derniers paiements
-        context['recent_payments'] = Payment.objects.order_by('-payment_date')[:10]
+        # ========== INVOICES ==========
+        invoices_draft = Invoice.objects.filter(status=InvoiceStatus.DRAFT).order_by('-issue_date')
+        invoices_sent = Invoice.objects.filter(status=InvoiceStatus.SENT).order_by('-issue_date')
+        invoices_paid = Invoice.objects.filter(status=InvoiceStatus.PAID).order_by('-issue_date')
+        invoices_canceled = Invoice.objects.filter(status=InvoiceStatus.CANCELLED).order_by('-issue_date')
         
-        # Dernières dépenses
-        context['recent_expenses'] = Expense.objects.order_by('-expense_date')[:10]
+        invoice_stats = {
+            'draft': {
+                'count': invoices_draft.count(),
+                'amount': sum(inv.total_amount or inv.amount for inv in invoices_draft) or 0,
+            },
+            'sent': {
+                'count': invoices_sent.count(),
+                'amount': sum(inv.total_amount or inv.amount for inv in invoices_sent) or 0,
+            },
+            'paid': {
+                'count': invoices_paid.count(),
+                'amount': sum(inv.total_amount or inv.amount for inv in invoices_paid) or 0,
+            },
+            'canceled': {
+                'count': invoices_canceled.count(),
+                'amount': sum(inv.total_amount or inv.amount for inv in invoices_canceled) or 0,
+            },
+        }
+        
+        overdue_invoices = []
+        for inv in invoices_sent:
+            if inv.due_date and inv.due_date < today:
+                overdue_invoices.append(inv)
+        
+        # ========== PROFORMAS ==========
+        proformas_sent = Proforma.objects.filter(status=InvoiceStatus.SENT).order_by('-issue_date')
+        expired_proformas = []
+        for pf in proformas_sent:
+            if pf.is_expired:
+                expired_proformas.append(pf)
+        
+        # ========== PENDING & OVERDUE ==========
+        pending_amount = sum(inv.total_amount or inv.amount for inv in invoices_sent)
+        overdue_amount = sum(inv.total_amount or inv.amount for inv in overdue_invoices)
+        
+        # ========== PROFIT MARGIN ==========
+        net_profit = total_revenue - total_expenses
+        profit_margin = (net_profit / total_revenue * 100) if total_revenue else 0
+        
+        # ========== MONTHLY TRENDS ==========
+        monthly_data = []
+        for i in range(5, -1, -1):
+            first = today.replace(day=1) - timedelta(days=30 * i)
+            last = (first + timedelta(days=35)).replace(day=1) - timedelta(days=1)
+            month_label = first.strftime('%m/%y')
+            rev = all_payments.filter(payment_date__gte=first, payment_date__lte=last) \
+                .aggregate(total=Sum('amount'))['total'] or 0
+            exp = all_expenses.filter(expense_date__gte=first, expense_date__lte=last) \
+                .aggregate(total=Sum('amount'))['total'] or 0
+            monthly_data.append({'label': month_label, 'revenue': rev, 'expense': exp})
+        
+        context.update({
+            'total_revenue': total_revenue,
+            'total_expenses': total_expenses,
+            'net_profit': net_profit,
+            'profit_margin': profit_margin,
+            'pending_amount': pending_amount,
+            'overdue_amount': overdue_amount,
+            'invoice_stats': invoice_stats,
+            'proforma_stats': {
+                'sent': {
+                    'count': proformas_sent.count(),
+                    'expired': len(expired_proformas),
+                },
+            },
+            'expense_by_category': expense_by_category,
+            'payment_by_method': payment_by_method,
+            'monthly_data': monthly_data,
+            'recent_payments': recent_payments,
+            'recent_expenses': recent_expenses,
+            'overdue_invoices': overdue_invoices[:10],
+            'expired_proformas': expired_proformas[:10],
+        })
         
         return context
 
