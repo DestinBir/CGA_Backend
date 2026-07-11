@@ -3,7 +3,6 @@ from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 from django.shortcuts import render
-import sys
 
 
 def handler403(request, exception=None):
@@ -44,6 +43,6 @@ urlpatterns = [
 
 ]
 
-if settings.DEBUG or 'runserver' in sys.argv:
+if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
     urlpatterns += static(settings.STATIC_URL, document_root=settings.BASE_DIR / 'static')

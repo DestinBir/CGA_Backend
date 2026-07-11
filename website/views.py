@@ -8,6 +8,9 @@ from django.conf import settings
 from django.conf import settings as django_settings
 from django.views.decorators.http import require_http_methods
 from django.utils.decorators import method_decorator
+import logging
+
+logger = logging.getLogger(__name__)
 from django.db.models import Avg, F
 import logging
 from services.models import Service
@@ -494,7 +497,7 @@ class ContactView(FormView):
             # Notify admin
             notify_contact_received(contact)
         except Exception as e:
-            print(f"Error sending email: {e}")
+            logger.error("Error sending contact email: %s", e)
         
         messages.success(self.request, 'Votre message a été enregistré avec succès. Notre équipe vous contactera bientôt.')
         return super().form_valid(form)
@@ -576,7 +579,7 @@ class NewsletterSubscribeView(FormView):
                 newsletter_subscription.name
             )
         except Exception as e:
-            print(f"Error sending newsletter email: {e}")
+            logger.error("Error sending newsletter email: %s", e)
         
         messages.success(
             self.request,
