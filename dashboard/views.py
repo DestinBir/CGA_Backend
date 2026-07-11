@@ -19,7 +19,7 @@ from finance.models import Invoice, Payment, Expense, FinancialReport
 from finance.models import Proforma
 from services.models import Service, ServiceCarousel
 from dashboard.models import Conversation, Message, Notification, TeamReportHistory
-from ai_engine.models import RiskAlert
+
 from website.models import (
     Contact, Quote, SiteSettings, Partner, Feedback, NewsletterSubscription,
     HomePage, Testimonial, Technology, PortfolioProject, LegalPage,
@@ -231,9 +231,6 @@ class DashboardHomeView(DashboardAccessMixin, TemplateView):
         
         # Partenaires récents
         context['recent_partners'] = Partner.objects.all().order_by('-created_at')[:3]
-        
-        # Alertes de risques
-        context['risk_alerts'] = RiskAlert.objects.filter(is_resolved=False).order_by('-created_at')[:5]
 
         # Répartition des statuts projets
         context['project_status_counts'] = {
@@ -1389,7 +1386,6 @@ class ServiceCarouselDeleteView(ServiceAccessMixin, DashboardAccessMixin, Delete
         return context
 
 
-# ========== AI & ANALYTICS ==========
 
 # ========== CONTACTS & QUOTES =========="
 
@@ -2794,23 +2790,6 @@ class JobListingQuestionsView(CRMAccessMixin, DashboardAccessMixin, UpdateView):
     def get_success_url(self):
         return reverse_lazy('dashboard:job_listing_detail', kwargs={'pk': self.object.pk})
 
-
-# ========== AI ENGINE / RISK ALERTS ==========
-
-class RiskAlertsView(DashboardAccessMixin, ListView):
-    """Liste complète des alertes de risques"""
-    model = RiskAlert
-    template_name = 'dashboard/ai/risk_alerts.html'
-    context_object_name = 'alerts'
-    paginate_by = 20
-    
-    def get_queryset(self):
-        return RiskAlert.objects.filter(is_resolved=False).order_by('-created_at')
-    
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context['page_title'] = 'Alertes de Risque'
-        return context
 
 
 # ─── Messagerie interne ─────────────────────────────────────────────

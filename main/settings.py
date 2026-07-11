@@ -90,7 +90,6 @@ INSTALLED_APPS = [
     'finance',
     'internships',
     'dashboard',
-    'ai_engine',
 ]
 
 MIDDLEWARE = [

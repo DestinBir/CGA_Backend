@@ -42,8 +42,6 @@ urlpatterns = [
     # Projects module
     path('projects/', include('projects.urls')),
 
-    # AI Engine module
-    path('ai/', include('ai_engine.urls')),
 ]
 
 if settings.DEBUG or 'runserver' in sys.argv:
