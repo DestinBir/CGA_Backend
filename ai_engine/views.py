@@ -142,6 +142,7 @@ class RiskAlertResolveView(LoginRequiredMixin, UpdateView):
     """Resolve a risk alert"""
     model = RiskAlert
     template_name = 'ai_engine/risk_resolve.html'
+    context_object_name = 'alert'
     fields = ['resolution_notes']
 
     def form_valid(self, form):
