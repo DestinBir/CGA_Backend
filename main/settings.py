@@ -84,6 +84,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'axes',
     
     # Core infrastructure (status, notifications, utils)
     'core',
@@ -274,3 +275,18 @@ LOGGING = {
         'level': os.getenv('DJANGO_LOG_LEVEL', 'INFO'),
     },
 }
+
+# ========================
+# django-axes (brute-force protection)
+# ========================
+AUTHENTICATION_BACKENDS = [
+    'axes.backends.AxesStandaloneBackend',
+    'django.contrib.auth.backends.ModelBackend',
+]
+
+AXES_FAILURE_LIMIT = 5          # Lock after 5 failed attempts
+AXES_COOLOFF_TIME = 30          # Lock for 30 minutes
+AXES_LOCKOUT_TEMPLATE = None    # Use default lockout response
+AXES_RESET_ON_SUCCESS = True    # Reset failure count on successful login
+AXES_ENABLE_ADMIN = True        # Show axes info in Django admin
+AXES_VERBOSE = True             # Log lockout events
