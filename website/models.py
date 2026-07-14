@@ -316,13 +316,19 @@ class Quote(models.Model):
     
     # Informations techniques
     requirements = models.TextField(blank=True, verbose_name='Exigences spécifiques')
-    attachments = models.FileField(upload_to='quotes/attachments/', null=True, blank=True, verbose_name='Fichiers joints')
+    attachments = models.FileField(
+        upload_to='quotes/attachments/', null=True, blank=True, verbose_name='Fichiers joints',
+        validators=[validate_document_size],
+    )
     
     # Gestion
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending', verbose_name='Statut')
     assigned_to = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='assigned_quotes', verbose_name='Assigné à')
     estimated_price = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True, verbose_name='Prix estimé')
-    quote_document = models.FileField(upload_to='quotes/documents/', null=True, blank=True, verbose_name='Document de devis')
+    quote_document = models.FileField(
+        upload_to='quotes/documents/', null=True, blank=True, verbose_name='Document de devis',
+        validators=[validate_document_size],
+    )
     notes = models.TextField(blank=True, verbose_name='Notes internes')
     
     # Dates

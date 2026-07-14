@@ -1,9 +1,11 @@
 from django.db import models
+from django.core.validators import FileExtensionValidator
 from django.utils import timezone
 from decimal import Decimal
 from datetime import timedelta
 from core.status import InvoiceStatus, HasStatusMixin
 from core.notifications import emit_new_invoice_event
+from core.utils.validators import validate_document_size
 from .ohada import (
     ACCOUNTING_STANDARD,
     EXPENSE_CATEGORY_ACCOUNT_CODES,
@@ -203,7 +205,15 @@ class Expense(models.Model):
     expense_date = models.DateField(default=timezone.now)
     project = models.ForeignKey('projects.Project', on_delete=models.SET_NULL, null=True, blank=True, related_name='expenses')
     
-    receipt = models.FileField(upload_to='receipts/', blank=True, null=True)
+    receipt = models.FileField(
+        upload_to='receipts/', blank=True, null=True,
+        validators=[
+            FileExtensionValidator(allowed_extensions=[
+                'pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx',
+            ]),
+            validate_document_size,
+        ],
+    )
     notes = models.TextField(blank=True)
     
     created_at = models.DateTimeField(auto_now_add=True)
@@ -263,7 +273,15 @@ class FinancialReport(models.Model):
     accounting_standard = models.CharField(max_length=20, default=ACCOUNTING_STANDARD)
     ohada_summary = models.JSONField(default=dict, blank=True)
     
-    report_file = models.FileField(upload_to='financial_reports/', blank=True, null=True)
+    report_file = models.FileField(
+        upload_to='financial_reports/', blank=True, null=True,
+        validators=[
+            FileExtensionValidator(allowed_extensions=[
+                'pdf', 'xls', 'xlsx', 'csv', 'doc', 'docx',
+            ]),
+            validate_document_size,
+        ],
+    )
     notes = models.TextField(blank=True)
     
     created_at = models.DateTimeField(auto_now_add=True)

@@ -1,7 +1,9 @@
 from django.db import models
+from django.core.validators import FileExtensionValidator
 from decimal import Decimal
 from core.status import ProjectStatus, HasStatusMixin
 from core.notifications import emit_new_project_event
+from core.utils.validators import validate_document_size
 
 class Project(HasStatusMixin):
     """
@@ -130,7 +132,16 @@ class ProjectDocument(models.Model):
     """
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name='documents')
     title = models.CharField(max_length=200)
-    document = models.FileField(upload_to='project_documents/')
+    document = models.FileField(
+        upload_to='project_documents/',
+        validators=[
+            FileExtensionValidator(allowed_extensions=[
+                'pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx',
+                'txt', 'csv', 'odt', 'ods', 'odp', 'jpg', 'jpeg', 'png',
+            ]),
+            validate_document_size,
+        ],
+    )
     uploaded_at = models.DateTimeField(auto_now_add=True)
     uploaded_by = models.ForeignKey('accounts.User', on_delete=models.SET_NULL, null=True)
     
