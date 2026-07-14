@@ -289,7 +289,7 @@ def get_email_runtime_config():
                 'host': site_settings.smtp_host,
                 'port': site_settings.smtp_port,
                 'username': site_settings.smtp_username,
-                'password': site_settings.smtp_password,
+                'password': site_settings.get_smtp_password(),
                 'use_tls': site_settings.smtp_use_tls,
                 'use_ssl': site_settings.smtp_use_ssl,
                 'timeout': site_settings.smtp_timeout,

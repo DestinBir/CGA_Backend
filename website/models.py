@@ -571,7 +571,7 @@ class SiteSettings(models.Model):
     smtp_host = models.CharField(max_length=255, blank=True, verbose_name='Serveur SMTP')
     smtp_port = models.PositiveIntegerField(default=465, verbose_name='Port SMTP')
     smtp_username = models.CharField(max_length=255, blank=True, verbose_name='Utilisateur SMTP')
-    smtp_password = models.CharField(max_length=255, blank=True, verbose_name='Mot de passe SMTP')
+    smtp_password = models.CharField(max_length=512, blank=True, verbose_name='Mot de passe SMTP (chiffré)')
     smtp_use_tls = models.BooleanField(default=False, verbose_name='Utiliser TLS')
     smtp_use_ssl = models.BooleanField(default=True, verbose_name='Utiliser SSL')
     smtp_timeout = models.PositiveIntegerField(default=20, verbose_name='Timeout SMTP (secondes)')
@@ -603,6 +603,30 @@ class SiteSettings(models.Model):
         if not settings_obj:
             settings_obj = cls.objects.create()
         return settings_obj
+
+    # ----- SMTP password encryption helpers -----
+
+    def set_smtp_password(self, plaintext: str):
+        """Encrypt and store the SMTP password."""
+        from core.utils.crypto import encrypt_secret
+        encrypted = encrypt_secret(plaintext)
+        if encrypted is not None:
+            # Fernet tokens are URL-safe base64 — safe for CharField
+            self.smtp_password = encrypted.decode() if isinstance(encrypted, bytes) else encrypted
+
+    def get_smtp_password(self) -> str:
+        """Return the decrypted SMTP password."""
+        from core.utils.crypto import decrypt_secret
+        if not self.smtp_password:
+            return ''
+        raw = self.smtp_password.encode() if isinstance(self.smtp_password, str) else self.smtp_password
+        return decrypt_secret(raw)
+
+    def save(self, *args, **kwargs):
+        # If smtp_password looks like plaintext (no Fernet prefix), encrypt it
+        if self.smtp_password and not self.smtp_password.startswith('gAAAAA'):
+            self.set_smtp_password(self.smtp_password)
+        super().save(*args, **kwargs)
 
     def sync_public_statistics(self, save=True):
         """Synchronise les compteurs publics avec les données réelles en base."""

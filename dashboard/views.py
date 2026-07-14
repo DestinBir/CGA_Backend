@@ -1,3 +1,4 @@
+from django import forms
 from django.shortcuts import render, redirect, get_object_or_404
 from django.conf import settings
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
@@ -1927,6 +1928,14 @@ class SiteSettingsView(UserManagementMixin, DashboardAccessMixin, UpdateView):
         'meta_description', 'meta_keywords'
     ]
     success_url = reverse_lazy('dashboard:site_settings')
+
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+        form.base_fields['smtp_password'].widget = forms.PasswordInput(
+            attrs={'autocomplete': 'new-password', 'placeholder': 'Laisser vide pour conserver'},
+            render_value=False,
+        )
+        return form
     
     def get_object(self, queryset=None):
         """Récupère ou crée l'instance de paramètres"""
@@ -1938,6 +1947,9 @@ class SiteSettingsView(UserManagementMixin, DashboardAccessMixin, UpdateView):
         return context
     
     def form_valid(self, form):
+        # If the password field was left empty, preserve the existing encrypted value
+        if not form.cleaned_data.get('smtp_password'):
+            form.instance.smtp_password = self.get_object().smtp_password
         form.instance.updated_by = self.request.user
         messages.success(self.request, 'Les paramètres du site ont été mis à jour avec succès.')
         return super().form_valid(form)

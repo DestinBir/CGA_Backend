@@ -1,3 +1,4 @@
+from django import forms
 from django.contrib import admin
 from .models import (
     HomePage, Testimonial, TeamMember, NewsletterSubscription, Contact,
@@ -137,6 +138,17 @@ class SiteSettingsAdmin(admin.ModelAdmin):
     list_display = ['id', 'clients_count', 'projects_completed', 'years_experience', 'is_active', 'updated_at', 'updated_by']
     list_filter = ['is_active', 'updated_at']
     readonly_fields = ['updated_at', 'updated_by']
+
+    class Media:
+        js = ()  # no extra JS needed
+
+    def get_form(self, request, obj=None, **kwargs):
+        form = super().get_form(request, obj, **kwargs)
+        form.base_fields['smtp_password'].widget = forms.PasswordInput(
+            attrs={'autocomplete': 'new-password', 'placeholder': '••••••••'},
+            render_value=True,
+        )
+        return form
     
     fieldsets = (
         ('Statistiques', {
