@@ -548,15 +548,15 @@ class DashboardInternDetailView(InternDetailStaffOrMentorMixin, DetailView):
                 remark.save()
                 messages.success(request, 'Remarque ajoutée.')
         elif 'add_task' in request.POST:
-            task = Task.objects.create(
-                intern=intern,
-                title=request.POST.get('title', ''),
-                description=request.POST.get('description', ''),
-                status=request.POST.get('status', 'todo'),
-                due_date=request.POST.get('due_date') or None,
-            )
-            intern.recalc_completion()
-            messages.success(request, 'Tâche ajoutée.')
+            task_form = TaskForm(request.POST)
+            if task_form.is_valid():
+                task = task_form.save(commit=False)
+                task.intern = intern
+                task.save()
+                intern.recalc_completion()
+                messages.success(request, 'Tâche ajoutée.')
+            else:
+                messages.error(request, 'Erreur lors de l\'ajout de la tâche.')
         return redirect('internships:dashboard_intern_detail', pk=intern.pk)
 
 
