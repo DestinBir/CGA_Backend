@@ -43,6 +43,16 @@ SECRET_KEY = os.getenv('DJANGO_SECRET_KEY') or hashlib.sha256(
     f'local-development:{BASE_DIR}'.encode()
 ).hexdigest()
 
+# Warn when using the insecure fallback key in production
+if not os.getenv('DJANGO_SECRET_KEY'):
+    import sys
+    print(
+        'WARNING: DJANGO_SECRET_KEY is not set. '
+        'Using a deterministic fallback key derived from BASE_DIR. '
+        'This is INSECURE in production. Set DJANGO_SECRET_KEY in your environment.',
+        file=sys.stderr,
+    )
+
 # Local environment defaults.
 # For production, set DJANGO_DEBUG=False, DJANGO_ALLOWED_HOSTS and DJANGO_SECRET_KEY
 # in the environment, then uncomment/adapt the production security block below.
