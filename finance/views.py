@@ -199,7 +199,7 @@ def download_invoice_pdf(request, invoice_id):
         import logging
         logger = logging.getLogger(__name__)
         logger.error(f'Error generating invoice PDF: {str(e)}', exc_info=True)
-        return HttpResponse(f'Error generating PDF: {str(e)}', status=400)
+        return HttpResponse('Une erreur est survenue lors de la génération du PDF.', status=500)
 
 
 @login_required
@@ -219,7 +219,7 @@ def download_proforma_pdf(request, proforma_id):
         import logging
         logger = logging.getLogger(__name__)
         logger.error(f'Error generating proforma PDF: {str(e)}', exc_info=True)
-        return HttpResponse(f'Error generating PDF: {str(e)}', status=400)
+        return HttpResponse('Une erreur est survenue lors de la génération du PDF.', status=500)
 
 
 @login_required
