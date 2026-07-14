@@ -7,8 +7,22 @@ from django.db.models import Q, Sum
 
 from .models import Client, ClientDocument
 
+# CRM access requires admin, direction, project_manager, finance, or marketing roles
+CRM_ROLES = ('admin', 'direction', 'project_manager', 'finance', 'marketing')
 
-class ClientListView(LoginRequiredMixin, ListView):
+
+class CRMAccessMixin(LoginRequiredMixin):
+    """Restrict access to CRM-eligible roles."""
+    def dispatch(self, request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return self.handle_no_permission()
+        if request.user.role not in CRM_ROLES:
+            messages.error(request, "Accès réservé aux rôles CRM, pilotage, finance ou marketing.")
+            return redirect('dashboard:home')
+        return super().dispatch(request, *args, **kwargs)
+
+
+class ClientListView(CRMAccessMixin, ListView):
     """List all clients with filtering"""
     model = Client
     template_name = 'clients/client_list.html'
@@ -46,7 +60,7 @@ class ClientListView(LoginRequiredMixin, ListView):
         return context
 
 
-class ClientDetailView(LoginRequiredMixin, DetailView):
+class ClientDetailView(CRMAccessMixin, DetailView):
     """Display client details with related data"""
     model = Client
     template_name = 'clients/client_detail.html'
@@ -63,7 +77,7 @@ class ClientDetailView(LoginRequiredMixin, DetailView):
         return context
 
 
-class ClientCreateView(LoginRequiredMixin, CreateView):
+class ClientCreateView(CRMAccessMixin, CreateView):
     """Create a new client"""
     model = Client
     template_name = 'clients/client_form.html'
@@ -85,7 +99,7 @@ class ClientCreateView(LoginRequiredMixin, CreateView):
         return reverse_lazy('clients:detail', kwargs={'pk': self.object.pk})
 
 
-class ClientUpdateView(LoginRequiredMixin, UpdateView):
+class ClientUpdateView(CRMAccessMixin, UpdateView):
     """Update a client"""
     model = Client
     template_name = 'clients/client_form.html'
@@ -106,7 +120,7 @@ class ClientUpdateView(LoginRequiredMixin, UpdateView):
         return reverse_lazy('clients:detail', kwargs={'pk': self.object.pk})
 
 
-class ClientDeleteView(LoginRequiredMixin, DeleteView):
+class ClientDeleteView(CRMAccessMixin, DeleteView):
     """Delete a client"""
     model = Client
     template_name = 'clients/confirm_delete.html'
@@ -129,7 +143,7 @@ class ClientDeleteView(LoginRequiredMixin, DeleteView):
 # Client Document Views
 # ============================================================================
 
-class ClientDocumentCreateView(LoginRequiredMixin, CreateView):
+class ClientDocumentCreateView(CRMAccessMixin, CreateView):
     """Upload a document for a client"""
     model = ClientDocument
     template_name = 'clients/document_form.html'
@@ -145,7 +159,7 @@ class ClientDocumentCreateView(LoginRequiredMixin, CreateView):
         return reverse_lazy('clients:detail', kwargs={'pk': self.kwargs['client_pk']})
 
 
-class ClientDocumentDeleteView(LoginRequiredMixin, DeleteView):
+class ClientDocumentDeleteView(CRMAccessMixin, DeleteView):
     """Delete a client document"""
     model = ClientDocument
     template_name = 'clients/confirm_delete.html'

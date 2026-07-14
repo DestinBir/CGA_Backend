@@ -8,8 +8,22 @@ from django.db.models import Q
 from .models import Project, ProjectMilestone, ProjectDocument
 from core.status import ProjectStatus
 
+# Project management requires admin, direction, or project_manager roles
+PROJECT_ROLES = ('admin', 'direction', 'project_manager')
 
-class ProjectListView(LoginRequiredMixin, ListView):
+
+class ProjectAccessMixin(LoginRequiredMixin):
+    """Restrict access to project management roles."""
+    def dispatch(self, request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return self.handle_no_permission()
+        if request.user.role not in PROJECT_ROLES:
+            messages.error(request, "Accès réservé aux responsables projet, à la direction et aux administrateurs.")
+            return redirect('dashboard:home')
+        return super().dispatch(request, *args, **kwargs)
+
+
+class ProjectListView(ProjectAccessMixin, ListView):
     """List all projects with filtering"""
     model = Project
     template_name = 'projects/project_list.html'
@@ -47,7 +61,7 @@ class ProjectListView(LoginRequiredMixin, ListView):
         return context
 
 
-class ProjectDetailView(LoginRequiredMixin, DetailView):
+class ProjectDetailView(ProjectAccessMixin, DetailView):
     """Display project details with milestones and documents"""
     model = Project
     template_name = 'projects/project_detail.html'
@@ -62,7 +76,7 @@ class ProjectDetailView(LoginRequiredMixin, DetailView):
         return context
 
 
-class ProjectCreateView(LoginRequiredMixin, CreateView):
+class ProjectCreateView(ProjectAccessMixin, CreateView):
     """Create a new project"""
     model = Project
     template_name = 'projects/project_form.html'
@@ -84,7 +98,7 @@ class ProjectCreateView(LoginRequiredMixin, CreateView):
         return reverse_lazy('projects:detail', kwargs={'pk': self.object.pk})
 
 
-class ProjectUpdateView(LoginRequiredMixin, UpdateView):
+class ProjectUpdateView(ProjectAccessMixin, UpdateView):
     """Update a project"""
     model = Project
     template_name = 'projects/project_form.html'
@@ -106,7 +120,7 @@ class ProjectUpdateView(LoginRequiredMixin, UpdateView):
         return reverse_lazy('projects:detail', kwargs={'pk': self.object.pk})
 
 
-class ProjectDeleteView(LoginRequiredMixin, DeleteView):
+class ProjectDeleteView(ProjectAccessMixin, DeleteView):
     """Delete a project"""
     model = Project
     template_name = 'projects/confirm_delete.html'
@@ -129,7 +143,7 @@ class ProjectDeleteView(LoginRequiredMixin, DeleteView):
 # Milestone Views
 # ============================================================================
 
-class MilestoneCreateView(LoginRequiredMixin, CreateView):
+class MilestoneCreateView(ProjectAccessMixin, CreateView):
     """Create a milestone for a project"""
     model = ProjectMilestone
     template_name = 'projects/milestone_form.html'
@@ -144,7 +158,7 @@ class MilestoneCreateView(LoginRequiredMixin, CreateView):
         return reverse_lazy('projects:detail', kwargs={'pk': self.kwargs['project_pk']})
 
 
-class MilestoneUpdateView(LoginRequiredMixin, UpdateView):
+class MilestoneUpdateView(ProjectAccessMixin, UpdateView):
     """Update a milestone"""
     model = ProjectMilestone
     template_name = 'projects/milestone_form.html'
@@ -158,7 +172,7 @@ class MilestoneUpdateView(LoginRequiredMixin, UpdateView):
         return reverse_lazy('projects:detail', kwargs={'pk': self.object.project.pk})
 
 
-class MilestoneDeleteView(LoginRequiredMixin, DeleteView):
+class MilestoneDeleteView(ProjectAccessMixin, DeleteView):
     """Delete a milestone"""
     model = ProjectMilestone
     template_name = 'projects/confirm_delete.html'
@@ -176,7 +190,7 @@ class MilestoneDeleteView(LoginRequiredMixin, DeleteView):
 # Document Views
 # ============================================================================
 
-class ProjectDocumentCreateView(LoginRequiredMixin, CreateView):
+class ProjectDocumentCreateView(ProjectAccessMixin, CreateView):
     """Upload a document to a project"""
     model = ProjectDocument
     template_name = 'projects/document_form.html'
@@ -192,7 +206,7 @@ class ProjectDocumentCreateView(LoginRequiredMixin, CreateView):
         return reverse_lazy('projects:detail', kwargs={'pk': self.kwargs['project_pk']})
 
 
-class ProjectDocumentDeleteView(LoginRequiredMixin, DeleteView):
+class ProjectDocumentDeleteView(ProjectAccessMixin, DeleteView):
     """Delete a project document"""
     model = ProjectDocument
     template_name = 'projects/confirm_delete.html'
