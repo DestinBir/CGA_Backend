@@ -9,8 +9,11 @@ from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
+from django.utils.decorators import method_decorator
 from django.views.generic import CreateView, DeleteView, DetailView, FormView, ListView, TemplateView, UpdateView, View
 import logging
+
+from core.utils.ratelimit import rate_limit
 
 from accounts.models import User
 from dashboard.models import Conversation, Notification
@@ -93,6 +96,7 @@ class InternshipDetailView(DetailView):
         return context
 
 
+@method_decorator(rate_limit(key='internship_apply', max_requests=5, period=60), name='post')
 class InternshipApplyView(CreateView):
     model = JobApplication
     form_class = InternshipApplicationForm

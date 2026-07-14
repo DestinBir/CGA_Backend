@@ -10,6 +10,8 @@ from django.views.decorators.http import require_http_methods
 from django.utils.decorators import method_decorator
 import logging
 
+from core.utils.ratelimit import rate_limit
+
 logger = logging.getLogger(__name__)
 from django.db.models import Avg, F
 import logging
@@ -477,6 +479,7 @@ class TeamMemberDetailView(DetailView):
         return context
 
 
+@method_decorator(rate_limit(key='contact', max_requests=5, period=60), name='post')
 class ContactView(FormView):
     template_name = 'website/contact.html'
     form_class = ContactForm
@@ -503,6 +506,7 @@ class ContactView(FormView):
         return super().form_valid(form)
 
 
+@method_decorator(rate_limit(key='quote', max_requests=5, period=60), name='post')
 class QuoteView(FormView):
     template_name = 'website/quote.html'
     form_class = QuoteForm
@@ -521,6 +525,7 @@ class QuoteView(FormView):
         return super().form_valid(form)
 
 
+@method_decorator(rate_limit(key='job_apply', max_requests=5, period=60), name='post')
 class JobApplicationView(FormView):
     template_name = 'website/job_application.html'
     form_class = JobApplicationForm
@@ -549,6 +554,7 @@ class JobApplicationView(FormView):
         return super().form_valid(form)
 
 
+@method_decorator(rate_limit(key='newsletter', max_requests=5, period=60), name='post')
 class NewsletterSubscribeView(FormView):
     template_name = 'website/newsletter.html'
     form_class = NewsletterForm
@@ -681,6 +687,7 @@ class FeedbackListView(ListView):
         return context
 
 
+@method_decorator(rate_limit(key='feedback', max_requests=5, period=60), name='post')
 class FeedbackCreateView(CreateView):
     """Formulaire de soumission d'avis des visiteurs"""
     model = Feedback
