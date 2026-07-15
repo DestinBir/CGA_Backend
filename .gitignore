@@ -32,3 +32,8 @@ test.http
 test_*.http
 
 .flowbite-admin-dashboard-main/
+
+# Migration artifacts
+mysql_migration_fixture.json
+media_backup.tar.gz
+migration_*.log
