@@ -26,7 +26,10 @@ def load_env_file(path):
         ):
             value = value[1:-1]
 
-        os.environ.setdefault(key, value)
+        if value:
+            os.environ[key] = value
+        else:
+            os.environ.setdefault(key, value)
 
 
 load_env_file(BASE_DIR / '.env')
