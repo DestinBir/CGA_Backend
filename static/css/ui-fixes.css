@@ -2,6 +2,21 @@
    UI FIXES - Corrections des erreurs UI majeures
    ============================================================ */
 
+/* 0. STICKY FOOTER - Footer always at page bottom */
+body:has(> footer) {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+body:has(> footer) > main {
+    flex: 1 0 auto;
+}
+
+body:has(> footer) > footer {
+    flex-shrink: 0;
+}
+
 /* 1. FOCUS STATES - Cohérence des focus visuels */
 input:focus,
 textarea:focus,
@@ -206,22 +221,6 @@ i,
     transition-property: color, background-color, border-color, box-shadow;
     transition-duration: 0.2s;
     transition-timing-function: ease;
-}
-
-/* 10. ACCESSIBILITÉ - Contraste amélioré */
-a {
-    color: #2563eb;
-    text-decoration: underline;
-    transition: color 0.2s ease, text-decoration 0.2s ease;
-}
-
-a:hover {
-    color: #1d4ed8;
-    text-decoration-thickness: 2px;
-}
-
-a:visited {
-    color: #7c3aed;
 }
 
 /* 11. TABLES */
