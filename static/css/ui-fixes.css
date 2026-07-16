@@ -3,18 +3,19 @@
    ============================================================ */
 
 /* 0. STICKY FOOTER - Footer always at page bottom */
-body:has(> footer) {
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
+body {
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 100vh !important;
 }
 
-body:has(> footer) > main {
-    flex: 1 0 auto;
+body > main {
+    flex: 1 1 auto !important;
 }
 
-body:has(> footer) > footer {
-    flex-shrink: 0;
+body > footer,
+body > .shrink-0 {
+    flex-shrink: 0 !important;
 }
 
 /* 1. FOCUS STATES - Cohérence des focus visuels */
