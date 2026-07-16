@@ -21,16 +21,12 @@
             <div class="hidden md:flex items-center gap-3">
                 {% if user.is_authenticated %}
                     <span class="text-white/60 text-xs">{{ user.get_full_name|default:user.username }}</span>
-                    <a href="{% url 'dashboard:home' %}" class="btn-ripple inline-flex items-center gap-2 rounded-full bg-cga-gold px-5 py-2.5 text-sm font-bold text-cga-dark">
+                    <a href="{% url 'dashboard:home' %}" class="btn-ripple inline-flex items-center gap-2 rounded-full bg-cga-gold  px-5 py-2.5 text-sm font-bold text-white">
                         <i class="fas fa-gauge-high"></i>
                         Dashboard
                     </a>
                 {% else %}
                     <a href="{% url 'website:quote' %}" class="px-4 py-2.5 text-sm font-semibold text-white/80 hover:text-cga-gold transition-colors">Consultation Gratuite</a>
-                    <a href="{% url 'accounts:login' %}?next={% url 'dashboard:home' %}" class="btn-ripple inline-flex items-center gap-2 rounded-full bg-cga-gold px-5 py-2.5 text-sm font-bold text-cga-dark">
-                        <i class="fas fa-right-to-bracket"></i>
-                        Connexion
-                    </a>
                 {% endif %}
             </div>
 
@@ -45,7 +41,7 @@
             <a href="{% url 'website:home' %}" class="block rounded-lg px-4 py-3 text-white/90 hover:bg-white/10">Accueil</a>
             <a href="{% url 'website:services' %}" class="block rounded-lg px-4 py-3 text-white/90 hover:bg-white/10">Services</a>
             <a href="{% url 'website:portfolio' %}" class="block rounded-lg px-4 py-3 text-white/90 hover:bg-white/10">Réalisations</a>
-            <a href="{% url 'website:job_listings' %}" class="block rounded-lg px-4 py-3 text-white/90 hover:bg-white/10"><i class="fas fa-briefcase mr-2"></i>Carrières</a>
+            <a href="{% url 'website:job_listings' %}" class="block rounded-lg px-4 py-3 text-white/90 hover:bg-white/10">Carrières</a>
             <a href="{% url 'website:about' %}" class="block rounded-lg px-4 py-3 text-white/90 hover:bg-white/10">À propos</a>
             <a href="{% url 'website:contact' %}" class="block rounded-lg px-4 py-3 text-white/90 hover:bg-white/10">Contact</a>
             <hr class="border-white/10 my-1">
@@ -56,10 +52,6 @@
                 </a>
             {% else %}
                 <a href="{% url 'website:quote' %}" class="block rounded-lg px-4 py-3 text-white/90 hover:bg-white/10">Demander un devis</a>
-                <a href="{% url 'accounts:login' %}?next={% url 'dashboard:home' %}" class="btn-ripple mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-cga-gold px-4 py-3 font-bold text-cga-dark">
-                    <i class="fas fa-right-to-bracket"></i>
-                    Connexion
-                </a>
             {% endif %}
         </div>
     </div>
