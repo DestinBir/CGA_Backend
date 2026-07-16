@@ -555,7 +555,7 @@ class SiteSettings(models.Model):
     services_count = models.IntegerField(default=10, verbose_name='Services offerts')
     
     # Informations de contact
-    phone_number = models.CharField(max_length=50, blank=True, verbose_name='Téléphone')
+    phone_number = models.CharField(max_length=100, blank=True, verbose_name='Téléphone')
     email_address = models.EmailField(blank=True, verbose_name='Email')
     address = models.TextField(blank=True, verbose_name='Adresse')
     

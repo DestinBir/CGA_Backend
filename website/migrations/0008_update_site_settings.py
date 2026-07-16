@@ -1,6 +1,6 @@
 # Generated manually to update SiteSettings with new contact information
 
-from django.db import migrations
+from django.db import migrations, models
 
 
 def update_site_settings(apps, schema_editor):
@@ -25,9 +25,7 @@ def update_site_settings(apps, schema_editor):
     settings_obj.phone_number = '+243 893 027 075 / +243 970 075 385 / +243 894 097 071'
     settings_obj.email_address = 'info@codegrowthalive.com'
     settings_obj.address_fr = 'Bukavu, RD Congo'
-    settings_obj.address_en = 'Bukavu, DR Congo'
     settings_obj.working_hours_fr = 'Lundi - Samedi: 8h00 - 18h00'
-    settings_obj.working_hours_en = 'Monday - Saturday: 8:00 AM - 6:00 PM'
     
     # Meta descriptions
     settings_obj.meta_description_fr = 'Code, Growth Alive (CGA) - Solutions numériques innovantes à Bukavu, RDC. Développement web & mobile, IA, transformation digitale. Plus de 500 clients satisfaits.'
@@ -57,5 +55,10 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
+        migrations.AlterField(
+            model_name='sitesettings',
+            name='phone_number',
+            field=models.CharField(blank=True, max_length=100, verbose_name='Téléphone'),
+        ),
         migrations.RunPython(update_site_settings, reverse_site_settings),
     ]
