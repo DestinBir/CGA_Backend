@@ -59,7 +59,7 @@ if not os.getenv('DJANGO_SECRET_KEY'):
 # Local environment defaults.
 # For production, set DJANGO_DEBUG=False, DJANGO_ALLOWED_HOSTS and DJANGO_SECRET_KEY
 # in the environment, then uncomment/adapt the production security block below.
-DEBUG = False
+DEBUG = True
 
 ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1')
 CSRF_TRUSTED_ORIGINS = env_list(
