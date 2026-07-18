@@ -1,14 +1,14 @@
 {% extends 'dashboard_base.html' %}
 
 {% block dashboard_content %}
-{% include 'dashboard/includes/page_header.html' with title='Newsletter' subtitle='Base d’abonnés centralisée et réutilisable pour les communications.' %}
+{% include 'dashboard/includes/page_header.html' with title='Newsletter' subtitle='Base d’abonnés centralisée et réutilisable pour les communications.'  action_url='' %}
 
 <section class="mb-6 grid gap-4 md:grid-cols-2">
-    <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm"><p class="text-sm text-slate-500">Total abonnés</p><p class="mt-3 text-3xl font-bold text-slate-950">{{ total_subscribers }}</p></div>
-    <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm"><p class="text-sm text-slate-500">Actifs</p><p class="mt-3 text-3xl font-bold text-slate-950">{{ active_subscribers }}</p></div>
+    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"><p class="text-sm text-slate-500">Total abonnés</p><p class="mt-3 text-3xl font-bold text-slate-900">{{ total_subscribers }}</p></div>
+    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"><p class="text-sm text-slate-500">Actifs</p><p class="mt-3 text-3xl font-bold text-slate-900">{{ active_subscribers }}</p></div>
 </section>
 
-<section class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+<section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
     <div class="mb-4 flex items-center justify-between">
         <div class="flex gap-2">
             <a href="?status=active" class="rounded-full px-4 py-1.5 text-xs font-semibold {% if request.GET.status == 'active' %}bg-cga-gold text-white{% else %}bg-slate-100 text-slate-600 hover:bg-slate-200{% endif %}">Actifs</a>
@@ -30,6 +30,7 @@
                         <th class="px-4 py-3 font-semibold">Source</th>
                         <th class="px-4 py-3 font-semibold">Statut</th>
                         <th class="px-4 py-3 font-semibold">Date</th>
+                        <th class="px-4 py-3 font-semibold text-right">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -50,6 +51,14 @@
                                 {% endif %}
                             </td>
                             <td class="px-4 py-4 text-slate-500">{{ subscriber.subscribed_at|date:"d/m/Y H:i" }}</td>
+                            <td class="px-4 py-4 text-right">
+                                <form method="post" action="{% url 'dashboard:newsletter_subscriber_delete' subscriber.pk %}" class="inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 transition-colors">
+                                        <i class="fas fa-trash mr-1"></i>Supprimer
+                                    </button>
+                                </form>
+                            </td>
                         </tr>
                     {% endfor %}
                 </tbody>
