@@ -4,86 +4,70 @@
 {% block page_footer %}{% endblock %}
 
 {% block content %}
-<div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-900 via-gray-800 to-black py-12 px-4 sm:px-6 lg:px-8">
+<div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950 py-12 px-4 sm:px-6 lg:px-8">
     <div class="max-w-md w-full">
-        <!-- Bouton retour en haut -->
         <div class="mb-6">
-            <a href="{% url 'website:home' %}" class="inline-flex items-center text-gray-300 hover:text-white transition-colors group">
+            <a href="{% url 'website:home' %}" class="inline-flex items-center text-slate-300 hover:text-white transition-colors group">
                 <i class="fas fa-arrow-left text-sm mr-2 group-hover:-translate-x-1 transition-transform"></i>
                 <span class="font-medium">Retour au site</span>
             </a>
         </div>
 
-        <!-- Card de connexion -->
-        <div class="bg-white rounded-lg shadow-xl overflow-hidden">
-            <!-- Header -->
-            <div class="bg-gradient-to-r from-cga-gold to-yellow-500 px-6 py-8 text-center">
-                <h2 class="text-3xl font-bold text-white mb-2">
-                    CGA Dashboard
-                </h2>
-                <p class="text-yellow-100 text-sm">Connexion au système interne</p>
+        <div class="bg-white rounded-2xl shadow-panel-lg overflow-hidden">
+            <div class="bg-gradient-to-r from-cga-gold to-amber-500 px-6 py-8 text-center">
+                <i class="fas fa-shield-halved text-4xl text-white/60 mb-2"></i>
+                <h2 class="text-2xl font-bold text-white">CGA Dashboard</h2>
+                <p class="text-amber-100 text-sm">Connexion au système interne</p>
             </div>
 
-            <!-- Body -->
-            <div class="px-8 py-10">
+            <div class="px-8 py-8">
                 {% if form.non_field_errors %}
-                <div class="mb-6 bg-red-50 border-l-4 border-red-500 p-4 rounded-r-lg">
-                    <div class="flex">
-                        <i class="fas fa-exclamation-circle text-red-500 text-sm mr-3 mt-0.5"></i>
-                        <p class="text-sm text-red-700">{{ form.non_field_errors }}</p>
-                    </div>
+                <div class="mb-6 bg-red-50 border border-red-200 p-4 rounded-xl flex items-start gap-3">
+                    <i class="fas fa-exclamation-circle text-red-500 mt-0.5"></i>
+                    <p class="text-sm text-red-700">{{ form.non_field_errors }}</p>
                 </div>
                 {% endif %}
                 
-                <form method="post" action="{% url 'accounts:login' %}" class="space-y-6">
+                <form method="post" action="{% url 'accounts:login' %}" class="space-y-5">
                     {% csrf_token %}
                     
-                    <!-- Username -->
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2" for="{{ form.username.id_for_label }}">
-                            <i class="fas fa-user text-sm mr-2 text-gray-500"></i>Nom d'utilisateur
+                        <label class="block text-sm font-medium text-slate-700 mb-1.5" for="{{ form.username.id_for_label }}">
+                            <i class="fas fa-user text-sm mr-1.5 text-slate-400"></i>Nom d'utilisateur
                         </label>
-                        <input type="text" 
-                               name="{{ form.username.name }}" 
-                               id="{{ form.username.id_for_label }}"
-                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cga-gold focus:border-cga-gold transition-colors"
+                        <input type="text" name="{{ form.username.name }}" id="{{ form.username.id_for_label }}"
+                               class="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-cga-gold/30 focus:border-cga-gold transition-colors"
                                placeholder="Entrez votre nom d'utilisateur"
-                               {% if form.username.value %}value="{{ form.username.value }}"{% endif %}
-                               required>
+                               {% if form.username.value %}value="{{ form.username.value }}"{% endif %} required>
                         {% if form.username.errors %}
                         <p class="text-red-600 text-sm mt-1">{{ form.username.errors.0 }}</p>
                         {% endif %}
                     </div>
                     
-                    <!-- Password -->
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2" for="{{ form.password.id_for_label }}">
-                            <i class="fas fa-lock text-sm mr-2 text-gray-500"></i>Mot de passe
+                        <label class="block text-sm font-medium text-slate-700 mb-1.5" for="{{ form.password.id_for_label }}">
+                            <i class="fas fa-lock text-sm mr-1.5 text-slate-400"></i>Mot de passe
                         </label>
-                        <input type="password" 
-                               name="{{ form.password.name }}" 
-                               id="{{ form.password.id_for_label }}"
-                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cga-gold focus:border-cga-gold transition-colors"
-                               placeholder="Entrez votre mot de passe"
-                               required>
+                        <input type="password" name="{{ form.password.name }}" id="{{ form.password.id_for_label }}"
+                               class="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-cga-gold/30 focus:border-cga-gold transition-colors"
+                               placeholder="Entrez votre mot de passe" required>
                         {% if form.password.errors %}
                         <p class="text-red-600 text-sm mt-1">{{ form.password.errors.0 }}</p>
                         {% endif %}
                     </div>
                     
-                    <!-- Remember me -->
-                    <div class="flex items-center">
-                        <input type="checkbox" 
-                               name="remember_me" 
-                               id="remember_me"
-                               class="h-4 w-4 text-cga-gold border-gray-300 rounded focus:ring-cga-gold">
-                        <label class="ml-2 block text-sm text-gray-700" for="remember_me">
-                            Se souvenir de moi
-                        </label>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center">
+                            <input type="checkbox" name="remember_me" id="remember_me"
+                                   class="h-4 w-4 text-cga-gold border-slate-300 rounded focus:ring-cga-gold/30">
+                            <label class="ml-2 block text-sm text-slate-600" for="remember_me">Se souvenir de moi</label>
+                        </div>
+                        <a href="{% url 'accounts:forgot_password' %}" class="text-sm font-medium text-cga-gold hover:text-amber-600 transition-colors">
+                            Mot de passe oublié ?
+                        </a>
                     </div>
                     
-                    <!-- Submit button -->
-                    <button type="submit" class="w-full bg-cga-gold hover:bg-yellow-600 text-white font-semibold py-3 px-4 rounded-lg transition-colors flex items-center justify-center">
+                    <button type="submit" class="w-full bg-cga-gold hover:bg-amber-600 text-white font-semibold py-3 px-4 rounded-xl transition-colors flex items-center justify-center shadow-sm hover:shadow-gold">
                         <i class="fas fa-sign-in-alt text-sm mr-2"></i>
                         Se connecter
                     </button>
@@ -92,7 +76,6 @@
                 </form>
             </div>
         </div>
-
     </div>
 </div>
 {% endblock %}
