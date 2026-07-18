@@ -271,6 +271,38 @@ class HomeView(TemplateView):
         context['projects_count'] = site_settings.projects_completed
         context['team_count'] = site_settings.team_members_count
         context['years_experience'] = site_settings.years_experience
+
+        poles_route_map = {
+            'codega': 'website:service_codega',
+            'cga-design': 'website:service_cga_design',
+            'formation': 'website:service_formation',
+            'cga-network': 'website:service_cga_network',
+        }
+        poles_summary_map = {
+            'codega': 'Ingénierie logicielle pour applications web, mobiles et systèmes métier.',
+            'cga-design': 'Identités visuelles, supports de communication et contenus multimédias.',
+            'formation': 'Programmes de formation techniques et opérationnels pour les équipes.',
+            'cga-network': 'Déploiement et sécurisation d\'infrastructures réseau et IT.',
+        }
+        poles_short_name = {
+            'codega': 'CODEGA',
+            'cga-design': 'CGA DESIGN',
+            'formation': 'FORMATION',
+            'cga-network': 'CGA NETWORK',
+        }
+        services_by_pole = []
+        for pole in SERVICE_POLES.values():
+            services_by_pole.append({
+                'slug': pole['slug'],
+                'name': pole['name'],
+                'short_name': poles_short_name.get(pole['slug'], pole['name']),
+                'summary': poles_summary_map.get(pole['slug'], pole['hero_subtitle']),
+                'hero_subtitle': pole['hero_subtitle'],
+                'stack': pole['stack'][:4],
+                'url_name': poles_route_map.get(pole['slug']),
+            })
+
+        context['service_poles'] = services_by_pole
         return context
 
 
