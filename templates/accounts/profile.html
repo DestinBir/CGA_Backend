@@ -7,147 +7,115 @@
 
 {% block dashboard_content %}
 <div class="max-w-4xl">
-    <!-- Profile Card -->
-    <div class="bg-white rounded-xl shadow-lg overflow-hidden" data-aos="fade-up">
-        <!-- Header Banner -->
-        <div class="gradient-gold h-32 relative">
-            <div class="absolute -bottom-16 left-8">
-                <div class="w-32 h-32 bg-white rounded-full border-4 border-white shadow-xl flex items-center justify-center">
-                    <span class="text-5xl font-black text-cga-gold">
-                        {{ user.first_name.0|default:user.username.0|upper }}
-                    </span>
+    <div class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+        <div class="bg-gradient-to-r from-cga-gold to-amber-500 h-24 relative">
+            <div class="absolute -bottom-12 left-8">
+                <div class="w-24 h-24 bg-white rounded-full border-4 border-white shadow-panel flex items-center justify-center">
+                    <span class="text-4xl font-bold text-cga-gold">{{ user.first_name.0|default:user.username.0|upper }}</span>
                 </div>
             </div>
         </div>
-        
-        <!-- Profile Content -->
-        <div class="pt-20 pb-8 px-8">
+        <div class="pt-16 pb-8 px-8">
             <div class="flex items-start justify-between mb-6">
                 <div>
-                    <h2 class="text-3xl font-black text-cga-dark">
-                        {{ user.get_full_name|default:user.username }}
-                    </h2>
-                    <p class="text-gray-600 mt-1">{{ user.email }}</p>
+                    <h2 class="font-display text-2xl font-bold text-slate-900">{{ user.get_full_name|default:user.username }}</h2>
+                    <p class="text-sm text-slate-500 mt-0.5">{{ user.email }}</p>
                 </div>
-                <a href="{% url 'accounts:profile_edit' %}" 
-                   class="bg-cga-gold hover:bg-cga-gold-dark text-white font-bold px-6 py-3 rounded-lg transition-colors">
-                    <i class="fas fa-edit mr-2"></i>
+                <a href="{% url 'accounts:profile_edit' %}" class="btn-gold">
+                    <i class="fas fa-edit text-sm"></i>
                     Modifier
                 </a>
             </div>
-            
-            <!-- Info Grid -->
             <div class="grid md:grid-cols-2 gap-6 mt-8">
-                <div class="border-l-4 border-cga-gold pl-4">
-                    <label class="text-sm font-semibold text-gray-500 uppercase">Prénom</label>
-                    <p class="text-lg font-semibold text-cga-dark">{{ user.first_name|default:"-" }}</p>
+                <div class="border-l-4 border-cga-gold/60 pl-4">
+                    <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Prénom</p>
+                    <p class="mt-1 font-semibold text-slate-900">{{ user.first_name|default:"-" }}</p>
                 </div>
-                
-                <div class="border-l-4 border-cga-gold pl-4">
-                    <label class="text-sm font-semibold text-gray-500 uppercase">Nom</label>
-                    <p class="text-lg font-semibold text-cga-dark">{{ user.last_name|default:"-" }}</p>
+                <div class="border-l-4 border-cga-gold/60 pl-4">
+                    <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Nom</p>
+                    <p class="mt-1 font-semibold text-slate-900">{{ user.last_name|default:"-" }}</p>
                 </div>
-                
-                <div class="border-l-4 border-cga-gold pl-4">
-                    <label class="text-sm font-semibold text-gray-500 uppercase">Email</label>
-                    <p class="text-lg font-semibold text-cga-dark">{{ user.email }}</p>
+                <div class="border-l-4 border-cga-gold/60 pl-4">
+                    <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Email</p>
+                    <p class="mt-1 font-semibold text-slate-900">{{ user.email }}</p>
                 </div>
-                
-                <div class="border-l-4 border-cga-gold pl-4">
-                    <label class="text-sm font-semibold text-gray-500 uppercase">Nom d'utilisateur</label>
-                    <p class="text-lg font-semibold text-cga-dark">{{ user.username }}</p>
+                <div class="border-l-4 border-cga-gold/60 pl-4">
+                    <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Nom d'utilisateur</p>
+                    <p class="mt-1 font-semibold text-slate-900">{{ user.username }}</p>
                 </div>
-                
-                <div class="border-l-4 border-cga-gold pl-4">
-                    <label class="text-sm font-semibold text-gray-500 uppercase">Date d'inscription</label>
-                    <p class="text-lg font-semibold text-cga-dark">{{ user.date_joined|date:"d/m/Y" }}</p>
+                <div class="border-l-4 border-cga-gold/60 pl-4">
+                    <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Date d'inscription</p>
+                    <p class="mt-1 font-semibold text-slate-900">{{ user.date_joined|date:"d/m/Y" }}</p>
                 </div>
-                
-                <div class="border-l-4 border-cga-gold pl-4">
-                    <label class="text-sm font-semibold text-gray-500 uppercase">Dernière connexion</label>
-                    <p class="text-lg font-semibold text-cga-dark">{{ user.last_login|date:"d/m/Y H:i" }}</p>
+                <div class="border-l-4 border-cga-gold/60 pl-4">
+                    <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Dernière connexion</p>
+                    <p class="mt-1 font-semibold text-slate-900">{{ user.last_login|date:"d/m/Y H:i" }}</p>
                 </div>
             </div>
-            
+
             {% if user.linkedin or user.instagram or user.facebook or user.twitter or user.github %}
-            <!-- Social Media Section -->
-            <div class="mt-8 p-6 bg-gray-50 rounded-lg">
-                <h4 class="text-lg font-bold text-gray-900 mb-4">
-                    <i class="fas fa-share-alt text-cga-gold mr-2"></i>
-                    Réseaux sociaux
+            <div class="mt-8 p-6 bg-slate-50 rounded-xl">
+                <h4 class="font-display font-bold text-slate-900 mb-4">
+                    <i class="fas fa-share-alt text-cga-gold mr-2"></i>Réseaux sociaux
                 </h4>
-                <div class="flex flex-wrap gap-3">
+                <div class="flex flex-wrap gap-2">
                     {% if user.linkedin %}
-                    <a href="{{ user.linkedin }}" target="_blank" rel="noopener noreferrer" 
-                       class="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
-                        <i class="fab fa-linkedin"></i>
-                        <span class="text-sm font-medium">LinkedIn</span>
+                    <a href="{{ user.linkedin }}" target="_blank" class="inline-flex items-center gap-2 px-4 py-2 bg-[#0A66C2] text-white rounded-xl text-sm font-medium hover:bg-[#004182] transition-colors">
+                        <i class="fab fa-linkedin"></i> LinkedIn
                     </a>
                     {% endif %}
                     {% if user.instagram %}
-                    <a href="{{ user.instagram }}" target="_blank" rel="noopener noreferrer" 
-                       class="flex items-center gap-2 px-4 py-2 bg-pink-500 text-white rounded-lg hover:bg-pink-600 transition-colors">
-                        <i class="fab fa-instagram"></i>
-                        <span class="text-sm font-medium">Instagram</span>
+                    <a href="{{ user.instagram }}" target="_blank" class="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-xl text-sm font-medium hover:saturate-150 transition-colors">
+                        <i class="fab fa-instagram"></i> Instagram
                     </a>
                     {% endif %}
                     {% if user.facebook %}
-                    <a href="{{ user.facebook }}" target="_blank" rel="noopener noreferrer" 
-                       class="flex items-center gap-2 px-4 py-2 bg-blue-700 text-white rounded-lg hover:bg-blue-800 transition-colors">
-                        <i class="fab fa-facebook-f"></i>
-                        <span class="text-sm font-medium">Facebook</span>
+                    <a href="{{ user.facebook }}" target="_blank" class="inline-flex items-center gap-2 px-4 py-2 bg-[#1877F2] text-white rounded-xl text-sm font-medium hover:bg-[#0d65d9] transition-colors">
+                        <i class="fab fa-facebook-f"></i> Facebook
                     </a>
                     {% endif %}
                     {% if user.twitter %}
-                    <a href="{{ user.twitter }}" target="_blank" rel="noopener noreferrer" 
-                       class="flex items-center gap-2 px-4 py-2 bg-sky-500 text-white rounded-lg hover:bg-sky-600 transition-colors">
-                        <i class="fab fa-twitter"></i>
-                        <span class="text-sm font-medium">Twitter</span>
+                    <a href="{{ user.twitter }}" target="_blank" class="inline-flex items-center gap-2 px-4 py-2 bg-[#1DA1F2] text-white rounded-xl text-sm font-medium hover:bg-[#0d8bdb] transition-colors">
+                        <i class="fab fa-twitter"></i> Twitter
                     </a>
                     {% endif %}
                     {% if user.github %}
-                    <a href="{{ user.github }}" target="_blank" rel="noopener noreferrer" 
-                       class="flex items-center gap-2 px-4 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-900 transition-colors">
-                        <i class="fab fa-github"></i>
-                        <span class="text-sm font-medium">GitHub</span>
+                    <a href="{{ user.github }}" target="_blank" class="inline-flex items-center gap-2 px-4 py-2 bg-slate-800 text-white rounded-xl text-sm font-medium hover:bg-slate-950 transition-colors">
+                        <i class="fab fa-github"></i> GitHub
                     </a>
                     {% endif %}
                 </div>
             </div>
             {% endif %}
-            
+
             {% if user.is_staff %}
-            <div class="mt-8 p-4 bg-blue-50 border-l-4 border-blue-500 rounded-lg">
-                <div class="flex items-center">
-                    <i class="fas fa-user-shield text-blue-600 text-2xl mr-3"></i>
-                    <div>
-                        <p class="font-semibold text-blue-900">Compte Administrateur</p>
-                        <p class="text-sm text-blue-700">Vous avez accès aux fonctionnalités d'administration</p>
-                    </div>
+            <div class="mt-8 p-4 bg-blue-50 border border-blue-200 rounded-xl flex items-center gap-3">
+                <i class="fas fa-user-shield text-blue-600 text-xl"></i>
+                <div>
+                    <p class="font-semibold text-blue-900 text-sm">Compte Administrateur</p>
+                    <p class="text-xs text-blue-700">Accès aux fonctionnalités d'administration</p>
                 </div>
             </div>
             {% endif %}
         </div>
     </div>
-    
-    <!-- Security Section -->
-    <div class="bg-white rounded-xl shadow-lg p-8 mt-8" data-aos="fade-up" data-aos-delay="100">
-        <h3 class="text-2xl font-black text-cga-dark mb-6">
-            <i class="fas fa-lock mr-2"></i>
-            Sécurité
+
+    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm mt-8">
+        <h3 class="font-display text-lg font-bold text-slate-900 mb-6">
+            <i class="fas fa-lock mr-2 text-cga-gold"></i>Sécurité
         </h3>
-        
-        <div class="space-y-4">
-            <a href="{% url 'accounts:password_change' %}" 
-               class="flex items-center justify-between p-4 border-2 border-gray-200 rounded-lg hover:border-cga-gold transition-colors">
-                <div class="flex items-center">
-                    <i class="fas fa-key text-cga-gold text-xl mr-4"></i>
+        <div class="space-y-3">
+            <a href="{% url 'accounts:password_change' %}" class="flex items-center justify-between p-4 border border-slate-200 rounded-xl hover:border-cga-gold/40 transition-colors group">
+                <div class="flex items-center gap-4">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-cga-gold/10 text-cga-gold">
+                        <i class="fas fa-key"></i>
+                    </div>
                     <div>
-                        <p class="font-semibold text-cga-dark">Changer le mot de passe</p>
-                        <p class="text-sm text-gray-600">Mettez à jour votre mot de passe régulièrement</p>
+                        <p class="font-semibold text-slate-900 group-hover:text-cga-gold transition-colors">Changer le mot de passe</p>
+                        <p class="text-sm text-slate-500">Mettez à jour votre mot de passe régulièrement</p>
                     </div>
                 </div>
-                <i class="fas fa-chevron-right text-gray-400"></i>
+                <i class="fas fa-chevron-right text-slate-300 group-hover:text-cga-gold transition-colors"></i>
             </a>
         </div>
     </div>
