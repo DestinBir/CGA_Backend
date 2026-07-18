@@ -1071,6 +1071,31 @@ class PaymentCreateView(FinanceAccessMixin, DashboardAccessMixin, CreateView):
         return context
 
 
+class PaymentUpdateView(FinanceAccessMixin, DashboardAccessMixin, UpdateView):
+    model = Payment
+    form_class = PaymentForm
+    template_name = 'dashboard/finance/payment_form.html'
+    success_url = reverse_lazy('dashboard:payment_list')
+
+    def form_valid(self, form):
+        messages.success(self.request, 'Paiement modifié avec succès.')
+        return super().form_valid(form)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Modifier le Paiement'
+        return context
+
+
+class PaymentDeleteView(FinanceAccessMixin, DashboardAccessMixin, DeleteView):
+    model = Payment
+    success_url = reverse_lazy('dashboard:payment_list')
+
+    def delete(self, request, *args, **kwargs):
+        messages.success(request, 'Paiement supprimé avec succès.')
+        return super().delete(request, *args, **kwargs)
+
+
 class ExpenseListView(FinanceAccessMixin, DashboardAccessMixin, ListView):
     model = Expense
     template_name = 'dashboard/finance/expense_list.html'
@@ -1098,6 +1123,31 @@ class ExpenseCreateView(FinanceAccessMixin, DashboardAccessMixin, CreateView):
         context = super().get_context_data(**kwargs)
         context['page_title'] = 'Nouvelle Dépense'
         return context
+
+
+class ExpenseUpdateView(FinanceAccessMixin, DashboardAccessMixin, UpdateView):
+    model = Expense
+    form_class = ExpenseForm
+    template_name = 'dashboard/finance/expense_form.html'
+    success_url = reverse_lazy('dashboard:expense_list')
+
+    def form_valid(self, form):
+        messages.success(self.request, 'Dépense modifiée avec succès.')
+        return super().form_valid(form)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Modifier la Dépense'
+        return context
+
+
+class ExpenseDeleteView(FinanceAccessMixin, DashboardAccessMixin, DeleteView):
+    model = Expense
+    success_url = reverse_lazy('dashboard:expense_list')
+
+    def delete(self, request, *args, **kwargs):
+        messages.success(request, 'Dépense supprimée avec succès.')
+        return super().delete(request, *args, **kwargs)
 
 
 class FinancialReportListView(FinanceAccessMixin, DashboardAccessMixin, ListView):
@@ -1476,6 +1526,15 @@ class ContactDetailView(CRMAccessMixin, DashboardAccessMixin, DetailView):
         return redirect('dashboard:contact_detail', pk=pk)
 
 
+class ContactDeleteView(CRMAccessMixin, DashboardAccessMixin, DeleteView):
+    model = Contact
+    success_url = reverse_lazy('dashboard:contact_list')
+
+    def delete(self, request, *args, **kwargs):
+        messages.success(request, 'Message supprimé avec succès.')
+        return super().delete(request, *args, **kwargs)
+
+
 class QuoteListView(CRMAccessMixin, DashboardAccessMixin, ListView):
     model = Quote
     template_name = 'dashboard/quotes/list.html'
@@ -1578,6 +1637,15 @@ class NewsletterExportSubscribersView(ContentAccessMixin, DashboardAccessMixin, 
             ])
 
         return response
+
+
+class NewsletterSubscriberDeleteView(ContentAccessMixin, DashboardAccessMixin, DeleteView):
+    model = NewsletterSubscription
+    success_url = reverse_lazy('dashboard:newsletter_subscribers')
+
+    def delete(self, request, *args, **kwargs):
+        messages.success(request, 'Abonné supprimé avec succès.')
+        return super().delete(request, *args, **kwargs)
 
 
 # ==================== NEWSLETTER MANAGEMENT ====================
@@ -1798,6 +1866,15 @@ class QuoteDetailView(CRMAccessMixin, DashboardAccessMixin, DetailView):
             messages.success(request, 'Attribution mise à jour.')
         
         return redirect('dashboard:quote_detail', pk=pk)
+
+
+class QuoteDeleteView(CRMAccessMixin, DashboardAccessMixin, DeleteView):
+    model = Quote
+    success_url = reverse_lazy('dashboard:quote_list')
+
+    def delete(self, request, *args, **kwargs):
+        messages.success(request, 'Demande de devis supprimée avec succès.')
+        return super().delete(request, *args, **kwargs)
 
 
 # ========== NOTIFICATIONS ==========
@@ -2294,8 +2371,31 @@ class ProfileView(DashboardAccessMixin, UpdateView):
     """Vue pour gérer le profil utilisateur"""
     model = User
     template_name = 'dashboard/profile/edit.html'
-    fields = ['first_name', 'last_name', 'email', 'phone', 'avatar']
     success_url = reverse_lazy('dashboard:profile')
+    
+    def get_form_class(self):
+        from django import forms
+        class DashboardProfileForm(forms.ModelForm):
+            class Meta:
+                model = User
+                fields = ['first_name', 'last_name', 'email', 'phone', 'avatar',
+                          'position', 'bio', 'portfolio_bio', 'linkedin',
+                          'skills', 'display_order', 'is_core_team']
+                widgets = {
+                    'first_name': forms.TextInput(attrs={'class': 'form-control'}),
+                    'last_name': forms.TextInput(attrs={'class': 'form-control'}),
+                    'email': forms.EmailInput(attrs={'class': 'form-control'}),
+                    'phone': forms.TextInput(attrs={'class': 'form-control', 'placeholder': '+XXX XX XX XX XX'}),
+                    'avatar': forms.FileInput(attrs={'class': 'form-control'}),
+                    'position': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Votre poste (ex: Développeur Fullstack)'}),
+                    'bio': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Courte biographie publique'}),
+                    'portfolio_bio': forms.Textarea(attrs={'class': 'form-control', 'rows': 4, 'placeholder': 'Biographie longue pour la page portfolio'}),
+                    'linkedin': forms.URLInput(attrs={'class': 'form-control', 'placeholder': 'https://linkedin.com/in/votreprofil'}),
+                    'skills': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Python, Django, React, PostgreSQL, Docker… (séparées par des virgules)'}),
+                    'display_order': forms.NumberInput(attrs={'class': 'form-control'}),
+                    'is_core_team': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+                }
+        return DashboardProfileForm
     
     def get_object(self, queryset=None):
         return self.request.user
@@ -2498,6 +2598,15 @@ class FeedbackFeatureView(ContentAccessMixin, DashboardAccessMixin, View):
         status_text = 'mis en avant' if feedback.is_featured else 'dé-mis en avant'
         messages.success(request, f'Feedback {status_text} avec succès.')
         return redirect('dashboard:feedback_detail', pk=pk)
+
+
+class FeedbackDeleteView(ContentAccessMixin, DashboardAccessMixin, DeleteView):
+    model = Feedback
+    success_url = reverse_lazy('dashboard:feedback_list')
+
+    def delete(self, request, *args, **kwargs):
+        messages.success(request, 'Feedback supprimé avec succès.')
+        return super().delete(request, *args, **kwargs)
 
 
 # ==================== JOB APPLICATIONS ====================
