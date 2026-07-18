@@ -1,8 +1,11 @@
 import secrets
+import uuid
 
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.utils.text import slugify
+from django.utils import timezone
+from datetime import timedelta
 
 class User(AbstractUser):
     """
@@ -127,4 +130,30 @@ class User(AbstractUser):
     @property
     def portfolio_bio_en(self):
         return self.portfolio_bio
+
+
+class PasswordResetCode(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='reset_codes')
+    code = models.CharField(max_length=12, unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+    is_used = models.BooleanField(default=False)
+
+    class Meta:
+        verbose_name = 'Code de réinitialisation'
+        verbose_name_plural = 'Codes de réinitialisation'
+
+    def __str__(self):
+        return f"{self.code} - {self.user.username}"
+
+    def save(self, *args, **kwargs):
+        if not self.code:
+            self.code = f"CGA-{uuid.uuid4().hex[:6].upper()}"
+        if not self.expires_at:
+            self.expires_at = timezone.now() + timedelta(minutes=15)
+        super().save(*args, **kwargs)
+
+    @property
+    def is_valid(self):
+        return not self.is_used and self.expires_at > timezone.now()
 
