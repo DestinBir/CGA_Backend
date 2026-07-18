@@ -1,7 +1,7 @@
 {% extends 'dashboard_base.html' %}
 
 {% block dashboard_content %}
-{% include 'dashboard/includes/page_header.html' with title='Nouvelle notification interne' subtitle='Envoyez une alerte dashboard et, si besoin, un email aux équipes ciblées.' %}
+{% include 'dashboard/includes/page_header.html' with title='Nouvelle notification interne' subtitle='Envoyez une alerte dashboard et, si besoin, un email aux équipes ciblées.'  action_url='' %}
 
 {% if not email_ready %}
     <div class="mb-5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
@@ -9,7 +9,7 @@
     </div>
 {% endif %}
 
-<form method="post" class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+<form method="post" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
     {% csrf_token %}
     {% if form.non_field_errors %}
         <div class="mb-5 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{{ form.non_field_errors }}</div>
