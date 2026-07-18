@@ -1,9 +1,9 @@
 {% extends 'dashboard_base.html' %}
 
 {% block dashboard_content %}
-{% include 'dashboard/includes/page_header.html' with title='Rapports Financiers' subtitle='Historique des rapports mensuels générés depuis la plateforme.' %}
+{% include 'dashboard/includes/page_header.html' with title='Rapports Financiers' subtitle='Historique des rapports mensuels générés depuis la plateforme.'  action_url='' %}
 
-<section class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+<section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
     <form method="post" action="{% url 'dashboard:generate_report' %}" class="mb-6 flex justify-end">
         {% csrf_token %}
         <button type="submit" class="rounded-2xl bg-slate-950 px-5 py-3 text-sm font-semibold text-white">Générer un rapport</button>
