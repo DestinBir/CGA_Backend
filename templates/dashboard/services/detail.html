@@ -6,7 +6,7 @@
 {% include 'dashboard/includes/page_header.html' with title=service.name subtitle='Gestion fine du service, de ses projets liés et de son carrousel public.' action_url=edit_service_url action_label='Modifier le service' action_icon='fas fa-pen' %}
 
 <div class="grid gap-6 xl:grid-cols-3">
-    <section class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm xl:col-span-2">
+    <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm xl:col-span-2">
         <div class="grid gap-4 md:grid-cols-2">
             <div><p class="text-xs uppercase tracking-wide text-slate-400">Catégorie</p><p class="mt-1 font-semibold text-slate-900">{{ service.get_category_display }}</p></div>
             <div><p class="text-xs uppercase tracking-wide text-slate-400">Slug</p><p class="mt-1 font-semibold text-slate-900">{{ service.slug }}</p></div>
@@ -17,8 +17,8 @@
     </section>
 
     <aside class="space-y-6">
-        <section class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
-            <h3 class="font-display text-lg font-bold text-slate-950">Indicateurs</h3>
+        <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h3 class="font-display text-lg font-bold text-slate-900">Indicateurs</h3>
             <div class="mt-4 space-y-4">
                 <div class="rounded-2xl bg-slate-50 p-4"><p class="text-sm text-slate-500">Projets liés</p><p class="mt-1 text-2xl font-bold text-slate-900">{{ projects_count }}</p></div>
                 <a href="{{ add_carousel_url }}" class="block rounded-2xl bg-slate-950 px-4 py-3 text-center text-sm font-semibold text-white">Ajouter au carrousel</a>
@@ -28,8 +28,8 @@
 </div>
 
 <div class="mt-6 grid gap-6 xl:grid-cols-2">
-    <section class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
-        <h3 class="font-display text-lg font-bold text-slate-950">Projets liés</h3>
+    <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h3 class="font-display text-lg font-bold text-slate-900">Projets liés</h3>
         <div class="mt-4 space-y-3">
             {% for project in related_projects %}
                 <a href="{% url 'dashboard:project_detail' project.pk %}" class="block rounded-2xl border border-slate-200 p-4 hover:bg-slate-50">
@@ -42,8 +42,8 @@
         </div>
     </section>
 
-    <section class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
-        <h3 class="font-display text-lg font-bold text-slate-950">Carrousel</h3>
+    <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h3 class="font-display text-lg font-bold text-slate-900">Carrousel</h3>
         <div class="mt-4 space-y-3">
             {% for image in carousel_images %}
                 <div class="rounded-2xl border border-slate-200 p-4">
@@ -54,7 +54,10 @@
                         </div>
                         <div class="flex gap-3">
                             <a href="{% url 'dashboard:service_carousel_update' service.pk image.pk %}" class="text-sm font-semibold text-blue-600">Modifier</a>
-                            <a href="{% url 'dashboard:service_carousel_delete' service.pk image.pk %}" class="text-sm font-semibold text-red-600">Supprimer</a>
+                            <form method="post" action="{% url 'dashboard:service_carousel_delete' service.pk image.pk %}" class="inline">
+                                {% csrf_token %}
+                                <button type="submit" class="text-sm font-semibold text-red-600 hover:text-red-700 transition-colors">Supprimer</button>
+                            </form>
                         </div>
                     </div>
                 </div>
