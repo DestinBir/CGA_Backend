@@ -45,8 +45,12 @@ urlpatterns = [
     
     path('finance/payments/', views.PaymentListView.as_view(), name='payment_list'),
     path('finance/payments/create/', views.PaymentCreateView.as_view(), name='payment_create'),
+    path('finance/payments/<int:pk>/edit/', views.PaymentUpdateView.as_view(), name='payment_update'),
+    path('finance/payments/<int:pk>/delete/', views.PaymentDeleteView.as_view(), name='payment_delete'),
     path('finance/expenses/', views.ExpenseListView.as_view(), name='expense_list'),
     path('finance/expenses/create/', views.ExpenseCreateView.as_view(), name='expense_create'),
+    path('finance/expenses/<int:pk>/edit/', views.ExpenseUpdateView.as_view(), name='expense_update'),
+    path('finance/expenses/<int:pk>/delete/', views.ExpenseDeleteView.as_view(), name='expense_delete'),
     path('finance/reports/', views.FinancialReportListView.as_view(), name='report_list'),
     path('finance/reports/generate/', views.GenerateReportView.as_view(), name='generate_report'),
     path('reports/team/', views.TeamReportHistoryListView.as_view(), name='team_report_list'),
@@ -68,6 +72,7 @@ urlpatterns = [
     # Contacts & Quotes
     path('contacts/', views.ContactListView.as_view(), name='contact_list'),
     path('contacts/<int:pk>/', views.ContactDetailView.as_view(), name='contact_detail'),
+    path('contacts/<int:pk>/delete/', views.ContactDeleteView.as_view(), name='contact_delete'),
     
     # Job Applications & Listings
     path('careers/applications/', views.JobApplicationListView.as_view(), name='job_applications'),
@@ -83,6 +88,7 @@ urlpatterns = [
     
     # Newsletter - Abonnés
     path('newsletter/subscribers/', views.NewsletterSubscriberListView.as_view(), name='newsletter_subscribers'),
+    path('newsletter/subscribers/<int:pk>/delete/', views.NewsletterSubscriberDeleteView.as_view(), name='newsletter_subscriber_delete'),
     path('newsletter/subscribers/export/', views.NewsletterExportSubscribersView.as_view(), name='newsletter_subscribers_export'),
     
     # Newsletter - Gestion des newsletters
@@ -96,6 +102,7 @@ urlpatterns = [
     
     path('quotes/', views.QuoteListView.as_view(), name='quote_list'),
     path('quotes/<int:pk>/', views.QuoteDetailView.as_view(), name='quote_detail'),
+    path('quotes/<int:pk>/delete/', views.QuoteDeleteView.as_view(), name='quote_delete'),
     
     # Notifications
     path('notifications/', views.NotificationListView.as_view(), name='notifications'),
@@ -153,6 +160,7 @@ urlpatterns = [
     # Feedbacks (Avis & évaluations)
     path('feedbacks/', views.FeedbackListView.as_view(), name='feedback_list'),
     path('feedbacks/<int:pk>/', views.FeedbackDetailView.as_view(), name='feedback_detail'),
+    path('feedbacks/<int:pk>/delete/', views.FeedbackDeleteView.as_view(), name='feedback_delete'),
     path('feedbacks/<int:pk>/approve/', views.FeedbackApproveView.as_view(), name='feedback_approve'),
     path('feedbacks/<int:pk>/reject/', views.FeedbackRejectView.as_view(), name='feedback_reject'),
     path('feedbacks/<int:pk>/feature/', views.FeedbackFeatureView.as_view(), name='feedback_feature'),
