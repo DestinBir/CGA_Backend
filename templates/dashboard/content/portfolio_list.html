@@ -3,7 +3,7 @@
 {% block dashboard_content %}
 {% include 'dashboard/includes/page_header.html' with title='Portfolio' subtitle='Administrez les projets de référence visibles sur le site.' action_url='/dashboard/content/portfolio/create/' action_label='Nouveau projet portfolio' action_icon='fas fa-plus' %}
 
-<section class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+<section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
     {% if portfolio_projects %}
         <div class="space-y-3">
             {% for project in portfolio_projects %}
@@ -15,7 +15,10 @@
                         </div>
                         <div class="flex gap-3">
                             <a href="{% url 'dashboard:portfolio_update' project.pk %}" class="text-sm font-semibold text-blue-600">Modifier</a>
-                            <a href="{% url 'dashboard:portfolio_delete' project.pk %}" class="text-sm font-semibold text-red-600">Supprimer</a>
+                            <form method="post" action="{% url 'dashboard:portfolio_delete' project.pk %}" class="inline">
+                                {% csrf_token %}
+                                <button type="submit" class="text-sm font-semibold text-red-600 hover:text-red-700 transition-colors">Supprimer</button>
+                            </form>
                         </div>
                     </div>
                 </div>
