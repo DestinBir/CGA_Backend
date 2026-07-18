@@ -59,7 +59,6 @@ input[type="submit"],
     transition: all 0.2s ease;
     position: relative;
     cursor: pointer;
-    border: none;
 }
 
 button:hover:not(:disabled),
@@ -217,39 +216,33 @@ i,
     font-style: normal;
 }
 
-/* 9. TRANSITIONS - Fluidité générale */
-* {
+/* 9. TRANSITIONS - Fluidité générale for interactive elements */
+a, button, input, select, textarea, .btn, .badge, .nav-item, tr, .card {
     transition-property: color, background-color, border-color, box-shadow;
     transition-duration: 0.2s;
     transition-timing-function: ease;
 }
 
-/* 11. TABLES */
-table {
+/* 11. TABLES - Only for non-tailwind tables */
+table:not(.table-modern) {
     width: 100%;
     border-collapse: collapse;
-    margin: 1rem 0;
 }
 
-th,
-td {
+table:not(.table-modern) th,
+table:not(.table-modern) td {
     padding: 0.875rem 1rem;
     text-align: left;
     border-bottom: 1px solid #e5e7eb;
 }
 
-th {
+table:not(.table-modern) th {
     background-color: #f9fafb;
     font-weight: 600;
     color: #1f2937;
     text-transform: uppercase;
     font-size: 0.875rem;
     letter-spacing: 0.05em;
-}
-
-tr:hover {
-    background-color: #f9fafb;
-    transition: background-color 0.2s ease;
 }
 
 /* 12. LISTES */
