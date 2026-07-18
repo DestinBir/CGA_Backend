@@ -3,40 +3,37 @@
 {% block dashboard_content %}
 {% include 'dashboard/includes/page_header.html' with title='Technologies' subtitle='Maintenez la vitrine technologique utilisée par CGA.' action_url='/dashboard/content/technologies/create/' action_label='Nouvelle technologie' action_icon='fas fa-plus' %}
 
-<section class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+<section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
     {% if technologies %}
-        <div class="overflow-x-auto">
-            <table class="min-w-full text-left text-sm">
-                <thead class="border-b border-slate-200 text-slate-500">
-                    <tr>
-                        <th class="px-4 py-3 font-semibold">Nom</th>
-                        <th class="px-4 py-3 font-semibold">Logo</th>
-                        <th class="px-4 py-3 font-semibold">Catégorie</th>
-                        <th class="px-4 py-3 font-semibold">Couleur</th>
-                        <th class="px-4 py-3 font-semibold text-right">Actions</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                    {% for tech in technologies %}
-                        <tr class="hover:bg-slate-50">
-                            <td class="px-4 py-4 font-medium text-slate-900">{{ tech.name }}</td>
-                            <td class="px-4 py-4 text-slate-700">
-                                {% if tech.logo_url %}
-                                    <img src="{{ tech.logo_url }}" alt="{{ tech.name }}" class="h-7 w-7 object-contain">
-                                {% else %}
-                                    <span class="text-slate-400">-</span>
-                                {% endif %}
-                            </td>
-                            <td class="px-4 py-4 text-slate-700">{{ tech.get_category_display }}</td>
-                            <td class="px-4 py-4 text-slate-700">{{ tech.color|default:'-' }}</td>
-                            <td class="px-4 py-4 text-right">
-                                <a href="{% url 'dashboard:technology_update' tech.pk %}" class="text-sm font-semibold text-blue-600">Modifier</a>
-                                <a href="{% url 'dashboard:technology_delete' tech.pk %}" class="ml-3 text-sm font-semibold text-red-600">Supprimer</a>
-                            </td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {% for tech in technologies %}
+                <div class="group relative flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 transition-all hover:shadow-md hover:border-slate-300">
+                    <div class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg border border-slate-100 bg-slate-50 overflow-hidden" {% if tech.color %}style="background-color:{{ tech.color }}15; border-color:{{ tech.color }}30;"{% endif %}>
+                        {% if tech.icon_class %}
+                            <i class="{{ tech.icon_class }}" {% if tech.color %}style="color:{{ tech.color }}"{% endif %}></i>
+                        {% elif tech.logo_url %}
+                            <img src="{{ tech.logo_url }}" alt="{{ tech.name }}" class="h-6 w-6 object-contain">
+                        {% else %}
+                            <i class="fas fa-code {% if tech.color %}text-[{{ tech.color }}]{% else %}text-slate-400{% endif %}"></i>
+                        {% endif %}
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="font-semibold text-slate-900 truncate group-hover:text-cga-gold transition-colors">{{ tech.name }}</p>
+                        <p class="text-xs text-slate-500">{{ tech.get_category_display }}</p>
+                    </div>
+                    <div class="flex flex-shrink-0 items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <a href="{% url 'dashboard:technology_update' tech.pk %}" class="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-700 transition-colors" title="Modifier">
+                            <i class="fas fa-pen text-xs"></i>
+                        </a>
+                        <form method="post" action="{% url 'dashboard:technology_delete' tech.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="flex h-8 w-8 items-center justify-center rounded-lg border border-red-200 text-red-400 hover:bg-red-50 hover:text-red-600 transition-colors" title="Supprimer">
+                                <i class="fas fa-trash text-xs"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            {% endfor %}
         </div>
         {% include 'dashboard/includes/pagination.html' %}
     {% else %}
