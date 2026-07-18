@@ -1,9 +1,9 @@
 {% extends 'dashboard_base.html' %}
 {% block page_title %}{% if object %}Modifier la dépense{% else %}Nouvelle dépense{% endif %}{% endblock %}
 {% block dashboard_content %}
-{% include 'dashboard/includes/page_header.html' with title=page_title subtitle='Renseignez les informations de la dépense.' %}
+{% include 'dashboard/includes/page_header.html' with title=page_title subtitle='Renseignez les informations de la dépense.'  action_url='' %}
 
-<form method="post" enctype="multipart/form-data" class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+<form method="post" enctype="multipart/form-data" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
     {% csrf_token %}
     <div class="grid gap-5 md:grid-cols-2">
         {% include 'dashboard/includes/form_fields.html' %}
