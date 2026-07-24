@@ -35,15 +35,15 @@
             <form method="post" class="space-y-4" aria-label="Formulaire de contact">
                 {% csrf_token %}
                 <div>
-                    <label for="id_name" class="block text-sm font-semibold mb-1">Nom complet</label>
+                    <label for="id_name" class="block text-sm font-semibold text-cga-dark mb-1">Nom complet</label>
                     {{ form.name }}
                 </div>
                 <div class="grid sm:grid-cols-2 gap-4">
-                    <div><label for="id_email" class="block text-sm font-semibold mb-1">Email</label>{{ form.email }}</div>
-                    <div><label for="id_phone" class="block text-sm font-semibold mb-1">Téléphone</label>{{ form.phone }}</div>
+                    <div><label for="id_email" class="block text-sm font-semibold text-cga-dark mb-1">Email</label>{{ form.email }}</div>
+                    <div><label for="id_phone" class="block text-sm font-semibold text-cga-dark mb-1">Téléphone</label>{{ form.phone }}</div>
                 </div>
-                <div><label for="id_subject" class="block text-sm font-semibold mb-1">Sujet</label>{{ form.subject }}</div>
-                <div><label for="id_message" class="block text-sm font-semibold mb-1">Message</label>{{ form.message }}</div>
+                <div><label for="id_subject" class="block text-sm font-semibold text-cga-dark mb-1">Sujet</label>{{ form.subject }}</div>
+                <div><label for="id_message" class="block text-sm font-semibold text-cga-dark mb-1">Message</label>{{ form.message }}</div>
                 <button type="submit" class="btn-ripple inline-flex w-full items-center justify-center rounded-full bg-cga-gold px-6 py-3 text-sm font-bold text-cga-dark sm:w-auto">Envoyer le message</button>
             </form>
         </div>

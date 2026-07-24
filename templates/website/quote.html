@@ -35,23 +35,23 @@
             <form method="post" enctype="multipart/form-data" class="space-y-5" aria-label="Formulaire de devis">
                 {% csrf_token %}
                 <div class="grid md:grid-cols-2 gap-4">
-                    <div><label for="id_company_name" class="block text-sm font-semibold mb-1">Entreprise</label>{{ form.company_name }}</div>
-                    <div><label for="id_contact_name" class="block text-sm font-semibold mb-1">Nom du contact</label>{{ form.contact_name }}</div>
-                    <div><label for="id_email" class="block text-sm font-semibold mb-1">Email</label>{{ form.email }}</div>
-                    <div><label for="id_phone" class="block text-sm font-semibold mb-1">Téléphone</label>{{ form.phone }}</div>
+                    <div><label for="id_company_name" class="block text-sm font-semibold text-cga-dark mb-1">Entreprise</label>{{ form.company_name }}</div>
+                    <div><label for="id_contact_name" class="block text-sm font-semibold text-cga-dark mb-1">Nom du contact</label>{{ form.contact_name }}</div>
+                    <div><label for="id_email" class="block text-sm font-semibold text-cga-dark mb-1">Email</label>{{ form.email }}</div>
+                    <div><label for="id_phone" class="block text-sm font-semibold text-cga-dark mb-1">Téléphone</label>{{ form.phone }}</div>
                 </div>
 
                 <div class="grid md:grid-cols-2 gap-4">
-                    <div><label for="id_service" class="block text-sm font-semibold mb-1">Service</label>{{ form.service }}</div>
-                    <div><label for="id_budget_range" class="block text-sm font-semibold mb-1">Budget estimé</label>{{ form.budget_range }}</div>
+                    <div><label for="id_service" class="block text-sm font-semibold text-cga-dark mb-1">Service</label>{{ form.service }}</div>
+                    <div><label for="id_budget_range" class="block text-sm font-semibold text-cga-dark mb-1">Budget estimé</label>{{ form.budget_range }}</div>
                 </div>
 
-                <div><label for="id_project_title" class="block text-sm font-semibold mb-1">Titre du projet</label>{{ form.project_title }}</div>
-                <div><label for="id_project_description" class="block text-sm font-semibold mb-1">Description</label>{{ form.project_description }}</div>
-                <div><label for="id_requirements" class="block text-sm font-semibold mb-1">Exigences spécifiques</label>{{ form.requirements }}</div>
+                <div><label for="id_project_title" class="block text-sm font-semibold text-cga-dark mb-1">Titre du projet</label>{{ form.project_title }}</div>
+                <div><label for="id_project_description" class="block text-sm font-semibold text-cga-dark mb-1">Description</label>{{ form.project_description }}</div>
+                <div><label for="id_requirements" class="block text-sm font-semibold text-cga-dark mb-1">Exigences spécifiques</label>{{ form.requirements }}</div>
                 <div class="grid md:grid-cols-2 gap-4">
-                    <div><label for="id_deadline" class="block text-sm font-semibold mb-1">Date limite</label>{{ form.deadline }}</div>
-                    <div><label for="id_attachments" class="block text-sm font-semibold mb-1">Documents</label>{{ form.attachments }}</div>
+                    <div><label for="id_deadline" class="block text-sm font-semibold text-cga-dark mb-1">Date limite</label>{{ form.deadline }}</div>
+                    <div><label for="id_attachments" class="block text-sm font-semibold text-cga-dark mb-1">Documents</label>{{ form.attachments }}</div>
                 </div>
 
                 <button type="submit" class="btn-ripple inline-flex w-full items-center justify-center rounded-full bg-cga-gold px-6 py-3 text-sm font-bold text-cga-dark sm:w-auto">Envoyer la demande</button>
