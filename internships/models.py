@@ -281,8 +281,10 @@ class Intern(AuditModel):
             'link': full_link,
         })
         try:
-            send_mail(subject, message, settings.DEFAULT_FROM_EMAIL,
-                      [u.email for u in staff if u.email], fail_silently=True)
+            from core.notifications.email import send_email_async
+            staff_emails = [u.email for u in staff if u.email]
+            if staff_emails:
+                send_email_async(subject, staff_emails, html_message=message, from_email=settings.DEFAULT_FROM_EMAIL)
         except Exception:
             pass
 

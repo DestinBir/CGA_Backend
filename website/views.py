@@ -52,12 +52,12 @@ Cordialement,
 L'équipe CGA
     """
     try:
-        send_mail(
+        from core.notifications.email import send_email_async
+        send_email_async(
             subject,
-            message,
-            settings.DEFAULT_FROM_EMAIL,
             [feedback.email],
-            fail_silently=False,
+            html_message=message.replace('\n', '<br>'),
+            from_email=settings.DEFAULT_FROM_EMAIL,
         )
     except Exception as e:
         logger.error(f"Erreur lors de l'envoi du mail de confirmation feedback: {e}")
@@ -894,7 +894,7 @@ class JobListingDetailView(DetailView):
             
             messages.success(
                 request,
-                f'✅ Candidature reçue! Nous examinons votre dossier. Un email de confirmation a été envoyé à {application.email}.'
+                f'Candidature reçue! Nous examinons votre dossier. Un email de confirmation a été envoyé à {application.email}.'
             )
             return redirect(self.request.path)
         else:

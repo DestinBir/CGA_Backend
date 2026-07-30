@@ -81,8 +81,8 @@ Si vous n'avez pas demandé cette réinitialisation, ignorez cet email.
 Cordialement,
 L'équipe CGA"""
             try:
-                from django.core.mail import send_mail
-                send_mail(subject, message, 'noreply@codegrowthalive.com', [email])
+                from core.notifications.email import send_email_async
+                send_email_async(subject, [email], html_message=message.replace('\n', '<br>'), from_email='noreply@codegrowthalive.com')
             except Exception:
                 pass
             messages.success(self.request, f'Un code de vérification a été envoyé à {email}')

@@ -143,9 +143,8 @@ class InternshipApplyView(CreateView):
             'Cordialement,\nL’équipe CGA'
         )
         try:
-            sent = send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, [application.email], fail_silently=False)
-            if not sent:
-                logger.warning('Internship confirmation email not sent for application %s to %s.', application.pk, application.email)
+            from core.notifications.email import send_email_async
+            send_email_async(subject, [application.email], html_message=message.replace('\n', '<br>'), from_email=settings.DEFAULT_FROM_EMAIL)
         except Exception as exc:
             logger.exception('Failed to send internship confirmation email for application %s: %s', application.pk, exc)
 
