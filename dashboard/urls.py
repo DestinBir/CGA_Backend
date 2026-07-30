@@ -1,5 +1,6 @@
 from django.urls import path
 from . import views
+from . import bulk_views
 
 app_name = 'dashboard'
 
@@ -45,10 +46,12 @@ urlpatterns = [
     
     path('finance/payments/', views.PaymentListView.as_view(), name='payment_list'),
     path('finance/payments/create/', views.PaymentCreateView.as_view(), name='payment_create'),
+    path('finance/payments/<int:pk>/', views.PaymentDetailView.as_view(), name='payment_detail'),
     path('finance/payments/<int:pk>/edit/', views.PaymentUpdateView.as_view(), name='payment_update'),
     path('finance/payments/<int:pk>/delete/', views.PaymentDeleteView.as_view(), name='payment_delete'),
     path('finance/expenses/', views.ExpenseListView.as_view(), name='expense_list'),
     path('finance/expenses/create/', views.ExpenseCreateView.as_view(), name='expense_create'),
+    path('finance/expenses/<int:pk>/', views.ExpenseDetailView.as_view(), name='expense_detail'),
     path('finance/expenses/<int:pk>/edit/', views.ExpenseUpdateView.as_view(), name='expense_update'),
     path('finance/expenses/<int:pk>/delete/', views.ExpenseDeleteView.as_view(), name='expense_delete'),
     path('finance/reports/', views.FinancialReportListView.as_view(), name='report_list'),
@@ -73,6 +76,9 @@ urlpatterns = [
     path('contacts/', views.ContactListView.as_view(), name='contact_list'),
     path('contacts/<int:pk>/', views.ContactDetailView.as_view(), name='contact_detail'),
     path('contacts/<int:pk>/delete/', views.ContactDeleteView.as_view(), name='contact_delete'),
+    path('contacts/bulk-delete/', bulk_views.ContactBulkDeleteView.as_view(), name='contact_bulk_delete'),
+    path('contacts/bulk-status/', bulk_views.ContactBulkStatusUpdateView.as_view(), name='contact_bulk_status'),
+    path('contacts/bulk-assign/', bulk_views.ContactBulkAssignView.as_view(), name='contact_bulk_assign'),
     
     # Job Applications & Listings
     path('careers/applications/', views.JobApplicationListView.as_view(), name='job_applications'),
@@ -108,6 +114,9 @@ urlpatterns = [
     path('notifications/', views.NotificationListView.as_view(), name='notifications'),
     path('notifications/create/', views.NotificationCreateView.as_view(), name='notification_create'),
     path('notifications/mark-all-read/', views.MarkAllNotificationsReadView.as_view(), name='mark_all_notifications_read'),
+    path('notifications/bulk-delete/', bulk_views.NotificationBulkDeleteView.as_view(), name='notification_bulk_delete'),
+    path('notifications/bulk-mark-read/', bulk_views.NotificationBulkMarkReadView.as_view(), name='notification_bulk_mark_read'),
+    path('notifications/<int:pk>/edit/', views.NotificationUpdateView.as_view(), name='notification_update'),
     path('notifications/<int:pk>/mark-read/', views.MarkNotificationReadView.as_view(), name='mark_notification_read'),
 
     # Messagerie interne
@@ -115,10 +124,12 @@ urlpatterns = [
     path('messaging/new/', views.ConversationCreateView.as_view(), name='conversation_create'),
     path('messaging/<int:pk>/', views.ConversationDetailView.as_view(), name='conversation_detail'),
     path('messaging/<int:pk>/delete/', views.ConversationDeleteView.as_view(), name='conversation_delete'),
+    path('messaging/bulk-delete/', bulk_views.ConversationBulkDeleteView.as_view(), name='conversation_bulk_delete'),
     
     # Partners
     path('partners/', views.PartnerListView.as_view(), name='partner_list'),
     path('partners/create/', views.PartnerCreateView.as_view(), name='partner_create'),
+    path('partners/<int:pk>/', views.PartnerDetailView.as_view(), name='partner_detail'),
     path('partners/<int:pk>/edit/', views.PartnerUpdateView.as_view(), name='partner_update'),
     path('partners/<int:pk>/delete/', views.PartnerDeleteView.as_view(), name='partner_delete'),
     
@@ -131,6 +142,7 @@ urlpatterns = [
     path('users/<int:pk>/', views.UserDetailView.as_view(), name='user_detail'),
     path('users/<int:pk>/edit/', views.UserUpdateView.as_view(), name='user_update'),
     path('users/<int:pk>/delete/', views.UserDeleteView.as_view(), name='user_delete'),
+    path('users/bulk-delete/', bulk_views.UserBulkDeleteView.as_view(), name='user_bulk_delete'),
     
     # Site Settings
     path('settings/site/', views.SiteSettingsView.as_view(), name='site_settings'),
@@ -139,6 +151,7 @@ urlpatterns = [
     path('content/homepage/', views.HomePageContentView.as_view(), name='content_homepage'),
     path('content/testimonials/', views.TestimonialListView.as_view(), name='testimonial_list'),
     path('content/testimonials/create/', views.TestimonialCreateView.as_view(), name='testimonial_create'),
+    path('content/testimonials/<int:pk>/', views.TestimonialDetailView.as_view(), name='testimonial_detail'),
     path('content/testimonials/<int:pk>/edit/', views.TestimonialUpdateView.as_view(), name='testimonial_update'),
     path('content/testimonials/<int:pk>/delete/', views.TestimonialDeleteView.as_view(), name='testimonial_delete'),
     path('content/team/', views.CoreTeamMemberListView.as_view(), name='team_list'),
@@ -146,14 +159,17 @@ urlpatterns = [
     path('content/team/<int:pk>/delete/', views.CoreTeamMemberDeleteView.as_view(), name='team_delete'),
     path('content/technologies/', views.TechnologyListView.as_view(), name='technology_list'),
     path('content/technologies/create/', views.TechnologyCreateView.as_view(), name='technology_create'),
+    path('content/technologies/<int:pk>/', views.TechnologyDetailView.as_view(), name='technology_detail'),
     path('content/technologies/<int:pk>/edit/', views.TechnologyUpdateView.as_view(), name='technology_update'),
     path('content/technologies/<int:pk>/delete/', views.TechnologyDeleteView.as_view(), name='technology_delete'),
     path('content/portfolio/', views.PortfolioProjectListView.as_view(), name='portfolio_list'),
     path('content/portfolio/create/', views.PortfolioProjectCreateView.as_view(), name='portfolio_create'),
+    path('content/portfolio/<int:pk>/', views.PortfolioProjectDetailView.as_view(), name='portfolio_detail'),
     path('content/portfolio/<int:pk>/edit/', views.PortfolioProjectUpdateView.as_view(), name='portfolio_update'),
     path('content/portfolio/<int:pk>/delete/', views.PortfolioProjectDeleteView.as_view(), name='portfolio_delete'),
     path('content/legal-pages/', views.LegalPageListView.as_view(), name='legal_page_list'),
     path('content/legal-pages/create/', views.LegalPageCreateView.as_view(), name='legal_page_create'),
+    path('content/legal-pages/<int:pk>/', views.LegalPageDetailView.as_view(), name='legal_page_detail'),
     path('content/legal-pages/<int:pk>/edit/', views.LegalPageUpdateView.as_view(), name='legal_page_update'),
     path('content/legal-pages/<int:pk>/delete/', views.LegalPageDeleteView.as_view(), name='legal_page_delete'),
     
