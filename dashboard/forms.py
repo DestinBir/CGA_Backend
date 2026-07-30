@@ -442,6 +442,19 @@ class ManualNotificationForm(forms.Form):
         return cleaned_data
 
 
+class NotificationForm(forms.ModelForm):
+    class Meta:
+        model = Notification
+        fields = ['title', 'message', 'notification_type', 'link', 'is_read']
+        widgets = {
+            'title': forms.TextInput(attrs={'class': 'form-control'}),
+            'message': forms.Textarea(attrs={'class': 'form-control', 'rows': 4}),
+            'notification_type': forms.Select(attrs={'class': 'form-control'}),
+            'link': forms.TextInput(attrs={'class': 'form-control'}),
+            'is_read': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+        }
+
+
 class ConversationForm(forms.ModelForm):
     participants = forms.ModelMultipleChoiceField(
         label='Participants',
