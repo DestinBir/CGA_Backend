@@ -144,3 +144,18 @@ class Message(models.Model):
 
     def __str__(self):
         return f'{self.sender.get_full_name() or self.sender.username}: {self.body[:50]}'
+
+
+class Visite(models.Model):
+    session_key = models.CharField(max_length=40, db_index=True)
+    page_url = models.CharField(max_length=255)
+    date_visite = models.DateTimeField(auto_now_add=True)
+    ip_address = models.GenericIPAddressField(null=True, blank=True)
+
+    class Meta:
+        ordering = ['-date_visite']
+        verbose_name = 'Visite'
+        verbose_name_plural = 'Visites'
+
+    def __str__(self):
+        return f"{self.session_key} - {self.page_url}"
