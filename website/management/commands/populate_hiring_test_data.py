@@ -286,7 +286,7 @@ class Command(BaseCommand):
             status_msg = "créée" if created else "mise à jour"
             self.stdout.write(self.style.SUCCESS(f'✓ Candidature de {app.full_name} ({app.status}) {status_msg}'))
 
-        self.stdout.write(self.style.SUCCESS('\n✅ Test data population terminée!'))
+        self.stdout.write(self.style.SUCCESS('\nTest data population terminée!'))
         self.stdout.write(f'\n📊 Résumé:')
         self.stdout.write(f'   • {len(jobs)} offres d\'emploi')
         self.stdout.write(f'   • {len(applicants_data)} candidatures')
