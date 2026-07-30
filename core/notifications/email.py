@@ -4,6 +4,7 @@ All email sending should go through here for consistent formatting and tracking.
 """
 
 import logging
+import threading
 from datetime import datetime, timedelta
 
 from django.core.mail import send_mail, EmailMultiAlternatives, get_connection
@@ -357,6 +358,50 @@ def get_email_connection_for_runtime(sender_type='info', fail_silently=False):
     )
 
 
+def _send_email_sync(subject, recipient_list, template_name, context, from_email, sender_type, fail_silently):
+    """Internal synchronous email send (used by both sync and async paths)."""
+    email_config = get_email_runtime_config()
+    if not from_email:
+        from_email = (
+            email_config['newsletter_email']
+            if sender_type == 'newsletter'
+            else email_config['info_email']
+        )
+    if context is None:
+        context = {}
+    context.setdefault('site_url', getattr(settings, 'SITE_URL', 'http://127.0.0.1:8100').rstrip('/'))
+    try:
+        if template_name and context:
+            html_message = render_to_string(f'emails/{template_name}', context)
+        if html_message:
+            text_message = strip_tags(html_message)
+            connection = get_email_connection_for_runtime(sender_type=sender_type, fail_silently=fail_silently)
+            msg = EmailMultiAlternatives(
+                subject=subject, body=text_message, from_email=from_email,
+                to=recipient_list, connection=connection,
+            )
+            msg.attach_alternative(html_message, 'text/html')
+            return msg.send(fail_silently=fail_silently)
+        connection = get_email_connection_for_runtime(sender_type=sender_type, fail_silently=fail_silently)
+        return send_mail(subject, '', from_email, recipient_list, connection=connection, fail_silently=fail_silently)
+    except Exception as exc:
+        logger.exception('Email send failed (sender_type=%s, subject=%s, recipients=%s): %s', sender_type, subject, recipient_list, exc)
+        if not fail_silently:
+            raise
+
+
+def send_email_async(subject, recipient_list, template_name=None, context=None, html_message=None, from_email=None, sender_type='info'):
+    """
+    Send email in a background thread to avoid blocking the request.
+    """
+    thread = threading.Thread(
+        target=_send_email_sync,
+        args=(subject, recipient_list, template_name, context, from_email, sender_type, True),
+        daemon=True,
+    )
+    thread.start()
+
+
 def send_email_with_template(
     subject,
     recipient_list,
@@ -435,10 +480,10 @@ def send_email_with_template(
 
 
 def send_new_client_notification(client):
-    """Send notification when new client is created"""
+    """Send notification when new client is created (async)"""
     info_email = get_email_runtime_config()['info_email']
     
-    send_email_with_template(
+    send_email_async(
         subject=f'[CGA] New Client: {client.name}',
         recipient_list=[info_email],
         template_name='new_client.html',
@@ -450,10 +495,10 @@ def send_new_client_notification(client):
 
 
 def send_new_project_notification(project):
-    """Send notification when new project is created"""
+    """Send notification when new project is created (async)"""
     info_email = get_email_runtime_config()['info_email']
     
-    send_email_with_template(
+    send_email_async(
         subject=f'[CGA] New Project: {project.name}',
         recipient_list=[info_email],
         template_name='new_project.html',
@@ -466,10 +511,10 @@ def send_new_project_notification(project):
 
 
 def send_new_invoice_notification(invoice):
-    """Send notification when new invoice is created"""
+    """Send notification when new invoice is created (async to avoid blocking)"""
     info_email = getattr(settings, 'INFO_EMAIL', settings.DEFAULT_FROM_EMAIL)
     
-    send_email_with_template(
+    send_email_async(
         subject=f'[CGA] New Invoice: #{invoice.id}',
         recipient_list=[info_email],
         template_name='new_invoice.html',
@@ -553,13 +598,18 @@ def _build_newsletter_context(subscriber, newsletter, base_unsubscribe_url):
     }
 
 
-def send_newsletter_to_subscribers(newsletter):
-    """
-    Envoie une newsletter à tous les abonnés actifs par lots.
+def _send_newsletter_batch(newsletter_id):
+    """Internal function to send newsletter in background thread."""
+    from website.models import Newsletter
+    try:
+        newsletter = Newsletter.objects.get(pk=newsletter_id)
+        _send_newsletter_sync(newsletter)
+    except Exception:
+        logger.exception('Newsletter batch sending failed for newsletter %s', newsletter_id)
 
-    Chaque email contient un lien de désabonnement personnalisé.
-    Les logs sont créés par lot pour réduire le nombre de requêtes DB.
-    """
+
+def _send_newsletter_sync(newsletter):
+    """Synchronous newsletter sending (used by async wrapper)."""
     from website.models import NewsletterLog
 
     subscribers = newsletter.get_active_subscribers()
@@ -633,56 +683,53 @@ def send_newsletter_to_subscribers(newsletter):
                     error_str = str(exc)
                     if 'unsubscribed' in error_str.lower() or 'bounced' in error_str.lower():
                         if 'unsubscribed' in error_str.lower():
+
                             unsubscribed_count += 1
-                            subscriber.unsubscribe()
-                            log_entries.append(NewsletterLog(
-                                newsletter=newsletter,
-                                subscriber=subscriber,
-                                email=subscriber.email,
-                                status='unsubscribed',
-                                error_message=error_str,
-                            ))
                         else:
                             bounced_count += 1
-                            log_entries.append(NewsletterLog(
-                                newsletter=newsletter,
-                                subscriber=subscriber,
-                                email=subscriber.email,
-                                status='bounced',
-                                error_message=error_str,
-                            ))
                     else:
                         failed_count += 1
-                        log_entries.append(NewsletterLog(
-                            newsletter=newsletter,
-                            subscriber=subscriber,
-                            email=subscriber.email,
-                            status='failed',
-                            error_message=error_str,
-                        ))
+                    log_entries.append(NewsletterLog(
+                        newsletter=newsletter,
+                        subscriber=subscriber,
+                        email=subscriber.email,
+                        status='failed' if 'unsubscribed' not in error_str.lower() and 'bounced' not in error_str.lower() else 'bounced' if 'bounced' in error_str.lower() else 'unsubscribed',
+                    ))
 
-                # Bulk-create logs in batches
-                if len(log_entries) >= batch_size:
+                if log_entries and (len(log_entries) >= batch_size or i == len(subscriber_list) - 1):
                     NewsletterLog.objects.bulk_create(log_entries)
                     log_entries = []
 
-            # Flush remaining logs
-            if log_entries:
-                NewsletterLog.objects.bulk_create(log_entries)
-
     except Exception as exc:
+        failed_count = recipient_count - sent_count
+        logger.exception(f'Newsletter sending failed mid-process for {newsletter.id}: {exc}')
+    finally:
         newsletter.sent_count = sent_count
         newsletter.failed_count = failed_count
         newsletter.unsubscribed_count = unsubscribed_count
         newsletter.bounced_count = bounced_count
-        newsletter.sent_at = timezone.now() if (sent_count or failed_count or unsubscribed_count) else None
-        newsletter.status = 'failed'
+        newsletter.status = 'sent' if sent_count > 0 else 'failed'
+        if sent_count > 0:
+            newsletter.sent_at = timezone.now()
         newsletter.save(update_fields=[
-            'sent_count', 'failed_count', 'unsubscribed_count', 'bounced_count',
-            'sent_at', 'status', 'updated_at',
+            'status', 'sent_count', 'failed_count',
+            'unsubscribed_count', 'bounced_count', 'sent_at', 'updated_at',
         ])
-        logger.exception('Unexpected error while sending newsletter %s: %s', newsletter.pk, exc)
-        return sent_count
+        logger.info(
+            'Newsletter %s done: sent=%d, failed=%d, unsubscribed=%d, bounced=%d',
+            newsletter.id, sent_count, failed_count, unsubscribed_count, bounced_count,
+        )
+
+
+def send_newsletter_to_subscribers(newsletter):
+    """Send newsletter asynchronously in a background thread."""
+    thread = threading.Thread(
+        target=_send_newsletter_batch,
+        args=(newsletter.pk,),
+        daemon=True,
+    )
+    thread.start()
+    return newsletter.get_active_subscribers().count()
 
     newsletter.sent_count = sent_count
     newsletter.failed_count = failed_count
@@ -762,83 +809,81 @@ def send_job_application_confirmation(application, job):
         logger.exception(f'Error sending application confirmation to {application.email}: {exc}')
 
 
-def notify_applicants_on_job_closed(job):
-    """
-    Notifie tous les candidats quand une offre d'emploi est fermée.
-    Called when job status changes to 'closed'.
-    """
-    from website.models import JobApplication
-    
-    applications = JobApplication.objects.filter(
-        desired_position__icontains=job.title,
-        status='new'  # Only notify applicants in 'new' or 'screening' status
-    )
-    
-    sent_count = 0
-    failed_count = 0
-    
-    for application in applications:
-        try:
-            subject = f"Mise à jour: Annonce {job.title}"
-            
-            html_message = render_to_string('emails/job_closed_notification.html', {
-                'application': application,
-                'job': job,
-            })
-            text_message = strip_tags(html_message)
-            
-            email = EmailMultiAlternatives(
-                subject=subject,
-                body=text_message,
-                from_email=settings.DEFAULT_FROM_EMAIL,
-                to=[application.email],
-            )
-            email.attach_alternative(html_message, "text/html")
-            email.send(fail_silently=False)
-            
-            sent_count += 1
-            logger.info(f'Job closed notification sent to {application.email} for job {job.id}')
-        except Exception as exc:
-            failed_count += 1
-            logger.exception(f'Error sending job closed notification to {application.email}: {exc}')
-    
-    logger.info(f'Job closed notifications: {sent_count} sent, {failed_count} failed for job {job.id}')
-    return sent_count, failed_count
-
-
-def send_application_decision(application, decision, feedback=None):
-    """
-    Envoie une notification de décision au candidat.
-    Called when application status changes to 'accepted' or 'rejected'.
-    
-    Args:
-        application: JobApplication instance
-        decision: 'accepted' or 'rejected'
-        feedback: Optional feedback message for the applicant
-    """
+def _send_job_closed_notifications(job_id):
+    """Send job closed notifications in background thread."""
+    from website.models import JobListing, JobApplication
     try:
+        job = JobListing.objects.get(pk=job_id)
+        applications = JobApplication.objects.filter(
+            desired_position__icontains=job.title,
+            status__in=['new', 'screening'],
+        )
+        sent_count = 0
+        failed_count = 0
+        for application in applications:
+            try:
+                subject = f"Mise à jour: Annonce {job.title}"
+                html_message = render_to_string('emails/job_closed_notification.html', {
+                    'application': application,
+                    'job': job,
+                })
+                text_message = strip_tags(html_message)
+                email = EmailMultiAlternatives(
+                    subject=subject, body=text_message,
+                    from_email=settings.DEFAULT_FROM_EMAIL,
+                    to=[application.email],
+                )
+                email.attach_alternative(html_message, "text/html")
+                email.send(fail_silently=False)
+                sent_count += 1
+            except Exception:
+                failed_count += 1
+                logger.exception('Error sending job closed notification to %s', application.email)
+        logger.info('Job closed notifications: %d sent, %d failed for job %s', sent_count, failed_count, job_id)
+    except Exception:
+        logger.exception('Failed to send job closed notifications for job %s', job_id)
+
+
+def notify_applicants_on_job_closed(job):
+    """Notify applicants when a job listing is closed (async)."""
+    thread = threading.Thread(
+        target=_send_job_closed_notifications,
+        args=(job.pk,),
+        daemon=True,
+    )
+    thread.start()
+
+
+def _send_decision_email(application_id, decision, feedback):
+    """Send application decision email in background thread."""
+    from website.models import JobApplication
+    try:
+        application = JobApplication.objects.get(pk=application_id)
         if decision == 'accepted':
             subject = f"Bonne nouvelle! Votre candidature pour {application.desired_position} a été acceptée"
             template = 'emails/application_accepted.html'
         else:
             subject = f"Mise à jour concernant votre candidature - {application.desired_position}"
             template = 'emails/application_rejected.html'
-        
-        html_message = render_to_string(template, {
-            'application': application,
-            'feedback': feedback,
-        })
+        html_message = render_to_string(template, {'application': application, 'feedback': feedback})
         text_message = strip_tags(html_message)
-        
         email = EmailMultiAlternatives(
-            subject=subject,
-            body=text_message,
+            subject=subject, body=text_message,
             from_email=settings.DEFAULT_FROM_EMAIL,
             to=[application.email],
         )
         email.attach_alternative(html_message, "text/html")
         email.send(fail_silently=False)
-        
-        logger.info(f'Application {decision} notification sent to {application.email} for application {application.id}')
-    except Exception as exc:
-        logger.exception(f'Error sending application decision to {application.email}: {exc}')
+        logger.info('Application %s notification sent to %s', decision, application.email)
+    except Exception:
+        logger.exception('Error sending application decision to application %s', application_id)
+
+
+def send_application_decision(application, decision, feedback=None):
+    """Send decision notification to applicant (async)."""
+    thread = threading.Thread(
+        target=_send_decision_email,
+        args=(application.pk, decision, feedback),
+        daemon=True,
+    )
+    thread.start()
