@@ -436,3 +436,8 @@ textarea:focus {
         transition-duration: .01ms !important;
     }
 }
+
+/* Toast notifications - public site position */
+.toast-root {
+    top: 5.5rem;
+}

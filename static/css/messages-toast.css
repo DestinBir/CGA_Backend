@@ -73,7 +73,7 @@
     letter-spacing: 0.02em;
     text-transform: uppercase;
     font-weight: 800;
-    color: color-mix(in srgb, var(--toast-accent) 70%, #0f172a);
+    color: #000000;
 }
 
 .toast-message {
@@ -81,6 +81,7 @@
     font-size: 0.9rem;
     line-height: 1.4;
     word-break: break-word;
+    color: #000000;
 }
 
 .toast-close {

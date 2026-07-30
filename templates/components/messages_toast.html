@@ -6,17 +6,6 @@
             data-toast
             role="status"
         >
-            <div class="toast-icon" aria-hidden="true">
-                {% if 'success' in message.tags %}
-                    <i class="fa-solid fa-check"></i>
-                {% elif 'error' in message.tags %}
-                    <i class="fa-solid fa-triangle-exclamation"></i>
-                {% elif 'warning' in message.tags %}
-                    <i class="fa-solid fa-circle-exclamation"></i>
-                {% else %}
-                    <i class="fa-solid fa-circle-info"></i>
-                {% endif %}
-            </div>
             <div class="toast-content">
                 <p class="toast-title">
                     {% if 'success' in message.tags %}
