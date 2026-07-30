@@ -4,6 +4,18 @@
 {% include 'dashboard/includes/page_header.html' with title='Pages Légales' subtitle='Gérez les contenus juridiques et statutaires publiés sur le site.' action_url='/dashboard/content/legal-pages/create/' action_label='Nouvelle page légale' action_icon='fas fa-plus' %}
 
 <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <form method="get" class="mb-6 flex flex-wrap gap-3">
+        <input type="text" name="search" value="{{ request.GET.search }}" placeholder="Rechercher..." class="rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm">
+        <select name="page_type" class="rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm">
+            <option value="">Tous les types</option>
+            {% for value, label in page_types %}
+                <option value="{{ value }}" {% if request.GET.page_type == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="rounded-2xl bg-slate-950 px-5 py-2.5 text-sm font-semibold text-white">Filtrer</button>
+        <a href="{% url 'dashboard:legal_page_list' %}" class="rounded-2xl border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Réinitialiser</a>
+    </form>
+
     {% if legal_pages %}
         <div class="space-y-3">
             {% for page in legal_pages %}
@@ -14,6 +26,7 @@
                             <p class="mt-1 text-sm text-slate-500">{{ page.get_page_type_display }}</p>
                         </div>
                         <div class="flex gap-3">
+                            <a href="{% url 'dashboard:legal_page_detail' page.pk %}" class="text-sm font-semibold text-blue-600">Voir</a>
                             <a href="{% url 'dashboard:legal_page_update' page.pk %}" class="text-sm font-semibold text-blue-600">Modifier</a>
                             <form method="post" action="{% url 'dashboard:legal_page_delete' page.pk %}" class="inline">
                                 {% csrf_token %}

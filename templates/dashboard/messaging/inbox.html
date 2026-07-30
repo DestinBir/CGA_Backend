@@ -12,40 +12,59 @@
         </a>
     </div>
 
-    <div class="space-y-2">
-        {% for conversation in conversations %}
-        <a href="{% url 'dashboard:conversation_detail' conversation.pk %}" class="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 transition hover:bg-slate-50">
-            <div class="flex items-center gap-4 min-w-0">
-                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-700">
-                    {% with last_msg=conversation.last_message %}
-                        {% if last_msg %}
-                            {{ last_msg.sender.first_name|first|upper|default:last_msg.sender.username|first|upper }}
-                        {% else %}
-                            ?
-                        {% endif %}
-                    {% endwith %}
-                </div>
-                <div class="min-w-0">
-                    <p class="font-semibold text-slate-900 truncate">{{ conversation.subject|default:'Sans objet' }}</p>
-                    <p class="text-sm text-slate-500 truncate">
-                        {% with last_msg=conversation.last_message %}
-                            {% if last_msg %}
-                                {{ last_msg.sender.get_full_name|default:last_msg.sender.username }}: {{ last_msg.body|truncatechars:60 }}
-                            {% else %}
-                                Aucun message
+    {% if conversations %}
+        <form id="bulk-form" method="post" action="">
+            {% csrf_token %}
+            <div class="mb-4 flex items-center gap-3">
+                <label class="flex items-center gap-2 text-sm text-slate-600">
+                    <input type="checkbox" id="select-all" class="rounded border-slate-300">
+                    Tout sélectionner
+                </label>
+                <button type="submit" formaction="{% url 'dashboard:conversation_bulk_delete' %}" class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50">
+                    Quitter la sélection
+                </button>
+            </div>
+
+            <div class="space-y-2">
+                {% for conversation in conversations %}
+                <div class="flex items-center gap-3">
+                    <input type="checkbox" name="selected_ids" value="{{ conversation.pk }}" class="rounded border-slate-300">
+                    <a href="{% url 'dashboard:conversation_detail' conversation.pk %}" class="flex flex-1 items-center justify-between rounded-xl border border-slate-200 bg-white p-4 transition hover:bg-slate-50">
+                        <div class="flex items-center gap-4 min-w-0">
+                            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-700">
+                                {% with last_msg=conversation.last_message %}
+                                    {% if last_msg %}
+                                        {{ last_msg.sender.first_name|first|upper|default:last_msg.sender.username|first|upper }}
+                                    {% else %}
+                                        ?
+                                    {% endif %}
+                                {% endwith %}
+                            </div>
+                            <div class="min-w-0">
+                                <p class="font-semibold text-slate-900 truncate">{{ conversation.subject|default:'Sans objet' }}</p>
+                                <p class="text-sm text-slate-500 truncate">
+                                    {% with last_msg=conversation.last_message %}
+                                        {% if last_msg %}
+                                            {{ last_msg.sender.get_full_name|default:last_msg.sender.username }}: {{ last_msg.body|truncatechars:60 }}
+                                        {% else %}
+                                            Aucun message
+                                        {% endif %}
+                                    {% endwith %}
+                                </p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 shrink-0">
+                            {% if conversation.unread %}
+                            <span class="flex h-6 min-w-6 items-center justify-center rounded-full bg-red-600 px-1.5 text-xs font-bold text-white">{{ conversation.unread }}</span>
                             {% endif %}
-                        {% endwith %}
-                    </p>
+                            <span class="text-xs text-slate-400">{{ conversation.updated_at|timesince }}</span>
+                        </div>
+                    </a>
                 </div>
+                {% endfor %}
             </div>
-            <div class="flex items-center gap-3 shrink-0">
-                {% if conversation.unread %}
-                <span class="flex h-6 min-w-6 items-center justify-center rounded-full bg-red-600 px-1.5 text-xs font-bold text-white">{{ conversation.unread }}</span>
-                {% endif %}
-                <span class="text-xs text-slate-400">{{ conversation.updated_at|timesince }}</span>
-            </div>
-        </a>
-        {% empty %}
+        </form>
+    {% else %}
         <div class="rounded-xl border border-slate-200 bg-white p-12 text-center">
             <i class="fas fa-envelope-open-text text-4xl text-slate-300"></i>
             <p class="mt-4 text-slate-500">Aucune conversation</p>
@@ -53,7 +72,12 @@
                 <i class="fas fa-plus"></i> Démarrer une conversation
             </a>
         </div>
-        {% endfor %}
-    </div>
+    {% endif %}
 </div>
+
+<script>
+document.getElementById('select-all')?.addEventListener('change', function() {
+    document.querySelectorAll('input[name="selected_ids"]').forEach(cb => cb.checked = this.checked);
+});
+</script>
 {% endblock %}

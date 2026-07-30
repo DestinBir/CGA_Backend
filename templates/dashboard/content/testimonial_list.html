@@ -4,6 +4,18 @@
 {% include 'dashboard/includes/page_header.html' with title='Témoignages' subtitle='Pilotez les avis mis en avant sur le site public.' action_url='/dashboard/content/testimonials/create/' action_label='Nouveau témoignage' action_icon='fas fa-plus' %}
 
 <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <form method="get" class="mb-6 flex flex-wrap gap-3">
+        <input type="text" name="search" value="{{ request.GET.search }}" placeholder="Rechercher..." class="rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm">
+        <select name="rating" class="rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm">
+            <option value="">Toutes les notes</option>
+            {% for i in "12345" %}
+                <option value="{{ i }}" {% if request.GET.rating == i %}selected{% endif %}>{{ i }}/5</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="rounded-2xl bg-slate-950 px-5 py-2.5 text-sm font-semibold text-white">Filtrer</button>
+        <a href="{% url 'dashboard:testimonial_list' %}" class="rounded-2xl border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Réinitialiser</a>
+    </form>
+
     {% if testimonials %}
         <div class="space-y-3">
             {% for item in testimonials %}
@@ -15,6 +27,7 @@
                             <p class="mt-2 line-clamp-2 text-sm text-slate-600">{{ item.testimonial }}</p>
                         </div>
                         <div class="flex gap-3">
+                            <a href="{% url 'dashboard:testimonial_detail' item.pk %}" class="text-sm font-semibold text-blue-600">Voir</a>
                             <a href="{% url 'dashboard:testimonial_update' item.pk %}" class="text-sm font-semibold text-blue-600">Modifier</a>
                             <form method="post" action="{% url 'dashboard:testimonial_delete' item.pk %}" class="inline">
                                 {% csrf_token %}
