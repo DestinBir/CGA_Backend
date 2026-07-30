@@ -27,11 +27,13 @@ from website.models import (
     Newsletter, NewsletterLog, JobApplication, JobListing,
 )
 from accounts.models import User
+from .filters import FilterMixin
 from .forms import (ClientForm, ProjectForm, InvoiceForm, PaymentForm, ExpenseForm, ProformaForm,
                     ServiceForm, ServiceCarouselForm, PartnerForm, UserCreateForm, UserUpdateForm,
                     HomePageForm, TestimonialForm, CoreTeamMemberForm, TechnologyForm,
                     PortfolioProjectForm, LegalPageForm, NewsletterForm, ManualNotificationForm,
-                    ConversationForm, MessageForm)
+                    ConversationForm, MessageForm,
+                    NotificationForm as NotificationEditForm)
 from core.notifications.email import (
     collect_team_report_data,
     email_backend_can_send,
@@ -255,6 +257,30 @@ class DashboardHomeView(DashboardAccessMixin, TemplateView):
         context['system_status'] = 'Opérationnel'
         context['system_status_tone'] = 'success'
         context['today'] = today
+        
+        # Tracking des visites
+        from dashboard.models import Visite
+        visits_today = Visite.objects.filter(date_visite__date=today)
+        context['visits_today'] = visits_today.count()
+        context['unique_visitors_today'] = visits_today.values('session_key').distinct().count()
+        context['visits_month'] = Visite.objects.filter(
+            date_visite__month=current_month,
+            date_visite__year=current_year,
+        ).count()
+        context['top_pages'] = Visite.objects.values('page_url').annotate(
+            count=Count('id')
+        ).order_by('-count')[:5]
+        
+        # Graphique visites 7 jours
+        visit_labels = []
+        visit_data = []
+        for days_ago in range(6, -1, -1):
+            day = today - timedelta(days=days_ago)
+            day_count = Visite.objects.filter(date_visite__date=day).count()
+            visit_labels.append(day.strftime('%a'))
+            visit_data.append(day_count)
+        context['visit_chart_labels'] = visit_labels
+        context['visit_chart_data'] = visit_data
         
         return context
 
@@ -1034,7 +1060,7 @@ class ProformaConvertToInvoiceView(FinanceAccessMixin, DashboardAccessMixin, Vie
                 invoice = proforma.convert_to_invoice(user=request.user)
                 messages.success(
                     request,
-                    f'✅ Proforma {proforma.proforma_number} converti en facture {invoice.invoice_number}'
+                    f'Proforma {proforma.proforma_number} converti en facture {invoice.invoice_number}'
                 )
         except Exception as e:
             messages.error(request, f'❌ Erreur lors de la conversion: {str(e)}')
@@ -1042,15 +1068,17 @@ class ProformaConvertToInvoiceView(FinanceAccessMixin, DashboardAccessMixin, Vie
         return redirect('dashboard:proforma_detail', pk=proforma.pk)
 
 
-class PaymentListView(FinanceAccessMixin, DashboardAccessMixin, ListView):
+class PaymentListView(FinanceAccessMixin, DashboardAccessMixin, FilterMixin, ListView):
     model = Payment
     template_name = 'dashboard/finance/payment_list.html'
     context_object_name = 'payments'
     paginate_by = 20
-    
+    search_fields = ['client__name', 'reference', 'invoice__invoice_number']
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['page_title'] = 'Paiements'
+        context['payment_methods'] = Payment._meta.get_field('payment_method').choices
         return context
 
 
@@ -1096,15 +1124,27 @@ class PaymentDeleteView(FinanceAccessMixin, DashboardAccessMixin, DeleteView):
         return super().delete(request, *args, **kwargs)
 
 
-class ExpenseListView(FinanceAccessMixin, DashboardAccessMixin, ListView):
+class ExpenseListView(FinanceAccessMixin, DashboardAccessMixin, FilterMixin, ListView):
     model = Expense
     template_name = 'dashboard/finance/expense_list.html'
     context_object_name = 'expenses'
     paginate_by = 20
-    
+    search_fields = ['description', 'category']
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        category = self.request.GET.get('category')
+        if category:
+            qs = qs.filter(category=category)
+        total = qs.aggregate(total=Sum('amount'))['total'] or 0
+        self._total_expenses = total
+        return qs
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['page_title'] = 'Dépenses'
+        context['total_expenses'] = getattr(self, '_total_expenses', 0)
+        context['categories'] = Expense._meta.get_field('category').choices
         return context
 
 
@@ -1289,11 +1329,13 @@ class MarkTeamReportReviewedView(ContentAccessMixin, DashboardAccessMixin, View)
 
 # ========== SERVICES ==========
 
-class ServiceListView(ServiceAccessMixin, DashboardAccessMixin, ListView):
+class ServiceListView(ServiceAccessMixin, DashboardAccessMixin, FilterMixin, ListView):
     model = Service
     template_name = 'dashboard/services/list.html'
     context_object_name = 'services'
-    
+    paginate_by = 20
+    search_fields = ['name', 'description']
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['page_title'] = 'Services'
@@ -1688,7 +1730,7 @@ class NewsletterCreateView(ContentAccessMixin, DashboardAccessMixin, CreateView)
         self.object.recipient_count = NewsletterSubscription.objects.filter(status='active').count()
         self.object.status = 'scheduled' if self.object.scheduled_at else 'draft'
         self.object.save()
-        messages.success(self.request, '✅ Newsletter créée avec succès!')
+        messages.success(self.request, 'Newsletter créée avec succès!')
         return redirect(self.get_success_url())
     
     def get_context_data(self, **kwargs):
@@ -1717,7 +1759,7 @@ class NewsletterEditView(ContentAccessMixin, DashboardAccessMixin, UpdateView):
         self.object.recipient_count = NewsletterSubscription.objects.filter(status='active').count()
         self.object.status = 'scheduled' if self.object.scheduled_at else 'draft'
         self.object.save()
-        messages.success(self.request, '✅ Newsletter mise à jour!')
+        messages.success(self.request, 'Newsletter mise à jour!')
         return redirect(self.get_success_url())
     
     def get_context_data(self, **kwargs):
@@ -1770,7 +1812,7 @@ class NewsletterSendView(ContentAccessMixin, DashboardAccessMixin, View):
             sent_count = send_newsletter_to_subscribers(newsletter)
             messages.success(
                 request,
-                f'✅ Newsletter envoyée avec succès!\n'
+                f'Newsletter envoyée avec succès!\n'
                 f'📧 {sent_count} emails envoyés sur {active_subs} abonnés'
             )
         except Exception as e:
@@ -1789,7 +1831,7 @@ class NewsletterDeleteView(ContentAccessMixin, DashboardAccessMixin, DeleteView)
         return Newsletter.objects.filter(status__in=['draft', 'failed'])
     
     def delete(self, request, *args, **kwargs):
-        messages.success(request, '✅ Newsletter supprimée!')
+        messages.success(request, 'Newsletter supprimée!')
         return super().delete(request, *args, **kwargs)
     
     def get_success_url(self):
@@ -2057,11 +2099,12 @@ class HomePageContentView(ContentAccessMixin, DashboardAccessMixin, UpdateView):
         return super().form_valid(form)
 
 
-class TestimonialListView(ContentAccessMixin, DashboardAccessMixin, ListView):
+class TestimonialListView(ContentAccessMixin, DashboardAccessMixin, FilterMixin, ListView):
     model = Testimonial
     template_name = 'dashboard/content/testimonial_list.html'
     context_object_name = 'testimonials'
     paginate_by = 20
+    search_fields = ['client_name', 'client_company', 'testimonial']
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -2152,15 +2195,17 @@ class CoreTeamMemberDeleteView(ContentAccessMixin, DashboardAccessMixin, DeleteV
         return redirect(self.success_url)
 
 
-class TechnologyListView(ContentAccessMixin, DashboardAccessMixin, ListView):
+class TechnologyListView(ContentAccessMixin, DashboardAccessMixin, FilterMixin, ListView):
     model = Technology
     template_name = 'dashboard/content/technology_list.html'
     context_object_name = 'technologies'
     paginate_by = 30
+    search_fields = ['name']
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['page_title'] = 'Technologies'
+        context['categories'] = Technology.CATEGORY_CHOICES
         return context
 
 
@@ -2198,18 +2243,21 @@ class TechnologyDeleteView(ContentAccessMixin, DashboardAccessMixin, DeleteView)
     success_url = reverse_lazy('dashboard:technology_list')
 
 
-class PortfolioProjectListView(ContentAccessMixin, DashboardAccessMixin, ListView):
+class PortfolioProjectListView(ContentAccessMixin, DashboardAccessMixin, FilterMixin, ListView):
     model = PortfolioProject
     template_name = 'dashboard/content/portfolio_list.html'
     context_object_name = 'portfolio_projects'
     paginate_by = 20
+    search_fields = ['title', 'description', 'client_name']
 
     def get_queryset(self):
-        return PortfolioProject.objects.select_related('service').prefetch_related('technologies', 'team_members')
+        qs = super().get_queryset()
+        return qs.select_related('service').prefetch_related('technologies', 'team_members')
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['page_title'] = 'Portfolio'
+        context['categories'] = PortfolioProject.CATEGORY_CHOICES
         return context
 
 
@@ -2247,15 +2295,17 @@ class PortfolioProjectDeleteView(ContentAccessMixin, DashboardAccessMixin, Delet
     success_url = reverse_lazy('dashboard:portfolio_list')
 
 
-class LegalPageListView(ContentAccessMixin, DashboardAccessMixin, ListView):
+class LegalPageListView(ContentAccessMixin, DashboardAccessMixin, FilterMixin, ListView):
     model = LegalPage
     template_name = 'dashboard/content/legal_list.html'
     context_object_name = 'legal_pages'
     paginate_by = 20
+    search_fields = ['title', 'content']
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['page_title'] = 'Pages Légales'
+        context['page_types'] = LegalPage.PAGE_TYPE_CHOICES
         return context
 
 
@@ -2780,7 +2830,7 @@ class JobListingCreateView(CRMAccessMixin, DashboardAccessMixin, CreateView):
         return JobListingForm
     
     def form_valid(self, form):
-        messages.success(self.request, '✅ Offre créée!')
+        messages.success(self.request, 'Offre créée!')
         return super().form_valid(form)
     
     def get_context_data(self, **kwargs):
@@ -2802,7 +2852,7 @@ class JobListingUpdateView(CRMAccessMixin, DashboardAccessMixin, UpdateView):
         return JobListingForm
     
     def form_valid(self, form):
-        messages.success(self.request, '✅ Offre mise à jour!')
+        messages.success(self.request, 'Offre mise à jour!')
         return super().form_valid(form)
     
     def get_context_data(self, **kwargs):
@@ -2901,7 +2951,7 @@ class JobListingQuestionsView(CRMAccessMixin, DashboardAccessMixin, UpdateView):
             self.object.questions = questions_data if questions_data else {}
             self.object.save()
             
-            messages.success(request, '✅ Questions mises à jour avec succès!')
+            messages.success(request, 'Questions mises à jour avec succès!')
             return redirect('dashboard:job_listing_detail', pk=self.object.pk)
         else:
             context = self.get_context_data()
@@ -3001,3 +3051,105 @@ class ConversationDeleteView(DashboardAccessMixin, DeleteView):
         conversation.participants.remove(request.user)
         messages.success(request, 'Vous avez quitté la conversation.')
         return redirect(self.get_success_url())
+
+
+# ========== MISSING DETAIL VIEWS ==========
+
+
+class PaymentDetailView(FinanceAccessMixin, DashboardAccessMixin, DetailView):
+    model = Payment
+    template_name = 'dashboard/finance/payment_detail.html'
+    context_object_name = 'payment'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = f'Paiement #{self.object.pk}'
+        return context
+
+
+class ExpenseDetailView(FinanceAccessMixin, DashboardAccessMixin, DetailView):
+    model = Expense
+    template_name = 'dashboard/finance/expense_detail.html'
+    context_object_name = 'expense'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = f'Dépense #{self.object.pk}'
+        return context
+
+
+class PartnerDetailView(ContentAccessMixin, DashboardAccessMixin, DetailView):
+    model = Partner
+    template_name = 'dashboard/partners/detail.html'
+    context_object_name = 'partner'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = self.object.name
+        return context
+
+
+class TestimonialDetailView(ContentAccessMixin, DashboardAccessMixin, DetailView):
+    model = Testimonial
+    template_name = 'dashboard/content/testimonial_detail.html'
+    context_object_name = 'testimonial'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = f'Témoignage de {self.object.client_name}'
+        return context
+
+
+class TechnologyDetailView(ContentAccessMixin, DashboardAccessMixin, DetailView):
+    model = Technology
+    template_name = 'dashboard/content/technology_detail.html'
+    context_object_name = 'technology'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = self.object.name
+        return context
+
+
+class PortfolioProjectDetailView(ContentAccessMixin, DashboardAccessMixin, DetailView):
+    model = PortfolioProject
+    template_name = 'dashboard/content/portfolio_detail.html'
+    context_object_name = 'project'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = self.object.title
+        return context
+
+
+class LegalPageDetailView(ContentAccessMixin, DashboardAccessMixin, DetailView):
+    model = LegalPage
+    template_name = 'dashboard/content/legal_detail.html'
+    context_object_name = 'legal_page'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = self.object.title
+        return context
+
+
+# ========== MISSING UPDATE VIEWS ==========
+
+
+class NotificationUpdateView(UserManagementMixin, DashboardAccessMixin, UpdateView):
+    model = Notification
+    form_class = NotificationEditForm
+    template_name = 'dashboard/notifications_form.html'
+    success_url = reverse_lazy('dashboard:notifications')
+
+    def get_queryset(self):
+        return Notification.objects.filter(user=self.request.user)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Modifier la notification'
+        return context
+
+    def form_valid(self, form):
+        messages.success(self.request, 'Notification modifiée avec succès.')
+        return super().form_valid(form)
