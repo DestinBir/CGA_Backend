@@ -10,7 +10,8 @@ logger = logging.getLogger(__name__)
 class AutoMarkOverdueMiddleware:
     """
     Automatically marks SENT invoices as OVERDUE when past their due date.
-    Runs at most once every 24 hours, triggered by any dashboard request.
+    Dispatches the work to a Celery task (also scheduled on a timer by beat).
+    Runs at most once every 24 hours per process, triggered by dashboard requests.
     """
 
     CACHE_KEY = 'auto_overdue_last_run'
@@ -35,20 +36,11 @@ class AutoMarkOverdueMiddleware:
         cache.set(self.CACHE_KEY, now, timeout=None)
 
         try:
-            from core.status import InvoiceStatus
-            from finance.models import Invoice
+            from core.tasks import check_overdue_invoices_task
 
-            today = now.date()
-            overdue = Invoice.objects.filter(
-                status=InvoiceStatus.SENT,
-                due_date__lt=today,
-            )
-            count = overdue.count()
-            if count:
-                overdue.update(status=InvoiceStatus.OVERDUE)
-                logger.info('Auto-marked %d invoice(s) as OVERDUE', count)
+            check_overdue_invoices_task.delay()
         except Exception:
-            logger.exception('Auto-mark overdue invoices failed')
+            logger.exception('Dispatch of overdue-invoice check failed')
 
 
 class TrackingMiddleware:
