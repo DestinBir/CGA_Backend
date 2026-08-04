@@ -161,7 +161,20 @@ class InternshipApplyView(CreateView):
         ])
 
 
-class ApplicantDashboardView(LoginRequiredMixin, TemplateView):
+class InternshipPortalMixin(LoginRequiredMixin, UserPassesTestMixin):
+    def test_func(self):
+        if not self.request.user.is_authenticated:
+            return False
+        if self.request.user.can_access_internship_portal:
+            return True
+        return Intern.objects.filter(user=self.request.user).exists()
+
+    def handle_no_permission(self):
+        messages.error(self.request, "Cette section est réservée aux stagiaires.")
+        return redirect('dashboard:home')
+
+
+class ApplicantDashboardView(InternshipPortalMixin, TemplateView):
     template_name = 'internships/dashboard/applicant_dashboard.html'
 
     def get_context_data(self, **kwargs):
@@ -203,7 +216,7 @@ class ApplicantDashboardView(LoginRequiredMixin, TemplateView):
         return context
 
 
-class InternTaskUpdateView(LoginRequiredMixin, View):
+class InternTaskUpdateView(InternshipPortalMixin, View):
     def post(self, request, pk):
         task = get_object_or_404(Task, pk=pk, intern__user=request.user)
         if task.intern.access_expired:
@@ -243,7 +256,7 @@ class MentorTaskToggleView(LoginRequiredMixin, View):
         return redirect('internships:mentor_dashboard')
 
 
-class InternMentorChatView(LoginRequiredMixin, View):
+class InternMentorChatView(InternshipPortalMixin, View):
     def get(self, request):
         intern_qs = Intern.objects.filter(user=request.user).select_related('mentor', 'mentor__user', 'internship')
         intern_id = request.GET.get('intern_id')
@@ -418,6 +431,29 @@ class DashboardInternshipUpdateView(InternshipStaffMixin, UpdateView):
         form.instance.updated_by = self.request.user
         messages.success(self.request, 'Offre de stage mise à jour.')
         return super().form_valid(form)
+
+
+class DashboardInternshipDeleteView(InternshipStaffMixin, DeleteView):
+    model = Internship
+    template_name = 'internships/dashboard/internship_confirm_delete.html'
+    success_url = reverse_lazy('internships:dashboard_list')
+
+    def delete(self, request, *args, **kwargs):
+        messages.success(request, 'Offre de stage supprimée.')
+        return super().delete(request, *args, **kwargs)
+
+
+class DashboardInternshipBulkDeleteView(InternshipStaffMixin, View):
+    success_url = reverse_lazy('internships:dashboard_list')
+
+    def post(self, request):
+        ids = request.POST.getlist('selected_ids')
+        if not ids:
+            messages.warning(request, 'Aucune offre de stage sélectionnée.')
+            return redirect(self.success_url)
+        count, _ = Internship.objects.filter(pk__in=ids).delete()
+        messages.success(request, f'{count} offre(s) de stage supprimée(s) avec succès.')
+        return redirect(self.success_url)
 
 
 class DashboardInternshipDetailView(InternshipStaffMixin, DetailView):
