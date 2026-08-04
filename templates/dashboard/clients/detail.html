@@ -16,12 +16,44 @@
             <div><p class="text-xs uppercase tracking-wide text-slate-400">Fonction</p><p class="mt-1 font-semibold text-slate-900">{{ client.contact_position|default:'-' }}</p></div>
             <div><p class="text-xs uppercase tracking-wide text-slate-400">Ville</p><p class="mt-1 font-semibold text-slate-900">{{ client.city }}, {{ client.country }}</p></div>
             <div><p class="text-xs uppercase tracking-wide text-slate-400">Statut</p><p class="mt-1 font-semibold text-slate-900">{{ client.get_status_display }}</p></div>
+            <div><p class="text-xs uppercase tracking-wide text-slate-400">Supervision</p>
+                <p class="mt-1 font-semibold text-slate-900">
+                    {% if client.assigned_to %}
+                        {{ client.assigned_to.get_full_name|default:client.assigned_to.username }}
+                    {% else %}
+                        Non assigné
+                    {% endif %}
+                </p>
+            </div>
             <div class="md:col-span-2"><p class="text-xs uppercase tracking-wide text-slate-400">Adresse</p><p class="mt-1 text-slate-700">{{ client.address|default:'-' }}</p></div>
             <div class="md:col-span-2"><p class="text-xs uppercase tracking-wide text-slate-400">Notes</p><p class="mt-1 text-slate-700">{{ client.notes|default:'Aucune note.' }}</p></div>
         </div>
     </section>
 
     <aside class="space-y-6">
+        {% if client.status == 'prospect' %}
+        <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h3 class="font-display text-lg font-bold text-slate-900">Message au prospect</h3>
+            <form method="post" class="mt-4 space-y-4">
+                {% csrf_token %}
+                <div>
+                    <label class="mb-2 block text-sm font-semibold text-slate-700" for="id_assigned_to">Assigné à</label>
+                    {{ prospect_message_form.assigned_to }}
+                </div>
+                <div>
+                    <label class="mb-2 block text-sm font-semibold text-slate-700" for="id_subject">Sujet</label>
+                    {{ prospect_message_form.subject }}
+                </div>
+                <div>
+                    <label class="mb-2 block text-sm font-semibold text-slate-700" for="id_message">Message</label>
+                    {{ prospect_message_form.message }}
+                </div>
+                <button type="submit" class="w-full rounded-lg bg-cga-dark px-4 py-3 text-sm font-semibold text-white hover:bg-cga-gold hover:text-cga-dark">
+                    <i class="fas fa-envelope mr-2"></i>Envoyer l'email
+                </button>
+            </form>
+        </section>
+        {% endif %}
         <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <h3 class="font-display text-lg font-bold text-slate-900">Indicateurs</h3>
             <div class="mt-4 space-y-4">
