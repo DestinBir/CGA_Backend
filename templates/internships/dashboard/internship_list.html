@@ -13,19 +13,66 @@
     <button class="rounded-lg bg-slate-900 px-4 py-2 font-semibold text-white">Filtrer</button>
 </form>
 <div class="rounded-2xl border bg-white shadow-sm">
-    <table class="w-full">
-        <thead><tr class="border-b"><th class="p-4 text-left">Titre</th><th class="p-4 text-left">Département</th><th class="p-4 text-left">Statut</th><th class="p-4 text-left">Candidatures</th><th class="p-4"></th></tr></thead>
-        <tbody>
-        {% for internship in object_list %}
-            <tr class="border-b">
-                <td class="p-4 font-semibold">{{ internship.title }}</td>
-                <td class="p-4">{{ internship.department.name }}</td>
-                <td class="p-4">{{ internship.get_status_display }}</td>
-                <td class="p-4">{{ internship.application_total }}</td>
-                <td class="p-4 text-right"><a href="{% url 'internships:dashboard_detail' internship.pk %}" class="text-blue-600">Voir</a></td>
-            </tr>
-        {% empty %}<tr><td colspan="5" class="p-8 text-center text-slate-500">Aucun stage.</td></tr>{% endfor %}
-        </tbody>
-    </table>
+    <form method="post" action="{% url 'internships:dashboard_bulk_delete' %}">
+        {% csrf_token %}
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3">
+            <label class="flex items-center gap-2 text-sm font-medium text-slate-700">
+                <input type="checkbox" id="select-all-internships" class="rounded border-slate-300">
+                Tout sélectionner
+            </label>
+            <button type="submit" class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 transition-colors" onclick="return confirm('Supprimer les offres de stage sélectionnées ?')">
+                <i class="fas fa-trash mr-1"></i>Supprimer la sélection
+            </button>
+        </div>
+        <table class="w-full">
+            <thead>
+                <tr class="border-b">
+                    <th class="p-4 text-left"> </th>
+                    <th class="p-4 text-left">Titre</th>
+                    <th class="p-4 text-left">Département</th>
+                    <th class="p-4 text-left">Statut</th>
+                    <th class="p-4 text-left">Candidatures</th>
+                    <th class="p-4 text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for internship in object_list %}
+                <tr class="border-b">
+                    <td class="p-4 align-top">
+                        <input type="checkbox" name="selected_ids" value="{{ internship.pk }}" class="row-checkbox-internship rounded border-slate-300">
+                    </td>
+                    <td class="p-4 font-semibold">{{ internship.title }}</td>
+                    <td class="p-4">{{ internship.department.name }}</td>
+                    <td class="p-4">{{ internship.get_status_display }}</td>
+                    <td class="p-4">{{ internship.application_total }}</td>
+                    <td class="p-4 text-right">
+                        <div class="flex items-center justify-end gap-3">
+                            <a href="{% url 'internships:dashboard_detail' internship.pk %}" class="text-blue-600">Voir</a>
+                            <a href="{% url 'internships:dashboard_update' internship.pk %}" class="text-slate-600">Modifier</a>
+                            <form method="post" action="{% url 'internships:dashboard_delete' internship.pk %}" class="inline">
+                                {% csrf_token %}
+                                <button type="submit" class="text-red-600" onclick="return confirm('Supprimer cette offre de stage ?')">Supprimer</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            {% empty %}<tr><td colspan="6" class="p-8 text-center text-slate-500">Aucun stage.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </form>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+    var selectAll = document.getElementById('select-all-internships');
+    var checkboxes = document.querySelectorAll('.row-checkbox-internship');
+    if (selectAll) {
+        selectAll.addEventListener('change', function() {
+            checkboxes.forEach(function(cb) { cb.checked = selectAll.checked; });
+        });
+    }
+})();
+</script>
 {% endblock %}
