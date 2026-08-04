@@ -56,6 +56,13 @@ urlpatterns = [
     path('finance/expenses/<int:pk>/delete/', views.ExpenseDeleteView.as_view(), name='expense_delete'),
     path('finance/reports/', views.FinancialReportListView.as_view(), name='report_list'),
     path('finance/reports/generate/', views.GenerateReportView.as_view(), name='generate_report'),
+    path('finance/external/', views.ExternalTransactionListView.as_view(), name='external_list'),
+    path('finance/external/create/', views.ExternalTransactionCreateView.as_view(), name='external_create'),
+    path('finance/external/<int:pk>/', views.ExternalTransactionDetailView.as_view(), name='external_detail'),
+    path('finance/external/<int:pk>/edit/', views.ExternalTransactionUpdateView.as_view(), name='external_update'),
+    path('finance/external/<int:pk>/delete/', views.ExternalTransactionDeleteView.as_view(), name='external_delete'),
+    path('finance/bilan/', views.BalanceSheetView.as_view(), name='balance_sheet'),
+    path('finance/bilan/pdf/', views.BalanceSheetPDFView.as_view(), name='balance_sheet_pdf'),
     path('reports/team/', views.TeamReportHistoryListView.as_view(), name='team_report_list'),
     path('reports/team/send/', views.SendTeamReportView.as_view(), name='team_report_send'),
     path('reports/team/<int:pk>/', views.TeamReportHistoryDetailView.as_view(), name='team_report_detail'),
@@ -143,6 +150,7 @@ urlpatterns = [
     path('users/<int:pk>/edit/', views.UserUpdateView.as_view(), name='user_update'),
     path('users/<int:pk>/delete/', views.UserDeleteView.as_view(), name='user_delete'),
     path('users/bulk-delete/', bulk_views.UserBulkDeleteView.as_view(), name='user_bulk_delete'),
+    path('users/bulk-status/', bulk_views.UserBulkStatusUpdateView.as_view(), name='user_bulk_status'),
     
     # Site Settings
     path('settings/site/', views.SiteSettingsView.as_view(), name='site_settings'),
