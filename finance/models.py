@@ -297,6 +297,113 @@ class FinancialReport(models.Model):
         return f"Rapport {self.month.strftime('%B %Y')}"
 
 
+class ExternalTransaction(models.Model):
+    """
+    Transactions financières externes (non liées à une facture ou proforma).
+    Apports en capital, emprunts, autres revenus/dépenses.
+    """
+    EXTERNAL_TYPE = [
+        ('income', 'Revenu'),
+        ('expense', 'Dépense'),
+    ]
+
+    CATEGORY_CHOICES = [
+        ('capital', 'Apport en capital'),
+        ('loan', 'Emprunt'),
+        ('donation', 'Don / Libéralité'),
+        ('grant', 'Subvention'),
+        ('other_income', 'Autre revenu'),
+        ('receivable', 'Créance'),
+        ('receivable_payment', 'Encaissement de créance'),
+        ('supplier_invoice', 'Facture fournisseur'),
+        ('subscription', 'Abonnement'),
+        ('debt', 'Dette'),
+        ('debt_payment', 'Paiement de dette'),
+        ('owners_draw', 'Prélèvement'),
+        ('loan_repayment', 'Remboursement d\'emprunt'),
+        ('other', 'Autre'),
+    ]
+
+    STATUS_CHOICES = [
+        ('pending', 'En attente'),
+        ('partial', 'Partiel'),
+        ('paid', 'Payé'),
+        ('cancelled', 'Annulé'),
+    ]
+
+    RECURRENCE_CHOICES = [
+        ('none', 'Non récurrent'),
+        ('monthly', 'Mensuel'),
+        ('quarterly', 'Trimestriel'),
+        ('yearly', 'Annuel'),
+    ]
+
+    description = models.CharField(max_length=255, verbose_name='Description')
+    amount = models.DecimalField(max_digits=12, decimal_places=2, verbose_name='Montant')
+    paid_amount = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal('0.00'), verbose_name='Montant payé')
+    transaction_type = models.CharField(max_length=20, choices=EXTERNAL_TYPE, verbose_name='Type')
+    category = models.CharField(max_length=20, choices=CATEGORY_CHOICES, verbose_name='Catégorie')
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending', verbose_name='Statut')
+    counterparty_name = models.CharField(max_length=255, blank=True, verbose_name='Fournisseur / tiers')
+    reference = models.CharField(max_length=100, blank=True, verbose_name='Référence')
+    ohada_account_code = models.CharField(max_length=20, verbose_name='Compte OHADA')
+    ohada_account_label = models.CharField(max_length=100, blank=True, verbose_name='Libellé compte')
+    transaction_date = models.DateField(default=timezone.now, verbose_name='Date')
+    due_date = models.DateField(null=True, blank=True, verbose_name='Date d\'échéance')
+    paid_date = models.DateField(null=True, blank=True, verbose_name='Date de paiement')
+    recurrence = models.CharField(max_length=20, choices=RECURRENCE_CHOICES, default='none', verbose_name='Récurrence')
+    notes = models.TextField(blank=True, verbose_name='Notes')
+
+    created_by = models.ForeignKey('accounts.User', on_delete=models.SET_NULL, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'Transaction externe'
+        verbose_name_plural = 'Transactions externes'
+        ordering = ['-transaction_date']
+
+    def __str__(self):
+        direction = 'Entrée' if self.transaction_type == 'income' else 'Sortie'
+        return f"{direction} {self.amount} USD - {self.description[:50]}"
+
+    @property
+    def outstanding_amount(self):
+        return max(quantize_amount(self.amount) - quantize_amount(self.paid_amount), Decimal('0.00'))
+
+    @property
+    def is_overdue(self):
+        return (
+            self.status in ('pending', 'partial')
+            and self.due_date is not None
+            and self.due_date < timezone.now().date()
+            and self.outstanding_amount > 0
+        )
+
+    @property
+    def days_overdue(self):
+        if not self.is_overdue:
+            return 0
+        return (timezone.now().date() - self.due_date).days
+
+    @property
+    def is_debt_like(self):
+        return self.category in ('loan', 'debt', 'debt_payment', 'supplier_invoice', 'subscription', 'loan_repayment')
+
+    @property
+    def is_receivable_like(self):
+        return self.category in ('receivable', 'receivable_payment')
+
+    def save(self, *args, **kwargs):
+        if self.paid_amount >= self.amount:
+            self.status = 'paid'
+            if not self.paid_date:
+                self.paid_date = timezone.now().date()
+        elif self.paid_amount > 0:
+            self.status = 'partial'
+        super().save(*args, **kwargs)
+
+
 class InvoiceLineItem(models.Model):
     """
     Ligne de facturation avec libellé, quantité et total
