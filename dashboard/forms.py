@@ -16,7 +16,7 @@ class ClientForm(forms.ModelForm):
         model = Client
         fields = ['customer_code', 'name', 'client_type', 'industry', 'source',
                   'tax_identification_number', 'email', 'phone', 'address', 'city', 
-                  'country', 'website', 'contact_person', 'contact_position', 'status', 'notes']
+                  'country', 'website', 'contact_person', 'contact_position', 'assigned_to', 'status', 'notes']
         widgets = {
             'customer_code': forms.TextInput(attrs={'class': 'form-control'}),
             'name': forms.TextInput(attrs={'class': 'form-control'}),
@@ -32,9 +32,33 @@ class ClientForm(forms.ModelForm):
             'website': forms.URLInput(attrs={'class': 'form-control'}),
             'contact_person': forms.TextInput(attrs={'class': 'form-control'}),
             'contact_position': forms.TextInput(attrs={'class': 'form-control'}),
+            'assigned_to': forms.Select(attrs={'class': 'form-control'}),
             'status': forms.Select(attrs={'class': 'form-control'}),
             'notes': forms.Textarea(attrs={'class': 'form-control', 'rows': 4}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['assigned_to'].queryset = User.objects.filter(is_core_team=True, is_active=True).order_by('display_order', 'first_name')
+
+
+class ClientProspectEmailForm(forms.Form):
+    subject = forms.CharField(
+        max_length=200,
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Sujet du message'}),
+    )
+    message = forms.CharField(
+        widget=forms.Textarea(attrs={'class': 'form-control', 'rows': 6, 'placeholder': 'Message au prospect'}),
+    )
+    assigned_to = forms.ModelChoiceField(
+        queryset=User.objects.none(),
+        widget=forms.Select(attrs={'class': 'form-control'}),
+        label='Assigné à',
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['assigned_to'].queryset = User.objects.filter(is_core_team=True, is_active=True).order_by('display_order', 'first_name')
 
 class ProjectForm(forms.ModelForm):
     class Meta:
