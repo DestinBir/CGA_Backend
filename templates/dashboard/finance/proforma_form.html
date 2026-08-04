@@ -14,10 +14,24 @@
         </a>
     </div>
 
-    {% if form.non_field_errors or formset.non_form_errors %}
+    {% if form.errors or formset.errors or formset.non_form_errors %}
     <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        {% for field, errors in form.errors.items %}
+        <p><strong>{{ field }}:</strong> {{ errors|join:", " }}</p>
+        {% endfor %}
         {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+        {% if formset.non_form_errors %}
+        <p class="mt-2 font-semibold">Erreurs du formulaire de lignes:</p>
         {% for error in formset.non_form_errors %}<p>{{ error }}</p>{% endfor %}
+        {% endif %}
+        {% for form_errors in formset.errors %}
+        {% if form_errors %}
+        <p class="mt-2 font-semibold">Erreur ligne {{ forloop.counter0 }}:</p>
+        {% for field, errs in form_errors.items %}
+        <p><strong>{{ field }}:</strong> {{ errs|join:", " }}</p>
+        {% endfor %}
+        {% endif %}
+        {% endfor %}
     </div>
     {% endif %}
 
@@ -61,7 +75,7 @@
                         </div>
                     </div>
 
-                    <div class="mt-6 grid gap-4 md:grid-cols-3">
+                    <div class="mt-6 grid gap-4 md:grid-cols-2">
                         <div>
                             <label for="{{ form.project.id_for_label }}" class="mb-1 block text-sm font-medium text-slate-700">Projet lié</label>
                             {{ form.project }}
@@ -71,11 +85,6 @@
                             <label for="{{ form.expiry_date.id_for_label }}" class="mb-1 block text-sm font-medium text-slate-700">Expiration</label>
                             {{ form.expiry_date }}
                             {% if form.expiry_date.errors %}<p class="mt-1 text-xs text-red-600">{{ form.expiry_date.errors.0 }}</p>{% endif %}
-                        </div>
-                        <div>
-                            <label for="{{ form.currency.id_for_label }}" class="mb-1 block text-sm font-medium text-slate-700">Devise</label>
-                            {{ form.currency }}
-                            {% if form.currency.errors %}<p class="mt-1 text-xs text-red-600">{{ form.currency.errors.0 }}</p>{% endif %}
                         </div>
                     </div>
 
@@ -170,12 +179,27 @@
                 </section>
 
                 <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-                    <h2 class="text-lg font-semibold text-slate-900">Conditions</h2>
-                    <div class="mt-4 grid gap-4 md:grid-cols-2">
+                    <h2 class="text-lg font-semibold text-slate-900">Fiscalité et comptabilité</h2>
+                    <div class="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                         <div>
                             <label for="{{ form.tax_rate.id_for_label }}" class="mb-1 block text-sm font-medium text-slate-700">TVA (%)</label>
                             {{ form.tax_rate }}
                             {% if form.tax_rate.errors %}<p class="mt-1 text-xs text-red-600">{{ form.tax_rate.errors.0 }}</p>{% endif %}
+                        </div>
+                        <div>
+                            <label for="{{ form.receivable_account_code.id_for_label }}" class="mb-1 block text-sm font-medium text-slate-700">Compte client</label>
+                            {{ form.receivable_account_code }}
+                            {% if form.receivable_account_code.errors %}<p class="mt-1 text-xs text-red-600">{{ form.receivable_account_code.errors.0 }}</p>{% endif %}
+                        </div>
+                        <div>
+                            <label for="{{ form.revenue_account_code.id_for_label }}" class="mb-1 block text-sm font-medium text-slate-700">Compte produit</label>
+                            {{ form.revenue_account_code }}
+                            {% if form.revenue_account_code.errors %}<p class="mt-1 text-xs text-red-600">{{ form.revenue_account_code.errors.0 }}</p>{% endif %}
+                        </div>
+                        <div>
+                            <label for="{{ form.tax_account_code.id_for_label }}" class="mb-1 block text-sm font-medium text-slate-700">Compte TVA</label>
+                            {{ form.tax_account_code }}
+                            {% if form.tax_account_code.errors %}<p class="mt-1 text-xs text-red-600">{{ form.tax_account_code.errors.0 }}</p>{% endif %}
                         </div>
                     </div>
                     <div class="mt-4">
@@ -240,7 +264,6 @@ document.addEventListener('DOMContentLoaded', function () {
     const totalForms = document.querySelector('input[name="lines-TOTAL_FORMS"]');
     const template = document.getElementById('empty-line-template');
     const taxRateInput = document.getElementById('{{ form.tax_rate.id_for_label }}');
-    const currencyField = document.getElementById('{{ form.currency.id_for_label }}');
 
     function toggleClientFields() {
         if (!checkbox || !fieldsDiv) return;
@@ -252,12 +275,8 @@ document.addEventListener('DOMContentLoaded', function () {
         return Number.isFinite(parsed) ? parsed : 0;
     }
 
-    function currencyCode() {
-        return currencyField && currencyField.value ? currencyField.value : 'USD';
-    }
-
     function formatAmount(value) {
-        return `${currencyCode()} ${value.toFixed(2)}`;
+        return `USD ${value.toFixed(2)}`;
     }
 
     function updateLineTotal(row) {
@@ -332,8 +351,9 @@ document.addEventListener('DOMContentLoaded', function () {
         taxRateInput.addEventListener('input', updateSummary);
         taxRateInput.addEventListener('change', updateSummary);
     }
-    if (currencyField) {
-        currencyField.addEventListener('change', updateSummary);
+
+    if (lineItems.children.length === 0) {
+        addButton.click();
     }
 
     updateSummary();
