@@ -87,6 +87,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.humanize',
     # Core infrastructure (status, notifications, utils)
     'core',
     
@@ -262,7 +263,7 @@ DASHBOARD_URL = os.getenv('DASHBOARD_URL', 'http://localhost:8000/dashboard/')
 # ========================
 # LOGGING
 # ========================
-
+""""""
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,

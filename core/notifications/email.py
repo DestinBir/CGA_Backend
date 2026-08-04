@@ -1,8 +1,3 @@
-"""
-Centralized email and notification utilities.
-All email sending should go through here for consistent formatting and tracking.
-"""
-
 import logging
 import threading
 from datetime import datetime, timedelta
@@ -358,7 +353,7 @@ def get_email_connection_for_runtime(sender_type='info', fail_silently=False):
     )
 
 
-def _send_email_sync(subject, recipient_list, template_name, context, from_email, sender_type, fail_silently):
+def _send_email_sync(subject, recipient_list, template_name, context, html_message, from_email, sender_type, fail_silently):
     """Internal synchronous email send (used by both sync and async paths)."""
     email_config = get_email_runtime_config()
     if not from_email:
@@ -396,7 +391,7 @@ def send_email_async(subject, recipient_list, template_name=None, context=None, 
     """
     thread = threading.Thread(
         target=_send_email_sync,
-        args=(subject, recipient_list, template_name, context, from_email, sender_type, True),
+        args=(subject, recipient_list, template_name, context, html_message, from_email, sender_type, True),
         daemon=True,
     )
     thread.start()

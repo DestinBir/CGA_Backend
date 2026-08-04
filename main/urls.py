@@ -4,6 +4,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.views.static import serve
 from django.shortcuts import render
+from django.http import HttpResponse
 
 
 def handler403(request, exception=None):
@@ -20,6 +21,9 @@ def handler500(request):
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+
+    # Service worker (silent no-op)
+    path('sw.js', lambda r: HttpResponse(status=204)),
 
     # Internship management portal (public pages and internship dashboards)
     path('', include('internships.urls')),
@@ -44,10 +48,6 @@ urlpatterns = [
 
 ]
 
-# In production, configure your web server (Apache/nginx) to serve /media/
-# directly from MEDIA_ROOT for better performance.
-# For now, Django serves media in all environments since cPanel/Passenger
-# does not alias /media/ to the media directory by default.
 urlpatterns += [
     re_path(r'^media/(?P<path>.*)$', serve, {'document_root': settings.MEDIA_ROOT}),
 ]

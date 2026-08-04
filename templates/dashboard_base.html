@@ -211,6 +211,8 @@
                             <a href="{% url 'dashboard:proforma_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-file-invoice w-5 text-center"></i> Proformas</a>
                             <a href="{% url 'dashboard:payment_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-money-bill-wave w-5 text-center"></i> Paiements</a>
                             <a href="{% url 'dashboard:expense_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-receipt w-5 text-center"></i> Dépenses</a>
+                            <a href="{% url 'dashboard:external_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-exchange-alt w-5 text-center"></i> Transactions ext.</a>
+                            <a href="{% url 'dashboard:balance_sheet' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-scale-balanced w-5 text-center"></i> Bilan comptable</a>
                         {% endif %}
                     </div>
                 </div>
@@ -228,6 +230,9 @@
                         {% endif %}
                         {% if request.user.role in STAFF_ROLES or is_mentor %}
                             <a href="{% url 'internships:mentor_dashboard' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-chart-simple w-5 text-center"></i> Mes stagiaires</a>
+                        {% endif %}
+                        {% if request.user.can_access_internship_portal %}
+                            <a href="{% url 'internships:applicant_dashboard' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-user-graduate w-5 text-center"></i> Mon espace stage</a>
                         {% endif %}
                     </div>
                 </div>
