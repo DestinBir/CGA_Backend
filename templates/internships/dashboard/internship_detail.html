@@ -10,6 +10,7 @@
     </article>
     <aside class="rounded-2xl border bg-white p-6 shadow-sm">
         <a href="{% url 'internships:dashboard_update' object.pk %}" class="block rounded-lg bg-blue-600 px-4 py-2 text-center font-semibold text-white">Modifier</a>
+        <a href="{% url 'internships:dashboard_delete' object.pk %}" class="mt-3 block rounded-lg border border-red-200 px-4 py-2 text-center font-semibold text-red-600">Supprimer</a>
         <a href="{{ object.get_absolute_url }}" class="mt-3 block rounded-lg border px-4 py-2 text-center font-semibold">Voir public</a>
         <a href="{% url 'internships:dashboard_applications' %}?internship={{ object.pk }}" class="mt-3 block rounded-lg border px-4 py-2 text-center font-semibold">Candidatures</a>
     </aside>
