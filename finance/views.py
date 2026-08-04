@@ -142,7 +142,9 @@ class InvoiceCreateView(LoginRequiredMixin, CreateView):
                 }
             )
             form.instance.client = client
-        
+        else:
+            form.instance.client = form.cleaned_data.get('client')
+        form.instance.project = form.cleaned_data.get('project')
         form.instance.created_by = self.request.user
         
         with transaction.atomic():
@@ -175,6 +177,8 @@ class InvoiceUpdateView(LoginRequiredMixin, UpdateView):
         formset = context['formset']
         
         if formset.is_valid():
+            form.instance.client = form.cleaned_data.get('client')
+            form.instance.project = form.cleaned_data.get('project')
             self.object = form.save()
             formset.instance = self.object
             formset.save()
@@ -364,7 +368,9 @@ class ProformaCreateView(LoginRequiredMixin, CreateView):
         context = self.get_context_data()
         formset = context['formset']
         
-        # Handle client creation
+        if not formset.is_valid():
+            return self.render_to_response(self.get_context_data(form=form, formset=formset))
+        
         if form.cleaned_data.get('create_new_client'):
             client, created = Client.objects.get_or_create(
                 email=form.cleaned_data.get('client_email'),
@@ -376,16 +382,19 @@ class ProformaCreateView(LoginRequiredMixin, CreateView):
                 }
             )
             form.instance.client = client
-        
+        else:
+            form.instance.client = form.cleaned_data.get('client')
+        form.instance.project = form.cleaned_data.get('project')
         form.instance.created_by = self.request.user
         
-        if formset.is_valid():
+        with transaction.atomic():
             self.object = form.save()
             formset.instance = self.object
             formset.save()
-            return redirect(self.get_success_url())
-        else:
-            return self.form_invalid(form)
+            from dashboard.views import _sync_document_amount
+            _sync_document_amount(self.object)
+        
+        return redirect(self.get_success_url())
     
     def get_success_url(self):
         return reverse_lazy('finance:proforma_detail', kwargs={'pk': self.object.pk})
@@ -408,6 +417,8 @@ class ProformaUpdateView(LoginRequiredMixin, UpdateView):
         formset = context['formset']
         
         if formset.is_valid():
+            form.instance.client = form.cleaned_data.get('client')
+            form.instance.project = form.cleaned_data.get('project')
             self.object = form.save()
             formset.instance = self.object
             formset.save()
