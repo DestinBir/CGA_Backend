@@ -4,50 +4,48 @@
 {% include 'dashboard/includes/page_header.html' with title='Gestion des Utilisateurs' subtitle='Administration des comptes, rôles et accès internes.' action_url='/dashboard/users/create/' action_label='Nouvel utilisateur' action_icon='fas fa-plus' %}
 
 <section class="mb-6 grid gap-4 md:grid-cols-3">
-    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"><p class="text-sm text-slate-500">Utilisateurs</p><p class="mt-3 text-3xl font-bold text-slate-900">{{ total_users }}</p></div>
-    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"><p class="text-sm text-slate-500">Actifs</p><p class="mt-3 text-3xl font-bold text-slate-900">{{ active_users }}</p></div>
-    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"><p class="text-sm text-slate-500">Staff</p><p class="mt-3 text-3xl font-bold text-slate-900">{{ staff_users }}</p></div>
+    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <p class="text-sm text-slate-500">Utilisateurs</p>
+        <p class="mt-3 text-3xl font-bold text-slate-900">{{ total_users }}</p>
+    </div>
+    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <p class="text-sm text-slate-500">Actifs</p>
+        <p class="mt-3 text-3xl font-bold text-slate-900">{{ active_users }}</p>
+    </div>
+    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <p class="text-sm text-slate-500">Staff</p>
+        <p class="mt-3 text-3xl font-bold text-slate-900">{{ staff_users }}</p>
+    </div>
 </section>
 
 <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-    <form method="get" class="mb-6 flex flex-wrap gap-3">
-        <input type="text" name="search" value="{{ request.GET.search }}" placeholder="Rechercher un utilisateur..." class="rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm">
-        <select name="role" class="rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm">
-            <option value="">Tous les rôles</option>
-            {% for value, label in roles %}
-                <option value="{{ value }}" {% if request.GET.role == value %}selected{% endif %}>{{ label }}</option>
-            {% endfor %}
-        </select>
-        <select name="status" class="rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm">
-            <option value="">Tous les statuts</option>
-            <option value="active" {% if request.GET.status == 'active' %}selected{% endif %}>Actif</option>
-            <option value="inactive" {% if request.GET.status == 'inactive' %}selected{% endif %}>Inactif</option>
-        </select>
-        <button type="submit" class="rounded-2xl bg-slate-950 px-5 py-2.5 text-sm font-semibold text-white">Filtrer</button>
-        <a href="{% url 'dashboard:user_list' %}" class="rounded-2xl border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Réinitialiser</a>
-    </form>
-
     {% if users %}
-        <form id="bulk-form" method="post" action="{% url 'dashboard:user_bulk_delete' %}">
+        {% if can_delete_users %}
+        <form method="post" action="{% url 'dashboard:user_bulk_delete' %}" class="mb-4">
             {% csrf_token %}
-            {% if can_delete_users %}
-            <div class="mb-4 flex flex-wrap items-center gap-3">
-                <label class="flex items-center gap-2 text-sm text-slate-600">
-                    <input type="checkbox" id="select-all" class="rounded border-slate-300">
+            <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-100 bg-red-50 px-4 py-3">
+                <label class="flex items-center gap-2 text-sm font-medium text-slate-700">
+                    <input type="checkbox" id="select-all-users" class="rounded border-slate-300">
                     Tout sélectionner
                 </label>
-                <button type="submit" class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 transition-colors" onclick="return confirm('Supprimer les utilisateurs sélectionnés ?')">
-                    <i class="fas fa-trash mr-1"></i>Supprimer la sélection
-                </button>
+                <div class="flex flex-wrap gap-2">
+                    <button type="submit" class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-100 transition-colors" onclick="return confirm('Supprimer les utilisateurs sélectionnés ?')">
+                        <i class="fas fa-trash mr-1"></i>Supprimer la sélection
+                    </button>
+                    <button type="submit" formaction="{% url 'dashboard:user_bulk_status' %}" name="action" value="activate" class="rounded-lg border border-emerald-200 px-3 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-100 transition-colors">
+                        <i class="fas fa-check mr-1"></i>Activer la sélection
+                    </button>
+                    <button type="submit" formaction="{% url 'dashboard:user_bulk_status' %}" name="action" value="deactivate" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 transition-colors">
+                        <i class="fas fa-ban mr-1"></i>Désactiver la sélection
+                    </button>
+                </div>
             </div>
-            {% endif %}
-            <div class="overflow-x-auto">
+
+            <div class="mt-4 overflow-x-auto">
                 <table class="min-w-full text-left text-sm">
                     <thead class="border-b border-slate-200 text-slate-500">
                         <tr>
-                            {% if can_delete_users %}
-                            <th class="w-10 px-4 py-3"><input type="checkbox" id="select-all-checkbox" class="rounded border-slate-300"></th>
-                            {% endif %}
+                            <th class="w-10 px-4 py-3"><input type="checkbox" id="select-all-users-table" class="rounded border-slate-300"></th>
                             <th class="px-4 py-3 font-semibold">Utilisateur</th>
                             <th class="px-4 py-3 font-semibold">Rôle</th>
                             <th class="px-4 py-3 font-semibold">Email</th>
@@ -57,36 +55,94 @@
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                         {% for user_item in users %}
-                            <tr class="hover:bg-slate-50">
-                                {% if can_delete_users %}
-                                <td class="px-4 py-4"><input type="checkbox" name="selected_ids" value="{{ user_item.pk }}" class="row-checkbox rounded border-slate-300"></td>
-                                {% endif %}
-                                <td class="px-4 py-4"><a href="{% url 'dashboard:user_detail' user_item.pk %}" class="font-semibold text-slate-900">{{ user_item.get_full_name|default:user_item.username }}</a></td>
-                                <td class="px-4 py-4 text-slate-700">{{ user_item.get_role_display }}</td>
-                                <td class="px-4 py-4 text-slate-700">{{ user_item.email }}</td>
-                                <td class="px-4 py-4"><span class="rounded-full {% if user_item.is_active %}bg-emerald-100 text-emerald-700{% else %}bg-slate-100 text-slate-600{% endif %} px-3 py-1 text-xs font-semibold">{% if user_item.is_active %}Actif{% else %}Inactif{% endif %}</span></td>
-                                <td class="px-4 py-4 text-right">
-                                    <div class="flex items-center justify-end gap-2">
-                                        <a href="{% url 'dashboard:user_update' user_item.pk %}" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors">
-                                            <i class="fas fa-pen mr-1"></i>Modifier
-                                        </a>
-                                        {% if can_delete_users and request.user.pk != user_item.pk %}
-                                            <form method="post" action="{% url 'dashboard:user_delete' user_item.pk %}" class="inline">
-                                                {% csrf_token %}
-                                                <button type="submit" class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 transition-colors">
-                                                    <i class="fas fa-trash mr-1"></i>Supprimer
-                                                </button>
-                                            </form>
-                                        {% endif %}
-                                    </div>
-                                </td>
-                            </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="px-4 py-4">
+                                <input type="checkbox" name="selected_ids" value="{{ user_item.pk }}" class="row-checkbox-user rounded border-slate-300">
+                            </td>
+                            <td class="px-4 py-4">
+                                <a href="{% url 'dashboard:user_detail' user_item.pk %}" class="font-semibold text-slate-900">{{ user_item.get_full_name|default:user_item.username }}</a>
+                            </td>
+                            <td class="px-4 py-4 text-slate-700">{{ user_item.get_role_display }}</td>
+                            <td class="px-4 py-4 text-slate-700">{{ user_item.email }}</td>
+                            <td class="px-4 py-4">
+                                <span class="rounded-full {% if user_item.is_active %}bg-emerald-100 text-emerald-700{% else %}bg-slate-100 text-slate-600{% endif %} px-3 py-1 text-xs font-semibold">
+                                    {% if user_item.is_active %}Actif{% else %}Inactif{% endif %}
+                                </span>
+                            </td>
+                            <td class="px-4 py-4 text-right">
+                                <div class="flex items-center justify-end gap-2">
+                                    <a href="{% url 'dashboard:user_detail' user_item.pk %}" class="rounded-lg border border-blue-200 px-3 py-1.5 text-xs font-medium text-blue-700 hover:bg-blue-50 transition-colors">
+                                        <i class="fas fa-eye mr-1"></i>Voir
+                                    </a>
+                                    <a href="{% url 'dashboard:user_update' user_item.pk %}" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors">
+                                        <i class="fas fa-pen mr-1"></i>Modifier
+                                    </a>
+                                    {% if request.user.pk != user_item.pk %}
+                                    <button type="submit" formaction="{% url 'dashboard:user_delete' user_item.pk %}" formmethod="post" class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 transition-colors">
+                                        <i class="fas fa-trash mr-1"></i>Supprimer
+                                    </button>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
                         {% endfor %}
                     </tbody>
                 </table>
             </div>
-            {% include 'dashboard/includes/pagination.html' %}
         </form>
+        {% else %}
+        <div class="overflow-x-auto">
+            <table class="min-w-full text-left text-sm">
+                <thead class="border-b border-slate-200 text-slate-500">
+                    <tr>
+                        <th class="px-4 py-3 font-semibold">Utilisateur</th>
+                        <th class="px-4 py-3 font-semibold">Rôle</th>
+                        <th class="px-4 py-3 font-semibold">Email</th>
+                        <th class="px-4 py-3 font-semibold">Statut</th>
+                        <th class="px-4 py-3 font-semibold text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for user_item in users %}
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-4 py-4">
+                            <a href="{% url 'dashboard:user_detail' user_item.pk %}" class="font-semibold text-slate-900">{{ user_item.get_full_name|default:user_item.username }}</a>
+                        </td>
+                        <td class="px-4 py-4 text-slate-700">{{ user_item.get_role_display }}</td>
+                        <td class="px-4 py-4 text-slate-700">{{ user_item.email }}</td>
+                        <td class="px-4 py-4">
+                            <span class="rounded-full {% if user_item.is_active %}bg-emerald-100 text-emerald-700{% else %}bg-slate-100 text-slate-600{% endif %} px-3 py-1 text-xs font-semibold">
+                                {% if user_item.is_active %}Actif{% else %}Inactif{% endif %}
+                            </span>
+                        </td>
+                        <td class="px-4 py-4 text-right">
+                            <div class="flex items-center justify-end gap-2">
+                                <a href="{% url 'dashboard:user_detail' user_item.pk %}" class="rounded-lg border border-blue-200 px-3 py-1.5 text-xs font-medium text-blue-700 hover:bg-blue-50 transition-colors">
+                                    <i class="fas fa-eye mr-1"></i>Voir
+                                </a>
+                                <a href="{% url 'dashboard:user_update' user_item.pk %}" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors">
+                                    <i class="fas fa-pen mr-1"></i>Modifier
+                                </a>
+                                {% if request.user.pk != user_item.pk %}
+                                <form method="post" action="{% url 'dashboard:user_delete' user_item.pk %}" class="inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 transition-colors">
+                                        <i class="fas fa-trash mr-1"></i>Supprimer
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+
+        <div class="mt-6">
+            {% include 'dashboard/includes/pagination.html' %}
+        </div>
     {% else %}
         {% include 'dashboard/includes/empty_state.html' with icon='fas fa-user-gear' title='Aucun utilisateur trouvé.' text='Créez des comptes pour structurer les accès au dashboard.' %}
     {% endif %}
@@ -96,19 +152,27 @@
 {% block extra_js %}
 <script>
 (function() {
-    var selectAll = document.getElementById('select-all');
-    var selectAllCheckbox = document.getElementById('select-all-checkbox');
-    var checkboxes = document.querySelectorAll('.row-checkbox');
-    if (selectAll) {
-        selectAll.addEventListener('change', function() {
-            checkboxes.forEach(function(cb) { cb.checked = selectAll.checked; });
-            if (selectAllCheckbox) selectAllCheckbox.checked = selectAll.checked;
+    var selectAllUsers = document.getElementById('select-all-users');
+    var selectAllUsersTable = document.getElementById('select-all-users-table');
+    var checkboxes = document.querySelectorAll('.row-checkbox-user');
+
+    function setAllChecked(value) {
+        checkboxes.forEach(function(checkbox) {
+            checkbox.checked = value;
+        });
+        if (selectAllUsers) selectAllUsers.checked = value;
+        if (selectAllUsersTable) selectAllUsersTable.checked = value;
+    }
+
+    if (selectAllUsers) {
+        selectAllUsers.addEventListener('change', function() {
+            setAllChecked(selectAllUsers.checked);
         });
     }
-    if (selectAllCheckbox) {
-        selectAllCheckbox.addEventListener('change', function() {
-            checkboxes.forEach(function(cb) { cb.checked = selectAllCheckbox.checked; });
-            if (selectAll) selectAll.checked = selectAllCheckbox.checked;
+
+    if (selectAllUsersTable) {
+        selectAllUsersTable.addEventListener('change', function() {
+            setAllChecked(selectAllUsersTable.checked);
         });
     }
 })();
