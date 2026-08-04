@@ -16,7 +16,7 @@ from decimal import Decimal, ROUND_HALF_UP
 
 from clients.models import Client
 from projects.models import Project
-from finance.models import Invoice, Payment, Expense, FinancialReport
+from finance.models import Invoice, Payment, Expense, FinancialReport, ExternalTransaction
 from finance.models import Proforma
 from services.models import Service, ServiceCarousel
 from dashboard.models import Conversation, Message, Notification, TeamReportHistory
@@ -32,7 +32,7 @@ from .forms import (ClientForm, ProjectForm, InvoiceForm, PaymentForm, ExpenseFo
                     ServiceForm, ServiceCarouselForm, PartnerForm, UserCreateForm, UserUpdateForm,
                     HomePageForm, TestimonialForm, CoreTeamMemberForm, TechnologyForm,
                     PortfolioProjectForm, LegalPageForm, NewsletterForm, ManualNotificationForm,
-                    ConversationForm, MessageForm,
+                    ConversationForm, MessageForm, ClientProspectEmailForm,
                     NotificationForm as NotificationEditForm)
 from core.notifications.email import (
     collect_team_report_data,
@@ -47,6 +47,7 @@ from finance.forms import (
     ProformaForm as FinanceProformaForm,
     InvoiceLineItemFormSet,
     ProformaLineItemFormSet,
+    ExternalTransactionForm,
 )
 from core.status import InvoiceStatus, ProjectStatus
 from core.status.enums import get_allowed_transitions
@@ -94,12 +95,19 @@ def build_simple_pdf(lines, title='Document'):
 
 
 def _create_or_select_client(cleaned_data, user):
+    import logging
+    logger = logging.getLogger(__name__)
+
     if not cleaned_data.get('create_new_client'):
-        return cleaned_data.get('client')
+        client = cleaned_data.get('client')
+        logger.debug('Using existing client: %s', client)
+        return client
 
     name = (cleaned_data.get('client_name') or '').strip()
     email = (cleaned_data.get('client_email') or '').strip()
     phone = (cleaned_data.get('client_phone') or '').strip()
+
+    logger.debug('Creating new client: name=%s email=%s', name, email)
 
     if email:
         client = Client.objects.filter(email__iexact=email).first()
@@ -111,15 +119,18 @@ def _create_or_select_client(cleaned_data, user):
             if name and not client.contact_person:
                 client.contact_person = name
             client.save(update_fields=['name', 'phone', 'contact_person'])
+            logger.debug('Found existing client by email: %s', client)
             return client
 
-    return Client.objects.create(
+    client = Client.objects.create(
         name=name,
         email=email,
         phone=phone,
         contact_person=name,
         created_by=user,
     )
+    logger.debug('Created new client: %s', client)
+    return client
 
 
 def _sync_document_amount(document):
@@ -136,10 +147,10 @@ class DashboardAccessMixin(LoginRequiredMixin, UserPassesTestMixin):
 class AdminOnlyMixin(UserPassesTestMixin):
     """Accès réservé aux administrateurs"""
     def test_func(self):
-        return self.request.user.is_authenticated and self.request.user.role == 'admin'
+        return self.request.user.is_authenticated and self.request.user.role in {'admin', 'direction'}
 
     def handle_no_permission(self):
-        messages.error(self.request, "Seuls les administrateurs peuvent effectuer cette action.")
+        messages.error(self.request, "Seuls les administrateurs et la direction peuvent effectuer cette action.")
         return redirect('dashboard:user_list')
 
 
@@ -294,7 +305,7 @@ class ClientListView(CRMAccessMixin, DashboardAccessMixin, ListView):
     paginate_by = 20
     
     def get_queryset(self):
-        queryset = Client.objects.all()
+        queryset = Client.objects.select_related('assigned_to').all()
         search = self.request.GET.get('search')
         if search:
             queryset = queryset.filter(
@@ -319,7 +330,41 @@ class ClientDetailView(CRMAccessMixin, DashboardAccessMixin, DetailView):
         context['projects'] = self.object.projects.all()
         context['invoices'] = self.object.invoices.all()
         context['payments'] = self.object.payments.all()
+        context['prospect_message_form'] = ClientProspectEmailForm(initial={'assigned_to': self.object.assigned_to_id})
         return context
+
+    def post(self, request, *args, **kwargs):
+        self.object = self.get_object()
+        if self.object.status != 'prospect':
+            messages.error(request, 'Le message email est réservé aux prospects.')
+            return redirect('dashboard:client_detail', pk=self.object.pk)
+
+        form = ClientProspectEmailForm(request.POST)
+        if not form.is_valid():
+            context = self.get_context_data()
+            context['prospect_message_form'] = form
+            return self.render_to_response(context)
+
+        assigned_to = form.cleaned_data['assigned_to']
+        self.object.assigned_to = assigned_to
+        self.object.save(update_fields=['assigned_to', 'updated_at'])
+
+        subject = form.cleaned_data['subject'].strip()
+        message = form.cleaned_data['message'].strip().replace('\n', '<br>')
+
+        try:
+            send_email_with_template(
+                subject=subject,
+                recipient_list=[self.object.email],
+                html_message=message,
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                sender_type='info',
+            )
+            messages.success(request, f'Email envoyé à {self.object.email} et assigné à {assigned_to.get_full_name() or assigned_to.username}.')
+        except Exception as exc:
+            messages.error(request, f"Impossible d'envoyer l'email: {exc}")
+
+        return redirect('dashboard:client_detail', pk=self.object.pk)
 
 
 class ClientCreateView(CRMAccessMixin, DashboardAccessMixin, CreateView):
@@ -472,6 +517,35 @@ class FinanceOverviewView(FinanceAccessMixin, DashboardAccessMixin, TemplateView
         all_expenses = Expense.objects.all()
         total_expenses = all_expenses.aggregate(total=Sum('amount'))['total'] or 0
         recent_expenses = all_expenses.order_by('-expense_date')[:10]
+        external_transactions = ExternalTransaction.objects.all()
+        external_income_total = external_transactions.filter(transaction_type='income').aggregate(total=Sum('amount'))['total'] or 0
+        external_expense_total = external_transactions.filter(transaction_type='expense').aggregate(total=Sum('amount'))['total'] or 0
+        debts = external_transactions.filter(
+            category__in=['loan', 'debt', 'supplier_invoice', 'subscription'],
+            status__in=['pending', 'partial'],
+        )
+        receivables_external = external_transactions.filter(
+            category='receivable',
+            status__in=['pending', 'partial'],
+        )
+        overdue_external_payments = [
+            tx for tx in debts if tx.is_overdue
+        ]
+        overdue_external_receivables = [
+            tx for tx in receivables_external if tx.is_overdue
+        ]
+        debt_amount = sum(tx.outstanding_amount for tx in debts)
+        external_receivable_amount = sum(tx.outstanding_amount for tx in receivables_external)
+        subscription_amount = sum(
+            tx.outstanding_amount
+            for tx in debts
+            if tx.category == 'subscription'
+        )
+        supplier_debt_amount = sum(
+            tx.outstanding_amount
+            for tx in debts
+            if tx.category == 'supplier_invoice'
+        )
         
         EXPENSE_CATEGORY_DISPLAY = dict(Expense.EXPENSE_CATEGORY)
         expense_by_category = (
@@ -485,6 +559,7 @@ class FinanceOverviewView(FinanceAccessMixin, DashboardAccessMixin, TemplateView
         # ========== INVOICES ==========
         invoices_draft = Invoice.objects.filter(status=InvoiceStatus.DRAFT).order_by('-issue_date')
         invoices_sent = Invoice.objects.filter(status=InvoiceStatus.SENT).order_by('-issue_date')
+        invoices_open = Invoice.objects.filter(status__in=[InvoiceStatus.SENT, InvoiceStatus.OVERDUE]).order_by('-issue_date')
         invoices_paid = Invoice.objects.filter(status=InvoiceStatus.PAID).order_by('-issue_date')
         invoices_canceled = Invoice.objects.filter(status=InvoiceStatus.CANCELLED).order_by('-issue_date')
         
@@ -508,8 +583,8 @@ class FinanceOverviewView(FinanceAccessMixin, DashboardAccessMixin, TemplateView
         }
         
         overdue_invoices = []
-        for inv in invoices_sent:
-            if inv.due_date and inv.due_date < today:
+        for inv in invoices_open:
+            if inv.due_date and (inv.status == InvoiceStatus.OVERDUE or inv.due_date < today):
                 overdue_invoices.append(inv)
         
         # ========== PROFORMAS ==========
@@ -520,7 +595,7 @@ class FinanceOverviewView(FinanceAccessMixin, DashboardAccessMixin, TemplateView
                 expired_proformas.append(pf)
         
         # ========== PENDING & OVERDUE ==========
-        pending_amount = sum(inv.total_amount or inv.amount for inv in invoices_sent)
+        pending_amount = sum(inv.total_amount or inv.amount for inv in invoices_open)
         overdue_amount = sum(inv.total_amount or inv.amount for inv in overdue_invoices)
         
         # ========== PROFIT MARGIN ==========
@@ -542,10 +617,16 @@ class FinanceOverviewView(FinanceAccessMixin, DashboardAccessMixin, TemplateView
         context.update({
             'total_revenue': total_revenue,
             'total_expenses': total_expenses,
+            'external_income_total': external_income_total,
+            'external_expense_total': external_expense_total,
             'net_profit': net_profit,
             'profit_margin': profit_margin,
             'pending_amount': pending_amount,
             'overdue_amount': overdue_amount,
+            'debt_amount': debt_amount,
+            'external_receivable_amount': external_receivable_amount,
+            'subscription_amount': subscription_amount,
+            'supplier_debt_amount': supplier_debt_amount,
             'invoice_stats': invoice_stats,
             'proforma_stats': {
                 'sent': {
@@ -560,6 +641,8 @@ class FinanceOverviewView(FinanceAccessMixin, DashboardAccessMixin, TemplateView
             'recent_expenses': recent_expenses,
             'overdue_invoices': overdue_invoices[:10],
             'expired_proformas': expired_proformas[:10],
+            'overdue_external_payments': overdue_external_payments[:10],
+            'overdue_external_receivables': overdue_external_receivables[:10],
         })
         
         return context
@@ -653,20 +736,36 @@ class InvoiceCreateView(FinanceAccessMixin, DashboardAccessMixin, CreateView):
         return context
     
     def form_valid(self, form):
+        import logging
+        logger = logging.getLogger(__name__)
+
         context = self.get_context_data(form=form)
         formset = context['formset']
 
+        logger.debug('Form cleaned_data: %s', form.cleaned_data)
+        logger.debug('Formset errors: %s', formset.errors if not formset.is_valid() else 'none')
+        logger.debug('Formset non_form_errors: %s', formset.non_form_errors() if not formset.is_valid() else 'none')
+
         if not formset.is_valid():
+            logger.warning('Formset invalid: %s / %s', formset.errors, formset.non_form_errors())
             return self.render_to_response(self.get_context_data(form=form, formset=formset))
 
         form.instance.client = _create_or_select_client(form.cleaned_data, self.request.user)
+        form.instance.project = form.cleaned_data.get('project')
         form.instance.created_by = self.request.user
 
-        with transaction.atomic():
-            self.object = form.save()
-            formset.instance = self.object
-            formset.save()
-            _sync_document_amount(self.object)
+        try:
+            with transaction.atomic():
+                self.object = form.save()
+                logger.debug('Invoice saved: pk=%s number=%s', self.object.pk, self.object.invoice_number)
+                formset.instance = self.object
+                saved = formset.save()
+                logger.debug('Line items saved: %s', saved)
+                _sync_document_amount(self.object)
+        except Exception as e:
+            logger.exception('Failed to save invoice: %s', e)
+            messages.error(self.request, f'Erreur lors de la création: {e}')
+            return self.render_to_response(self.get_context_data(form=form, formset=formset))
 
         invoice_number = self.object.invoice_number
         messages.success(self.request, f'Facture {invoice_number} créée avec succès.')
@@ -697,6 +796,7 @@ class InvoiceUpdateView(FinanceAccessMixin, DashboardAccessMixin, UpdateView):
             return self.render_to_response(self.get_context_data(form=form, formset=formset))
 
         form.instance.client = _create_or_select_client(form.cleaned_data, self.request.user)
+        form.instance.project = form.cleaned_data.get('project')
 
         with transaction.atomic():
             self.object = form.save()
@@ -834,19 +934,31 @@ class ProformaCreateView(FinanceAccessMixin, DashboardAccessMixin, CreateView):
         return context
     
     def form_valid(self, form):
+        import logging
+        logger = logging.getLogger(__name__)
+
         context = self.get_context_data(form=form)
         formset = context['formset']
         if not formset.is_valid():
+            logger.warning('Proforma formset invalid: %s / %s', formset.errors, formset.non_form_errors())
             return self.render_to_response(self.get_context_data(form=form, formset=formset))
 
         form.instance.client = _create_or_select_client(form.cleaned_data, self.request.user)
+        form.instance.project = form.cleaned_data.get('project')
         form.instance.created_by = self.request.user
 
-        with transaction.atomic():
-            self.object = form.save()
-            formset.instance = self.object
-            formset.save()
-            _sync_document_amount(self.object)
+        try:
+            with transaction.atomic():
+                self.object = form.save()
+                logger.debug('Proforma saved: pk=%s number=%s', self.object.pk, self.object.proforma_number)
+                formset.instance = self.object
+                saved = formset.save()
+                logger.debug('Proforma line items saved: %s', saved)
+                _sync_document_amount(self.object)
+        except Exception as e:
+            logger.exception('Failed to save proforma: %s', e)
+            messages.error(self.request, f'Erreur lors de la création: {e}')
+            return self.render_to_response(self.get_context_data(form=form, formset=formset))
 
         proforma_number = self.object.proforma_number
         messages.success(self.request, f'Proforma {proforma_number} créé avec succès.')
@@ -877,6 +989,7 @@ class ProformaUpdateView(FinanceAccessMixin, DashboardAccessMixin, UpdateView):
             return self.render_to_response(self.get_context_data(form=form, formset=formset))
 
         form.instance.client = _create_or_select_client(form.cleaned_data, self.request.user)
+        form.instance.project = form.cleaned_data.get('project')
 
         with transaction.atomic():
             self.object = form.save()
@@ -1751,8 +1864,8 @@ class NewsletterEditView(ContentAccessMixin, DashboardAccessMixin, UpdateView):
     template_name = 'dashboard/newsletter/newsletter_form.html'
     
     def get_queryset(self):
-        # Empêcher la modification des newsletters envoyées
-        return Newsletter.objects.filter(status__in=['draft', 'failed'])
+        # Empêcher la modification des newsletters déjà envoyées.
+        return Newsletter.objects.filter(status__in=['draft', 'failed', 'scheduled'])
     
     def form_valid(self, form):
         self.object = form.save(commit=False)
@@ -1827,8 +1940,8 @@ class NewsletterDeleteView(ContentAccessMixin, DashboardAccessMixin, DeleteView)
     template_name = 'dashboard/newsletter/newsletter_confirm_delete.html'
     
     def get_queryset(self):
-        # Empêcher la suppression des newsletters envoyées
-        return Newsletter.objects.filter(status__in=['draft', 'failed'])
+        # Empêcher la suppression des newsletters déjà envoyées.
+        return Newsletter.objects.filter(status__in=['draft', 'failed', 'scheduled'])
     
     def delete(self, request, *args, **kwargs):
         messages.success(request, 'Newsletter supprimée!')
@@ -2471,18 +2584,9 @@ class UserListView(UserManagementMixin, DashboardAccessMixin, ListView):
     
     def get_queryset(self):
         queryset = User.objects.all().order_by('-date_joined')
-        search = self.request.GET.get('search')
         role = self.request.GET.get('role')
         status = self.request.GET.get('status')
-        
-        if search:
-            queryset = queryset.filter(
-                Q(username__icontains=search) | 
-                Q(email__icontains=search) |
-                Q(first_name__icontains=search) |
-                Q(last_name__icontains=search)
-            )
-        
+
         if role:
             queryset = queryset.filter(role=role)
         
@@ -2500,7 +2604,7 @@ class UserListView(UserManagementMixin, DashboardAccessMixin, ListView):
         context['active_users'] = User.objects.filter(is_active=True).count()
         context['staff_users'] = User.objects.filter(is_staff=True).count()
         context['roles'] = User.ROLE_CHOICES
-        context['can_delete_users'] = self.request.user.role == 'admin'
+        context['can_delete_users'] = self.request.user.can_manage_users
         return context
 
 
@@ -2515,7 +2619,7 @@ class UserDetailView(UserManagementMixin, DashboardAccessMixin, DetailView):
         context['page_title'] = self.object.get_full_name() or self.object.username
         context['projects_managed'] = Project.objects.filter(project_manager=self.object)
         context['projects_member'] = Project.objects.filter(team_members=self.object)
-        context['can_delete_user'] = self.request.user.role == 'admin' and self.request.user.pk != self.object.pk
+        context['can_delete_user'] = self.request.user.can_manage_users and self.request.user.pk != self.object.pk
         return context
 
 
@@ -3076,6 +3180,383 @@ class ExpenseDetailView(FinanceAccessMixin, DashboardAccessMixin, DetailView):
         context = super().get_context_data(**kwargs)
         context['page_title'] = f'Dépense #{self.object.pk}'
         return context
+
+
+# ========== External Transactions ==========
+
+class ExternalTransactionListView(FinanceAccessMixin, DashboardAccessMixin, ListView):
+    model = ExternalTransaction
+    template_name = 'dashboard/finance/external_list.html'
+    context_object_name = 'transactions'
+    paginate_by = 20
+
+    def get_queryset(self):
+        qs = ExternalTransaction.objects.select_related('created_by').order_by('-transaction_date')
+
+        ttype = self.request.GET.get('type')
+        if ttype:
+            qs = qs.filter(transaction_type=ttype)
+
+        category = self.request.GET.get('category')
+        if category:
+            qs = qs.filter(category=category)
+
+        search = self.request.GET.get('search')
+        if search:
+            qs = qs.filter(
+                Q(description__icontains=search) |
+                Q(counterparty_name__icontains=search) |
+                Q(reference__icontains=search)
+            )
+
+        status = self.request.GET.get('status')
+        if status:
+            qs = qs.filter(status=status)
+
+        if self.request.GET.get('overdue') == '1':
+            qs = qs.filter(
+                status__in=['pending', 'partial'],
+                due_date__lt=timezone.now().date(),
+            )
+
+        return qs
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Transactions externes'
+        total_income = ExternalTransaction.objects.filter(transaction_type='income').aggregate(total=Sum('amount'))['total'] or 0
+        total_expense = ExternalTransaction.objects.filter(transaction_type='expense').aggregate(total=Sum('amount'))['total'] or 0
+        debts = ExternalTransaction.objects.filter(category__in=['loan', 'debt', 'supplier_invoice', 'subscription'], status__in=['pending', 'partial'])
+        receivables = ExternalTransaction.objects.filter(category='receivable', status__in=['pending', 'partial'])
+        overdue_items = [
+            tx for tx in ExternalTransaction.objects.filter(status__in=['pending', 'partial']).exclude(due_date__isnull=True)
+            if tx.is_overdue
+        ]
+        context['total_income'] = total_income
+        context['total_expense'] = total_expense
+        context['net_balance'] = total_income - total_expense
+        context['total_debts'] = sum(tx.outstanding_amount for tx in debts)
+        context['total_receivables'] = sum(tx.outstanding_amount for tx in receivables)
+        context['overdue_total'] = sum(tx.outstanding_amount for tx in overdue_items)
+        context['overdue_count'] = len(overdue_items)
+        context['categories'] = ExternalTransaction.CATEGORY_CHOICES
+        context['statuses'] = ExternalTransaction.STATUS_CHOICES
+        return context
+
+
+class ExternalTransactionDetailView(FinanceAccessMixin, DashboardAccessMixin, DetailView):
+    model = ExternalTransaction
+    template_name = 'dashboard/finance/external_detail.html'
+    context_object_name = 'transaction'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = self.object.description
+        return context
+
+
+class ExternalTransactionCreateView(FinanceAccessMixin, DashboardAccessMixin, CreateView):
+    model = ExternalTransaction
+    form_class = ExternalTransactionForm
+    template_name = 'dashboard/finance/external_form.html'
+    success_url = reverse_lazy('dashboard:external_list')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Nouvelle transaction externe'
+        return context
+
+    def form_valid(self, form):
+        form.instance.created_by = self.request.user
+        messages.success(self.request, 'Transaction enregistrée avec succès.')
+        return super().form_valid(form)
+
+
+class ExternalTransactionUpdateView(FinanceAccessMixin, DashboardAccessMixin, UpdateView):
+    model = ExternalTransaction
+    form_class = ExternalTransactionForm
+    template_name = 'dashboard/finance/external_form.html'
+    success_url = reverse_lazy('dashboard:external_list')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Modifier la transaction externe'
+        return context
+
+    def form_valid(self, form):
+        messages.success(self.request, 'Transaction mise à jour avec succès.')
+        return super().form_valid(form)
+
+
+class ExternalTransactionDeleteView(FinanceAccessMixin, DashboardAccessMixin, DeleteView):
+    model = ExternalTransaction
+    template_name = 'dashboard/finance/confirm_delete.html'
+    success_url = reverse_lazy('dashboard:external_list')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['cancel_url'] = reverse_lazy('dashboard:external_detail', kwargs={'pk': self.object.pk})
+        return context
+
+    def delete(self, request, *args, **kwargs):
+        messages.success(request, 'Transaction supprimée avec succès.')
+        return super().delete(request, *args, **kwargs)
+
+
+# ========== Bilan Comptable ==========
+
+class BalanceSheetView(FinanceAccessMixin, DashboardAccessMixin, TemplateView):
+    template_name = 'dashboard/finance/balance_sheet.html'
+
+    def _ohada_entries(self, queryset):
+        """Aggregate accounting entries by OHADA account code."""
+        from collections import defaultdict
+        ledger = defaultdict(lambda: {'debit': 0, 'credit': 0, 'label': ''})
+        for obj in queryset:
+            for entry in obj.accounting_entries:
+                code = entry['account']
+                ledger[code]['debit'] += entry['debit']
+                ledger[code]['credit'] += entry['credit']
+                if not ledger[code]['label']:
+                    from finance.ohada import account_label
+                    ledger[code]['label'] = entry.get('label') or account_label(code) or code
+        return dict(ledger)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        today = timezone.now().date()
+
+        # --- Revenue from paid invoices ---
+        paid_invoices = Invoice.objects.filter(status=InvoiceStatus.PAID)
+        revenue_from_invoices = paid_invoices.aggregate(total=Sum('amount'))['total'] or 0
+
+        # --- External income ---
+        external_income = ExternalTransaction.objects.filter(
+            transaction_type='income'
+        ).aggregate(total=Sum('amount'))['total'] or 0
+
+        # --- Total revenue ---
+        total_revenue = revenue_from_invoices + external_income
+
+        # --- Expenses ---
+        total_expenses = Expense.objects.aggregate(total=Sum('amount'))['total'] or 0
+        external_expense = ExternalTransaction.objects.filter(
+            transaction_type='expense'
+        ).aggregate(total=Sum('amount'))['total'] or 0
+        total_charges = total_expenses + external_expense
+
+        # --- Net result ---
+        net_result = total_revenue - total_charges
+
+        # --- Receivables and debts ---
+        unpaid = Invoice.objects.exclude(status__in=[InvoiceStatus.PAID, InvoiceStatus.CANCELLED])
+        external_receivables_qs = ExternalTransaction.objects.filter(category='receivable', status__in=['pending', 'partial'])
+        debts_qs = ExternalTransaction.objects.filter(
+            category__in=['loan', 'debt', 'supplier_invoice', 'subscription'],
+            status__in=['pending', 'partial'],
+        )
+        receivables = sum(inv.total_amount for inv in unpaid) + sum(tx.outstanding_amount for tx in external_receivables_qs)
+        debts_total = sum(tx.outstanding_amount for tx in debts_qs)
+
+        # --- OHADA breakdown ---
+        invoice_ledger = self._ohada_entries(paid_invoices.prefetch_related('line_items'))
+        expense_ledger = self._ohada_entries(Expense.objects.all())
+        payment_ledger = self._ohada_entries(Payment.objects.all())
+
+        # --- External transactions as OHADA entries ---
+        ext_entries = {}
+        for tx in ExternalTransaction.objects.all():
+            code = tx.ohada_account_code or '471'
+            if code not in ext_entries:
+                ext_entries[code] = {'debit': Decimal('0.00'), 'credit': Decimal('0.00'), 'label': tx.ohada_account_label or code}
+            if tx.transaction_type == 'income':
+                ext_entries[code]['credit'] += tx.amount
+            else:
+                ext_entries[code]['debit'] += tx.amount
+
+        # --- Merge all ledgers ---
+        all_codes = set(list(invoice_ledger.keys()) + list(expense_ledger.keys()) +
+                       list(payment_ledger.keys()) + list(ext_entries.keys()))
+        combined = {}
+        for code in all_codes:
+            combined[code] = {
+                'debit': (
+                    invoice_ledger.get(code, {}).get('debit', 0) +
+                    expense_ledger.get(code, {}).get('debit', 0) +
+                    payment_ledger.get(code, {}).get('debit', 0) +
+                    ext_entries.get(code, {}).get('debit', 0)
+                ),
+                'credit': (
+                    invoice_ledger.get(code, {}).get('credit', 0) +
+                    expense_ledger.get(code, {}).get('credit', 0) +
+                    payment_ledger.get(code, {}).get('credit', 0) +
+                    ext_entries.get(code, {}).get('credit', 0)
+                ),
+                'label': (
+                    invoice_ledger.get(code, {}).get('label', '') or
+                    expense_ledger.get(code, {}).get('label', '') or
+                    payment_ledger.get(code, {}).get('label', '') or
+                    ext_entries.get(code, {}).get('label', '') or
+                    code
+                ),
+            }
+
+        from finance.ohada import OHADA_ACCOUNTS
+        CLASSIFICATION = {
+            '2': 'ACTIF IMMOBILISÉ',
+            '3': 'ACTIF CIRCULANT',
+            '4': 'PASSIF (Dettes)',
+            '5': 'TRÉSORERIE',
+            '6': 'CHARGES',
+            '7': 'PRODUITS',
+            '1': 'CAPITAUX PROPRES',
+        }
+
+        sections = {}
+        for code, data in sorted(combined.items()):
+            prefix = code[0] if code else '8'
+            section = CLASSIFICATION.get(prefix, 'AUTRES')
+            if section not in sections:
+                sections[section] = []
+            sections[section].append({'code': code, **data})
+
+        context.update({
+            'page_title': 'Bilan Comptable',
+            'total_revenue': total_revenue,
+            'revenue_from_invoices': revenue_from_invoices,
+            'external_income': external_income,
+            'total_charges': total_charges,
+            'expenses_recorded': total_expenses,
+            'external_expense': external_expense,
+            'net_result': net_result,
+            'receivables': receivables,
+            'debts_total': debts_total,
+            'sections': sections,
+            'now': today,
+        })
+        return context
+
+
+class BalanceSheetPDFView(FinanceAccessMixin, DashboardAccessMixin, View):
+    """Génération PDF du bilan comptable"""
+    def get(self, request):
+        today = timezone.now().date()
+
+        paid_invoices = Invoice.objects.filter(status=InvoiceStatus.PAID)
+        revenue_from_invoices = paid_invoices.aggregate(total=Sum('amount'))['total'] or 0
+        external_income = ExternalTransaction.objects.filter(
+            transaction_type='income'
+        ).aggregate(total=Sum('amount'))['total'] or 0
+        total_revenue = revenue_from_invoices + external_income
+        total_expenses = Expense.objects.aggregate(total=Sum('amount'))['total'] or 0
+        external_expense = ExternalTransaction.objects.filter(
+            transaction_type='expense'
+        ).aggregate(total=Sum('amount'))['total'] or 0
+        total_charges = total_expenses + external_expense
+        net_result = total_revenue - total_charges
+        unpaid = Invoice.objects.exclude(status__in=[InvoiceStatus.PAID, InvoiceStatus.CANCELLED])
+        external_receivables_qs = ExternalTransaction.objects.filter(category='receivable', status__in=['pending', 'partial'])
+        debts_qs = ExternalTransaction.objects.filter(
+            category__in=['loan', 'debt', 'supplier_invoice', 'subscription'],
+            status__in=['pending', 'partial'],
+        )
+        receivables = sum(inv.total_amount for inv in unpaid) + sum(tx.outstanding_amount for tx in external_receivables_qs)
+        debts_total = sum(tx.outstanding_amount for tx in debts_qs)
+
+        def ohada_entries(queryset):
+            from collections import defaultdict
+            ledger = defaultdict(lambda: {'debit': 0, 'credit': 0, 'label': ''})
+            for obj in queryset:
+                for entry in obj.accounting_entries:
+                    code = entry['account']
+                    ledger[code]['debit'] += entry['debit']
+                    ledger[code]['credit'] += entry['credit']
+                    if not ledger[code]['label']:
+                        from finance.ohada import account_label
+                        ledger[code]['label'] = entry.get('label') or account_label(code) or code
+            return dict(ledger)
+
+        invoice_ledger = ohada_entries(paid_invoices.prefetch_related('line_items'))
+        expense_ledger = ohada_entries(Expense.objects.all())
+        payment_ledger = ohada_entries(Payment.objects.all())
+
+        ext_entries = {}
+        for tx in ExternalTransaction.objects.all():
+            code = tx.ohada_account_code or '471'
+            if code not in ext_entries:
+                ext_entries[code] = {'debit': Decimal('0.00'), 'credit': Decimal('0.00'), 'label': tx.ohada_account_label or code}
+            if tx.transaction_type == 'income':
+                ext_entries[code]['credit'] += tx.amount
+            else:
+                ext_entries[code]['debit'] += tx.amount
+
+        all_codes = set(list(invoice_ledger.keys()) + list(expense_ledger.keys()) +
+                       list(payment_ledger.keys()) + list(ext_entries.keys()))
+        combined = {}
+        for code in all_codes:
+            combined[code] = {
+                'debit': (
+                    invoice_ledger.get(code, {}).get('debit', 0) +
+                    expense_ledger.get(code, {}).get('debit', 0) +
+                    payment_ledger.get(code, {}).get('debit', 0) +
+                    ext_entries.get(code, {}).get('debit', 0)
+                ),
+                'credit': (
+                    invoice_ledger.get(code, {}).get('credit', 0) +
+                    expense_ledger.get(code, {}).get('credit', 0) +
+                    payment_ledger.get(code, {}).get('credit', 0) +
+                    ext_entries.get(code, {}).get('credit', 0)
+                ),
+                'label': (
+                    invoice_ledger.get(code, {}).get('label', '') or
+                    expense_ledger.get(code, {}).get('label', '') or
+                    payment_ledger.get(code, {}).get('label', '') or
+                    ext_entries.get(code, {}).get('label', '') or code
+                ),
+            }
+
+        CLASSIFICATION = {
+            '2': 'ACTIF IMMOBILISÉ',
+            '3': 'ACTIF CIRCULANT',
+            '4': 'PASSIF (Dettes)',
+            '5': 'TRÉSORERIE',
+            '6': 'CHARGES',
+            '7': 'PRODUITS',
+            '1': 'CAPITAUX PROPRES',
+        }
+
+        sections = {}
+        for code, data in sorted(combined.items()):
+            prefix = code[0] if code else '8'
+            section = CLASSIFICATION.get(prefix, 'AUTRES')
+            if section not in sections:
+                sections[section] = []
+            sections[section].append({'code': code, **data})
+
+        ctx = {
+            'total_revenue': total_revenue,
+            'revenue_from_invoices': revenue_from_invoices,
+            'external_income': external_income,
+            'total_charges': total_charges,
+            'expenses_recorded': total_expenses,
+            'external_expense': external_expense,
+            'net_result': net_result,
+            'receivables': receivables,
+            'debts_total': debts_total,
+            'sections': sections,
+            'now': today,
+        }
+
+        html_string = render_to_string('finance/balance_sheet_pdf.html', ctx)
+        try:
+            from weasyprint import HTML
+            pdf_bytes = HTML(string=html_string, base_url=request.build_absolute_uri('/')).write_pdf()
+            response = HttpResponse(pdf_bytes, content_type='application/pdf')
+            response['Content-Disposition'] = 'attachment; filename="bilan-comptable.pdf"'
+            return response
+        except ImportError:
+            response = HttpResponse(html_string, content_type='text/html; charset=utf-8')
+            return response
 
 
 class PartnerDetailView(ContentAccessMixin, DashboardAccessMixin, DetailView):
