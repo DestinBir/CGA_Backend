@@ -6,10 +6,11 @@ from django import forms
 from django.forms import inlineformset_factory, BaseInlineFormSet
 from django.utils import timezone
 from datetime import timedelta
-from .models import Invoice, InvoiceLineItem, Payment
+from .models import Invoice, InvoiceLineItem, Payment, ExternalTransaction
 from finance.models import Proforma
 from finance.models import ProformaLineItem
 from clients.models import Client
+from projects.models import Project
 
 
 class ClientChoiceField(forms.ModelChoiceField):
@@ -175,14 +176,20 @@ class InvoiceForm(forms.ModelForm):
         })
     )
     
+    project = forms.ModelChoiceField(
+        queryset=Project.objects.all().order_by('name'),
+        widget=forms.Select(attrs={'class': TAILWIND_SELECT}),
+        required=False,
+        label='Projet lié'
+    )
+    
     class Meta:
         model = Invoice
         fields = [
-            'client', 'project', 'tax_rate', 'receivable_account_code',
+            'tax_rate', 'receivable_account_code',
             'revenue_account_code', 'tax_account_code', 'due_date', 'notes'
         ]
         widgets = {
-            'project': forms.Select(attrs={'class': TAILWIND_SELECT}),
             'tax_rate': forms.NumberInput(attrs={
                 'class': TAILWIND_TEXT_INPUT,
                 'placeholder': 'Taux TVA %',
@@ -213,8 +220,10 @@ class InvoiceForm(forms.ModelForm):
     
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['project'].required = False
         self.fields['client'].required = False
+        self.fields['receivable_account_code'].required = False
+        self.fields['revenue_account_code'].required = False
+        self.fields['tax_account_code'].required = False
         if not self.instance.pk and not self.initial.get('due_date'):
             self.fields['due_date'].initial = timezone.now().date() + timedelta(days=30)
     
@@ -238,12 +247,6 @@ class InvoiceForm(forms.ModelForm):
 
 class ProformaForm(forms.ModelForm):
     """Form for creating/editing proformas"""
-
-    CURRENCY_CHOICES = [
-        ('USD', 'USD'),
-        ('EUR', 'EUR'),
-        ('CDF', 'CDF'),
-    ]
     
     # Client selection with option to create new
     client = forms.ModelChoiceField(
@@ -286,21 +289,21 @@ class ProformaForm(forms.ModelForm):
         })
     )
 
-    currency = forms.ChoiceField(
-        choices=CURRENCY_CHOICES,
+    project = forms.ModelChoiceField(
+        queryset=Project.objects.all().order_by('name'),
         widget=forms.Select(attrs={'class': TAILWIND_SELECT}),
-        initial='USD'
+        required=False,
+        label='Projet lié'
     )
     
     class Meta:
         model = Proforma
         fields = [
-            'client', 'project', 'tax_rate', 'expiry_date', 'currency',
+            'tax_rate', 'expiry_date',
             'receivable_account_code', 'revenue_account_code', 'tax_account_code',
             'description', 'notes'
         ]
         widgets = {
-            'project': forms.Select(attrs={'class': TAILWIND_SELECT}),
             'tax_rate': forms.NumberInput(attrs={
                 'class': TAILWIND_TEXT_INPUT,
                 'placeholder': 'Taux TVA %',
@@ -335,8 +338,10 @@ class ProformaForm(forms.ModelForm):
     
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['project'].required = False
         self.fields['client'].required = False
+        self.fields['receivable_account_code'].required = False
+        self.fields['revenue_account_code'].required = False
+        self.fields['tax_account_code'].required = False
 
         if not self.instance.pk and not self.initial.get('expiry_date'):
             self.fields['expiry_date'].initial = timezone.now().date() + timedelta(days=15)
@@ -396,6 +401,113 @@ class PaymentForm(forms.ModelForm):
         }
 
 
+class ExternalTransactionForm(forms.ModelForm):
+    """Form for external money entries"""
+
+    class Meta:
+        model = ExternalTransaction
+        fields = [
+            'description', 'amount', 'paid_amount', 'transaction_type', 'category',
+            'status', 'counterparty_name', 'reference', 'ohada_account_code',
+            'ohada_account_label', 'transaction_date', 'due_date', 'paid_date',
+            'recurrence', 'notes',
+        ]
+        widgets = {
+            'description': forms.TextInput(attrs={
+                'class': TAILWIND_TEXT_INPUT,
+                'placeholder': 'Ex: Apport capital, remboursement emprunt',
+            }),
+            'amount': forms.NumberInput(attrs={
+                'class': TAILWIND_TEXT_INPUT,
+                'placeholder': '0.00',
+                'step': '0.01',
+            }),
+            'paid_amount': forms.NumberInput(attrs={
+                'class': TAILWIND_TEXT_INPUT,
+                'placeholder': '0.00',
+                'step': '0.01',
+            }),
+            'transaction_type': forms.Select(attrs={'class': TAILWIND_SELECT}),
+            'category': forms.Select(attrs={'class': TAILWIND_SELECT}),
+            'status': forms.Select(attrs={'class': TAILWIND_SELECT}),
+            'counterparty_name': forms.TextInput(attrs={
+                'class': TAILWIND_TEXT_INPUT,
+                'placeholder': 'Nom du fournisseur, débiteur ou créancier',
+            }),
+            'reference': forms.TextInput(attrs={
+                'class': TAILWIND_TEXT_INPUT,
+                'placeholder': 'Facture, contrat, reçu...',
+            }),
+            'ohada_account_code': forms.TextInput(attrs={
+                'class': TAILWIND_TEXT_INPUT,
+                'placeholder': 'Ex: 101 (Capital), 164 (Emprunt)',
+            }),
+            'ohada_account_label': forms.TextInput(attrs={
+                'class': TAILWIND_TEXT_INPUT,
+                'placeholder': 'Libellé du compte OHADA',
+            }),
+            'transaction_date': forms.DateInput(attrs={
+                'class': TAILWIND_TEXT_INPUT,
+                'type': 'date',
+            }),
+            'due_date': forms.DateInput(attrs={
+                'class': TAILWIND_TEXT_INPUT,
+                'type': 'date',
+            }),
+            'paid_date': forms.DateInput(attrs={
+                'class': TAILWIND_TEXT_INPUT,
+                'type': 'date',
+            }),
+            'recurrence': forms.Select(attrs={'class': TAILWIND_SELECT}),
+            'notes': forms.Textarea(attrs={
+                'class': TAILWIND_TEXTAREA,
+                'placeholder': 'Notes optionnelles',
+            }),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['ohada_account_code'].required = False
+        self.fields['ohada_account_label'].required = False
+
+    def clean(self):
+        cleaned_data = super().clean()
+        category = cleaned_data.get('category')
+        ohada_code = cleaned_data.get('ohada_account_code')
+        ohada_label = cleaned_data.get('ohada_account_label')
+
+        if category and not ohada_code:
+            from finance.ohada import OHADA_ACCOUNTS, account_label
+            mapping = {
+                'capital': ('101', 'Capital social'),
+                'loan': ('164', 'Emprunts'),
+                'donation': ('752', 'Dons et libéralités'),
+                'grant': ('741', "Subventions d'exploitation"),
+                'other_income': ('771', 'Autres produits'),
+                'receivable': ('411', 'Clients'),
+                'receivable_payment': ('411', 'Clients'),
+                'supplier_invoice': ('401', 'Fournisseurs'),
+                'subscription': ('628', 'Services extérieurs'),
+                'debt': ('164', 'Emprunts'),
+                'debt_payment': ('164', 'Emprunts'),
+                'owners_draw': ('108', 'Compte courant'),
+                'loan_repayment': ('164', 'Emprunts'),
+                'other': ('471', 'Compte d\'attente'),
+            }
+            code, label = mapping.get(category, ('', ''))
+            cleaned_data['ohada_account_code'] = code
+            cleaned_data['ohada_account_label'] = label
+        elif ohada_code and not ohada_label:
+            from finance.ohada import account_label
+            cleaned_data['ohada_account_label'] = account_label(ohada_code) or ''
+
+        if cleaned_data.get('paid_amount') and cleaned_data.get('amount'):
+            if cleaned_data['paid_amount'] > cleaned_data['amount']:
+                self.add_error('paid_amount', 'Le montant payé ne peut pas dépasser le montant total.')
+
+        return cleaned_data
+
+
 class BaseDocumentLineItemFormSet(BaseInlineFormSet):
     """Require at least one non-deleted line item."""
 
@@ -423,7 +535,7 @@ InvoiceLineItemFormSet = inlineformset_factory(
     InvoiceLineItem,
     form=InvoiceLineItemForm,
     formset=BaseDocumentLineItemFormSet,
-    extra=1,  # Show 1 extra empty form
+    extra=0,
     can_delete=True,
     min_num=1,
     validate_min=True
@@ -434,7 +546,7 @@ ProformaLineItemFormSet = inlineformset_factory(
     ProformaLineItem,
     form=ProformaLineItemForm,
     formset=BaseDocumentLineItemFormSet,
-    extra=1,  # Show 1 extra empty form
+    extra=0,
     can_delete=True,
     min_num=1,
     validate_min=True
