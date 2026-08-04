@@ -17,6 +17,7 @@ class User(AbstractUser):
         ('project_manager', 'Responsable Projet'),
         ('finance', 'Finance'),
         ('marketing', 'Marketing'),
+        ('internship', 'Stagiaire'),
         ('employee', 'Employé'),
     ]
     
@@ -98,6 +99,10 @@ class User(AbstractUser):
     @property
     def can_manage_users(self):
         return self.role in ['admin', 'direction']
+
+    @property
+    def can_access_internship_portal(self):
+        return self.role == 'internship'
 
     @property
     def can_manage_settings(self):
