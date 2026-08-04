@@ -57,6 +57,15 @@ class Client(models.Model):
     
     contact_person = models.CharField(max_length=200, verbose_name='Personne de contact')
     contact_position = models.CharField(max_length=100, blank=True, verbose_name='Fonction')
+    assigned_to = models.ForeignKey(
+        'accounts.User',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='supervised_clients',
+        limit_choices_to={'is_core_team': True},
+        verbose_name='Assigné à',
+    )
     
     status = models.CharField(max_length=20, choices=CLIENT_STATUS, default='prospect')
     notes = models.TextField(blank=True, verbose_name='Notes internes')
