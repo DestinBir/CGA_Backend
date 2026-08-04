@@ -7,3 +7,4 @@ requests==2.31.0
 weasyprint==60.0
 cryptography>=42.0
 django-axes>=6.5
+celery[redis]==5.4.0
