@@ -145,8 +145,8 @@ class UserBulkDeleteView(BulkDeleteView):
     success_message = '{count} utilisateur(s) supprimé(s) avec succès.'
 
     def post(self, request):
-        if request.user.role != 'admin':
-            messages.error(request, 'Seuls les administrateurs peuvent supprimer des utilisateurs.')
+        if request.user.role not in {'admin', 'direction'}:
+            messages.error(request, 'Seuls les administrateurs et la direction peuvent supprimer des utilisateurs.')
             return redirect(self.success_url)
         ids = request.POST.getlist('selected_ids')
         if not ids:
@@ -158,4 +158,32 @@ class UserBulkDeleteView(BulkDeleteView):
             return redirect(self.success_url)
         count, _ = User.objects.filter(pk__in=ids).delete()
         messages.success(request, self.success_message.format(count=count))
+        return redirect(self.success_url)
+
+
+class UserBulkStatusUpdateView(View):
+    success_url = reverse_lazy('dashboard:user_list')
+
+    def post(self, request):
+        if request.user.role not in {'admin', 'direction'}:
+            messages.error(request, 'Seuls les administrateurs et la direction peuvent modifier le statut des utilisateurs.')
+            return redirect(self.success_url)
+        ids = request.POST.getlist('selected_ids')
+        action = request.POST.get('action')
+        if not ids:
+            messages.warning(request, 'Aucun utilisateur sélectionné.')
+            return redirect(self.success_url)
+        if action not in {'activate', 'deactivate'}:
+            messages.error(request, 'Aucune action sélectionnée.')
+            return redirect(self.success_url)
+
+        is_active = action == 'activate'
+        ids = [pk for pk in ids if str(pk) != str(request.user.pk)]
+        if not ids:
+            messages.warning(request, 'Vous ne pouvez pas modifier votre propre compte.')
+            return redirect(self.success_url)
+
+        count = User.objects.filter(pk__in=ids).update(is_active=is_active)
+        label = 'activé(s)' if is_active else 'désactivé(s)'
+        messages.success(request, f'{count} utilisateur(s) {label} avec succès.')
         return redirect(self.success_url)
