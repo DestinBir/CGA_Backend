@@ -37,3 +37,7 @@ test_*.http
 mysql_migration_fixture.json
 media_backup.tar.gz
 migration_*.log
+
+# Celery runtime files
+logs/
+*.pid
