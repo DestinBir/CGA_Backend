@@ -1,5 +1,4 @@
 import logging
-import threading
 from datetime import datetime, timedelta
 
 from django.core.mail import send_mail, EmailMultiAlternatives, get_connection
@@ -8,6 +7,13 @@ from django.utils.html import strip_tags
 from django.conf import settings
 from django.utils import timezone
 from django.db import transaction
+
+from core.tasks import (
+    send_email_task,
+    send_newsletter_task,
+    send_job_closed_task,
+    send_application_decision_task,
+)
 
 
 logger = logging.getLogger(__name__)
@@ -387,14 +393,11 @@ def _send_email_sync(subject, recipient_list, template_name, context, html_messa
 
 def send_email_async(subject, recipient_list, template_name=None, context=None, html_message=None, from_email=None, sender_type='info'):
     """
-    Send email in a background thread to avoid blocking the request.
+    Send email in the background through Celery to avoid blocking the request.
     """
-    thread = threading.Thread(
-        target=_send_email_sync,
-        args=(subject, recipient_list, template_name, context, html_message, from_email, sender_type, True),
-        daemon=True,
+    send_email_task.delay(
+        subject, recipient_list, template_name, context, html_message, from_email, sender_type
     )
-    thread.start()
 
 
 def send_email_with_template(
@@ -593,14 +596,10 @@ def _build_newsletter_context(subscriber, newsletter, base_unsubscribe_url):
     }
 
 
-def _send_newsletter_batch(newsletter_id):
-    """Internal function to send newsletter in background thread."""
-    from website.models import Newsletter
-    try:
-        newsletter = Newsletter.objects.get(pk=newsletter_id)
-        _send_newsletter_sync(newsletter)
-    except Exception:
-        logger.exception('Newsletter batch sending failed for newsletter %s', newsletter_id)
+def send_newsletter_to_subscribers(newsletter):
+    """Send newsletter asynchronously through Celery."""
+    send_newsletter_task.delay(newsletter.pk)
+    return newsletter.get_active_subscribers().count()
 
 
 def _send_newsletter_sync(newsletter):
@@ -716,30 +715,6 @@ def _send_newsletter_sync(newsletter):
         )
 
 
-def send_newsletter_to_subscribers(newsletter):
-    """Send newsletter asynchronously in a background thread."""
-    thread = threading.Thread(
-        target=_send_newsletter_batch,
-        args=(newsletter.pk,),
-        daemon=True,
-    )
-    thread.start()
-    return newsletter.get_active_subscribers().count()
-
-    newsletter.sent_count = sent_count
-    newsletter.failed_count = failed_count
-    newsletter.unsubscribed_count = unsubscribed_count
-    newsletter.bounced_count = bounced_count
-    newsletter.sent_at = timezone.now()
-    newsletter.status = 'sent' if failed_count == 0 else 'partial'
-    newsletter.save(update_fields=[
-        'sent_count', 'failed_count', 'unsubscribed_count', 'bounced_count',
-        'sent_at', 'status', 'updated_at',
-    ])
-
-    return sent_count
-
-
 def send_due_newsletters(now=None):
     """
     Envoie toutes les newsletters programmées arrivées à échéance.
@@ -841,12 +816,7 @@ def _send_job_closed_notifications(job_id):
 
 def notify_applicants_on_job_closed(job):
     """Notify applicants when a job listing is closed (async)."""
-    thread = threading.Thread(
-        target=_send_job_closed_notifications,
-        args=(job.pk,),
-        daemon=True,
-    )
-    thread.start()
+    send_job_closed_task.delay(job.pk)
 
 
 def _send_decision_email(application_id, decision, feedback):
@@ -876,9 +846,4 @@ def _send_decision_email(application_id, decision, feedback):
 
 def send_application_decision(application, decision, feedback=None):
     """Send decision notification to applicant (async)."""
-    thread = threading.Thread(
-        target=_send_decision_email,
-        args=(application.pk, decision, feedback),
-        daemon=True,
-    )
-    thread.start()
+    send_application_decision_task.delay(application.pk, decision, feedback)
