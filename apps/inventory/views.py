@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
@@ -18,7 +19,7 @@ def apply_movement(item, movement):
     item.save()
 
 
-class InventoryItemListView(ListView):
+class InventoryItemListView(LoginRequiredMixin, ListView):
     model = InventoryItem
     template_name = 'inventory/list.html'
     context_object_name = 'items'
@@ -43,7 +44,7 @@ class InventoryItemListView(ListView):
         return ctx
 
 
-class InventoryItemCreateView(CreateView):
+class InventoryItemCreateView(LoginRequiredMixin, CreateView):
     model = InventoryItem
     form_class = InventoryItemForm
     template_name = 'inventory/form.html'
@@ -55,7 +56,7 @@ class InventoryItemCreateView(CreateView):
         return response
 
 
-class InventoryItemUpdateView(UpdateView):
+class InventoryItemUpdateView(LoginRequiredMixin, UpdateView):
     model = InventoryItem
     form_class = InventoryItemForm
     template_name = 'inventory/form.html'
@@ -63,20 +64,20 @@ class InventoryItemUpdateView(UpdateView):
     context_object_name = 'item'
 
 
-class InventoryItemDetailView(DetailView):
+class InventoryItemDetailView(LoginRequiredMixin, DetailView):
     model = InventoryItem
     template_name = 'inventory/detail.html'
     context_object_name = 'item'
 
 
-class InventoryItemDeleteView(DeleteView):
+class InventoryItemDeleteView(LoginRequiredMixin, DeleteView):
     model = InventoryItem
     template_name = 'inventory/confirm_delete.html'
     success_url = reverse_lazy('inventory:list')
     context_object_name = 'item'
 
 
-class StockMovementListView(ListView):
+class StockMovementListView(LoginRequiredMixin, ListView):
     model = StockMovement
     template_name = 'inventory/movements.html'
     context_object_name = 'movements'
@@ -96,7 +97,7 @@ class StockMovementListView(ListView):
         return ctx
 
 
-class StockMovementCreateView(CreateView):
+class StockMovementCreateView(LoginRequiredMixin, CreateView):
     model = StockMovement
     form_class = StockMovementForm
     template_name = 'inventory/movement_form.html'
