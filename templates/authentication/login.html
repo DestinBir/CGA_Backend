@@ -1,22 +1,32 @@
 {% extends 'auth_base.html' %}
 {% block content %}
-<h2 class="h5 fw-bold mb-3">Connexion</h2>
+<h2 class="mb-1 font-display text-xl font-bold text-slate-900">Connexion</h2>
+<p class="mb-5 text-sm text-slate-500">Accédez à votre espace d'administration.</p>
+{% if form.non_field_errors %}
+  <div class="alert alert-danger mb-4"><i class="bi bi-exclamation-triangle"></i>{{ form.non_field_errors }}</div>
+{% endif %}
 <form method="post">
   {% csrf_token %}
-  {% if form.non_field_errors %}
-    <div class="alert alert-danger">{{ form.non_field_errors }}</div>
-  {% endif %}
-  <div class="mb-3">
+  <div class="mb-4">
     <label class="form-label">Nom d'utilisateur</label>
-    <input type="text" name="username" class="form-control" required autofocus>
+    <div class="relative">
+      <i class="bi bi-person absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+      <input type="text" name="username" class="form-control pl-9" required autofocus>
+    </div>
   </div>
-  <div class="mb-3">
+  <div class="mb-4">
     <label class="form-label">Mot de passe</label>
-    <input type="password" name="password" class="form-control" required>
+    <div class="relative">
+      <i class="bi bi-lock absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+      <input type="password" name="password" class="form-control pl-9" required>
+    </div>
   </div>
-  <button class="btn btn-primary w-100">Se connecter</button>
+  <button class="btn btn-accent w-full">Se connecter</button>
 </form>
-<div class="text-center mt-3">
-  <a href="{% url 'authentication:password_reset_request' %}" class="small">Mot de passe oublié ?</a>
+<div class="mt-4 text-center">
+  <a href="{% url 'authentication:password_reset_request' %}" class="text-sm text-primary-700 hover:underline">Mot de passe oublié ?</a>
+</div>
+<div class="mt-3 border-t border-slate-100 pt-3 text-center">
+  <a href="{% url 'website:home' %}" class="text-sm text-slate-500 hover:text-slate-700"><i class="bi bi-arrow-left me-1"></i>Retour au site</a>
 </div>
 {% endblock %}
