@@ -2,24 +2,34 @@
 {% block page_title %}Mon profil{% endblock %}
 {% block title %}Profil{% endblock %}
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-lg-8">
-    <div class="card">
-      <div class="card-header">Profil utilisateur</div>
-      <div class="card-body">
-        <div class="d-flex align-items-center gap-3 mb-4">
-          <div class="avatar-circle" style="width:64px;height:64px;font-size:1.4rem">{{ request.user.first_name|first }}{{ request.user.last_name|first }}</div>
-          <div>
-            <h5 class="mb-0">{{ request.user.get_full_name|default:request.user.username }}</h5>
-            <span class="text-muted small">{{ request.user.username }} · {% for role in user_roles %}{{ role }}{% if not forloop.last %}, {% endif %}{% empty %}Sans rôle{% endfor %}</span>
-          </div>
+<div class="mx-auto max-w-3xl">
+  <div class="card">
+    <div class="card-header"><i class="bi bi-person-circle"></i>Profil utilisateur</div>
+    <div class="card-body">
+      <div class="mb-6 flex items-center gap-4">
+        <span class="avatar-circle h-16 w-16 text-xl">{{ request.user.first_name|first }}{{ request.user.last_name|first }}</span>
+        <div>
+          <h5 class="font-display text-lg font-bold">{{ request.user.get_full_name|default:request.user.username }}</h5>
+          <p class="text-sm text-slate-500">@{{ request.user.username }} · {% for role in user_roles %}{{ role }}{% if not forloop.last %}, {% endif %}{% empty %}Sans rôle{% endfor %}</p>
         </div>
-        <form method="post" enctype="multipart/form-data">
-          {% csrf_token %}
-          {{ form.as_p }}
-          <button class="btn btn-primary">Enregistrer</button>
-        </form>
       </div>
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger mb-4">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="grid gap-4 sm:grid-cols-2">
+          {% for field in form %}
+          <div class="{% if field.name == 'avatar' %}sm:col-span-2{% endif %}">
+            <label class="form-label">{{ field.label }}{% if field.field.required %} <span class="text-red-600">*</span>{% endif %}</label>
+            {{ field }}
+            {% if field.errors %}<p class="mt-1 text-xs text-red-600">{{ field.errors.0 }}</p>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        <div class="mt-5 flex gap-2">
+          <button class="btn btn-primary"><i class="bi bi-check-lg"></i> Enregistrer</button>
+          <a href="{% url 'dashboard:index' %}" class="btn btn-outline-secondary">Annuler</a>
+        </div>
+      </form>
     </div>
   </div>
 </div>
