@@ -119,11 +119,13 @@ def change_password_view(request):
     return render(request, 'authentication/change_password.html', {'form': form})
 
 
+@login_required
 def users_list(request):
     users = User.objects.filter(is_active=True).order_by('username')
     return render(request, 'authentication/users.html', {'users': users})
 
 
+@login_required
 def users_detail(request, pk):
     user = User.objects.get(pk=pk)
     return render(request, 'authentication/user_detail.html', {'user': user})
