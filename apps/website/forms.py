@@ -23,13 +23,13 @@ class MultipleFileField(forms.FileField):
 
 
 class QuoteRequestForm(forms.Form):
-    name = forms.CharField(label='Nom complet', max_length=150)
-    phone = forms.CharField(label='Téléphone', max_length=30)
-    email = forms.EmailField(label='E-mail', required=False)
-    company = forms.CharField(label='Société', max_length=150, required=False)
-    product = forms.CharField(label='Produit / Prestation', max_length=150)
-    quantity = forms.IntegerField(label='Quantité', min_value=1, initial=1)
-    description = forms.CharField(label='Décrivez votre besoin', widget=forms.Textarea(attrs={'rows': 4}))
+    name = forms.CharField(label='Nom complet', max_length=150, widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Votre nom'}))
+    phone = forms.CharField(label='Téléphone', max_length=30, widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': '+243 ...'}))
+    email = forms.EmailField(label='E-mail', required=False, widget=forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'vous@exemple.com'}))
+    company = forms.CharField(label='Société', max_length=150, required=False, widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Votre société'}))
+    product = forms.CharField(label='Produit / Prestation', max_length=150, widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ex : cartes de visite, banderole...'}))
+    quantity = forms.IntegerField(label='Quantité', min_value=1, initial=1, widget=forms.NumberInput(attrs={'class': 'form-control'}))
+    description = forms.CharField(label='Décrivez votre besoin', widget=forms.Textarea(attrs={'rows': 4, 'class': 'form-control', 'placeholder': 'Précisions sur votre projet, formats, finitions...'}))
     files = MultipleFileField(
         label='Fichiers (maquette, logo…)', required=False,
         widget=MultipleFileInput(attrs={'class': 'form-control'}),
@@ -68,5 +68,9 @@ class ContactForm(forms.ModelForm):
         model = ContactMessage
         fields = ['name', 'email', 'phone', 'subject', 'message']
         widgets = {
-            'message': forms.Textarea(attrs={'rows': 5}),
+            'name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Votre nom'}),
+            'email': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'vous@exemple.com'}),
+            'phone': forms.TextInput(attrs={'class': 'form-control', 'placeholder': '+243 ...'}),
+            'subject': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Objet du message'}),
+            'message': forms.Textarea(attrs={'rows': 5, 'class': 'form-control', 'placeholder': 'Votre message...'}),
         }
