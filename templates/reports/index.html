@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block page_title %}Rapports{% endblock %}
+{% block title %}Rapports{% endblock %}
+{% block content %}
+<div class="row g-3">
+  {% for key, label in reports.items %}
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <h6 class="fw-bold">{{ label }}</h6>
+        <p class="text-muted small mb-3">Exporter les données {{ label|lower }}.</p>
+        <div class="d-flex gap-2">
+          <a href="{% url 'reports:pdf' key %}" class="btn btn-sm btn-danger"><i class="bi bi-file-earmark-pdf"></i> PDF</a>
+          <a href="{% url 'reports:csv' key %}" class="btn btn-sm btn-success"><i class="bi bi-filetype-csv"></i> CSV</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
