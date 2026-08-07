@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block page_title %}Clients{% endblock %}
+{% block title %}Clients{% endblock %}
+{% block content %}
+<div class="filter-bar">
+  <form method="get">
+    <input type="text" name="q" value="{{ search_term }}" class="form-control form-control-sm" placeholder="Rechercher un client…" style="min-width:240px">
+    <button class="btn btn-sm btn-primary">Rechercher</button>
+  </form>
+  <div class="ms-auto">
+    <a href="{% url 'customers:create' %}" class="btn btn-sm btn-accent"><i class="bi bi-plus-lg"></i> Nouveau client</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Client</th><th>Société</th><th>Téléphone</th><th>E-mail</th><th>Commandes</th><th class="text-end">Solde</th><th></th></tr></thead>
+      <tbody>
+        {% for c in customers %}
+        <tr>
+          <td><a href="{% url 'customers:detail' c.pk %}" class="fw-semibold text-decoration-none">{{ c.name }}</a></td>
+          <td>{{ c.company|default:'—' }}</td>
+          <td>{{ c.phone|default:'—' }}</td>
+          <td>{{ c.email|default:'—' }}</td>
+          <td>{{ c.total_orders }}</td>
+          <td class="text-end">{{ c.balance|floatformat:2 }}</td>
+          <td class="text-end">
+            <a href="{% url 'customers:update' c.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+            <a href="{% url 'customers:delete' c.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center text-muted py-4">Aucun client trouvé.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% include 'components/pagination.html' %}
+{% endblock %}
