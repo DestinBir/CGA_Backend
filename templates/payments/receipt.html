@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Reçu {{ doc.number }}</title>
+  <style>
+    * { font-family: 'Segoe UI', Arial, sans-serif; }
+    body { color: #111; margin: 24px; font-size: 12px; }
+    .header { display: flex; justify-content: space-between; border-bottom: 3px solid #1b2a4a; padding-bottom: 12px; }
+    .company h1 { font-size: 20px; margin: 0; color: #1b2a4a; }
+    .company p { margin: 2px 0; font-size: 10px; color: #555; }
+    .doc-title { text-align: right; }
+    .doc-title h2 { margin: 0; font-size: 18px; color: #16a34a; text-transform: uppercase; }
+    .doc-title .no { font-size: 13px; font-weight: bold; }
+    .box { border: 1px solid #ddd; border-radius: 8px; padding: 18px; margin-top: 18px; }
+    .amount { font-size: 26px; font-weight: bold; color: #1b2a4a; }
+    .row { display: flex; justify-content: space-between; margin: 6px 0; }
+    .label { color: #777; }
+    .footer { margin-top: 40px; font-size: 9px; color: #888; text-align: center; border-top: 1px solid #eee; padding-top: 8px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    td { padding: 5px 0; border-bottom: 1px solid #f0f0f0; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="company">
+      <h1>{{ company.company_name }}</h1>
+      <p>{{ company.slogan }}</p>
+      {% if company.address %}<p>{{ company.address }}</p>{% endif %}
+      {% if company.phone %}<p>Tél : {{ company.phone }}{% if company.email %} · {{ company.email }}{% endif %}</p>{% endif %}
+    </div>
+    <div class="doc-title">
+      <h2>Reçu de paiement</h2>
+      <div class="no">N° {{ doc.number }}</div>
+    </div>
+  </div>
+
+  <div class="box">
+    <div class="row"><span class="label">Client</span><span><strong>{{ doc.customer.display_name }}</strong></span></div>
+    <div class="row"><span class="label">Facture</span><span>{{ doc.invoice.number }}</span></div>
+    <div class="row"><span class="label">Mode de paiement</span><span>{{ doc.get_method_display }}</span></div>
+    <div class="row"><span class="label">Date</span><span>{{ doc.date|date:'d/m/Y' }}</span></div>
+    {% if doc.reference %}<div class="row"><span class="label">Référence</span><span>{{ doc.reference }}</span></div>{% endif %}
+    <div class="row"><span class="label">Reçu par</span><span>{{ doc.received_by|default:'—' }}</span></div>
+    <hr>
+    <div class="row"><span class="label">Montant payé</span><span class="amount">{{ doc.amount }} {{ company.currency_symbol }}</span></div>
+    <div class="row"><span class="label">Solde restant sur la facture</span><span>{{ doc.invoice.balance }} {{ company.currency_symbol }}</span></div>
+  </div>
+
+  {% if company.footer_text %}<div class="footer">{{ company.footer_text }}</div>{% endif %}
+</body>
+</html>
