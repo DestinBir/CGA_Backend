@@ -1,0 +1,43 @@
+{% extends 'public_base.html' %}
+{% block content %}
+<section class="public-hero py-4">
+  <div class="container">
+    <h1 class="fw-bold mb-0">Demande de devis</h1>
+    <p class="mb-0">Remplissez ce formulaire, nous vous répondrons sous 24h.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        {% if messages %}
+          {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show">{{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+          {% endfor %}
+        {% endif %}
+        <div class="card shadow-sm">
+          <div class="card-body p-4">
+            <form method="post" enctype="multipart/form-data" novalidate>
+              {% csrf_token %}
+              {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+              <div class="row g-3">
+                {% for field in form %}
+                <div class="col-md-6">
+                  <label class="form-label">{{ field.label }}{% if field.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+                  {{ field }}
+                  {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors.0 }}</div>{% endif %}
+                </div>
+                {% endfor %}
+              </div>
+              <button class="btn btn-accent btn-lg mt-4">Envoyer ma demande</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
