@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block title %}Rôle{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header">{{ title }}</div>
+      <div class="card-body">
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <div class="row g-3 mb-3">
+            {% for field in form %}
+            {% if field.name != 'permissions' %}
+            <div class="col-md-6">
+              <label class="form-label">{{ field.label }}{% if field.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+              {{ field }}
+              {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors.0 }}</div>{% endif %}
+            </div>
+            {% endif %}
+            {% endfor %}
+          </div>
+          <h6 class="fw-bold mb-2">Permissions par module</h6>
+          {% for module, module_label in form.fields.permissions.queryset.model.MODULES %}
+          <div class="mb-3 border rounded p-3">
+            <div class="fw-semibold small text-uppercase text-secondary mb-2">{{ module_label }}</div>
+            <div class="d-flex flex-wrap gap-3">
+              {% for checkbox in form.permissions %}
+                {% for perm in form.fields.permissions.queryset %}
+                  {% if perm.module == module and checkbox.data.value|stringformat:"s" == perm.pk|stringformat:"s" %}
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="permissions" value="{{ perm.pk }}" id="perm{{ perm.pk }}" {% if checkbox.selected %}checked{% endif %}>
+                    <label class="form-check-label small" for="perm{{ perm.pk }}">{{ perm.get_action_display }}</label>
+                  </div>
+                  {% endif %}
+                {% endfor %}
+              {% endfor %}
+            </div>
+          </div>
+          {% endfor %}
+          <button class="btn btn-primary">Enregistrer</button>
+          <a href="{% url 'settings:roles' %}" class="btn btn-outline-secondary">Annuler</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
