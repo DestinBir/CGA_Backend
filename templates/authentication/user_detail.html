@@ -2,27 +2,44 @@
 {% block page_title %}{{ user.get_full_name|default:user.username }}{% endblock %}
 {% block title %}Utilisateur{% endblock %}
 {% block content %}
-<div class="row">
-  <div class="col-lg-4">
-    <div class="card mb-3">
+<div class="grid gap-4 lg:grid-cols-12">
+  <div class="lg:col-span-4">
+    <div class="card">
       <div class="card-body text-center">
-        <div class="avatar-circle mx-auto mb-3" style="width:80px;height:80px;font-size:1.6rem">{{ user.first_name|first }}{{ user.last_name|first }}</div>
-        <h5>{{ user.get_full_name|default:user.username }}</h5>
-        <p class="text-muted small mb-1">@{{ user.username }}</p>
-        {% for r in user.roles.all %}<span class="badge text-bg-light border me-1">{{ r.name }}</span>{% empty %}{% if user.is_superuser %}<span class="badge text-bg-primary">Super Admin</span>{% endif %}{% endfor %}
+        <div class="avatar-circle mx-auto mb-3 h-20 w-20 text-2xl">{{ user.first_name|first }}{{ user.last_name|first }}</div>
+        <h5 class="font-display text-lg font-bold">{{ user.get_full_name|default:user.username }}</h5>
+        <p class="mb-2 text-sm text-slate-500">@{{ user.username }}</p>
+        <div class="flex flex-wrap justify-center gap-1">
+          {% for r in user.roles.all %}<span class="badge text-bg-light mr-1">{{ r.name }}</span>{% empty %}{% if user.is_superuser %}<span class="badge text-bg-primary">Super Admin</span>{% endif %}{% endfor %}
+        </div>
       </div>
     </div>
   </div>
-  <div class="col-lg-8">
+  <div class="lg:col-span-8">
     <div class="card">
-      <div class="card-header">Informations</div>
+      <div class="card-header"><i class="bi bi-info-circle"></i>Informations</div>
       <div class="card-body">
-        <dl class="row mb-0">
-          <dt class="col-sm-4">E-mail</dt><dd class="col-sm-8">{{ user.email|default:'—' }}</dd>
-          <dt class="col-sm-4">Téléphone</dt><dd class="col-sm-8">{{ user.phone|default:'—' }}</dd>
-          <dt class="col-sm-4">Date d'inscription</dt><dd class="col-sm-8">{{ user.date_joined|date:'d/m/Y' }}</dd>
-          <dt class="col-sm-4">Dernière connexion</dt><dd class="col-sm-8">{{ user.last_login|date:'d/m/Y H:i'|default:'—' }}</dd>
+        <dl class="grid gap-3 sm:grid-cols-2">
+          <div class="rounded-lg bg-slate-50 p-3">
+            <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">E-mail</dt>
+            <dd class="mt-1 font-medium">{{ user.email|default:'—' }}</dd>
+          </div>
+          <div class="rounded-lg bg-slate-50 p-3">
+            <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Téléphone</dt>
+            <dd class="mt-1 font-medium">{{ user.phone|default:'—' }}</dd>
+          </div>
+          <div class="rounded-lg bg-slate-50 p-3">
+            <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Date d'inscription</dt>
+            <dd class="mt-1 font-medium">{{ user.date_joined|date:'d/m/Y' }}</dd>
+          </div>
+          <div class="rounded-lg bg-slate-50 p-3">
+            <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Dernière connexion</dt>
+            <dd class="mt-1 font-medium">{{ user.last_login|date:'d/m/Y H:i'|default:'—' }}</dd>
+          </div>
         </dl>
+        <div class="mt-4 flex gap-2">
+          <a href="{% url 'authentication:users' %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Retour</a>
+        </div>
       </div>
     </div>
   </div>
