@@ -1,1 +1,2 @@
-web: gunicorn main.wsgi --bind www.codegrowthalive.com:8000 --workers 3 --timeout 120
+web: gunicorn config.wsgi --bind 0.0.0.0:8000 --workers 3 --timeout 120
+worker: celery -A config worker --loglevel=info
