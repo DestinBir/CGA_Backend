@@ -1,52 +1,55 @@
-{% extends 'website/public_base.html' %}
-{% load static %}
-
-{% block meta_title %}Contact | Code, Growth Alive{% endblock %}
-{% block meta_description %}Contactez Code, Growth Alive pour cadrer votre projet et obtenir une orientation claire.{% endblock %}
-
+{% extends 'public_base.html' %}
 {% block content %}
-<section class="hero-gradient immersive-layer text-white pt-32 pb-20 section-connector">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="max-w-4xl reveal">
-            <p class="text-cga-gold text-xs uppercase tracking-[0.2em] font-bold">Contact</p>
-            <h1 class="mt-4 text-4xl sm:text-5xl font-black">Parlons de votre challenge</h1>
-            <p class="mt-4 text-slate-200">Décrivez votre besoin: nous revenons avec une direction claire et les prochaines étapes.</p>
-        </div>
-    </div>
+<section class="public-hero py-4">
+  <div class="container">
+    <h1 class="fw-bold mb-0">Contact</h1>
+    <p class="mb-0">Une question ? Écrivez-nous.</p>
+  </div>
 </section>
 
-<section class="py-16 bg-white section-connector">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid lg:grid-cols-5 gap-8">
-        <aside class="reveal lg:col-span-2 card-soft p-6 network-grid">
-            <h2 class="text-xl font-black"><i class="fa-solid fa-address-card text-cga-gold mr-2"></i>Coordonnées</h2>
-            <div class="mt-4 space-y-3 text-sm text-gray-700">
-                <p><i class="fa-solid fa-location-dot text-cga-gold mr-2"></i>{{ site_settings.address|default:'257, Avenue P.E. Lumumba, Bukavu, Sud-Kivu, RDC' }}</p>
-                <p><i class="fa-solid fa-envelope text-cga-gold mr-2"></i><a href="mailto:{{ site_settings.email_address|default:'info@codegrowthalive.com' }}" class="text-cga-gold font-semibold link-line">{{ site_settings.email_address|default:'info@codegrowthalive.com' }}</a></p>
-                <p><i class="fa-solid fa-phone text-cga-gold mr-2"></i><a href="tel:{{ site_settings.phone_number|default:'+243983728624' }}" class="text-cga-gold font-semibold link-line">{{ site_settings.phone_number|default:'+243 893 027 075' }}</a></p>
-            </div>
-
-            <div class="mt-6 grid gap-3">
-                <div class="rounded-xl bg-cga-light p-4 text-sm"><i class="fa-regular fa-clock text-cga-gold mr-2"></i>{{ site_settings.working_hours|default:'Lundi - Vendredi: 8h00 - 17h00' }}</div>
-                <div class="rounded-xl bg-cga-light p-4 text-sm"><i class="fa-solid fa-handshake text-cga-gold mr-2"></i>Réponse rapide sous 24h ouvrées</div>
-            </div>
-        </aside>
-
-        <div class="reveal lg:col-span-3 card-soft p-6">
-            <form method="post" class="space-y-4" aria-label="Formulaire de contact">
-                {% csrf_token %}
-                <div>
-                    <label for="id_name" class="block text-sm font-semibold text-cga-dark mb-1">Nom complet</label>
-                    {{ form.name }}
-                </div>
-                <div class="grid sm:grid-cols-2 gap-4">
-                    <div><label for="id_email" class="block text-sm font-semibold text-cga-dark mb-1">Email</label>{{ form.email }}</div>
-                    <div><label for="id_phone" class="block text-sm font-semibold text-cga-dark mb-1">Téléphone</label>{{ form.phone }}</div>
-                </div>
-                <div><label for="id_subject" class="block text-sm font-semibold text-cga-dark mb-1">Sujet</label>{{ form.subject }}</div>
-                <div><label for="id_message" class="block text-sm font-semibold text-cga-dark mb-1">Message</label>{{ form.message }}</div>
-                <button type="submit" class="btn-ripple inline-flex w-full items-center justify-center rounded-full bg-cga-gold px-6 py-3 text-sm font-bold text-cga-dark sm:w-auto">Envoyer le message</button>
-            </form>
+<section class="section">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <h5 class="fw-bold mb-3">Coordonnées</h5>
+        <p class="mb-3"><i class="bi bi-geo-alt me-2 text-accent"></i>{{ company.address }}</p>
+        <p class="mb-3"><i class="bi bi-telephone me-2 text-accent"></i>{{ company.phone }}</p>
+        <p class="mb-3"><i class="bi bi-envelope me-2 text-accent"></i>{{ company.email }}</p>
+        <p class="mb-3"><i class="bi bi-globe me-2 text-accent"></i>{{ company.website }}</p>
+        <div class="card mt-4">
+          <div class="card-body">
+            <h6 class="fw-bold mb-2">Horaires</h6>
+            <p class="small mb-0">Lundi – Vendredi : 08h00 – 18h00<br>Samedi : 08h00 – 13h00</p>
+          </div>
         </div>
+      </div>
+      <div class="col-lg-7">
+        {% if messages %}
+          {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show">{{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+          {% endfor %}
+        {% endif %}
+        <div class="card shadow-sm">
+          <div class="card-body p-4">
+            <form method="post" novalidate>
+              {% csrf_token %}
+              <div class="row g-3">
+                {% for field in form %}
+                <div class="col-md-6">
+                  <label class="form-label">{{ field.label }}{% if field.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+                  {{ field }}
+                  {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors.0 }}</div>{% endif %}
+                </div>
+                {% endfor %}
+              </div>
+              <button class="btn btn-primary btn-lg mt-4">Envoyer le message</button>
+            </form>
+          </div>
+        </div>
+      </div>
     </div>
+  </div>
 </section>
 {% endblock %}
