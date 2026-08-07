@@ -3,29 +3,28 @@
 {% block page_title %}Paiement {{ payment.number }}{% endblock %}
 {% block title %}Paiement{% endblock %}
 {% block content %}
-<div class="d-flex flex-wrap gap-2 mb-3">
+<div class="mb-4 flex flex-wrap items-center gap-2">
   <a href="{% url 'payments:list' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i> Retour</a>
-  <span class="ms-auto"></span>
-  <a href="{% url 'payments:receipt' payment.pk %}" class="btn btn-sm btn-danger" target="_blank"><i class="bi bi-receipt"></i> Reçu PDF</a>
-  <a href="{% url 'payments:delete' payment.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+  <div class="ml-auto flex gap-2">
+    <a href="{% url 'payments:receipt' payment.pk %}" class="btn btn-sm btn-danger" target="_blank"><i class="bi bi-receipt"></i> Reçu PDF</a>
+    <a href="{% url 'payments:delete' payment.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+  </div>
 </div>
-<div class="row justify-content-center">
-  <div class="col-lg-6">
-    <div class="card">
-      <div class="card-header">Détail du paiement</div>
-      <div class="card-body">
-        <dl class="row small mb-0">
-          <dt class="col-4">Numéro</dt><dd class="col-8">{{ payment.number }}</dd>
-          <dt class="col-4">Facture</dt><dd class="col-8"><a href="{% url 'invoices:detail' payment.invoice.pk %}" class="text-decoration-none">{{ payment.invoice.number }}</a></dd>
-          <dt class="col-4">Client</dt><dd class="col-8">{{ payment.customer.display_name }}</dd>
-          <dt class="col-4">Mode</dt><dd class="col-8">{% status_badge payment.method %}</dd>
-          <dt class="col-4">Date</dt><dd class="col-8">{{ payment.date|date:'d/m/Y' }}</dd>
-          <dt class="col-4">Référence</dt><dd class="col-8">{{ payment.reference|default:'—' }}</dd>
-          <dt class="col-4">Reçu par</dt><dd class="col-8">{{ payment.received_by|default:'—' }}</dd>
-          <dt class="col-4">Montant</dt><dd class="col-8 fw-bold fs-5 text-success">{{ payment.amount|currency }} {{ company.currency_symbol }}</dd>
-          <dt class="col-4">Solde facture</dt><dd class="col-8">{{ payment.invoice.balance|currency }}</dd>
-        </dl>
-      </div>
+<div class="mx-auto max-w-xl">
+  <div class="card">
+    <div class="card-header"><i class="bi bi-cash-stack text-emerald-600"></i>Détail du paiement</div>
+    <div class="card-body">
+      <dl class="grid gap-3 text-sm">
+        <div class="flex justify-between border-b border-slate-100 pb-2"><dt class="text-slate-500">Numéro</dt><dd class="font-medium">{{ payment.number }}</dd></div>
+        <div class="flex justify-between border-b border-slate-100 pb-2"><dt class="text-slate-500">Facture</dt><dd class="font-medium"><a href="{% url 'invoices:detail' payment.invoice.pk %}" class="text-primary-800 no-underline">{{ payment.invoice.number }}</a></dd></div>
+        <div class="flex justify-between border-b border-slate-100 pb-2"><dt class="text-slate-500">Client</dt><dd class="font-medium">{{ payment.customer.display_name }}</dd></div>
+        <div class="flex justify-between border-b border-slate-100 pb-2"><dt class="text-slate-500">Mode</dt><dd>{% status_badge payment.method %}</dd></div>
+        <div class="flex justify-between border-b border-slate-100 pb-2"><dt class="text-slate-500">Date</dt><dd class="font-medium">{{ payment.date|date:'d/m/Y' }}</dd></div>
+        <div class="flex justify-between border-b border-slate-100 pb-2"><dt class="text-slate-500">Référence</dt><dd class="font-medium">{{ payment.reference|default:'—' }}</dd></div>
+        <div class="flex justify-between border-b border-slate-100 pb-2"><dt class="text-slate-500">Reçu par</dt><dd class="font-medium">{{ payment.received_by|default:'—' }}</dd></div>
+        <div class="flex justify-between"><dt class="text-slate-500">Montant</dt><dd class="font-display text-lg font-bold text-emerald-600">{{ payment.amount|currency }} {{ company.currency_symbol }}</dd></div>
+        <div class="flex justify-between"><dt class="text-slate-500">Solde facture</dt><dd class="font-medium">{{ payment.invoice.balance|currency }}</dd></div>
+      </dl>
     </div>
   </div>
 </div>
