@@ -43,7 +43,7 @@ def status_badge(status):
     color = STATUS_COLORS.get(status, 'secondary')
     label = str(status).replace('_', ' ').capitalize()
     return format_html(
-        '<span class="badge rounded-pill text-bg-{color}">{label}</span>',
+        '<span class="badge text-bg-{color}">{label}</span>',
         color=color, label=label,
     )
 
@@ -52,7 +52,7 @@ def status_badge(status):
 def priority_badge(priority):
     colors = {'low': 'success', 'medium': 'warning', 'high': 'primary', 'urgent': 'danger'}
     return format_html(
-        '<span class="badge rounded-pill text-bg-{color}">{label}</span>',
+        '<span class="badge text-bg-{color}">{label}</span>',
         color=colors.get(priority, 'secondary'),
         label=priority.capitalize() if priority else '—',
     )
