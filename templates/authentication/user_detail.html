@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block page_title %}{{ user.get_full_name|default:user.username }}{% endblock %}
+{% block title %}Utilisateur{% endblock %}
+{% block content %}
+<div class="row">
+  <div class="col-lg-4">
+    <div class="card mb-3">
+      <div class="card-body text-center">
+        <div class="avatar-circle mx-auto mb-3" style="width:80px;height:80px;font-size:1.6rem">{{ user.first_name|first }}{{ user.last_name|first }}</div>
+        <h5>{{ user.get_full_name|default:user.username }}</h5>
+        <p class="text-muted small mb-1">@{{ user.username }}</p>
+        {% for r in user.roles.all %}<span class="badge text-bg-light border me-1">{{ r.name }}</span>{% empty %}{% if user.is_superuser %}<span class="badge text-bg-primary">Super Admin</span>{% endif %}{% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header">Informations</div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-4">E-mail</dt><dd class="col-sm-8">{{ user.email|default:'—' }}</dd>
+          <dt class="col-sm-4">Téléphone</dt><dd class="col-sm-8">{{ user.phone|default:'—' }}</dd>
+          <dt class="col-sm-4">Date d'inscription</dt><dd class="col-sm-8">{{ user.date_joined|date:'d/m/Y' }}</dd>
+          <dt class="col-sm-4">Dernière connexion</dt><dd class="col-sm-8">{{ user.last_login|date:'d/m/Y H:i'|default:'—' }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
