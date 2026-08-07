@@ -2,54 +2,45 @@
 {% block page_title %}Paramètres{% endblock %}
 {% block title %}Paramètres{% endblock %}
 {% block content %}
-<div class="row g-3">
-  <div class="col-lg-8">
+<div class="grid gap-5 lg:grid-cols-12">
+  <div class="lg:col-span-8">
     <div class="card">
-      <div class="card-header">Entreprise</div>
+      <div class="card-header"><i class="bi bi-building"></i>Entreprise</div>
       <div class="card-body">
         <form method="post" enctype="multipart/form-data" novalidate>
           {% csrf_token %}
-          <div class="row g-3">
+          {% if form.non_field_errors %}<div class="alert alert-danger mb-4"><i class="bi bi-exclamation-triangle"></i>{{ form.non_field_errors }}</div>{% endif %}
+          <div class="grid gap-4 sm:grid-cols-2">
             {% for field in form %}
-            <div class="col-md-6">
-              <label class="form-label">{{ field.label }}{% if field.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+            <div>
+              <label class="form-label">{{ field.label }}{% if field.field.required %} <span class="text-red-600">*</span>{% endif %}</label>
               {{ field }}
-              {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors.0 }}</div>{% endif %}
+              {% if field.errors %}<p class="mt-1 text-xs text-red-600">{{ field.errors.0 }}</p>{% endif %}
             </div>
             {% endfor %}
           </div>
-          <button class="btn btn-primary mt-4">Enregistrer</button>
+          <button class="btn btn-primary mt-5"><i class="bi bi-check-lg"></i> Enregistrer</button>
         </form>
       </div>
     </div>
   </div>
-  <div class="col-lg-4">
+  <div class="lg:col-span-4">
     <div class="card">
-      <div class="card-header">Rôles &amp; permissions</div>
+      <div class="card-header"><i class="bi bi-shield-lock"></i>Rôles &amp; permissions</div>
       <div class="card-body p-0">
-        <div class="list-group list-group-flush">
-          <a href="{% url 'settings:roles' %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
-            <span><i class="bi bi-shield-lock me-2"></i>Gestion des rôles</span>
-            <i class="bi bi-chevron-right"></i>
-          </a>
-          <a href="{% url 'authentication:users' %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
-            <span><i class="bi bi-people me-2"></i>Utilisateurs</span>
-            <i class="bi bi-chevron-right"></i>
-          </a>
-          <a href="/admin/" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
-            <span><i class="bi bi-gear me-2"></i>Administration Django</span>
-            <i class="bi bi-chevron-right"></i>
-          </a>
+        <div class="divide-y divide-slate-100">
+          <a href="{% url 'settings:roles' %}" class="flex items-center justify-between px-4 py-3 no-underline hover:bg-slate-50"><span class="flex items-center gap-2 text-sm font-medium text-slate-700"><i class="bi bi-shield-lock text-accent-500"></i>Gestion des rôles</span><i class="bi bi-chevron-right text-slate-400"></i></a>
+          <a href="{% url 'authentication:users' %}" class="flex items-center justify-between px-4 py-3 no-underline hover:bg-slate-50"><span class="flex items-center gap-2 text-sm font-medium text-slate-700"><i class="bi bi-people text-accent-500"></i>Utilisateurs</span><i class="bi bi-chevron-right text-slate-400"></i></a>
         </div>
       </div>
     </div>
-    <div class="card mt-3">
-      <div class="card-header">Aperçu du logo</div>
+    <div class="card mt-4">
+      <div class="card-header"><i class="bi bi-image"></i>Aperçu du logo</div>
       <div class="card-body text-center">
         {% if company.logo %}
-          <img src="{{ company.logo.url }}" alt="Logo" class="img-fluid rounded" style="max-height:120px">
+          <img src="{{ company.logo.url }}" alt="Logo" class="mx-auto max-h-32 rounded-lg">
         {% else %}
-          <span class="text-muted">Aucun logo</span>
+          <span class="text-sm text-slate-400">Aucun logo</span>
         {% endif %}
       </div>
     </div>
