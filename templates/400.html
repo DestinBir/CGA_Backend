@@ -1,0 +1,42 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Requête invalide · JPS Printing</title>
+  {% include 'partials/tw_head.html' %}
+</head>
+<body class="bg-slate-100 overflow-x-hidden">
+  <div class="relative flex min-h-screen items-center justify-center px-4 py-16">
+    <div class="anim-float-slow pointer-events-none absolute left-[8%] top-[18%] hidden h-24 w-24 rounded-full bg-sky-500/15 blur-2xl lg:block"></div>
+    <div class="anim-float pointer-events-none absolute bottom-[15%] right-[10%] hidden h-32 w-32 rounded-full bg-cyan-500/15 blur-2xl lg:block"></div>
+    <div class="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-sky-500 via-cyan-600 to-sky-500"></div>
+
+    <div class="relative w-full max-w-lg text-center">
+      <div class="anim-zoom-in relative mx-auto grid h-32 w-32 place-items-center">
+        <div class="anim-pulse-soft absolute inset-0 rounded-[1.75rem] bg-sky-500/20"></div>
+        <span class="anim-spin-slow absolute -inset-3 rounded-[2rem] border-2 border-dashed border-sky-300"></span>
+        <span class="relative grid h-28 w-28 place-items-center rounded-[1.75rem] bg-gradient-to-br from-sky-600 to-cyan-800 text-6xl font-extrabold tracking-tight text-white shadow-lift">
+          400
+        </span>
+      </div>
+
+      <div class="anim-fade-in-up anim-delay-1 mt-8">
+        <h1 class="font-display text-4xl font-extrabold text-slate-900">Requête invalide</h1>
+        <p class="mx-auto mt-3 max-w-sm text-slate-500">La requête envoyée est incorrecte ou a expiré. Revenez à la page précédente et réessayez.</p>
+      </div>
+
+      <div class="anim-fade-in-up anim-delay-3 mt-10 flex flex-wrap items-center justify-center gap-3">
+        
+        <a href="{% url 'website:home' %}" class="btn btn-outline-secondary btn-icon-spin"><i class="bi bi-house"></i> Site public</a>
+      </div>
+
+      <div class="anim-fade-in-up anim-delay-5 mt-8 flex items-center justify-center gap-2 text-xs text-slate-400">
+        <i class="bi bi-arrow-return-left anim-float"></i>
+        <span>Revenez en arrière et rafraîchissez la page</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
