@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+{% load core_tags %}
+{% block page_title %}Commande {{ order.number }}{% endblock %}
+{% block title %}Commande{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap gap-2 mb-3">
+  <a href="{% url 'orders:list' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i> Retour</a>
+  <span class="ms-auto"></span>
+  {% if order.status == 'draft' %}
+    <a href="{% url 'orders:action' order.pk 'validate' %}" class="btn btn-sm btn-primary">Valider</a>
+  {% endif %}
+  {% if order.status == 'pending' %}
+    <a href="{% url 'orders:action' order.pk 'validate' %}" class="btn btn-sm btn-primary">Valider</a>
+  {% endif %}
+  {% if order.status == 'validated' %}
+    <a href="{% url 'orders:action' order.pk 'to_production' %}" class="btn btn-sm btn-accent">Lancer en production</a>
+  {% endif %}
+  {% if order.status == 'in_production' %}
+    <a href="{% url 'orders:action' order.pk 'to_qc' %}" class="btn btn-sm btn-warning">Passer en contrôle qualité</a>
+  {% endif %}
+  {% if order.status == 'quality_control' %}
+    <a href="{% url 'orders:action' order.pk 'mark_ready' %}" class="btn btn-sm btn-primary">Marquer prête</a>
+  {% endif %}
+  {% if order.status == 'ready' %}
+    <a href="{% url 'orders:create_invoice' order.pk %}" class="btn btn-sm btn-primary"><i class="bi bi-receipt"></i> Créer la facture</a>
+    <a href="{% url 'orders:action' order.pk 'mark_delivered' %}" class="btn btn-sm btn-outline-success">Marquer livrée</a>
+  {% endif %}
+  {% if order.status == 'delivered' %}
+    <a href="{% url 'orders:action' order.pk 'complete' %}" class="btn btn-sm btn-success">Terminer</a>
+  {% endif %}
+  {% if order.status not in 'cancelled,completed' %}
+    <a href="{% url 'orders:action' order.pk 'cancel' %}" class="btn btn-sm btn-outline-danger">Annuler</a>
+  {% endif %}
+  <a href="{% url 'orders:duplicate' order.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-copy"></i> Dupliquer</a>
+  <a href="{% url 'orders:update' order.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i> Modifier</a>
+  <a href="{% url 'orders:pdf' order.pk %}" class="btn btn-sm btn-danger" target="_blank"><i class="bi bi-file-earmark-pdf"></i> PDF</a>
+  <a href="{% url 'orders:delete' order.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card mb-3">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>{{ order.number }}</span>
+        {% status_badge order.status %}
+      </div>
+      <div class="card-body">
+        <div class="progress mb-3" style="height:8px">
+          <div class="progress-bar" style="width:{{ order.progress_percent }}%"></div>
+        </div>
+        <div class="row small text-muted mb-3">
+          <div class="col"><strong class="text-dark">Client :</strong> <a href="{% url 'customers:detail' order.customer.pk %}" class="text-decoration-none">{{ order.customer.display_name }}</a></div>
+          <div class="col-auto"><strong class="text-dark">Priorité :</strong> {% priority_badge order.priority %}</div>
+        </div>
+        {% if order.quotation %}
+        <div class="alert alert-light small py-2">Devis source : <a href="{% url 'quotations:detail' order.quotation.pk %}" class="text-decoration-none">{{ order.quotation.number }}</a></div>
+        {% endif %}
+        {% if order.proforma %}
+        <div class="alert alert-light small py-2">Proforma source : <a href="{% url 'proformas:detail' order.proforma.pk %}" class="text-decoration-none">{{ order.proforma.number }}</a></div>
+        {% endif %}
+        <table class="table table-bordered align-middle">
+          <thead class="table-light"><tr><th>Description</th><th class="text-end">Qté</th><th class="text-end">P.U.</th><th class="text-end">Montant</th></tr></thead>
+          <tbody>
+            {% for item in order.items.all %}
+            <tr>
+              <td>{{ item.description }}</td>
+              <td class="text-end">{{ item.quantity }}</td>
+              <td class="text-end">{{ item.unit_price|currency }}</td>
+              <td class="text-end">{{ item.amount|currency }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-center text-muted">Aucune ligne.</td></tr>
+            {% endfor %}
+          </tbody>
+          <tfoot class="table-light">
+            <tr><td colspan="3" class="text-end">Sous-total</td><td class="text-end">{{ order.subtotal|currency }}</td></tr>
+            {% if order.discount %}<tr><td colspan="3" class="text-end">Remise</td><td class="text-end">-{{ order.discount|currency }}</td></tr>{% endif %}
+            {% if company.tva_rate %}<tr><td colspan="3" class="text-end">TVA ({{ company.tva_rate }}%)</td><td class="text-end">{{ order.tax_amount|currency }}</td></tr>{% endif %}
+            <tr><td colspan="3" class="text-end fw-bold">Total</td><td class="text-end fw-bold">{{ order.total|currency }} {{ company.currency_symbol }}</td></tr>
+          </tfoot>
+        </table>
+        {% if order.notes %}<div class="alert alert-light small mb-0">{{ order.notes }}</div>{% endif %}
+      </div>
+    </div>
+
+    {% if steps %}
+    <div class="card mb-3">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Étapes de production</span>
+        <a href="{% url 'production:order' order.pk %}" class="btn btn-sm btn-outline-primary">Voir la production</a>
+      </div>
+      <div class="card-body">
+        <div class="step-row">
+          {% for s in steps %}
+          <div class="d-flex align-items-center gap-2">
+            <div class="step-dot {% if s.status == 'done' %}done{% elif s.status == 'in_progress' %}active{% endif %}"></div>
+            <span class="small {% if s.status == 'done' %}text-success{% elif s.status == 'in_progress' %}text-warning{% else %}text-muted{% endif %}">{{ s.get_step_type_display }}</span>
+          </div>
+          {% if not forloop.last %}<i class="bi bi-chevron-right small text-muted"></i>{% endif %}
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if invoice %}
+    <div class="card mb-3">
+      <div class="card-header">Facture liée</div>
+      <div class="card-body">
+        <a href="{% url 'invoices:detail' invoice.pk %}" class="text-decoration-none fw-semibold">{{ invoice.number }}</a>
+        <span class="ms-2">{% status_badge invoice.status %}</span>
+        <span class="ms-3 text-muted">Total {{ invoice.total|currency }} · Payé {{ invoice.paid_amount|currency }} · Solde {{ invoice.balance|currency }}</span>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card mb-3">
+      <div class="card-header">Fichiers joints</div>
+      <div class="card-body">
+        <form method="post" action="{% url 'orders:add_file' order.pk %}" enctype="multipart/form-data" class="d-flex gap-2">
+          {% csrf_token %}
+          <input type="file" name="file" class="form-control form-control-sm" required>
+          <button class="btn btn-sm btn-primary">Ajouter</button>
+        </form>
+        <ul class="list-group list-group-flush mt-3">
+          {% for f in order.files.all %}
+          <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+            <a href="{{ f.file.url }}" target="_blank" class="small text-decoration-none"><i class="bi bi-paperclip me-1"></i>{{ f.name }}</a>
+          </li>
+          {% empty %}
+          <li class="list-group-item text-muted small px-0">Aucun fichier.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+    <div class="card mb-3">
+      <div class="card-header">Livraisons</div>
+      <div class="card-body p-0">
+        <ul class="list-group list-group-flush">
+          {% for d in deliveries %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <a href="{% url 'deliveries:detail' d.pk %}" class="small text-decoration-none">{{ d.number }}</a>
+            {% status_badge d.status %}
+          </li>
+          {% empty %}
+          <li class="list-group-item text-muted small">Aucune livraison.</li>
+          {% endfor %}
+        </ul>
+        {% if order.status == 'ready' %}
+        <div class="card-body"><a href="{% url 'deliveries:create' %}?order={{ order.pk }}" class="btn btn-sm btn-outline-primary w-100">+ Planifier une livraison</a></div>
+        {% endif %}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">Informations</div>
+      <div class="card-body">
+        <dl class="row small mb-0">
+          <dt class="col-6">Date</dt><dd class="col-6">{{ order.date|date:'d/m/Y' }}</dd>
+          <dt class="col-6">Échéance</dt><dd class="col-6">{{ order.due_date|date:'d/m/Y'|default:'—' }}</dd>
+          <dt class="col-6">Responsable</dt><dd class="col-6">{{ order.responsible|default:'—' }}</dd>
+          <dt class="col-6">Créé par</dt><dd class="col-6">{{ order.created_by|default:'—' }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
