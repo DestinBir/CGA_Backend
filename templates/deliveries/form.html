@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block page_title %}{% if delivery %}Modifier {{ delivery.number }}{% else %}Nouvelle livraison{% endif %}{% endblock %}
+{% block title %}Livraison{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header">{% if delivery %}Modifier la livraison{% else %}Nouvelle livraison{% endif %}</div>
+      <div class="card-body">
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+          <div class="row g-3">
+            {% for field in form %}
+            <div class="col-md-6">
+              <label class="form-label">{{ field.label }}{% if field.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+              {{ field }}
+              {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors.0 }}</div>{% endif %}
+            </div>
+            {% endfor %}
+          </div>
+          <div class="mt-4">
+            <button class="btn btn-primary">Enregistrer</button>
+            <a href="{% if delivery %}{% url 'deliveries:detail' delivery.pk %}{% else %}{% url 'deliveries:list' %}{% endif %}" class="btn btn-outline-secondary">Annuler</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
