@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, DetailView, ListView
@@ -12,7 +13,7 @@ from .forms import PaymentForm
 from .models import Payment
 
 
-class PaymentListView(ListView):
+class PaymentListView(LoginRequiredMixin, ListView):
     model = Payment
     template_name = 'payments/list.html'
     context_object_name = 'payments'
@@ -38,7 +39,7 @@ class PaymentListView(ListView):
         return ctx
 
 
-class PaymentCreateView(CreateView):
+class PaymentCreateView(LoginRequiredMixin, CreateView):
     model = Payment
     form_class = PaymentForm
     template_name = 'payments/form.html'
@@ -81,13 +82,13 @@ class PaymentCreateView(CreateView):
         return redirect('payments:detail', pk=self.object.pk)
 
 
-class PaymentDetailView(DetailView):
+class PaymentDetailView(LoginRequiredMixin, DetailView):
     model = Payment
     template_name = 'payments/detail.html'
     context_object_name = 'payment'
 
 
-class PaymentDeleteView(DeleteView):
+class PaymentDeleteView(LoginRequiredMixin, DeleteView):
     model = Payment
     template_name = 'payments/confirm_delete.html'
     success_url = reverse_lazy('payments:list')
