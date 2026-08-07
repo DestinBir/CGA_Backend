@@ -5,31 +5,32 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Connexion{% endblock %} · JPS Printing</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-  <link href="{% static 'css/app.css' %}" rel="stylesheet">
+  {% include 'partials/tw_head.html' %}
 </head>
-<body>
-<div class="auth-bg">
-  <div class="auth-card">
-    <div class="text-center mb-4 text-white">
-      <div class="logo-box mx-auto" style="width:52px;height:52px;font-size:1.1rem;border-radius:14px;background:#e85d2a;display:grid;place-items:center;font-weight:800;">JPS</div>
-      <h1 class="h4 mt-3 mb-0">JPS Printing</h1>
-      <small>ERP — Impression &amp; communication</small>
+<body class="min-h-screen overflow-x-hidden">
+<div class="relative flex min-h-screen items-center justify-center bg-gradient-to-br from-primary-950 via-primary-900 to-accent-800 px-4 py-10">
+  <div class="anim-float-slow pointer-events-none absolute left-[6%] top-[12%] h-40 w-40 rounded-full bg-accent-500/15 blur-3xl"></div>
+  <div class="anim-float pointer-events-none absolute bottom-[10%] right-[8%] h-52 w-52 rounded-full bg-primary-400/15 blur-3xl"></div>
+  <div class="anim-pulse-soft pointer-events-none absolute left-[45%] top-[6%] h-24 w-24 rounded-full bg-white/5 blur-2xl"></div>
+  <div class="w-full max-w-md">
+    <div class="anim-fade-in-up mb-6 text-center">
+      <span class="logo-box mx-auto h-14 w-14 text-lg anim-float">JPS</span>
+      <h1 class="mt-4 text-2xl font-bold text-white">{{ company.company_name }}</h1>
+      <p class="text-sm text-white/70">ERP — Impression &amp; communication</p>
     </div>
-    <div class="card shadow">
-      <div class="card-body p-4">
-        {% if messages %}
-          {% for message in messages %}
-            <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
-          {% endfor %}
-        {% endif %}
-        {% block content %}{% endblock %}
-      </div>
+
+    <div class="anim-zoom-in anim-delay-1 rounded-2xl bg-white/95 p-6 shadow-lift backdrop-blur sm:p-8">
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags|default:'info' }} mb-4">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+      {% block content %}{% endblock %}
     </div>
-    <p class="text-center text-white-50 mt-3 small">© {{ company.company_name }}</p>
+
+    <p class="anim-fade-in anim-delay-3 mt-5 text-center text-xs text-white/50">© {% now 'Y' %} {{ company.company_name }}. Tous droits réservés.</p>
   </div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+{% include 'partials/tw_js.html' %}
 </body>
 </html>
