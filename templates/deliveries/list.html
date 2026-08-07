@@ -5,40 +5,42 @@
 {% block content %}
 <div class="filter-bar">
   <form method="get">
-    <input type="text" name="q" value="{{ search_term }}" class="form-control form-control-sm" placeholder="Numéro, client…" style="min-width:220px">
-    <select name="status" class="form-select form-select-sm" style="min-width:170px">
+    <input type="text" name="q" value="{{ search_term }}" class="form-control w-56" placeholder="Numéro, client…">
+    <select name="status" class="form-select w-44">
       <option value="">Tous les statuts</option>
       {% for value, label in statuses %}
       <option value="{{ value }}" {% if status_value == value %}selected{% endif %}>{{ label }}</option>
       {% endfor %}
     </select>
-    <button class="btn btn-sm btn-primary">Filtrer</button>
+    <button class="btn btn-sm btn-primary"><i class="bi bi-funnel"></i> Filtrer</button>
   </form>
-  <div class="ms-auto">
+  <div class="ml-auto">
     <a href="{% url 'deliveries:create' %}" class="btn btn-sm btn-accent"><i class="bi bi-plus-lg"></i> Nouvelle livraison</a>
   </div>
 </div>
 
 <div class="card">
   <div class="table-responsive">
-    <table class="table table-hover align-middle mb-0">
+    <table class="table table-hover align-middle">
       <thead><tr><th>N°</th><th>Commande</th><th>Client</th><th>Livreur</th><th>Date</th><th>Statut</th><th></th></tr></thead>
       <tbody>
         {% for d in deliveries %}
         <tr>
-          <td><a href="{% url 'deliveries:detail' d.pk %}" class="fw-semibold text-decoration-none">{{ d.number }}</a></td>
-          <td><a href="{% url 'orders:detail' d.order.pk %}" class="text-decoration-none">{{ d.order.number }}</a></td>
+          <td><a href="{% url 'deliveries:detail' d.pk %}" class="font-semibold text-primary-800 no-underline">{{ d.number }}</a></td>
+          <td><a href="{% url 'orders:detail' d.order.pk %}" class="text-primary-800 no-underline">{{ d.order.number }}</a></td>
           <td>{{ d.customer.display_name }}</td>
           <td>{{ d.deliverer|default:'—' }}</td>
           <td>{{ d.date|date:'d/m/Y' }}</td>
           <td>{% status_badge d.status %}</td>
-          <td class="text-end">
-            <a href="{% url 'deliveries:update' d.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
-            <a href="{% url 'deliveries:detail' d.pk %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye"></i></a>
+          <td class="text-right">
+            <div class="flex justify-end gap-1">
+              <a href="{% url 'deliveries:update' d.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+              <a href="{% url 'deliveries:detail' d.pk %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye"></i></a>
+            </div>
           </td>
         </tr>
         {% empty %}
-        <tr><td colspan="7" class="text-center text-muted py-4">Aucune livraison trouvée.</td></tr>
+        <tr><td colspan="7" class="py-8 text-center text-slate-400">Aucune livraison trouvée.</td></tr>
         {% endfor %}
       </tbody>
     </table>
