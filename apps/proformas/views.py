@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
@@ -13,7 +14,7 @@ from .forms import ProformaForm, ProformaItemFormSet
 from .models import Proforma, ProformaItem
 
 
-class ProformaListView(ListView):
+class ProformaListView(LoginRequiredMixin, ListView):
     model = Proforma
     template_name = 'proformas/list.html'
     context_object_name = 'proformas'
@@ -39,7 +40,7 @@ class ProformaListView(ListView):
         return ctx
 
 
-class ProformaCreateView(CreateView):
+class ProformaCreateView(LoginRequiredMixin, CreateView):
     model = Proforma
     form_class = ProformaForm
     template_name = 'proformas/form.html'
@@ -79,7 +80,7 @@ class ProformaCreateView(CreateView):
         return ctx
 
 
-class ProformaUpdateView(UpdateView):
+class ProformaUpdateView(LoginRequiredMixin, UpdateView):
     model = Proforma
     form_class = ProformaForm
     template_name = 'proformas/form.html'
@@ -109,13 +110,13 @@ class ProformaUpdateView(UpdateView):
         return reverse('proformas:detail', kwargs={'pk': self.object.pk})
 
 
-class ProformaDetailView(DetailView):
+class ProformaDetailView(LoginRequiredMixin, DetailView):
     model = Proforma
     template_name = 'proformas/detail.html'
     context_object_name = 'proforma'
 
 
-class ProformaDeleteView(DeleteView):
+class ProformaDeleteView(LoginRequiredMixin, DeleteView):
     model = Proforma
     template_name = 'proformas/confirm_delete.html'
     success_url = reverse_lazy('proformas:list')
