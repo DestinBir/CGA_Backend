@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block page_title %}Nouveau paiement{% endblock %}
+{% block title %}Paiements{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header">Nouveau paiement</div>
+      <div class="card-body">
+        {% if form.invoice.value %}
+          {% for inv in form.fields.invoice.queryset %}
+            {% if inv.pk|stringformat:"s" == form.invoice.value %}
+            <div class="alert alert-light small mb-3">
+              <strong>{{ inv.customer.display_name }}</strong> — Total {{ inv.total }} · Payé {{ inv.paid_amount }} · Solde {{ inv.balance }}
+            </div>
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+          {% for field in form %}
+          <div class="mb-3">
+            <label class="form-label">{{ field.label }}{% if field.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+            {{ field }}
+            {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors.0 }}</div>{% endif %}
+          </div>
+          {% endfor %}
+          <button class="btn btn-success">Enregistrer le paiement</button>
+          <a href="{% url 'payments:list' %}" class="btn btn-outline-secondary">Annuler</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
