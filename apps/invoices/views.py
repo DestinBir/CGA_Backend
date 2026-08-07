@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
@@ -13,7 +14,7 @@ from .forms import InvoiceForm, InvoiceItemFormSet
 from .models import Invoice
 
 
-class InvoiceListView(ListView):
+class InvoiceListView(LoginRequiredMixin, ListView):
     model = Invoice
     template_name = 'invoices/list.html'
     context_object_name = 'invoices'
@@ -39,7 +40,7 @@ class InvoiceListView(ListView):
         return ctx
 
 
-class InvoiceCreateView(CreateView):
+class InvoiceCreateView(LoginRequiredMixin, CreateView):
     model = Invoice
     form_class = InvoiceForm
     template_name = 'invoices/form.html'
@@ -82,7 +83,7 @@ class InvoiceCreateView(CreateView):
         return ctx
 
 
-class InvoiceUpdateView(UpdateView):
+class InvoiceUpdateView(LoginRequiredMixin, UpdateView):
     model = Invoice
     form_class = InvoiceForm
     template_name = 'invoices/form.html'
@@ -112,7 +113,7 @@ class InvoiceUpdateView(UpdateView):
         return reverse('invoices:detail', kwargs={'pk': self.object.pk})
 
 
-class InvoiceDetailView(DetailView):
+class InvoiceDetailView(LoginRequiredMixin, DetailView):
     model = Invoice
     template_name = 'invoices/detail.html'
     context_object_name = 'invoice'
@@ -123,7 +124,7 @@ class InvoiceDetailView(DetailView):
         return ctx
 
 
-class InvoiceDeleteView(DeleteView):
+class InvoiceDeleteView(LoginRequiredMixin, DeleteView):
     model = Invoice
     template_name = 'invoices/confirm_delete.html'
     success_url = reverse_lazy('invoices:list')
