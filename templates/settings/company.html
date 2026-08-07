@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block page_title %}Paramètres{% endblock %}
+{% block title %}Paramètres{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header">Entreprise</div>
+      <div class="card-body">
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+          <div class="row g-3">
+            {% for field in form %}
+            <div class="col-md-6">
+              <label class="form-label">{{ field.label }}{% if field.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+              {{ field }}
+              {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors.0 }}</div>{% endif %}
+            </div>
+            {% endfor %}
+          </div>
+          <button class="btn btn-primary mt-4">Enregistrer</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header">Rôles &amp; permissions</div>
+      <div class="card-body p-0">
+        <div class="list-group list-group-flush">
+          <a href="{% url 'settings:roles' %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-shield-lock me-2"></i>Gestion des rôles</span>
+            <i class="bi bi-chevron-right"></i>
+          </a>
+          <a href="{% url 'authentication:users' %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-people me-2"></i>Utilisateurs</span>
+            <i class="bi bi-chevron-right"></i>
+          </a>
+          <a href="/admin/" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-gear me-2"></i>Administration Django</span>
+            <i class="bi bi-chevron-right"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="card mt-3">
+      <div class="card-header">Aperçu du logo</div>
+      <div class="card-body text-center">
+        {% if company.logo %}
+          <img src="{{ company.logo.url }}" alt="Logo" class="img-fluid rounded" style="max-height:120px">
+        {% else %}
+          <span class="text-muted">Aucun logo</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
