@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
@@ -13,7 +14,7 @@ from .forms import OrderFileForm, OrderForm, OrderItemFormSet
 from .models import Order, OrderFile, OrderItem
 
 
-class OrderListView(ListView):
+class OrderListView(LoginRequiredMixin, ListView):
     model = Order
     template_name = 'orders/list.html'
     context_object_name = 'orders'
@@ -44,7 +45,7 @@ class OrderListView(ListView):
         return ctx
 
 
-class OrderCreateView(CreateView):
+class OrderCreateView(LoginRequiredMixin, CreateView):
     model = Order
     form_class = OrderForm
     template_name = 'orders/form.html'
@@ -84,7 +85,7 @@ class OrderCreateView(CreateView):
         return ctx
 
 
-class OrderUpdateView(UpdateView):
+class OrderUpdateView(LoginRequiredMixin, UpdateView):
     model = Order
     form_class = OrderForm
     template_name = 'orders/form.html'
@@ -114,7 +115,7 @@ class OrderUpdateView(UpdateView):
         return reverse('orders:detail', kwargs={'pk': self.object.pk})
 
 
-class OrderDetailView(DetailView):
+class OrderDetailView(LoginRequiredMixin, DetailView):
     model = Order
     template_name = 'orders/detail.html'
     context_object_name = 'order'
@@ -128,7 +129,7 @@ class OrderDetailView(DetailView):
         return ctx
 
 
-class OrderDeleteView(DeleteView):
+class OrderDeleteView(LoginRequiredMixin, DeleteView):
     model = Order
     template_name = 'orders/confirm_delete.html'
     success_url = reverse_lazy('orders:list')
