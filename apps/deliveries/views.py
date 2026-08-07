@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
@@ -10,7 +11,7 @@ from .forms import DeliveryForm
 from .models import Delivery
 
 
-class DeliveryListView(ListView):
+class DeliveryListView(LoginRequiredMixin, ListView):
     model = Delivery
     template_name = 'deliveries/list.html'
     context_object_name = 'deliveries'
@@ -36,7 +37,7 @@ class DeliveryListView(ListView):
         return ctx
 
 
-class DeliveryCreateView(CreateView):
+class DeliveryCreateView(LoginRequiredMixin, CreateView):
     model = Delivery
     form_class = DeliveryForm
     template_name = 'deliveries/form.html'
@@ -71,7 +72,7 @@ class DeliveryCreateView(CreateView):
         return redirect('deliveries:detail', pk=self.object.pk)
 
 
-class DeliveryUpdateView(UpdateView):
+class DeliveryUpdateView(LoginRequiredMixin, UpdateView):
     model = Delivery
     form_class = DeliveryForm
     template_name = 'deliveries/form.html'
@@ -79,13 +80,13 @@ class DeliveryUpdateView(UpdateView):
     context_object_name = 'delivery'
 
 
-class DeliveryDetailView(DetailView):
+class DeliveryDetailView(LoginRequiredMixin, DetailView):
     model = Delivery
     template_name = 'deliveries/detail.html'
     context_object_name = 'delivery'
 
 
-class DeliveryDeleteView(DeleteView):
+class DeliveryDeleteView(LoginRequiredMixin, DeleteView):
     model = Delivery
     template_name = 'deliveries/confirm_delete.html'
     success_url = reverse_lazy('deliveries:list')
