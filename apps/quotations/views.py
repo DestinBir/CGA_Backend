@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
@@ -13,7 +14,7 @@ from .forms import QuotationFileForm, QuotationForm, QuotationItemFormSet
 from .models import Quotation, QuotationFile, QuotationItem
 
 
-class QuotationListView(ListView):
+class QuotationListView(LoginRequiredMixin, ListView):
     model = Quotation
     template_name = 'quotations/list.html'
     context_object_name = 'quotations'
@@ -39,7 +40,7 @@ class QuotationListView(ListView):
         return ctx
 
 
-class QuotationCreateView(CreateView):
+class QuotationCreateView(LoginRequiredMixin, CreateView):
     model = Quotation
     form_class = QuotationForm
     template_name = 'quotations/form.html'
@@ -74,7 +75,7 @@ class QuotationCreateView(CreateView):
         return ctx
 
 
-class QuotationUpdateView(UpdateView):
+class QuotationUpdateView(LoginRequiredMixin, UpdateView):
     model = Quotation
     form_class = QuotationForm
     template_name = 'quotations/form.html'
@@ -108,7 +109,7 @@ class QuotationUpdateView(UpdateView):
         return reverse('quotations:detail', kwargs={'pk': self.object.pk})
 
 
-class QuotationDetailView(DetailView):
+class QuotationDetailView(LoginRequiredMixin, DetailView):
     model = Quotation
     template_name = 'quotations/detail.html'
     context_object_name = 'quotation'
@@ -119,7 +120,7 @@ class QuotationDetailView(DetailView):
         return ctx
 
 
-class QuotationDeleteView(DeleteView):
+class QuotationDeleteView(LoginRequiredMixin, DeleteView):
     model = Quotation
     template_name = 'quotations/confirm_delete.html'
     success_url = reverse_lazy('quotations:list')
