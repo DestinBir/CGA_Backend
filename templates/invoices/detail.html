@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% load core_tags %}
+{% block page_title %}Facture {{ invoice.number }}{% endblock %}
+{% block title %}Facture{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap gap-2 mb-3">
+  <a href="{% url 'invoices:list' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i> Retour</a>
+  <span class="ms-auto"></span>
+  {% if invoice.status == 'draft' %}
+    <a href="{% url 'invoices:action' invoice.pk 'send' %}" class="btn btn-sm btn-info">Envoyer</a>
+  {% endif %}
+  {% if invoice.status in 'draft,sent' %}
+    <a href="{% url 'invoices:action' invoice.pk 'cancel' %}" class="btn btn-sm btn-outline-danger">Annuler</a>
+  {% endif %}
+  {% if invoice.balance > 0 %}
+    <a href="{% url 'payments:create' %}?invoice={{ invoice.pk }}" class="btn btn-sm btn-success"><i class="bi bi-cash-stack"></i> Encaisser un paiement</a>
+  {% endif %}
+  <a href="{% url 'invoices:update' invoice.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i> Modifier</a>
+  <a href="{% url 'invoices:pdf' invoice.pk %}" class="btn btn-sm btn-danger" target="_blank"><i class="bi bi-file-earmark-pdf"></i> PDF</a>
+  <a href="{% url 'invoices:delete' invoice.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>{{ invoice.number }}</span>
+        {% status_badge invoice.status %}
+      </div>
+      <div class="card-body">
+        <div class="row small text-muted mb-3">
+          <div class="col"><strong class="text-dark">Client :</strong> <a href="{% url 'customers:detail' invoice.customer.pk %}" class="text-decoration-none">{{ invoice.customer.display_name }}</a></div>
+          <div class="col-auto">Émise le {{ invoice.created_at|date:'d/m/Y H:i' }}</div>
+        </div>
+        {% if invoice.order %}
+        <div class="alert alert-light small py-2">Commande source : <a href="{% url 'orders:detail' invoice.order.pk %}" class="text-decoration-none">{{ invoice.order.number }}</a></div>
+        {% endif %}
+        {% if invoice.proforma %}
+        <div class="alert alert-light small py-2">Proforma source : <a href="{% url 'proformas:detail' invoice.proforma.pk %}" class="text-decoration-none">{{ invoice.proforma.number }}</a></div>
+        {% endif %}
+        <table class="table table-bordered align-middle">
+          <thead class="table-light"><tr><th>Description</th><th class="text-end">Qté</th><th class="text-end">P.U.</th><th class="text-end">Montant</th></tr></thead>
+          <tbody>
+            {% for item in invoice.items.all %}
+            <tr>
+              <td>{{ item.description }}</td>
+              <td class="text-end">{{ item.quantity }}</td>
+              <td class="text-end">{{ item.unit_price|currency }}</td>
+              <td class="text-end">{{ item.amount|currency }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-center text-muted">Aucune ligne.</td></tr>
+            {% endfor %}
+          </tbody>
+          <tfoot class="table-light">
+            <tr><td colspan="3" class="text-end">Sous-total</td><td class="text-end">{{ invoice.subtotal|currency }}</td></tr>
+            {% if invoice.discount %}<tr><td colspan="3" class="text-end">Remise</td><td class="text-end">-{{ invoice.discount|currency }}</td></tr>{% endif %}
+            {% if company.tva_rate %}<tr><td colspan="3" class="text-end">TVA ({{ company.tva_rate }}%)</td><td class="text-end">{{ invoice.tax_amount|currency }}</td></tr>{% endif %}
+            <tr><td colspan="3" class="text-end fw-bold">Total</td><td class="text-end fw-bold">{{ invoice.total|currency }} {{ company.currency_symbol }}</td></tr>
+            <tr><td colspan="3" class="text-end">Payé</td><td class="text-end text-success">{{ invoice.paid_amount|currency }}</td></tr>
+            <tr><td colspan="3" class="text-end">Solde</td><td class="text-end {% if invoice.balance > 0 %}text-danger{% else %}text-success{% endif %}">{{ invoice.balance|currency }}</td></tr>
+          </tfoot>
+        </table>
+        {% if invoice.notes %}<div class="alert alert-light small mb-0">{{ invoice.notes }}</div>{% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card mb-3">
+      <div class="card-header">Paiements</div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th>N°</th><th>Date</th><th>Mode</th><th class="text-end">Montant</th><th></th></tr></thead>
+          <tbody>
+            {% for p in payments %}
+            <tr>
+              <td><a href="{% url 'payments:detail' p.pk %}" class="small text-decoration-none">{{ p.number }}</a></td>
+              <td>{{ p.date|date:'d/m/Y' }}</td>
+              <td>{{ p.get_method_display }}</td>
+              <td class="text-end">{{ p.amount|currency }}</td>
+              <td class="text-end"><a href="{% url 'payments:receipt' p.pk %}" class="btn btn-sm btn-outline-secondary" target="_blank"><i class="bi bi-receipt"></i></a></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-center text-muted py-3">Aucun paiement.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">Dates</div>
+      <div class="card-body">
+        <dl class="row small mb-0">
+          <dt class="col-6">Émission</dt><dd class="col-6">{{ invoice.issue_date|date:'d/m/Y' }}</dd>
+          <dt class="col-6">Échéance</dt><dd class="col-6">{{ invoice.due_date|date:'d/m/Y'|default:'—' }}</dd>
+          <dt class="col-6">Créé par</dt><dd class="col-6">{{ invoice.created_by|default:'—' }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
