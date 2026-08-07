@@ -2,38 +2,36 @@
 {% block page_title %}Rôles &amp; permissions{% endblock %}
 {% block title %}Paramètres{% endblock %}
 {% block content %}
-<div class="d-flex mb-3">
+<div class="mb-4 flex flex-wrap items-center gap-2">
   <a href="{% url 'settings:company' %}" class="btn btn-sm btn-outline-secondary">Paramètres entreprise</a>
-  <span class="ms-auto"><a href="{% url 'settings:role_create' %}" class="btn btn-sm btn-accent"><i class="bi bi-plus-lg"></i> Nouveau rôle</a></span>
+  <span class="ml-auto"><a href="{% url 'settings:role_create' %}" class="btn btn-sm btn-accent"><i class="bi bi-plus-lg"></i> Nouveau rôle</a></span>
 </div>
 
-<div class="row g-3">
+<div class="grid gap-4 lg:grid-cols-2">
   {% for role in roles %}
-  <div class="col-lg-6">
-    <div class="card h-100">
-      <div class="card-header d-flex justify-content-between align-items-center">
-        <span>{{ role.name }}{% if role.is_system %} <span class="badge text-bg-secondary">Système</span>{% endif %}</span>
-        <span class="d-flex gap-2">
-          <a href="{% url 'settings:role_update' role.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
-          {% if not role.is_system %}
-          <a href="{% url 'settings:role_delete' role.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
-          {% endif %}
-        </span>
-      </div>
-      <div class="card-body">
-        <p class="text-muted small">{{ role.description|default:'—' }}</p>
-        <div class="d-flex flex-wrap gap-1">
-          {% for p in role.permissions.all %}
-          <span class="badge text-bg-light border small">{{ p.module|capfirst }} · {{ p.get_action_display }}</span>
-          {% empty %}
-          <span class="text-muted small">Aucune permission.</span>
-          {% endfor %}
-        </div>
+  <div class="card">
+    <div class="card-header flex items-center justify-between">
+      <span class="font-display font-bold">{{ role.name }}{% if role.is_system %} <span class="badge text-bg-secondary">Système</span>{% endif %}</span>
+      <span class="flex gap-2">
+        <a href="{% url 'settings:role_update' role.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+        {% if not role.is_system %}
+        <a href="{% url 'settings:role_delete' role.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+        {% endif %}
+      </span>
+    </div>
+    <div class="card-body">
+      <p class="mb-4 text-sm text-slate-500">{{ role.description|default:'—' }}</p>
+      <div class="flex flex-wrap gap-1.5">
+        {% for p in role.permissions.all %}
+        <span class="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs text-slate-700">{{ p.module|capfirst }} · {{ p.get_action_display }}</span>
+        {% empty %}
+        <span class="text-sm text-slate-400">Aucune permission.</span>
+        {% endfor %}
       </div>
     </div>
   </div>
   {% empty %}
-  <div class="col-12"><div class="alert alert-info">Aucun rôle. Lancez la commande <code>python manage.py seed_defaults</code>.</div></div>
+  <div class="lg:col-span-2"><div class="alert alert-info"><i class="bi bi-info-circle"></i>Aucun rôle. Lancez la commande <code>python manage.py seed_defaults</code>.</div></div>
   {% endfor %}
 </div>
 {% endblock %}
