@@ -3,52 +3,51 @@
 {% block page_title %}{{ item.name }}{% endblock %}
 {% block title %}Stock{% endblock %}
 {% block content %}
-<div class="d-flex flex-wrap gap-2 mb-3">
+<div class="mb-4 flex flex-wrap items-center gap-2">
   <a href="{% url 'inventory:list' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i> Retour</a>
-  <span class="ms-auto"></span>
-  <a href="{% url 'inventory:update' item.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i> Modifier</a>
-  <a href="{% url 'inventory:delete' item.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+  <div class="ml-auto flex gap-2">
+    <a href="{% url 'inventory:update' item.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i> Modifier</a>
+    <a href="{% url 'inventory:delete' item.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+  </div>
 </div>
 
-<div class="row g-3">
-  <div class="col-lg-4">
+<div class="grid gap-5 lg:grid-cols-12">
+  <div class="lg:col-span-4">
     <div class="card">
       <div class="card-body">
-        <h5 class="mb-3">{{ item.name }}</h5>
-        <dl class="row small mb-0">
-          <dt class="col-6">Référence</dt><dd class="col-6">{{ item.sku|default:'—' }}</dd>
-          <dt class="col-6">Catégorie</dt><dd class="col-6">{{ item.get_category_display }}</dd>
-          <dt class="col-6">Unité</dt><dd class="col-6">{{ item.unit }}</dd>
-          <dt class="col-6">Quantité</dt><dd class="col-6">
-            <span class="fw-bold {% if item.is_low %}text-danger{% else %}text-success{% endif %}">{{ item.quantity }}</span>
-          </dd>
-          <dt class="col-6">Stock minimum</dt><dd class="col-6">{{ item.min_quantity }}</dd>
-          <dt class="col-6">Prix d'achat</dt><dd class="col-6">{{ item.cost_price|currency }}</dd>
-          <dt class="col-6">Prix de vente</dt><dd class="col-6">{{ item.sale_price|currency }}</dd>
-          <dt class="col-6">Valeur du stock</dt><dd class="col-6">{{ item.stock_value|currency }}</dd>
+        <h5 class="mb-4 font-display font-bold">{{ item.name }}</h5>
+        <dl class="grid gap-3 text-sm">
+          <div class="flex justify-between border-b border-slate-100 pb-2"><dt class="text-slate-500">Référence</dt><dd class="font-medium">{{ item.sku|default:'—' }}</dd></div>
+          <div class="flex justify-between border-b border-slate-100 pb-2"><dt class="text-slate-500">Catégorie</dt><dd class="font-medium">{{ item.get_category_display }}</dd></div>
+          <div class="flex justify-between border-b border-slate-100 pb-2"><dt class="text-slate-500">Unité</dt><dd class="font-medium">{{ item.unit }}</dd></div>
+          <div class="flex justify-between border-b border-slate-100 pb-2"><dt class="text-slate-500">Quantité</dt><dd class="font-bold {% if item.is_low %}text-red-600{% else %}text-emerald-600{% endif %}">{{ item.quantity }}</dd></div>
+          <div class="flex justify-between border-b border-slate-100 pb-2"><dt class="text-slate-500">Stock minimum</dt><dd class="font-medium">{{ item.min_quantity }}</dd></div>
+          <div class="flex justify-between border-b border-slate-100 pb-2"><dt class="text-slate-500">Prix d'achat</dt><dd class="font-medium">{{ item.cost_price|currency }}</dd></div>
+          <div class="flex justify-between border-b border-slate-100 pb-2"><dt class="text-slate-500">Prix de vente</dt><dd class="font-medium">{{ item.sale_price|currency }}</dd></div>
+          <div class="flex justify-between"><dt class="text-slate-500">Valeur du stock</dt><dd class="font-semibold">{{ item.stock_value|currency }}</dd></div>
         </dl>
-        {% if item.is_low %}<div class="alert alert-danger small mt-3 mb-0">Stock critique : sous le minimum.</div>{% endif %}
+        {% if item.is_low %}<div class="alert alert-danger mt-4 mb-0 text-sm">Stock critique : sous le minimum.</div>{% endif %}
       </div>
     </div>
   </div>
-  <div class="col-lg-8">
+  <div class="lg:col-span-8">
     <div class="card">
-      <div class="card-header">Historique des mouvements</div>
+      <div class="card-header"><i class="bi bi-arrow-left-right text-accent-500"></i>Historique des mouvements</div>
       <div class="table-responsive">
-        <table class="table table-sm align-middle mb-0">
-          <thead><tr><th>Date</th><th>Type</th><th class="text-end">Qté</th><th>Motif</th><th>Référence</th><th>Par</th></tr></thead>
+        <table class="table table-sm align-middle">
+          <thead><tr><th>Date</th><th>Type</th><th class="text-right">Qté</th><th>Motif</th><th>Référence</th><th>Par</th></tr></thead>
           <tbody>
             {% for m in item.movements.all|slice:":20" %}
             <tr>
               <td>{{ m.created_at|date:'d/m/Y H:i' }}</td>
               <td>{% status_badge m.movement_type %}</td>
-              <td class="text-end">{{ m.quantity }}</td>
-              <td>{{ m.reason|default:'—' }}</td>
-              <td>{{ m.reference|default:'—' }}</td>
-              <td>{{ m.user|default:'—' }}</td>
+              <td class="text-right font-medium">{{ m.quantity }}</td>
+              <td class="text-sm text-slate-500">{{ m.reason|default:'—' }}</td>
+              <td class="text-sm text-slate-500">{{ m.reference|default:'—' }}</td>
+              <td class="text-sm text-slate-500">{{ m.user|default:'—' }}</td>
             </tr>
             {% empty %}
-            <tr><td colspan="6" class="text-center text-muted py-3">Aucun mouvement.</td></tr>
+            <tr><td colspan="6" class="py-6 text-center text-slate-400">Aucun mouvement.</td></tr>
             {% endfor %}
           </tbody>
         </table>
