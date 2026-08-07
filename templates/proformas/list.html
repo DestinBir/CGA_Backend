@@ -5,39 +5,42 @@
 {% block content %}
 <div class="filter-bar">
   <form method="get">
-    <input type="text" name="q" value="{{ search_term }}" class="form-control form-control-sm" placeholder="Numéro, client…" style="min-width:220px">
-    <select name="status" class="form-select form-select-sm" style="min-width:160px">
+    <input type="text" name="q" value="{{ search_term }}" class="form-control w-56" placeholder="Numéro, client…">
+    <select name="status" class="form-select w-44">
       <option value="">Tous les statuts</option>
       {% for value, label in statuses %}
       <option value="{{ value }}" {% if status_value == value %}selected{% endif %}>{{ label }}</option>
       {% endfor %}
     </select>
-    <button class="btn btn-sm btn-primary">Filtrer</button>
+    <button class="btn btn-sm btn-primary"><i class="bi bi-funnel"></i> Filtrer</button>
   </form>
-  <div class="ms-auto">
+  <div class="ml-auto">
     <a href="{% url 'proformas:create' %}" class="btn btn-sm btn-accent"><i class="bi bi-plus-lg"></i> Nouvelle proforma</a>
   </div>
 </div>
 
 <div class="card">
   <div class="table-responsive">
-    <table class="table table-hover align-middle mb-0">
-      <thead><tr><th>N°</th><th>Client</th><th>Date</th><th class="text-end">Montant</th><th>Statut</th><th></th></tr></thead>
+    <table class="table table-hover">
+      <thead><tr><th>N°</th><th>Client</th><th>Date</th><th class="text-right">Montant</th><th>Statut</th><th class="text-right">Actions</th></tr></thead>
       <tbody>
         {% for p in proformas %}
         <tr>
-          <td><a href="{% url 'proformas:detail' p.pk %}" class="fw-semibold text-decoration-none">{{ p.number }}</a></td>
+          <td><a href="{% url 'proformas:detail' p.pk %}" class="font-semibold text-primary-800 no-underline">{{ p.number }}</a></td>
           <td>{{ p.customer.display_name }}</td>
           <td>{{ p.date|date:'d/m/Y' }}</td>
-          <td class="text-end">{{ p.total|currency }}</td>
+          <td class="text-right font-semibold">{{ p.total|currency }}</td>
           <td>{% status_badge p.status %}</td>
-          <td class="text-end">
-            <a href="{% url 'proformas:pdf' p.pk %}" class="btn btn-sm btn-outline-secondary" target="_blank"><i class="bi bi-file-earmark-pdf"></i></a>
-            <a href="{% url 'proformas:update' p.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+          <td class="text-right">
+            <div class="flex justify-end gap-1">
+              <a href="{% url 'proformas:pdf' p.pk %}" class="btn btn-sm btn-outline-secondary" target="_blank" title="PDF"><i class="bi bi-file-earmark-pdf"></i></a>
+              <a href="{% url 'proformas:detail' p.pk %}" class="btn btn-sm btn-outline-primary" title="Voir"><i class="bi bi-eye"></i></a>
+              <a href="{% url 'proformas:update' p.pk %}" class="btn btn-sm btn-outline-primary" title="Modifier"><i class="bi bi-pencil"></i></a>
+            </div>
           </td>
         </tr>
         {% empty %}
-        <tr><td colspan="6" class="text-center text-muted py-4">Aucune proforma trouvée.</td></tr>
+        <tr><td colspan="6" class="py-8 text-center text-slate-400">Aucune proforma trouvée.</td></tr>
         {% endfor %}
       </tbody>
     </table>
