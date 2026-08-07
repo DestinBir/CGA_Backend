@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block title %}Commande{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-xl-9">
+    <div class="card">
+      <div class="card-header">{{ title }}</div>
+      <div class="card-body">
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+          <div class="row g-3">
+            {% for field in form %}
+            <div class="col-md-4">
+              <label class="form-label">{{ field.label }}{% if field.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+              {{ field }}
+              {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors.0 }}</div>{% endif %}
+            </div>
+            {% endfor %}
+          </div>
+
+          <h6 class="mt-4 mb-2 fw-bold">Lignes de la commande</h6>
+          {{ formset.management_form }}
+          <div class="table-responsive">
+            <table class="table table-bordered align-middle" id="itemsTable">
+              <thead><tr><th style="width:50%">Description</th><th style="width:15%">Quantité</th><th style="width:20%">Prix unitaire</th><th>Suppr.</th></tr></thead>
+              <tbody>
+                {% for f in formset %}
+                <tr class="item-row">
+                  <td>
+                    {{ f.id }}{{ f.description }}
+                    <div class="text-danger small">{{ f.description.errors.0 }}</div>
+                  </td>
+                  <td>{{ f.quantity }}<div class="text-danger small">{{ f.quantity.errors.0 }}</div></td>
+                  <td>{{ f.unit_price }}<div class="text-danger small">{{ f.unit_price.errors.0 }}</div></td>
+                  <td>{% if f.instance.pk %}{{ f.DELETE }}{% else %}<button type="button" class="btn btn-sm btn-outline-danger remove-row"><i class="bi bi-x-lg"></i></button>{% endif %}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          <button type="button" class="btn btn-sm btn-outline-primary mb-3" id="addRow"><i class="bi bi-plus"></i> Ajouter une ligne</button>
+
+          <div class="d-flex gap-2 mt-3">
+            <button class="btn btn-primary">Enregistrer</button>
+            <a href="{% if order %}{% url 'orders:detail' order.pk %}{% else %}{% url 'orders:list' %}{% endif %}" class="btn btn-outline-secondary">Annuler</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.getElementById('addRow').addEventListener('click', function () {
+  const tbody = document.querySelector('#itemsTable tbody');
+  const total = parseInt(document.getElementById('id_items-TOTAL_FORMS').value);
+  const newRow = document.querySelector('.item-row').cloneNode(true);
+  newRow.querySelectorAll('input').forEach(input => {
+    const name = input.name.replace(/items-\d+/, `items-${total}`);
+    input.name = name; input.id = `id_${name}`; input.value = '';
+  });
+  tbody.appendChild(newRow);
+  document.getElementById('id_items-TOTAL_FORMS').value = total + 1;
+});
+document.addEventListener('click', function (e) {
+  if (e.target.closest('.remove-row')) {
+    e.target.closest('tr').remove();
+    document.getElementById('id_items-TOTAL_FORMS').value = document.querySelectorAll('#itemsTable tbody tr').length;
+  }
+});
+</script>
+{% endblock %}
