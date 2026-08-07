@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% load core_tags %}
+{% block page_title %}{{ customer.display_name }}{% endblock %}
+{% block title %}Client{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <span class="avatar-circle" style="width:56px;height:56px;font-size:1.2rem">{{ customer.name|first }}</span>
+          <div>
+            <h5 class="mb-0">{{ customer.name }}</h5>
+            <div class="text-muted small">{{ customer.company|default:'—' }}</div>
+          </div>
+        </div>
+        <dl class="row small mb-0">
+          <dt class="col-5">Téléphone</dt><dd class="col-7">{{ customer.phone|default:'—' }}</dd>
+          <dt class="col-5">E-mail</dt><dd class="col-7">{{ customer.email|default:'—' }}</dd>
+          <dt class="col-5">Adresse</dt><dd class="col-7">{{ customer.address|default:'—' }}</dd>
+          <dt class="col-5">N° fiscal</dt><dd class="col-7">{{ customer.fiscal_number|default:'—' }}</dd>
+          <dt class="col-5">Client depuis</dt><dd class="col-7">{{ customer.created_at|date:'d/m/Y' }}</dd>
+        </dl>
+        {% if customer.notes %}<div class="alert alert-light small mt-3 mb-0">{{ customer.notes }}</div>{% endif %}
+        <div class="mt-3 d-flex gap-2">
+          <a href="{% url 'customers:update' customer.pk %}" class="btn btn-sm btn-primary"><i class="bi bi-pencil"></i> Modifier</a>
+          <a href="{% url 'customers:delete' customer.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+        </div>
+      </div>
+    </div>
+    <div class="card mt-3">
+      <div class="card-header">Actions</div>
+      <div class="card-body">
+        <a href="{% url 'quotations:create' %}" class="btn btn-sm btn-outline-primary w-100 mb-2">+ Devis</a>
+        <a href="{% url 'orders:create' %}" class="btn btn-sm btn-outline-primary w-100 mb-2">+ Commande</a>
+        <a href="{% url 'invoices:create' %}" class="btn btn-sm btn-outline-primary w-100">+ Facture</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card mb-3">
+      <div class="card-header">Devis</div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th>N°</th><th>Date</th><th>Montant</th><th>Statut</th><th></th></tr></thead>
+          <tbody>
+            {% for q in quotations %}
+            <tr>
+              <td><a class="text-decoration-none" href="{% url 'quotations:detail' q.pk %}">{{ q.number }}</a></td>
+              <td>{{ q.date|date:'d/m/Y' }}</td>
+              <td>{{ q.total|currency }}</td>
+              <td>{% status_badge q.status %}</td>
+              <td class="text-end"><a href="{% url 'quotations:detail' q.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-center text-muted py-3">Aucun devis.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card mb-3">
+      <div class="card-header">Commandes</div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th>N°</th><th>Date</th><th>Montant</th><th>Statut</th><th></th></tr></thead>
+          <tbody>
+            {% for o in orders %}
+            <tr>
+              <td><a class="text-decoration-none" href="{% url 'orders:detail' o.pk %}">{{ o.number }}</a></td>
+              <td>{{ o.date|date:'d/m/Y' }}</td>
+              <td>{{ o.total|currency }}</td>
+              <td>{% status_badge o.status %}</td>
+              <td class="text-end"><a href="{% url 'orders:detail' o.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-center text-muted py-3">Aucune commande.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">Factures</div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th>N°</th><th>Date</th><th>Total</th><th>Payé</th><th>Statut</th><th></th></tr></thead>
+          <tbody>
+            {% for i in invoices %}
+            <tr>
+              <td><a class="text-decoration-none" href="{% url 'invoices:detail' i.pk %}">{{ i.number }}</a></td>
+              <td>{{ i.issue_date|date:'d/m/Y' }}</td>
+              <td>{{ i.total|currency }}</td>
+              <td>{{ i.paid_amount|currency }}</td>
+              <td>{% status_badge i.status %}</td>
+              <td class="text-end"><a href="{% url 'invoices:detail' i.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="text-center text-muted py-3">Aucune facture.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
