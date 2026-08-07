@@ -3,74 +3,75 @@
 {% block page_title %}Proforma {{ proforma.number }}{% endblock %}
 {% block title %}Proforma{% endblock %}
 {% block content %}
-<div class="d-flex flex-wrap gap-2 mb-3">
+<div class="mb-4 flex flex-wrap items-center gap-2">
   <a href="{% url 'proformas:list' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i> Retour</a>
-  <span class="ms-auto"></span>
-  {% if proforma.status == 'draft' %}
-    <a href="{% url 'proformas:action' proforma.pk 'send' %}" class="btn btn-sm btn-info">Envoyer</a>
-  {% endif %}
-  {% if proforma.status in 'draft,sent' %}
-    <a href="{% url 'proformas:action' proforma.pk 'accept' %}" class="btn btn-sm btn-success">Accepter</a>
-    <a href="{% url 'proformas:action' proforma.pk 'expire' %}" class="btn btn-sm btn-outline-warning">Expirer</a>
-    <a href="{% url 'proformas:action' proforma.pk 'cancel' %}" class="btn btn-sm btn-outline-danger">Annuler</a>
-  {% endif %}
-  {% if proforma.status == 'accepted' %}
-    <a href="{% url 'proformas:create_order' proforma.pk %}" class="btn btn-sm btn-accent"><i class="bi bi-bag-check"></i> Créer la commande</a>
-    <a href="{% url 'proformas:convert_invoice' proforma.pk %}" class="btn btn-sm btn-primary"><i class="bi bi-receipt"></i> Convertir en facture</a>
-  {% endif %}
-  <a href="{% url 'proformas:update' proforma.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i> Modifier</a>
-  <a href="{% url 'proformas:pdf' proforma.pk %}" class="btn btn-sm btn-danger" target="_blank"><i class="bi bi-file-earmark-pdf"></i> PDF</a>
-  <a href="{% url 'proformas:delete' proforma.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+  <div class="ml-auto flex flex-wrap gap-2">
+    {% if proforma.status == 'draft' %}
+      <a href="{% url 'proformas:action' proforma.pk 'send' %}" class="btn btn-sm btn-info"><i class="bi bi-send"></i> Envoyer</a>
+    {% endif %}
+    {% if proforma.status in 'draft,sent' %}
+      <a href="{% url 'proformas:action' proforma.pk 'accept' %}" class="btn btn-sm btn-success"><i class="bi bi-check-lg"></i> Accepter</a>
+      <a href="{% url 'proformas:action' proforma.pk 'expire' %}" class="btn btn-sm btn-outline-warning"><i class="bi bi-clock-history"></i> Expirer</a>
+      <a href="{% url 'proformas:action' proforma.pk 'cancel' %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-x-lg"></i> Annuler</a>
+    {% endif %}
+    {% if proforma.status == 'accepted' %}
+      <a href="{% url 'proformas:create_order' proforma.pk %}" class="btn btn-sm btn-accent"><i class="bi bi-bag-check"></i> Créer la commande</a>
+      <a href="{% url 'proformas:convert_invoice' proforma.pk %}" class="btn btn-sm btn-primary"><i class="bi bi-receipt"></i> Convertir en facture</a>
+    {% endif %}
+    <a href="{% url 'proformas:update' proforma.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i> Modifier</a>
+    <a href="{% url 'proformas:pdf' proforma.pk %}" class="btn btn-sm btn-danger" target="_blank"><i class="bi bi-file-earmark-pdf"></i> PDF</a>
+    <a href="{% url 'proformas:delete' proforma.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+  </div>
 </div>
 
-<div class="row g-3">
-  <div class="col-lg-8">
+<div class="grid gap-5 lg:grid-cols-12">
+  <div class="lg:col-span-8">
     <div class="card">
-      <div class="card-header d-flex justify-content-between align-items-center">
-        <span>{{ proforma.number }}</span>
-        {% status_badge proforma.status %}
-      </div>
+      <div class="card-header"><span class="font-display font-bold">{{ proforma.number }}</span>{% status_badge proforma.status %}</div>
       <div class="card-body">
-        <div class="row small text-muted mb-3">
-          <div class="col"><strong class="text-dark">Client :</strong> <a href="{% url 'customers:detail' proforma.customer.pk %}" class="text-decoration-none">{{ proforma.customer.display_name }}</a></div>
-          <div class="col-auto">Créée le {{ proforma.created_at|date:'d/m/Y H:i' }}</div>
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-2 text-sm">
+          <p class="text-slate-500"><strong class="text-slate-800">Client :</strong> <a href="{% url 'customers:detail' proforma.customer.pk %}" class="no-underline text-primary-800">{{ proforma.customer.display_name }}</a></p>
+          <p class="text-xs text-slate-400">Créée le {{ proforma.created_at|date:'d/m/Y H:i' }}</p>
         </div>
         {% if proforma.quotation %}
-        <div class="alert alert-light small py-2">Issu du devis <a href="{% url 'quotations:detail' proforma.quotation.pk %}" class="text-decoration-none">{{ proforma.quotation.number }}</a></div>
+        <div class="alert alert-light mb-4 py-2 text-sm"><i class="bi bi-link-45deg"></i>Issu du devis <a href="{% url 'quotations:detail' proforma.quotation.pk %}" class="no-underline text-primary-800">{{ proforma.quotation.number }}</a></div>
         {% endif %}
-        <table class="table table-bordered align-middle">
-          <thead class="table-light"><tr><th>Description</th><th class="text-end">Qté</th><th class="text-end">P.U.</th><th class="text-end">Montant</th></tr></thead>
-          <tbody>
-            {% for item in proforma.items.all %}
-            <tr>
-              <td>{{ item.description }}</td>
-              <td class="text-end">{{ item.quantity }}</td>
-              <td class="text-end">{{ item.unit_price|currency }}</td>
-              <td class="text-end">{{ item.amount|currency }}</td>
-            </tr>
-            {% empty %}
-            <tr><td colspan="4" class="text-center text-muted">Aucune ligne.</td></tr>
-            {% endfor %}
-          </tbody>
-          <tfoot class="table-light">
-            <tr><td colspan="3" class="text-end">Sous-total</td><td class="text-end">{{ proforma.subtotal|currency }}</td></tr>
-            {% if proforma.discount %}<tr><td colspan="3" class="text-end">Remise</td><td class="text-end">-{{ proforma.discount|currency }}</td></tr>{% endif %}
-            {% if company.tva_rate %}<tr><td colspan="3" class="text-end">TVA ({{ company.tva_rate }}%)</td><td class="text-end">{{ proforma.tax_amount|currency }}</td></tr>{% endif %}
-            <tr><td colspan="3" class="text-end fw-bold">Total</td><td class="text-end fw-bold">{{ proforma.total|currency }} {{ company.currency_symbol }}</td></tr>
-          </tfoot>
-        </table>
-        {% if proforma.notes %}<div class="alert alert-light small mb-0">{{ proforma.notes }}</div>{% endif %}
+        <div class="table-responsive">
+          <table class="table table-bordered align-middle">
+            <thead class="table-light"><tr><th>Description</th><th class="text-right">Qté</th><th class="text-right">P.U.</th><th class="text-right">Montant</th></tr></thead>
+            <tbody>
+              {% for item in proforma.items.all %}
+              <tr>
+                <td>{{ item.description }}</td>
+                <td class="text-right">{{ item.quantity }}</td>
+                <td class="text-right">{{ item.unit_price|currency }}</td>
+                <td class="text-right">{{ item.amount|currency }}</td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="4" class="py-4 text-center text-slate-400">Aucune ligne.</td></tr>
+              {% endfor %}
+            </tbody>
+            <tfoot class="table-light">
+              <tr><td colspan="3" class="text-right text-slate-500">Sous-total</td><td class="text-right">{{ proforma.subtotal|currency }}</td></tr>
+              {% if proforma.discount %}<tr><td colspan="3" class="text-right text-slate-500">Remise</td><td class="text-right text-red-600">-{{ proforma.discount|currency }}</td></tr>{% endif %}
+              {% if company.tva_rate %}<tr><td colspan="3" class="text-right text-slate-500">TVA ({{ company.tva_rate }}%)</td><td class="text-right">{{ proforma.tax_amount|currency }}</td></tr>{% endif %}
+              <tr><td colspan="3" class="text-right font-bold">Total</td><td class="text-right font-bold text-primary-900">{{ proforma.total|currency }} {{ company.currency_symbol }}</td></tr>
+            </tfoot>
+          </table>
+        </div>
+        {% if proforma.notes %}<div class="alert alert-light mt-4 text-sm"><i class="bi bi-chat-left-text"></i>{{ proforma.notes }}</div>{% endif %}
       </div>
     </div>
   </div>
-  <div class="col-lg-4">
+
+  <div class="lg:col-span-4">
     <div class="card">
-      <div class="card-header">Dates</div>
+      <div class="card-header"><i class="bi bi-calendar-event"></i>Dates</div>
       <div class="card-body">
-        <dl class="row small mb-0">
-          <dt class="col-6">Date</dt><dd class="col-6">{{ proforma.date|date:'d/m/Y' }}</dd>
-          <dt class="col-6">Valide jusqu'au</dt><dd class="col-6">{{ proforma.valid_until|date:'d/m/Y'|default:'—' }}</dd>
-          <dt class="col-6">Créé par</dt><dd class="col-6">{{ proforma.created_by|default:'—' }}</dd>
+        <dl class="grid gap-3 text-sm">
+          <div class="flex justify-between border-b border-slate-100 pb-2"><dt class="text-slate-500">Date</dt><dd class="font-medium">{{ proforma.date|date:'d/m/Y' }}</dd></div>
+          <div class="flex justify-between border-b border-slate-100 pb-2"><dt class="text-slate-500">Valide jusqu'au</dt><dd class="font-medium">{{ proforma.valid_until|date:'d/m/Y'|default:'—' }}</dd></div>
+          <div class="flex justify-between"><dt class="text-slate-500">Créé par</dt><dd class="font-medium">{{ proforma.created_by|default:'—' }}</dd></div>
         </dl>
       </div>
     </div>
