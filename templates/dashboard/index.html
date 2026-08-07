@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+{% load core_tags %}
+{% block page_title %}Tableau de bord{% endblock %}
+{% block title %}Tableau de bord{% endblock %}
+{% block content %}
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="card kpi-card h-100"><div class="card-body">
+      <div class="d-flex justify-content-between align-items-start">
+        <div><div class="kpi-value">{{ kpis.orders }}</div><div class="kpi-label">Commandes</div></div>
+        <span class="kpi-icon" style="background:#1b2a4a"><i class="bi bi-bag-check"></i></span>
+      </div>
+    </div></div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card kpi-card h-100"><div class="card-body">
+      <div class="d-flex justify-content-between align-items-start">
+        <div><div class="kpi-value">{{ kpis.revenue|currency }} <small class="text-muted">{{ company.currency_symbol }}</small></div><div class="kpi-label">Chiffre d'affaires</div></div>
+        <span class="kpi-icon" style="background:#16a34a"><i class="bi bi-graph-up-arrow"></i></span>
+      </div>
+    </div></div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card kpi-card h-100"><div class="card-body">
+      <div class="d-flex justify-content-between align-items-start">
+        <div><div class="kpi-value">{{ kpis.pending_quotations }}</div><div class="kpi-label">Devis en attente</div></div>
+        <span class="kpi-icon" style="background:#f59e0b"><i class="bi bi-file-earmark-text"></i></span>
+      </div>
+    </div></div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card kpi-card h-100"><div class="card-body">
+      <div class="d-flex justify-content-between align-items-start">
+        <div><div class="kpi-value">{{ kpis.unpaid_invoices }}</div><div class="kpi-label">Factures impayées</div></div>
+        <span class="kpi-icon" style="background:#dc2626"><i class="bi bi-receipt-cutoff"></i></span>
+      </div>
+    </div></div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card kpi-card h-100"><div class="card-body">
+      <div class="d-flex justify-content-between align-items-start">
+        <div><div class="kpi-value">{{ kpis.pending_proformas }}</div><div class="kpi-label">Proformas en attente</div></div>
+        <span class="kpi-icon" style="background:#8b5cf6"><i class="bi bi-file-earmark-check"></i></span>
+      </div>
+    </div></div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card kpi-card h-100"><div class="card-body">
+      <div class="d-flex justify-content-between align-items-start">
+        <div><div class="kpi-value">{{ kpis.payments_today }}</div><div class="kpi-label">Paiements du jour</div></div>
+        <span class="kpi-icon" style="background:#0891b2"><i class="bi bi-cash-stack"></i></span>
+      </div>
+    </div></div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card kpi-card h-100"><div class="card-body">
+      <div class="d-flex justify-content-between align-items-start">
+        <div><div class="kpi-value">{{ kpis.deliveries_today }}</div><div class="kpi-label">Livraisons du jour</div></div>
+        <span class="kpi-icon" style="background:#0d9488"><i class="bi bi-truck"></i></span>
+      </div>
+    </div></div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card kpi-card h-100"><div class="card-body">
+      <div class="d-flex justify-content-between align-items-start">
+        <div><div class="kpi-value">{{ kpis.critical_stock }}</div><div class="kpi-label">Stock critique</div></div>
+        <span class="kpi-icon" style="background:#ea580c"><i class="bi bi-exclamation-triangle"></i></span>
+      </div>
+    </div></div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-header">Ventes mensuelles ({{ company.currency_symbol }})</div>
+      <div class="card-body"><canvas id="chartRevenue" height="120"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-header">Commandes par mois</div>
+      <div class="card-body"><canvas id="chartOrders" height="120"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="card"><div class="card-header">Produits populaires</div>
+      <div class="card-body">
+        {% if popular_products %}
+        <table class="table table-sm mb-0">
+          <thead><tr><th>Produit</th><th class="text-end">Qté</th></tr></thead>
+          <tbody>
+            {% for p in popular_products %}
+            <tr><td>{{ p.description }}</td><td class="text-end">{{ p.qty }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}<p class="text-muted mb-0">Aucune donnée.</p>{% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card"><div class="card-header">Dernières commandes</div>
+      <div class="card-body p-0">
+        <ul class="list-group list-group-flush">
+          {% for o in recent_orders %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <div>
+              <a class="fw-semibold text-decoration-none" href="{% url 'orders:detail' o.pk %}">{{ o.number }}</a>
+              <div class="text-muted small">{{ o.customer.display_name }}</div>
+            </div>
+            {% status_badge o.status %}
+          </li>
+          {% empty %}
+          <li class="list-group-item text-muted">Aucune commande.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card"><div class="card-header">Derniers devis</div>
+      <div class="card-body p-0">
+        <ul class="list-group list-group-flush">
+          {% for q in recent_quotations %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <div>
+              <a class="fw-semibold text-decoration-none" href="{% url 'quotations:detail' q.pk %}">{{ q.number }}</a>
+              <div class="text-muted small">{{ q.customer.display_name }} · {{ q.total|currency }}</div>
+            </div>
+            {% status_badge q.status %}
+          </li>
+          {% empty %}
+          <li class="list-group-item text-muted">Aucun devis.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if low_stock_items %}
+<div class="card mt-3">
+  <div class="card-header text-danger"><i class="bi bi-exclamation-triangle me-1"></i>Alertes stock</div>
+  <div class="card-body p-0">
+    <table class="table table-sm mb-0">
+      <thead><tr><th>Article</th><th>Quantité</th><th>Stock min</th><th></th></tr></thead>
+      <tbody>
+        {% for item in low_stock_items %}
+        <tr>
+          <td>{{ item.name }}</td>
+          <td>{{ item.quantity }} {{ item.unit }}</td>
+          <td>{{ item.min_quantity }}</td>
+          <td class="text-end"><a class="btn btn-sm btn-outline-warning" href="{% url 'inventory:update' item.pk %}">Réapprovisionner</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+const months = {{ months|safe }};
+new Chart(document.getElementById('chartRevenue'), {
+  type: 'line',
+  data: {
+    labels: Object.keys({{ monthly_revenue|safe }}),
+    datasets: [{ label: 'Revenus', data: Object.values({{ monthly_revenue|safe }}), borderColor: '#1b2a4a', backgroundColor: 'rgba(27,42,74,.1)', fill: true, tension: .3 }]
+  },
+  options: { scales: { y: { beginAtZero: true } } }
+});
+new Chart(document.getElementById('chartOrders'), {
+  type: 'bar',
+  data: {
+    labels: Object.keys({{ monthly_orders|safe }}),
+    datasets: [{ label: 'Commandes', data: Object.values({{ monthly_orders|safe }}), backgroundColor: '#e85d2a' }]
+  },
+  options: { scales: { y: { beginAtZero: true } } }
+});
+</script>
+{% endblock %}
