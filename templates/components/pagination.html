@@ -1,17 +1,15 @@
 {% if is_paginated %}
-<nav class="mt-3">
-  <ul class="pagination pagination-sm justify-content-center mb-0">
-    {% if page_obj.has_previous %}
-      <li class="page-item"><a class="page-link" href="?{% if search_term %}q={{ search_term }}&{% endif %}{% if status_value %}status={{ status_value }}&{% endif %}page={{ page_obj.previous_page_number }}">Précédent</a></li>
-    {% else %}
-      <li class="page-item disabled"><span class="page-link">Précédent</span></li>
-    {% endif %}
-    <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
-    {% if page_obj.has_next %}
-      <li class="page-item"><a class="page-link" href="?{% if search_term %}q={{ search_term }}&{% endif %}{% if status_value %}status={{ status_value }}&{% endif %}page={{ page_obj.next_page_number }}">Suivant</a></li>
-    {% else %}
-      <li class="page-item disabled"><span class="page-link">Suivant</span></li>
-    {% endif %}
-  </ul>
+<nav class="pagination">
+  {% if page_obj.has_previous %}
+    <a class="page-link" href="?{% if search_term %}q={{ search_term }}&{% endif %}{% if status_value %}status={{ status_value }}&{% endif %}{% if category_value %}category={{ category_value }}&{% endif %}{% if priority_value %}priority={{ priority_value }}&{% endif %}{% if method_value %}method={{ method_value }}&{% endif %}{% if type_value %}type={{ type_value }}&{% endif %}page={{ page_obj.previous_page_number }}"><i class="bi bi-chevron-left"></i></a>
+  {% else %}
+    <span class="page-link disabled"><i class="bi bi-chevron-left"></i></span>
+  {% endif %}
+  <span class="mx-1 text-sm text-slate-500">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}
+    <a class="page-link" href="?{% if search_term %}q={{ search_term }}&{% endif %}{% if status_value %}status={{ status_value }}&{% endif %}{% if category_value %}category={{ category_value }}&{% endif %}{% if priority_value %}priority={{ priority_value }}&{% endif %}{% if method_value %}method={{ method_value }}&{% endif %}{% if type_value %}type={{ type_value }}&{% endif %}page={{ page_obj.next_page_number }}"><i class="bi bi-chevron-right"></i></a>
+  {% else %}
+    <span class="page-link disabled"><i class="bi bi-chevron-right"></i></span>
+  {% endif %}
 </nav>
 {% endif %}
