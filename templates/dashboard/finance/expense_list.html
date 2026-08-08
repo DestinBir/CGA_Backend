@@ -1,0 +1,60 @@
+{% extends 'dashboard_base.html' %}
+{% block page_title %}Dépenses{% endblock %}
+{% block dashboard_content %}
+{% url 'dashboard:expense_create' as create_url %}
+{% include 'dashboard/includes/page_header.html' with title='Dépenses' subtitle='Suivi des dépenses de l\'entreprise.' action_url=create_url action_label='Nouvelle dépense' action_icon='fas fa-plus' %}
+
+<section class="mb-6 grid gap-4 md:grid-cols-3">
+    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"><p class="text-sm text-slate-500">Total dépenses</p><p class="mt-3 text-3xl font-bold text-slate-900">{{ total_expenses|floatformat:2 }} USD</p></div>
+    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"><p class="text-sm text-slate-500">Nombre</p><p class="mt-3 text-3xl font-bold text-slate-900">{{ page_obj.paginator.count }}</p></div>
+</section>
+
+<section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <form method="get" class="mb-6 flex flex-wrap gap-3">
+        <input type="text" name="search" value="{{ request.GET.search }}" placeholder="Rechercher..." class="rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm">
+        <select name="category" class="rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm">
+            <option value="">Toutes les catégories</option>
+            {% for value, label in categories %}<option value="{{ value }}" {% if request.GET.category == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+        <button type="submit" class="rounded-2xl bg-slate-950 px-5 py-2.5 text-sm font-semibold text-white">Filtrer</button>
+    </form>
+
+    {% if expenses %}
+    <div class="overflow-x-auto">
+        <table class="min-w-full text-left text-sm">
+            <thead class="border-b border-slate-200 text-slate-500">
+                <tr>
+                    <th class="px-4 py-3 font-semibold">Date</th>
+                    <th class="px-4 py-3 font-semibold">Catégorie</th>
+                    <th class="px-4 py-3 font-semibold">Description</th>
+                    <th class="px-4 py-3 font-semibold">Montant</th>
+                    <th class="px-4 py-3 font-semibold">Projet</th>
+                    <th class="px-4 py-3 font-semibold text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                {% for expense in expenses %}
+                <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-4 text-slate-700">{{ expense.expense_date }}</td>
+                    <td class="px-4 py-4"><span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">{{ expense.get_category_display }}</span></td>
+                    <td class="px-4 py-4 text-slate-900">{{ expense.description }}</td>
+                    <td class="px-4 py-4 text-slate-900 font-semibold">{{ expense.amount }} USD</td>
+                    <td class="px-4 py-4 text-slate-700">{{ expense.project.name|default:"—" }}</td>
+                    <td class="px-4 py-4 text-right">
+                        <a href="{% url 'dashboard:expense_update' expense.pk %}" class="text-sm font-medium text-blue-600 hover:text-blue-700">Modifier</a>
+                        <form method="post" action="{% url 'dashboard:expense_delete' expense.pk %}" class="inline ml-3">
+                            {% csrf_token %}
+                            <button type="submit" class="text-sm font-medium text-red-600 hover:text-red-700 transition-colors">Supprimer</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include 'dashboard/includes/pagination.html' %}
+    {% else %}
+        {% include 'dashboard/includes/empty_state.html' with icon='fas fa-receipt' title='Aucune dépense trouvée.' text='Enregistrez des dépenses pour suivre les coûts.' %}
+    {% endif %}
+</section>
+{% endblock %}

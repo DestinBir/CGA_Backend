@@ -1,0 +1,75 @@
+{% extends 'website/public_base.html' %}
+
+{% block meta_title %}Newsletter | Code, Growth Alive{% endblock %}
+{% block meta_description %}Abonnez-vous a la newsletter CGA pour recevoir nos actualites, projets et conseils pratiques.{% endblock %}
+
+{% block content %}
+<section class="hero-gradient immersive-layer text-white pt-32 pb-24 section-connector">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="grid items-end gap-8 lg:grid-cols-3">
+            <div class="max-w-4xl reveal lg:col-span-2">
+                <p class="text-cga-gold text-xs uppercase tracking-[0.2em] font-bold">Newsletter</p>
+                <h1 class="mt-4 text-4xl sm:text-5xl font-black">Restez connecté avec CGA</h1>
+                <p class="mt-4 text-slate-200">
+                    {{ site_settings.newsletter_description|default:'Recevez nos nouveautés, conseils, références projets et opportunités CGA directement par email.' }}
+                </p>
+            </div>
+            <div class="reveal rounded-2xl border border-white/20 bg-white/10 p-6 backdrop-blur-sm" data-delay="120">
+                <p class="text-xs uppercase tracking-[0.2em] text-slate-300">Communauté</p>
+                <p class="mt-2 text-4xl font-black text-white">{{ subscriber_count }}</p>
+                <p class="mt-2 text-sm text-slate-200">abonnés actifs reçoivent les actus CGA.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-16 bg-white section-connector">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 grid gap-8 lg:grid-cols-5">
+        <aside class="lg:col-span-2 reveal">
+            <div class="card-soft border border-slate-200 p-7">
+                <h2 class="text-xl font-black text-cga-dark">Pourquoi s'abonner</h2>
+                <div class="mt-5 space-y-4">
+                    <article class="rounded-xl border border-slate-200 p-4">
+                        <p class="text-sm font-semibold text-cga-dark">Actualités CGA</p>
+                        <p class="mt-1 text-sm text-slate-600">Sorties produits, nouvelles offres et annonces d'équipe.</p>
+                    </article>
+                    <article class="rounded-xl border border-slate-200 p-4">
+                        <p class="text-sm font-semibold text-cga-dark">Contenu utile</p>
+                        <p class="mt-1 text-sm text-slate-600">Conseils terrain sur web, design, data, IA et opérations.</p>
+                    </article>
+                    <article class="rounded-xl border border-slate-200 p-4">
+                        <p class="text-sm font-semibold text-cga-dark">Accès prioritaire</p>
+                        <p class="mt-1 text-sm text-slate-600">Invitations anticipées pour nos contenus, formations et nouveautés.</p>
+                    </article>
+                </div>
+                <p class="mt-6 text-xs font-semibold uppercase tracking-wide text-slate-500">Désinscription possible à tout moment</p>
+            </div>
+        </aside>
+
+        <div class="lg:col-span-3 reveal" data-delay="100">
+            <div class="card-soft border border-slate-200 p-8">
+                <h2 class="text-2xl font-black text-cga-dark">Inscription rapide</h2>
+                <p class="mt-2 text-sm text-slate-600">Un email pertinent, avec une fréquence raisonnable et sans bruit.</p>
+
+                <form method="post" action="{% url 'website:newsletter_subscribe' %}" class="mt-6 space-y-5">
+                {% csrf_token %}
+                <div>
+                    <label for="id_name" class="block text-sm font-semibold mb-1">Nom</label>
+                    {{ form.name }}
+                </div>
+                <div>
+                    <label for="id_email" class="block text-sm font-semibold mb-1">Email</label>
+                    {{ form.email }}
+                </div>
+                <div class="flex flex-wrap items-center gap-3 pt-2">
+                    <button type="submit" class="btn-ripple rounded-full bg-cga-gold px-6 py-3 text-sm font-bold text-cga-dark">
+                        S'abonner
+                    </button>
+                    <p class="text-xs text-slate-500">En vous inscrivant, vous acceptez de recevoir nos emails.</p>
+                </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

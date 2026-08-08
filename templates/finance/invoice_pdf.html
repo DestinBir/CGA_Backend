@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Facture {{ document.invoice_number }}</title>
+    <style>
+        @page { size: A4; margin: 12mm; }
+        * { box-sizing: border-box; }
+        body { margin: 0; background: #fff; color: #1a1a1a; font-family: "Segoe UI", Arial, sans-serif; font-size: 10pt; }
+        .document { border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+        .header { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); padding: 24px 28px; border-bottom: 4px solid #D4A017; }
+        .header-grid { display: table; width: 100%; }
+        .header-left, .header-right { display: table-cell; vertical-align: top; width: 50%; }
+        .brand { display: table; }
+        .brand img, .brand span { display: table-cell; vertical-align: middle; }
+        .brand img { width: 48px; height: 48px; object-fit: contain; padding-right: 12px; }
+        .badge { display: inline-block; border-radius: 999px; background: #D4A017; color: #0f172a; font-weight: 700; padding: 5px 14px; font-size: 11px; letter-spacing: 1px; }
+        .company { margin-top: 10px; color: #cbd5e1; line-height: 1.55; font-size: 9pt; }
+        .company strong { color: #ffffff; }
+        .meta { text-align: right; }
+        .label { color: #94a3b8; font-size: 7.5pt; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; }
+        .number { color: #D4A017; font-size: 19pt; font-weight: 800; margin: 4px 0 14px; }
+        .section { padding: 20px 28px; border-bottom: 1px solid #e2e8f0; }
+        .two-col { display: table; width: 100%; }
+        .col { display: table-cell; width: 50%; vertical-align: top; }
+        .client-name { color: #0f172a; font-size: 14pt; font-weight: 700; margin-top: 6px; }
+        .muted { color: #475569; line-height: 1.55; }
+        table { width: 100%; border-collapse: collapse; }
+        th { border-bottom: 1px solid #cbd5e1; color: #64748b; font-size: 9pt; padding: 0 8px 10px; text-align: left; }
+        td { border-bottom: 1px solid #f1f5f9; padding: 13px 8px; vertical-align: top; }
+        .right { text-align: right; }
+        .line-label { font-weight: 700; color: #0f172a; }
+        .totals { background: #f8fafc; padding: 18px 28px; }
+        .totals-table { margin-left: auto; width: 260px; }
+        .totals-table td { border: 0; padding: 5px 0; color: #475569; }
+        .totals-table .final td { border-top: 2px solid #D4A017; color: #0f172a; font-weight: 800; padding-top: 10px; }
+        .totals-table .final .amount { color: #D4A017; font-size: 15pt; }
+        .notes { padding: 20px 28px; white-space: pre-line; color: #334155; }
+        .footer-bar { background: #0f172a; color: #94a3b8; padding: 14px 28px; text-align: center; font-size: 8pt; }
+        .footer-bar strong { color: #ffffff; }
+    </style>
+</head>
+<body>
+<main class="document">
+    <header class="header">
+        <div class="header-grid">
+            <div class="header-left">
+                <div class="brand">
+                    <img src="static/images/logo.svg" alt="Code Growth Alive">
+                    <span class="badge">FACTURE</span>
+                </div>
+                <div class="company">
+                    <strong>Code Growth Alive</strong><br>
+                    Bukavu, République Démocratique du Congo<br>
+                    info@codegrowthalive.com<br>
+                    +243 893 027 075
+                </div>
+            </div>
+            <div class="header-right meta">
+                <div class="label">Numero</div>
+                <div class="number">{{ document.invoice_number }}</div>
+                <div class="label">Projet</div>
+                <div class="muted" style="color: #cbd5e1;"><strong>{{ document.project.name|default:"-" }}</strong></div>
+            </div>
+        </div>
+    </header>
+
+    <section class="section two-col">
+        <div class="col">
+            <div class="label">Facture a</div>
+            <div class="client-name">{{ document.client.name }}</div>
+            <div class="muted">
+                {% if document.client.email %}{{ document.client.email }}<br>{% endif %}
+                {% if document.client.phone %}{{ document.client.phone }}<br>{% endif %}
+                {% if document.client.address %}{{ document.client.address }}{% endif %}
+            </div>
+        </div>
+        <div class="col">
+            <div class="two-col">
+                <div class="col">
+                    <div class="label">Emission</div>
+                    <p><strong>{{ document.issue_date|date:"d/m/Y" }}</strong></p>
+                </div>
+                <div class="col">
+                    <div class="label">Echeance</div>
+                    <p><strong>{{ document.due_date|date:"d/m/Y" }}</strong></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <table>
+            <thead>
+                <tr>
+                    <th>Libelle</th>
+                    <th class="right">Qte</th>
+                    <th class="right">P.U.</th>
+                    <th class="right">Remise</th>
+                    <th class="right">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in document.line_items.all %}
+                <tr>
+                    <td class="line-label">{{ item.libelle }}</td>
+                    <td class="right">{{ item.quantity }}</td>
+                    <td class="right">${{ item.unit_price|floatformat:2 }}</td>
+                    <td class="right">{{ item.discount_percent|floatformat:2 }}%</td>
+                    <td class="right"><strong>${{ item.total|floatformat:2 }}</strong></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="right muted">Aucune ligne enregistree</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+
+    <section class="totals">
+        <table class="totals-table">
+            <tr><td>Sous-total HT</td><td class="right">${{ document.subtotal|floatformat:2 }}</td></tr>
+            <tr><td>TVA ({{ document.tax_rate|floatformat:2 }}%)</td><td class="right">${{ document.tax_amount|floatformat:2 }}</td></tr>
+            <tr class="final"><td>Total TTC</td><td class="right amount">${{ document.total_amount|floatformat:2 }}</td></tr>
+        </table>
+    </section>
+
+    {% if document.notes %}
+    <section class="notes">
+        <div class="label">Notes</div>
+        {{ document.notes }}
+    </section>
+    {% endif %}
+
+    <footer class="footer-bar">
+        <strong>Code Growth Alive</strong>  Bukavu, République Démocratique du Congo 
+        <a href="mailto:info@codegrowthalive.com" style="color: #D4A017; text-decoration: none;">info@codegrowthalive.com</a>  +243 893 027 075
+    </footer>
+</main>
+</body>
+</html>

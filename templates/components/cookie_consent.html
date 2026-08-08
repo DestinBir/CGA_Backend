@@ -1,0 +1,41 @@
+<div id="cookieConsent" class="fixed bottom-0 left-0 right-0 z-50 hidden" role="dialog" aria-label="Consentement aux cookies">
+    <div class="border-t border-white/10 bg-cga-dark/95 backdrop-blur-md">
+        <div class="mx-auto flex max-w-7xl flex-col items-center gap-4 px-4 py-4 sm:flex-row sm:px-6 sm:py-3 lg:px-8">
+            <div class="flex items-start gap-3 text-sm text-slate-300">
+                <p>Nous utilisons des cookies pour améliorer votre navigation et analyser le trafic. En poursuivant, vous acceptez notre <a href="/legal/privacy/" class="text-cga-gold underline hover:text-white transition">politique de confidentialité</a>.</p>
+            </div>
+            <div class="shrink-0">
+                <button id="cookieAccept" class="rounded-lg bg-cga-gold px-5 py-2 text-sm font-semibold text-cga-darker shadow-sm transition hover:bg-cga-gold-light focus:outline-none focus:ring-2 focus:ring-cga-gold focus:ring-offset-2 focus:ring-offset-cga-dark">
+                    Accepter
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function() {
+    var banner = document.getElementById('cookieConsent');
+    if (!banner) return;
+    if (localStorage.getItem('cookie_consent') === 'accepted') {
+        banner.remove();
+        return;
+    }
+    banner.classList.remove('hidden');
+    banner.style.transform = 'translateY(120%)';
+    banner.style.opacity = '0';
+    banner.style.transition = 'transform 0.5s ease-in-out, opacity 0.5s ease-in-out';
+    requestAnimationFrame(function() {
+        banner.style.transform = 'translateY(0)';
+        banner.style.opacity = '1';
+    });
+    function dismiss() {
+        localStorage.setItem('cookie_consent', 'accepted');
+        banner.style.transform = 'translateY(120%)';
+        banner.style.opacity = '0';
+        setTimeout(function() { banner.remove(); }, 500);
+    }
+    document.getElementById('cookieAccept').addEventListener('click', dismiss);
+    setTimeout(dismiss, 10000);
+ })();
+</script>

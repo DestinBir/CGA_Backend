@@ -1,0 +1,421 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block meta_title %}{{ page_title|default:"Dashboard CGA" }}{% endblock %}</title>
+
+    <meta name="description" content="{% block meta_description %}Dashboard d'administration CGA - Code, Growth Alive{% endblock %}">
+    <meta name="keywords" content="{% block meta_keywords %}CGA, Code Growth Alive, dashboard, administration, gestion{% endblock %}">
+    <meta name="author" content="Code, Growth Alive">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#D4A017">
+    <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Code, Growth Alive">
+    <meta property="og:title" content="{% block og_title %}{{ page_title|default:'CGA Dashboard' }}{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}Dashboard d'administration CGA{% endblock %}">
+    <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'images/cga_home.png' %}">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{% block twitter_title %}{{ page_title|default:'CGA Dashboard' }}{% endblock %}">
+    <meta name="twitter:description" content="{% block twitter_description %}Dashboard d'administration CGA{% endblock %}">
+    <meta name="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'images/cga_home.png' %}">
+
+    <link rel="icon" type="image/svg" href="{% static 'images/logo.svg' %}">
+    <link rel="manifest" href="{% static 'manifest.json' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link rel="stylesheet" href="{% static 'css/dashboard-base.css' %}">
+    <link rel="stylesheet" href="{% static 'css/messages-toast.css' %}">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        display: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        cga: {
+                            gold: '#D4A017',
+                            'gold-light': '#F5E6BB',
+                            'gold-dark': '#B8860B',
+                            dark: '#0F172A',
+                            darker: '#0B1120',
+                        },
+                    },
+                    boxShadow: {
+                        panel: '0 20px 45px -24px rgba(15, 23, 42, 0.25)',
+                        'panel-lg': '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
+                        gold: '0 4px 14px -2px rgba(212, 160, 23, 0.3)',
+                    },
+                },
+            },
+        };
+    </script>
+    <style>
+        .form-control,
+        input[type="text"],
+        input[type="email"],
+        input[type="url"],
+        input[type="number"],
+        input[type="date"],
+        input[type="datetime-local"],
+        input[type="password"],
+        input[type="file"],
+        select,
+        textarea {
+            width: 100%;
+            border: 1px solid #e2e8f0;
+            background: #fff;
+            border-radius: 0.75rem;
+            padding: 0.75rem 1rem;
+            color: #0f172a;
+            font-size: 0.875rem;
+            transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+        }
+        .form-control:focus,
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #D4A017;
+            box-shadow: 0 0 0 4px rgba(212, 160, 23, 0.1);
+        }
+        textarea {
+            min-height: 7rem;
+            resize: vertical;
+        }
+        select[multiple] {
+            min-height: 10rem;
+        }
+        .form-check-input,
+        input[type="checkbox"] {
+            height: 1.1rem;
+            width: 1.1rem;
+            border-radius: 0.35rem;
+            border: 1px solid #94a3b8;
+            accent-color: #D4A017;
+        }
+        label {
+            display: block;
+        }
+        .errorlist {
+            margin-top: 0.5rem;
+            list-style: none;
+            padding: 0;
+            color: #dc2626;
+            font-size: 0.875rem;
+        }
+        .helptext {
+            margin-top: 0.4rem;
+            display: block;
+            font-size: 0.875rem;
+            color: #64748b;
+        }
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .table-modern th {
+            font-size: 0.7rem;
+            letter-spacing: 0.08em;
+        }
+        .btn-primary {
+            @apply inline-flex items-center justify-center gap-2 rounded-xl bg-cga-dark px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-cga-darker hover:shadow-panel;
+        }
+        .btn-secondary {
+            @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition-all duration-200 hover:bg-slate-50 hover:border-slate-300;
+        }
+        .btn-danger {
+            @apply inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-red-700 hover:shadow-panel;
+        }
+        .btn-gold {
+            @apply inline-flex items-center justify-center gap-2 rounded-xl bg-cga-gold px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-cga-gold-dark hover:shadow-gold;
+        }
+        .badge {
+            @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold;
+        }
+        .badge-green { @apply bg-emerald-50 text-emerald-700; }
+        .badge-blue { @apply bg-blue-50 text-blue-700; }
+        .badge-amber { @apply bg-amber-50 text-amber-700; }
+        .badge-red { @apply bg-red-50 text-red-700; }
+        .badge-slate { @apply bg-slate-100 text-slate-600; }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased">
+    {% include 'components/messages_toast.html' %}
+    <a href="#dashboardMain" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-slate-950 focus:shadow-panel">Aller au contenu</a>
+    <div class="min-h-screen">
+        <aside id="dashboardSidebar" class="fixed inset-y-0 left-0 z-40 w-72 -translate-x-full overflow-y-auto border-r border-slate-800/50 bg-cga-darker px-5 py-6 transition-transform duration-300 lg:translate-x-0">
+            <div class="mb-8 flex items-center gap-3">
+                <img src="{% static 'images/logo.png' %}" alt="Logo CGA" class="h-10 p-1 brightness-0 invert">
+                <div>
+                    <p class="font-display text-lg font-bold text-white">Dashboard</p>
+                    <p class="text-xs text-cga-gold/80">Code, Growth Alive</p>
+                </div>
+            </div>
+
+            <nav class="space-y-6 text-sm">
+                <div>
+                    <p class="mb-2 px-3 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Vue générale</p>
+                    <a href="{% url 'dashboard:home' %}" class="mb-1 flex items-center justify-between rounded-xl px-3 py-2.5 {% if request.resolver_match.url_name == 'home' %}bg-cga-gold/10 text-cga-gold shadow-sm border border-cga-gold/20{% else %}text-slate-300 hover:bg-white/[0.06] hover:text-white{% endif %}">
+                        <span class="flex items-center gap-3">
+                            <i class="fas fa-chart-pie w-5 text-center"></i>
+                            Tableau de bord
+                        </span>
+                        <i class="fas fa-chevron-right text-xs opacity-50"></i>
+                    </a>
+                    <a href="{% url 'dashboard:notifications' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white">
+                        <i class="fas fa-bell w-5 text-center"></i>
+                        Notifications
+                    </a>
+                </div>
+
+                <div>
+                    <p class="mb-2 px-3 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Gestion</p>
+                    <div class="space-y-1">
+                        {% if request.user.can_manage_crm %}
+                            <a href="{% url 'dashboard:client_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-users w-5 text-center"></i> Clients</a>
+                            <a href="{% url 'dashboard:contact_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-envelope-open-text w-5 text-center"></i> Contacts</a>
+                        {% endif %}
+                        {% if request.user.can_manage_projects %}
+                            <a href="{% url 'dashboard:project_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-diagram-project w-5 text-center"></i> Projets</a>
+                        {% endif %}
+                        {% if request.user.can_manage_services %}
+                            <a href="{% url 'dashboard:service_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-briefcase w-5 text-center"></i> Services</a>
+                        {% endif %}
+                        {% if request.user.can_manage_content %}
+                            <a href="{% url 'dashboard:partner_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-handshake w-5 text-center"></i> Partenaires</a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div>
+                    <p class="mb-2 px-3 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Pilotage</p>
+                    <div class="space-y-1">
+                        {% if request.user.can_manage_finance %}
+                            <a href="{% url 'dashboard:finance_overview' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-wallet w-5 text-center"></i> Finance</a>
+                            <a href="{% url 'dashboard:invoice_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-file-invoice-dollar w-5 text-center"></i> Factures</a>
+                            <a href="{% url 'dashboard:proforma_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-file-invoice w-5 text-center"></i> Proformas</a>
+                            <a href="{% url 'dashboard:payment_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-money-bill-wave w-5 text-center"></i> Paiements</a>
+                            <a href="{% url 'dashboard:expense_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-receipt w-5 text-center"></i> Dépenses</a>
+                            <a href="{% url 'dashboard:external_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-exchange-alt w-5 text-center"></i> Transactions ext.</a>
+                            <a href="{% url 'dashboard:balance_sheet' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-scale-balanced w-5 text-center"></i> Bilan comptable</a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div>
+                    <p class="mb-2 px-3 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Carrières</p>
+                    <div class="space-y-1">
+                        {% if request.user.can_manage_crm %}
+                            <a href="{% url 'dashboard:job_applications' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-file-pdf w-5 text-center"></i> Candidatures</a>
+                            <a href="{% url 'dashboard:job_listings' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-briefcase w-5 text-center"></i> Annonces d'emploi</a>
+                        {% endif %}
+                        {% if request.user.role in STAFF_ROLES %}
+                            <a href="{% url 'internships:dashboard_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-graduation-cap w-5 text-center"></i> Stages</a>
+                            <a href="{% url 'internships:dashboard_intern_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-users w-5 text-center"></i> Stagiaires</a>
+                        {% endif %}
+                        {% if request.user.role in STAFF_ROLES or is_mentor %}
+                            <a href="{% url 'internships:mentor_dashboard' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-chart-simple w-5 text-center"></i> Mes stagiaires</a>
+                        {% endif %}
+                        {% if request.user.can_access_internship_portal %}
+                            <a href="{% url 'internships:applicant_dashboard' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-user-graduate w-5 text-center"></i> Mon espace stage</a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div>
+                    <p class="mb-2 px-3 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Site Public</p>
+                    <div class="space-y-1">
+                        {% if request.user.can_manage_crm %}
+                            <a href="{% url 'dashboard:quote_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-file-signature w-5 text-center"></i> Devis</a>
+                        {% endif %}
+                        {% if request.user.can_manage_content %}
+                            <a href="{% url 'dashboard:newsletter_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-envelope-circle-check w-5 text-center"></i> Newsletter</a>
+                            <a href="{% url 'dashboard:team_report_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-chart-line w-5 text-center"></i> Rapports équipe</a>
+                            <a href="{% url 'dashboard:feedback_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-star w-5 text-center"></i> Feedbacks</a>
+                        {% endif %}
+                        {% if request.user.can_manage_settings %}
+                            <a href="{% url 'dashboard:site_settings' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-sliders w-5 text-center"></i> Paramètres du site</a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if request.user.can_manage_content %}
+                <div>
+                    <p class="mb-2 px-3 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Contenus</p>
+                    <div class="space-y-1">
+                        <a href="{% url 'dashboard:content_homepage' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-house w-5 text-center"></i> Page d'accueil</a>
+                        <a href="{% url 'dashboard:testimonial_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-quote-left w-5 text-center"></i> Témoignages</a>
+                        <a href="{% url 'dashboard:team_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-people-group w-5 text-center"></i> Équipe</a>
+                        <a href="{% url 'dashboard:technology_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-microchip w-5 text-center"></i> Technologies</a>
+                        <a href="{% url 'dashboard:portfolio_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-images w-5 text-center"></i> Portfolio</a>
+                        <a href="{% url 'dashboard:legal_page_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-scale-balanced w-5 text-center"></i> Pages légales</a>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div>
+                    <p class="mb-2 px-3 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Administration</p>
+                    <div class="space-y-1">
+                        {% if request.user.can_manage_users %}
+                            <a href="{% url 'dashboard:user_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-user-gear w-5 text-center"></i> Utilisateurs</a>
+                        {% endif %}
+                        <a href="{% url 'dashboard:profile' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-user-circle w-5 text-center"></i> Mon profil</a>
+                        <a href="{% url 'dashboard:inbox' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white">
+                            <i class="fas fa-envelope w-5 text-center"></i> Messagerie
+                        </a>
+                    </div>
+                </div>
+            </nav>
+        </aside>
+
+        <div id="sidebarBackdrop" class="fixed inset-0 z-30 hidden bg-slate-950/40 backdrop-blur-sm lg:hidden"></div>
+
+        <div class="min-w-0 lg:ml-72">
+            <header class="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur-xl">
+                <div class="flex items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+                    <div class="flex items-center gap-3">
+                        <button id="sidebarToggle" type="button" class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-cga-gold/50 lg:hidden" aria-controls="dashboardSidebar" aria-expanded="false" aria-label="Ouvrir le menu">
+                            <i class="fas fa-bars"></i>
+                        </button>
+                        <div>
+                            <h1 class="font-display text-xl font-bold text-slate-950">{% block page_title %}Dashboard{% endblock %}</h1>
+                            <p class="hidden text-sm text-slate-500 sm:block">{% block page_subtitle %}Espace de pilotage CGA{% endblock %}</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <div class="hidden rounded-xl border border-slate-200 bg-white px-3.5 py-2 sm:block">
+                            <p class="text-sm font-semibold text-slate-900">{{ request.user.get_full_name|default:request.user.username }}</p>
+                        </div>
+                        <a href="{% url 'dashboard:inbox' %}" class="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 hover:text-slate-900" aria-label="Messages">
+                            <i class="fas fa-envelope"></i>
+                            {% if unread_messages_count %}
+                                <span class="absolute -right-1.5 -top-1.5 flex min-h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-xs font-bold leading-none text-white shadow-sm">
+                                    {{ unread_messages_count }}
+                                </span>
+                            {% endif %}
+                        </a>
+                        <a href="{% url 'dashboard:notifications' %}" class="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 hover:text-slate-900" aria-label="Notifications">
+                            <i class="fas fa-bell"></i>
+                            {% if unread_notifications_count %}
+                                <span class="absolute -right-1.5 -top-1.5 flex min-h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-xs font-bold leading-none text-white shadow-sm">
+                                    {{ unread_notifications_count }}
+                                </span>
+                            {% endif %}
+                        </a>
+                        <form method="post" action="{% url 'accounts:logout' %}" class="hidden sm:block">
+                            {% csrf_token %}
+                            <button type="submit" class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 hover:text-red-500" aria-label="Déconnexion">
+                                <i class="fas fa-right-from-bracket"></i>
+                            </button>
+                        </form>
+                        <a href="{% url 'dashboard:profile' %}" class="inline-flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl border-2 border-transparent bg-slate-100 transition hover:border-cga-gold/40 focus-visible:outline-2 focus-visible:outline-cga-gold/50" aria-label="Mon profil">
+                            {% if request.user.avatar %}
+                                <img src="{{ request.user.avatar.url }}" alt="" class="h-full w-full object-cover">
+                            {% else %}
+                                <span class="text-sm font-bold text-slate-600">{{ request.user.get_full_name|default:request.user.username|first|upper }}</span>
+                            {% endif %}
+                        </a>
+                    </div>
+                </div>
+            </header>
+
+            <main id="dashboardMain" class="dashboard-content-shell px-4 py-6 sm:px-6 lg:px-8" tabindex="-1">
+                {% block dashboard_content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+
+    {% include 'components/cookie_consent.html' %}
+
+    <script>
+        const sidebar = document.getElementById('dashboardSidebar');
+        const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+        const sidebarToggle = document.getElementById('sidebarToggle');
+
+        function setSidebarExpanded(isExpanded) {
+            if (!sidebarToggle) return;
+            sidebarToggle.setAttribute('aria-expanded', String(isExpanded));
+            sidebarToggle.setAttribute('aria-label', isExpanded ? 'Fermer le menu' : 'Ouvrir le menu');
+        }
+
+        function openSidebar() {
+            sidebar.classList.remove('-translate-x-full');
+            sidebarBackdrop.classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+            setSidebarExpanded(true);
+        }
+
+        function closeSidebar() {
+            sidebar.classList.add('-translate-x-full');
+            sidebarBackdrop.classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+            setSidebarExpanded(false);
+        }
+
+        if (sidebarToggle) {
+            sidebarToggle.addEventListener('click', () => {
+                if (sidebar.classList.contains('-translate-x-full')) {
+                    openSidebar();
+                } else {
+                    closeSidebar();
+                }
+            });
+        }
+
+        if (sidebarBackdrop) {
+            sidebarBackdrop.addEventListener('click', closeSidebar);
+        }
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                closeSidebar();
+            }
+        });
+
+        const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
+        let activeNavLink = null;
+        let activeScore = -1;
+
+        document.querySelectorAll('#dashboardSidebar nav a[href]').forEach((link) => {
+            const linkPath = new URL(link.href, window.location.origin).pathname.replace(/\/+$/, '') || '/';
+            const isExact = currentPath === linkPath;
+            const isSection = linkPath !== '/dashboard' && currentPath.startsWith(`${linkPath}/`);
+
+            if ((isExact || isSection) && linkPath.length > activeScore) {
+                activeNavLink = link;
+                activeScore = linkPath.length;
+            }
+        });
+
+        if (activeNavLink) {
+            activeNavLink.classList.remove('text-slate-300', 'hover:bg-white/[0.06]', 'hover:text-white');
+            activeNavLink.classList.add('bg-cga-gold/10', 'text-cga-gold', 'border', 'border-cga-gold/20');
+            activeNavLink.setAttribute('aria-current', 'page');
+            activeNavLink.scrollIntoView({ block: 'nearest' });
+        }
+    </script>
+    <script src="{% static 'js/messages-toast.js' %}"></script>
+    <script>
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register("{% static 'js/sw.js' %}", { scope: '/' });
+    }
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

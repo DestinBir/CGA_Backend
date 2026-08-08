@@ -1,0 +1,59 @@
+{% extends 'dashboard_base.html' %}
+
+{% block dashboard_content %}
+{% include 'dashboard/includes/page_header.html' with title=page_title subtitle='Qualification commerciale, affectation et chiffrage de la demande.'  action_url='' %}
+
+<div class="grid gap-6 xl:grid-cols-3">
+    <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm xl:col-span-2">
+        <h3 class="font-display text-xl font-bold text-slate-900">{{ quote.project_title }}</h3>
+        <div class="mt-5 grid gap-4 md:grid-cols-2">
+            <div><p class="text-xs uppercase tracking-wide text-slate-400">Entreprise</p><p class="mt-1 font-semibold text-slate-900">{{ quote.company_name }}</p></div>
+            <div><p class="text-xs uppercase tracking-wide text-slate-400">Contact</p><p class="mt-1 font-semibold text-slate-900">{{ quote.contact_name }}</p></div>
+            <div><p class="text-xs uppercase tracking-wide text-slate-400">Email</p><p class="mt-1 font-semibold text-slate-900">{{ quote.email }}</p></div>
+            <div><p class="text-xs uppercase tracking-wide text-slate-400">Téléphone</p><p class="mt-1 font-semibold text-slate-900">{{ quote.phone }}</p></div>
+            <div><p class="text-xs uppercase tracking-wide text-slate-400">Service</p><p class="mt-1 font-semibold text-slate-900">{{ quote.service.name|default:'-' }}</p></div>
+            <div><p class="text-xs uppercase tracking-wide text-slate-400">Budget</p><p class="mt-1 font-semibold text-slate-900">{{ quote.budget_range|default:'-' }}</p></div>
+            <div class="md:col-span-2"><p class="text-xs uppercase tracking-wide text-slate-400">Description</p><p class="mt-1 whitespace-pre-line text-slate-700">{{ quote.project_description }}</p></div>
+            <div class="md:col-span-2"><p class="text-xs uppercase tracking-wide text-slate-400">Exigences</p><p class="mt-1 whitespace-pre-line text-slate-700">{{ quote.requirements|default:'Aucune exigence spécifique.' }}</p></div>
+        </div>
+    </section>
+
+    <aside class="space-y-6">
+        <form method="post" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            {% csrf_token %}
+            <h3 class="font-display text-lg font-bold text-slate-900">Traitement</h3>
+            <div class="mt-4 space-y-4">
+                <div>
+                    <label class="text-sm font-semibold text-slate-700">Statut</label>
+                    <select name="status" class="mt-2">
+                        {% for value,label in quote.STATUS_CHOICES %}
+                            <option value="{{ value }}" {% if quote.status == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="text-sm font-semibold text-slate-700">Prix estimé</label>
+                    <input type="number" step="0.01" name="estimated_price" value="{{ quote.estimated_price|default:'' }}" class="mt-2">
+                </div>
+                <div>
+                    <label class="text-sm font-semibold text-slate-700">Assigné à</label>
+                    <select name="assigned_to" class="mt-2">
+                        <option value="">Non assigné</option>
+                        {% for member in staff_users %}
+                            <option value="{{ member.pk }}" {% if quote.assigned_to_id == member.pk %}selected{% endif %}>{{ member.get_full_name|default:member.username }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <button type="submit" class="w-full rounded-2xl bg-slate-950 px-5 py-3 text-sm font-semibold text-white">Enregistrer</button>
+            </div>
+        </form>
+        <form method="post" action="{% url 'dashboard:quote_delete' quote.pk %}" class="rounded-2xl border border-red-200 bg-white p-6 shadow-sm">
+            {% csrf_token %}
+            <p class="text-sm text-red-600 font-semibold mb-3">Zone dangereuse</p>
+            <button type="submit" class="w-full rounded-2xl border border-red-300 px-5 py-3 text-sm font-semibold text-red-600 hover:bg-red-50 transition-colors">
+                <i class="fas fa-trash mr-1"></i> Supprimer cette demande
+            </button>
+        </form>
+    </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends 'emails/base_email.html' %}
+
+{% block header_title %}Nous avons recu votre message{% endblock %}
+{% block header_subtitle %}<p>Code, Growth Alive</p>{% endblock %}
+
+{% block content %}
+<p>Bonjour {{ message.name }},</p>
+
+<p>Merci d'avoir contacte Code, Growth Alive. Nous avons bien recu votre message et nous vous repondrons dans les plus brefs delais.</p>
+
+<div class="details-box">
+  <h3>Votre message</h3>
+  <p><strong>Sujet :</strong> {{ message.subject }}</p>
+  <p><strong>Envoye le :</strong> {{ message.created_at|date:"d/m/Y H:i" }}</p>
+</div>
+
+<p>Nous repondons generalement sous 24 a 48 heures. Si vous n'avez pas de nouvelles, veuillez verifier votre dossier de courriers indesirables.</p>
+
+<p>Cordialement,<br><strong>L'equipe CGA</strong></p>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends 'emails/base_email.html' %}
+
+{% block header_title %}Felicitations{% endblock %}
+{% block header_subtitle %}<p>Votre candidature a ete acceptee</p>{% endblock %}
+
+{% block content %}
+<p>Cher {{ application.full_name }},</p>
+
+<p>Nous sommes ravis de vous informer que <strong>votre candidature pour le poste de {{ application.desired_position }} a ete acceptee</strong>.</p>
+
+<div class="details-box details-box-success" style="background: #f0fdf4; border-left: 4px solid #16a34a;">
+  <h3>Prochaines etapes</h3>
+  <p>Un membre de notre equipe Ressources Humaines vous contactera tres prochainement pour discuter des details de votre position et du processus d'integration.</p>
+  <p>Veuillez vous assurer que les informations de contact fournies lors de votre candidature (email et telephone) sont a jour.</p>
+</div>
+
+{% if feedback %}
+<div class="details-box" style="background: #f0fdf4; border-left: 4px solid #16a34a;">
+  <h3>Commentaires</h3>
+  <p>{{ feedback }}</p>
+</div>
+{% endif %}
+
+<p>Nous attendons avec impatience de vous accueillir au sein de l'equipe CGA.</p>
+
+<p>Cordialement,<br>
+<strong>L'equipe Ressources Humaines</strong><br>
+<strong>CGA - Code Growth Alive</strong></p>
+{% endblock %}

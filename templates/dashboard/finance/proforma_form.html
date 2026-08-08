@@ -1,0 +1,362 @@
+{% extends 'dashboard_base.html' %}
+
+{% block dashboard_content %}
+<div class="mx-auto max-w-7xl space-y-6">
+    <div class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+            <h1 class="text-3xl font-bold text-slate-900">
+                {% if form.instance.pk %}Modifier le proforma{% else %}Créer un proforma{% endif %}
+            </h1>
+            <p class="mt-1 text-slate-600">Préparez un devis propre, détaillé et prêt à être converti en facture.</p>
+        </div>
+        <a href="{% url 'dashboard:proforma_list' %}" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+            <i class="fas fa-arrow-left"></i> Retour à la liste
+        </a>
+    </div>
+
+    {% if form.errors or formset.errors or formset.non_form_errors %}
+    <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        {% for field, errors in form.errors.items %}
+        <p><strong>{{ field }}:</strong> {{ errors|join:", " }}</p>
+        {% endfor %}
+        {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+        {% if formset.non_form_errors %}
+        <p class="mt-2 font-semibold">Erreurs du formulaire de lignes:</p>
+        {% for error in formset.non_form_errors %}<p>{{ error }}</p>{% endfor %}
+        {% endif %}
+        {% for form_errors in formset.errors %}
+        {% if form_errors %}
+        <p class="mt-2 font-semibold">Erreur ligne {{ forloop.counter0 }}:</p>
+        {% for field, errs in form_errors.items %}
+        <p><strong>{{ field }}:</strong> {{ errs|join:", " }}</p>
+        {% endfor %}
+        {% endif %}
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <form method="post" class="space-y-6">
+        {% csrf_token %}
+
+        <div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+            <div class="space-y-6">
+                <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+                    <h2 class="text-lg font-semibold text-slate-900">Client et périmètre</h2>
+                    <p class="mt-1 text-sm text-slate-500">Structurez le devis autour du client, du projet et de la fenêtre de validité.</p>
+
+                    <div class="mt-6 grid gap-4 md:grid-cols-2">
+                        <div class="md:col-span-2">
+                            <label for="{{ form.client.id_for_label }}" class="mb-1 block text-sm font-medium text-slate-700">Client</label>
+                            {{ form.client }}
+                            {% if form.client.errors %}<p class="mt-1 text-xs text-red-600">{{ form.client.errors.0 }}</p>{% endif %}
+                        </div>
+
+                        <label class="inline-flex items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700">
+                            {{ form.create_new_client }}
+                            <span>Créer un nouveau client</span>
+                        </label>
+                    </div>
+
+                    <div id="new-client-fields" class="mt-4 hidden grid gap-4 border-t border-slate-200 pt-4 md:grid-cols-3">
+                        <div>
+                            <label for="{{ form.client_name.id_for_label }}" class="mb-1 block text-sm font-medium text-slate-700">Nom</label>
+                            {{ form.client_name }}
+                            {% if form.client_name.errors %}<p class="mt-1 text-xs text-red-600">{{ form.client_name.errors.0 }}</p>{% endif %}
+                        </div>
+                        <div>
+                            <label for="{{ form.client_email.id_for_label }}" class="mb-1 block text-sm font-medium text-slate-700">Email</label>
+                            {{ form.client_email }}
+                            {% if form.client_email.errors %}<p class="mt-1 text-xs text-red-600">{{ form.client_email.errors.0 }}</p>{% endif %}
+                        </div>
+                        <div>
+                            <label for="{{ form.client_phone.id_for_label }}" class="mb-1 block text-sm font-medium text-slate-700">Téléphone</label>
+                            {{ form.client_phone }}
+                            {% if form.client_phone.errors %}<p class="mt-1 text-xs text-red-600">{{ form.client_phone.errors.0 }}</p>{% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mt-6 grid gap-4 md:grid-cols-2">
+                        <div>
+                            <label for="{{ form.project.id_for_label }}" class="mb-1 block text-sm font-medium text-slate-700">Projet lié</label>
+                            {{ form.project }}
+                            {% if form.project.errors %}<p class="mt-1 text-xs text-red-600">{{ form.project.errors.0 }}</p>{% endif %}
+                        </div>
+                        <div>
+                            <label for="{{ form.expiry_date.id_for_label }}" class="mb-1 block text-sm font-medium text-slate-700">Expiration</label>
+                            {{ form.expiry_date }}
+                            {% if form.expiry_date.errors %}<p class="mt-1 text-xs text-red-600">{{ form.expiry_date.errors.0 }}</p>{% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <label for="{{ form.description.id_for_label }}" class="mb-1 block text-sm font-medium text-slate-700">Résumé du besoin</label>
+                        {{ form.description }}
+                        {% if form.description.errors %}<p class="mt-1 text-xs text-red-600">{{ form.description.errors.0 }}</p>{% endif %}
+                    </div>
+                </section>
+
+                <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-lg font-semibold text-slate-900">Lignes du proforma</h2>
+                            <p class="mt-1 text-sm text-slate-500">Détaillez l'offre ligne par ligne avant conversion ou envoi.</p>
+                        </div>
+                        <button type="button" id="add-line-item" class="inline-flex items-center gap-2 rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-700">
+                            <i class="fas fa-plus"></i> Ajouter une ligne
+                        </button>
+                    </div>
+
+                    {{ formset.management_form }}
+                    <div id="line-items" class="mt-6 space-y-4">
+                        {% for item_form in formset %}
+                        <div class="line-item rounded-xl border border-slate-200 bg-slate-50 p-4">
+                            {{ item_form.id }}
+                            <div class="flex flex-wrap gap-4">
+                                <div class="min-w-0 flex-[1_1_220px]">
+                                    <label for="{{ item_form.libelle.id_for_label }}" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Libellé</label>
+                                    {{ item_form.libelle }}
+                                    {% if item_form.libelle.errors %}<p class="mt-1 text-xs text-red-600">{{ item_form.libelle.errors.0 }}</p>{% endif %}
+                                </div>
+                                <div class="min-w-0 flex-[0_1_120px]">
+                                    <label for="{{ item_form.quantity.id_for_label }}" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Qté</label>
+                                    {{ item_form.quantity }}
+                                    {% if item_form.quantity.errors %}<p class="mt-1 text-xs text-red-600">{{ item_form.quantity.errors.0 }}</p>{% endif %}
+                                </div>
+                                <div class="min-w-0 flex-[0_1_150px]">
+                                    <label for="{{ item_form.unit_price.id_for_label }}" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Prix unitaire</label>
+                                    {{ item_form.unit_price }}
+                                    {% if item_form.unit_price.errors %}<p class="mt-1 text-xs text-red-600">{{ item_form.unit_price.errors.0 }}</p>{% endif %}
+                                </div>
+                                <div class="min-w-0 flex-[0_1_120px]">
+                                    <label for="{{ item_form.discount_percent.id_for_label }}" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Remise %</label>
+                                    {{ item_form.discount_percent }}
+                                    {% if item_form.discount_percent.errors %}<p class="mt-1 text-xs text-red-600">{{ item_form.discount_percent.errors.0 }}</p>{% endif %}
+                                </div>
+                                <div class="flex flex-[0_1_auto] items-end justify-end gap-2">
+                                    {{ item_form.order.as_hidden }}
+                                    <span class="line-total min-w-24 rounded-lg border border-slate-200 bg-white px-3 py-2 text-right text-sm font-semibold text-slate-900">0.00</span>
+                                    <div class="hidden">{{ item_form.DELETE }}</div>
+                                    <button type="button" class="remove-line-item rounded-lg border border-red-200 bg-white px-3 py-2 text-red-600 hover:bg-red-50" title="Supprimer">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <template id="empty-line-template">
+                        <div class="line-item rounded-xl border border-slate-200 bg-slate-50 p-4">
+                            {{ formset.empty_form.id }}
+                            <div class="flex flex-wrap gap-4">
+                                <div class="min-w-0 flex-[1_1_220px]">
+                                    <label for="{{ formset.empty_form.libelle.id_for_label }}" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Libellé</label>
+                                    {{ formset.empty_form.libelle }}
+                                </div>
+                                <div class="min-w-0 flex-[0_1_120px]">
+                                    <label for="{{ formset.empty_form.quantity.id_for_label }}" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Qté</label>
+                                    {{ formset.empty_form.quantity }}
+                                </div>
+                                <div class="min-w-0 flex-[0_1_150px]">
+                                    <label for="{{ formset.empty_form.unit_price.id_for_label }}" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Prix unitaire</label>
+                                    {{ formset.empty_form.unit_price }}
+                                </div>
+                                <div class="min-w-0 flex-[0_1_120px]">
+                                    <label for="{{ formset.empty_form.discount_percent.id_for_label }}" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Remise %</label>
+                                    {{ formset.empty_form.discount_percent }}
+                                </div>
+                                <div class="flex flex-[0_1_auto] items-end justify-end gap-2">
+                                    {{ formset.empty_form.order.as_hidden }}
+                                    <span class="line-total min-w-24 rounded-lg border border-slate-200 bg-white px-3 py-2 text-right text-sm font-semibold text-slate-900">0.00</span>
+                                    <div class="hidden">{{ formset.empty_form.DELETE }}</div>
+                                    <button type="button" class="remove-line-item rounded-lg border border-red-200 bg-white px-3 py-2 text-red-600 hover:bg-red-50" title="Supprimer">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                </section>
+
+                <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+                    <h2 class="text-lg font-semibold text-slate-900">Fiscalité et comptabilité</h2>
+                    <div class="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+                        <div>
+                            <label for="{{ form.tax_rate.id_for_label }}" class="mb-1 block text-sm font-medium text-slate-700">TVA (%)</label>
+                            {{ form.tax_rate }}
+                            {% if form.tax_rate.errors %}<p class="mt-1 text-xs text-red-600">{{ form.tax_rate.errors.0 }}</p>{% endif %}
+                        </div>
+                        <div>
+                            <label for="{{ form.receivable_account_code.id_for_label }}" class="mb-1 block text-sm font-medium text-slate-700">Compte client</label>
+                            {{ form.receivable_account_code }}
+                            {% if form.receivable_account_code.errors %}<p class="mt-1 text-xs text-red-600">{{ form.receivable_account_code.errors.0 }}</p>{% endif %}
+                        </div>
+                        <div>
+                            <label for="{{ form.revenue_account_code.id_for_label }}" class="mb-1 block text-sm font-medium text-slate-700">Compte produit</label>
+                            {{ form.revenue_account_code }}
+                            {% if form.revenue_account_code.errors %}<p class="mt-1 text-xs text-red-600">{{ form.revenue_account_code.errors.0 }}</p>{% endif %}
+                        </div>
+                        <div>
+                            <label for="{{ form.tax_account_code.id_for_label }}" class="mb-1 block text-sm font-medium text-slate-700">Compte TVA</label>
+                            {{ form.tax_account_code }}
+                            {% if form.tax_account_code.errors %}<p class="mt-1 text-xs text-red-600">{{ form.tax_account_code.errors.0 }}</p>{% endif %}
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <label for="{{ form.notes.id_for_label }}" class="mb-1 block text-sm font-medium text-slate-700">Notes et conditions générales</label>
+                        {{ form.notes }}
+                        {% if form.notes.errors %}<p class="mt-1 text-xs text-red-600">{{ form.notes.errors.0 }}</p>{% endif %}
+                    </div>
+                </section>
+            </div>
+
+            <aside class="space-y-6">
+                <section class="rounded-xl border border-amber-200 bg-amber-50 p-6 shadow-sm">
+                    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-amber-700">Résumé</p>
+                    <div class="mt-5 space-y-4">
+                        <div class="flex items-center justify-between text-sm text-slate-700">
+                            <span>Sous-total HT</span>
+                            <span id="subtotal-preview" class="font-semibold text-slate-900">0.00</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm text-slate-700">
+                            <span>TVA</span>
+                            <span id="tax-preview" class="font-semibold text-slate-900">0.00</span>
+                        </div>
+                        <div class="border-t border-amber-200 pt-4">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-medium text-slate-700">Total TTC</span>
+                                <span id="total-preview" class="text-2xl font-bold text-amber-700">0.00</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+                    <p class="text-sm font-semibold text-slate-900">Actions</p>
+                    <div class="mt-4 flex flex-col gap-3">
+                        <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-lg bg-amber-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-amber-700">
+                            <i class="fas fa-save"></i> Enregistrer le proforma
+                        </button>
+                        {% if form.instance.pk %}
+                        <a href="{% url 'dashboard:proforma_detail' form.instance.pk %}" class="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">
+                            <i class="fas fa-eye"></i> Ouvrir le proforma
+                        </a>
+                        <form method="post" action="{% url 'dashboard:proforma_delete' form.instance.pk %}" class="inline-flex">
+                            {% csrf_token %}
+                            <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-lg border border-red-200 px-4 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50">
+                                <i class="fas fa-trash"></i> Supprimer
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </section>
+            </aside>
+        </div>
+    </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const checkbox = document.querySelector('input[name="create_new_client"]');
+    const fieldsDiv = document.getElementById('new-client-fields');
+    const lineItems = document.getElementById('line-items');
+    const addButton = document.getElementById('add-line-item');
+    const totalForms = document.querySelector('input[name="lines-TOTAL_FORMS"]');
+    const template = document.getElementById('empty-line-template');
+    const taxRateInput = document.getElementById('{{ form.tax_rate.id_for_label }}');
+
+    function toggleClientFields() {
+        if (!checkbox || !fieldsDiv) return;
+        fieldsDiv.classList.toggle('hidden', !checkbox.checked);
+    }
+
+    function parseAmount(value) {
+        const parsed = parseFloat(value);
+        return Number.isFinite(parsed) ? parsed : 0;
+    }
+
+    function formatAmount(value) {
+        return `USD ${value.toFixed(2)}`;
+    }
+
+    function updateLineTotal(row) {
+        const quantity = parseAmount(row.querySelector('[name$="-quantity"]').value);
+        const unitPrice = parseAmount(row.querySelector('[name$="-unit_price"]').value);
+        const discount = parseAmount(row.querySelector('[name$="-discount_percent"]').value);
+        const subtotal = quantity * unitPrice;
+        const total = subtotal - (subtotal * discount / 100);
+        row.querySelector('.line-total').textContent = formatAmount(total);
+        return total;
+    }
+
+    function updateSummary() {
+        let subtotal = 0;
+        lineItems.querySelectorAll('.line-item').forEach((row, index) => {
+            const deleteInput = row.querySelector('input[name$="-DELETE"]');
+            const orderInput = row.querySelector('input[name$="-order"]');
+            if (deleteInput && deleteInput.checked) {
+                return;
+            }
+            if (orderInput) {
+                orderInput.value = index + 1;
+            }
+            subtotal += updateLineTotal(row);
+        });
+
+        const taxRate = parseAmount(taxRateInput ? taxRateInput.value : 0);
+        const tax = subtotal * taxRate / 100;
+        const total = subtotal + tax;
+
+        document.getElementById('subtotal-preview').textContent = formatAmount(subtotal);
+        document.getElementById('tax-preview').textContent = formatAmount(tax);
+        document.getElementById('total-preview').textContent = formatAmount(total);
+    }
+
+    function bindRow(row) {
+        row.querySelectorAll('input, select, textarea').forEach((field) => {
+            field.addEventListener('input', updateSummary);
+            field.addEventListener('change', updateSummary);
+        });
+
+        row.querySelector('.remove-line-item').addEventListener('click', function () {
+            const deleteInput = row.querySelector('input[name$="-DELETE"]');
+            if (deleteInput) {
+                deleteInput.checked = true;
+            }
+            row.classList.add('hidden');
+            updateSummary();
+        });
+    }
+
+    if (checkbox) {
+        checkbox.addEventListener('change', toggleClientFields);
+        toggleClientFields();
+    }
+
+    lineItems.querySelectorAll('.line-item').forEach(bindRow);
+
+    addButton.addEventListener('click', function () {
+        const index = parseInt(totalForms.value, 10);
+        const html = template.innerHTML.replace(/__prefix__/g, index);
+        const wrapper = document.createElement('div');
+        wrapper.innerHTML = html.trim();
+        const row = wrapper.firstElementChild;
+        lineItems.appendChild(row);
+        totalForms.value = index + 1;
+        bindRow(row);
+        updateSummary();
+    });
+
+    if (taxRateInput) {
+        taxRateInput.addEventListener('input', updateSummary);
+        taxRateInput.addEventListener('change', updateSummary);
+    }
+
+    if (lineItems.children.length === 0) {
+        addButton.click();
+    }
+
+    updateSummary();
+});
+</script>
+{% endblock %}

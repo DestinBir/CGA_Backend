@@ -1,43 +1,21 @@
-# Django
-*.log
-*.pot
-*.pyc
-__pycache__/
-db.sqlite3
-media/
-staticfiles/
-
-# Environnements virtuels
-env/
-/env/
+# Environment
 .env
+.env.*
 
-# Django REST Framework
-*.sqlite3
-*.pyo
-*.pyd
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+venv/
+.venv/
 
-# IDEs
-.idea/
-.vscode/
-*.sublime-project
-*.sublime-workspace
+# Django
+staticfiles/
+logs/
+stderr.log
+tmp/
+media/
 
-# Système d'exploitation
+# OS
 .DS_Store
 Thumbs.db
-
-# Test reports
-test.http
-test_*.http
-
-.flowbite-admin-dashboard-main/
-
-# Migration artifacts
-mysql_migration_fixture.json
-media_backup.tar.gz
-migration_*.log
-
-# Celery runtime files
-logs/
-*.pid

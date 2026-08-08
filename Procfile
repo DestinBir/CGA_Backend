@@ -1,2 +1,1 @@
-web: gunicorn config.wsgi --bind 0.0.0.0:8000 --workers 3 --timeout 120
-worker: celery -A config worker --loglevel=info
+web: gunicorn main.wsgi --bind 127.0.0.1:8000 --workers 3 --timeout 120

@@ -1,0 +1,31 @@
+{% extends 'dashboard_base.html' %}
+
+{% block page_title %}{{ application.full_name }}{% endblock %}
+{% block dashboard_content %}
+<div class="grid gap-6 lg:grid-cols-3">
+    <article class="rounded-2xl border bg-white p-6 shadow-sm lg:col-span-2">
+        <h1 class="text-3xl font-bold">{{ application.full_name }}</h1>
+        <dl class="mt-6 grid gap-4 sm:grid-cols-2">
+            <div><dt class="text-sm text-slate-500">Email</dt><dd class="font-semibold">{{ application.email }}</dd></div>
+            <div><dt class="text-sm text-slate-500">Téléphone</dt><dd class="font-semibold">{{ application.phone|default:"-" }}</dd></div>
+            <div><dt class="text-sm text-slate-500">Université</dt><dd class="font-semibold">{{ application.university }}</dd></div>
+            <div><dt class="text-sm text-slate-500">Stage</dt><dd class="font-semibold">{{ application.internship.title }}</dd></div>
+        </dl>
+        <section class="mt-6"><h2 class="font-bold">Motivation</h2><p class="mt-2 whitespace-pre-wrap text-slate-700">{{ application.cover_letter }}</p></section>
+        <section class="mt-6"><h2 class="font-bold">Compétences</h2><p class="mt-2 whitespace-pre-wrap text-slate-700">{{ application.skills }}</p></section>
+        <div class="mt-6 flex flex-wrap gap-3">
+            {% if application.cv %}<a href="{{ application.cv.url }}" class="rounded-lg border px-4 py-2 font-semibold">CV</a>{% endif %}
+            {% if application.cover_letter_file %}<a href="{{ application.cover_letter_file.url }}" class="rounded-lg border px-4 py-2 font-semibold">Lettre</a>{% endif %}
+            {% if application.transcript %}<a href="{{ application.transcript.url }}" class="rounded-lg border px-4 py-2 font-semibold">Relevé</a>{% endif %}
+        </div>
+    </article>
+    <aside class="rounded-2xl border bg-white p-6 shadow-sm">
+        <form method="post" class="space-y-3">
+            {% csrf_token %}
+            <label class="block font-semibold">Statut</label>
+            <select name="status" class="form-control">{% for value,label in view.model.STATUS_CHOICES %}<option value="{{ value }}" {% if application.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+            <button class="w-full rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white">Mettre à jour</button>
+        </form>
+    </aside>
+</div>
+{% endblock %}

@@ -1,8 +1,0 @@
-from django.apps import AppConfig
-
-
-class ProformasConfig(AppConfig):
-    default_auto_field = 'django.db.models.BigAutoField'
-    name = 'apps.proformas'
-    label = 'proformas'
-    verbose_name = 'Proformas'

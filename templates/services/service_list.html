@@ -1,0 +1,39 @@
+{% extends 'dashboard_base.html' %}
+{% block page_title %}Services{% endblock %}
+{% block dashboard_content %}
+{% include 'dashboard/includes/page_header.html' with title='Services' subtitle='Catalogue des services CGA.' action_url=create_url action_label='Nouveau service' action_icon='fas fa-plus' %}
+
+<section class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+    <form method="get" class="mb-6 flex flex-wrap gap-3">
+        <select name="category" class="rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm">
+            <option value="">Toutes les catégories</option>
+            {% for value, label in categories %}<option value="{{ value }}" {% if request.GET.category == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+        <button type="submit" class="rounded-2xl bg-slate-950 px-5 py-2.5 text-sm font-semibold text-white">Filtrer</button>
+    </form>
+
+    {% if services %}
+    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {% for service in services %}
+        <div class="rounded-2xl border border-slate-100 bg-slate-50 p-5 transition hover:shadow-md">
+            <div class="flex items-center justify-between">
+                <span class="rounded-full {% if service.is_active %}bg-emerald-100 text-emerald-700{% else %}bg-slate-100 text-slate-600{% endif %} px-3 py-1 text-xs font-semibold">{% if service.is_active %}Actif{% else %}Inactif{% endif %}</span>
+                {% if service.icon %}<i class="{{ service.icon }} text-xl text-slate-400"></i>{% endif %}
+            </div>
+            <a href="{% url 'services:detail' service.pk %}"><h4 class="mt-3 font-display text-lg font-bold text-slate-950">{{ service.name }}</h4></a>
+            <p class="mt-1 text-sm text-slate-500">{{ service.get_category_display }}</p>
+            <p class="mt-2 line-clamp-2 text-sm text-slate-600">{{ service.description|truncatewords:20 }}</p>
+            {% if service.base_price %}<p class="mt-3 text-sm font-semibold text-slate-900">{{ service.base_price }} USD</p>{% endif %}
+            <div class="mt-4 flex gap-2">
+                <a href="{% url 'services:edit' service.pk %}" class="text-sm font-medium text-blue-600 hover:text-blue-700">Modifier</a>
+                <a href="{% url 'services:delete' service.pk %}" class="text-sm font-medium text-red-600 hover:text-red-700">Supprimer</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% include 'dashboard/includes/pagination.html' %}
+    {% else %}
+        {% include 'dashboard/includes/empty_state.html' with icon='fas fa-briefcase' title='Aucun service trouvé.' text='Ajoutez des services pour alimenter le catalogue public.' %}
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends 'emails/base_email.html' %}
+
+{% block header_title %}Nouveau client ajoute{% endblock %}
+{% block header_subtitle %}<p>Code, Growth Alive</p>{% endblock %}
+
+{% block content %}
+<p>Bonjour,</p>
+
+<p>Un nouveau client a ete ajoute dans le systeme CGA :</p>
+
+<div class="details-box">
+  <p><strong>Nom :</strong> {{ client.name }}</p>
+  <p><strong>Type :</strong> {{ client.get_client_type_display }}</p>
+  <p><strong>Email :</strong> {{ client.email }}</p>
+  <p><strong>Telephone :</strong> {{ client.phone }}</p>
+  <p><strong>Personne de contact :</strong> {{ client.contact_person }}</p>
+  <p><strong>Localisation :</strong> {{ client.city }}, {{ client.country }}</p>
+</div>
+
+<p><a href="{{ dashboard_url }}clients/{{ client.id }}/" class="button">Voir dans le dashboard</a></p>
+
+<p>Cordialement,<br><strong>L'equipe CGA</strong></p>
+{% endblock %}

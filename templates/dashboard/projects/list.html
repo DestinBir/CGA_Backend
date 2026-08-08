@@ -1,0 +1,62 @@
+{% extends 'dashboard_base.html' %}
+
+{% block dashboard_content %}
+{% include 'dashboard/includes/page_header.html' with title='Projets' subtitle='Suivi opérationnel des projets, du budget et des échéances.' action_url='/dashboard/projects/create/' action_label='Nouveau projet' action_icon='fas fa-plus' %}
+
+<section class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+    {% if projects %}
+        <div class="overflow-x-auto">
+            <table class="table-modern min-w-full divide-y divide-slate-100">
+                <thead class="bg-slate-50">
+                    <tr>
+                        <th class="px-4 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Projet</th>
+                        <th class="px-4 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Client</th>
+                        <th class="px-4 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Statut</th>
+                        <th class="px-4 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Budget</th>
+                        <th class="px-4 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Deadline</th>
+                        <th class="px-4 py-3.5 text-right text-xs font-semibold uppercase tracking-wider text-slate-500">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 bg-white">
+                    {% for project in projects %}
+                        <tr class="transition hover:bg-slate-50/80">
+                            <td class="px-4 py-4">
+                                <a href="{% url 'dashboard:project_detail' project.pk %}" class="font-semibold text-slate-900 hover:text-cga-gold transition-colors">{{ project.name }}</a>
+                                <p class="mt-0.5 text-xs text-slate-500">{{ project.code|default:'' }}</p>
+                            </td>
+                            <td class="px-4 py-4 text-sm text-slate-600">{{ project.client.name }}</td>
+                            <td class="px-4 py-4">
+                                <span class="badge
+                                    {% if project.status == 'completed' %}badge-green
+                                    {% elif project.status == 'active' or project.status == 'in_progress' %}badge-blue
+                                    {% elif project.status == 'pending' %}badge-amber
+                                    {% else %}badge-slate{% endif %}">
+                                    {{ project.get_status_display }}
+                                </span>
+                            </td>
+                            <td class="px-4 py-4 text-sm font-medium text-slate-700">${{ project.budget|floatformat:0 }}</td>
+                            <td class="px-4 py-4 text-sm text-slate-500">{{ project.deadline|date:"d/m/Y" }}</td>
+                            <td class="px-4 py-4 text-right">
+                                <div class="flex items-center justify-end gap-2">
+                                    <a href="{% url 'dashboard:project_update' project.pk %}" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors">
+                                        <i class="fas fa-pen mr-1"></i>Modifier
+                                    </a>
+                                    <form method="post" action="{% url 'dashboard:project_delete' project.pk %}" class="inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 transition-colors">
+                                            <i class="fas fa-trash mr-1"></i>Supprimer
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include 'dashboard/includes/pagination.html' %}
+    {% else %}
+        {% include 'dashboard/includes/empty_state.html' with icon='fas fa-diagram-project' title='Aucun projet trouvé.' text='Créez un projet pour démarrer le pilotage opérationnel.' %}
+    {% endif %}
+</section>
+{% endblock %}

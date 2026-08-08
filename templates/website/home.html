@@ -1,348 +1,242 @@
-{% extends 'public_base.html' %}
+{% extends 'website/public_base.html' %}
 {% load static %}
-{% block content %}
 
-<!-- ============ HERO ============ -->
-<section id="accueil" class="relative overflow-hidden bg-gradient-to-br from-primary-950 via-primary-900 to-primary-800">
-  <div class="absolute inset-0 opacity-[0.06]" style="background-image: radial-gradient(circle at 1px 1px, #fff 1px, transparent 0); background-size: 28px 28px;"></div>
-  <div class="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-accent-500/20 blur-3xl"></div>
-  <div class="absolute -bottom-32 -left-16 h-80 w-80 rounded-full bg-sky-500/10 blur-3xl"></div>
+{% block meta_title %}Code, Growth Alive | Platform for Digital Growth{% endblock %}
+{% block meta_description %}Code, Growth Alive transforme vos objectifs business en systèmes digitaux robustes: web, mobile, IA, design, réseau et formation.{% endblock %}
 
-  <div class="relative mx-auto max-w-7xl px-4 pb-20 pt-24 sm:px-6 lg:px-8 lg:pb-28 lg:pt-32">
-    <div class="grid items-center gap-12 lg:grid-cols-2">
-      <div>
-        <span class="anim-fade-in-up inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-semibold text-white/80">
-          <span class="anim-pulse-soft h-2 w-2 rounded-full bg-emerald-400"></span> Impression &amp; communication visuelle
-        </span>
-        <h1 class="anim-fade-in-up anim-delay-1 mt-6 font-display text-4xl font-extrabold leading-tight text-white sm:text-5xl lg:text-6xl">
-          Votre partenaire <span class="text-accent-400">impression</span> &amp; communication
-        </h1>
-        <p class="anim-fade-in-up anim-delay-2 mt-5 max-w-xl text-lg leading-relaxed text-slate-300">
-          {{ company.slogan }}. Impression numérique, offset, grand format, vêtements et personnalisation — livrés à temps, avec la qualité que vous méritez.
-        </p>
-        <div class="anim-fade-in-up anim-delay-3 mt-8 flex flex-wrap gap-3">
-          <a href="{% url 'website:quote_request' %}" class="btn btn-accent btn-lg shadow-lg shadow-accent-500/30 btn-icon-spin">
-            <i class="bi bi-file-earmark-text"></i> Demander un devis
-          </a>
-          <a href="#services" class="btn btn-outline-light btn-lg btn-icon-spin"><i class="bi bi-grid-1x2"></i> Nos services</a>
-        </div>
-        <dl class="anim-fade-in-up anim-delay-4 mt-12 grid max-w-md grid-cols-3 gap-6 border-t border-white/10 pt-8">
-          <div class="group">
-            <dt class="font-display text-2xl font-bold text-white transition group-hover:text-accent-400">10+</dt>
-            <dd class="text-xs text-slate-400">Années d'expérience</dd>
-          </div>
-          <div class="group">
-            <dt class="font-display text-2xl font-bold text-white transition group-hover:text-accent-400">500+</dt>
-            <dd class="text-xs text-slate-400">Clients satisfaits</dd>
-          </div>
-          <div class="group">
-            <dt class="font-display text-2xl font-bold text-white transition group-hover:text-accent-400">24h</dt>
-            <dd class="text-xs text-slate-400">Réponse devis</dd>
-          </div>
-        </dl>
-      </div>
-      <div class="hidden justify-center lg:flex">
-        <div class="anim-zoom-in anim-delay-2 relative w-full max-w-lg" data-carousel>
-          <div class="overflow-hidden rounded-3xl shadow-lift">
-            <div class="flex aspect-[4/3] transition-transform duration-500 ease-out" data-carousel-track>
-              <div class="min-w-full">
-                <img src="{% static 'img/ts-print-1.jpg' %}" alt="Impression de t-shirts en sérigraphie" class="h-full w-full object-cover">
-              </div>
-              <div class="min-w-full">
-                <img src="{% static 'img/press-operator.jpg' %}" alt="Machine d'impression professionnelle" class="h-full w-full object-cover">
-              </div>
-              <div class="min-w-full">
-                <img src="{% static 'img/press-factory.jpg' %}" alt="Atelier d'impression grand format" class="h-full w-full object-cover">
-              </div>
-              <div class="min-w-full">
-                <img src="{% static 'img/press-shop.jpg' %}" alt="Imprimerie numérique" class="h-full w-full object-cover">
-              </div>
-            </div>
-          </div>
-          <button type="button" data-carousel-prev aria-label="Précédent" class="absolute left-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-primary-900 shadow-card backdrop-blur transition hover:bg-white">
-            <i class="bi bi-chevron-left"></i>
-          </button>
-          <button type="button" data-carousel-next aria-label="Suivant" class="absolute right-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-primary-900 shadow-card backdrop-blur transition hover:bg-white">
-            <i class="bi bi-chevron-right"></i>
-          </button>
-          <div class="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-2" data-carousel-dots>
-            <button type="button" class="h-2 w-6 rounded-full bg-white/90 transition" aria-label="Slide 1"></button>
-            <button type="button" class="h-2 w-2 rounded-full bg-white/40 transition" aria-label="Slide 2"></button>
-            <button type="button" class="h-2 w-2 rounded-full bg-white/40 transition" aria-label="Slide 3"></button>
-            <button type="button" class="h-2 w-2 rounded-full bg-white/40 transition" aria-label="Slide 4"></button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============ SERVICES ============ -->
-<section id="services" class="py-16 lg:py-24">
-  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-    <div class="mx-auto max-w-2xl text-center">
-      <span class="text-xs font-bold uppercase tracking-widest text-accent-500">Nos prestations</span>
-      <h2 class="mt-2 font-display text-3xl font-extrabold text-slate-900 lg:text-4xl">Une gamme complète de solutions d'impression</h2>
-      <p class="mt-3 text-slate-500">De la simple carte de visite à la campagne grand format, nous imprimons tout ce dont votre entreprise a besoin.</p>
-    </div>
-    <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      {% for s in services %}
-      <div class="anim-fade-in-up anim-delay-{{ forloop.counter0|divisibleby:2|yesno:'1,2' }} group rounded-2xl border border-slate-200 bg-white p-6 shadow-card transition hover:-translate-y-1 hover:shadow-lift">
-        <div class="feature-icon icon-bounce transition group-hover:scale-110"><i class="bi bi-{{ s.icon }}"></i></div>
-        <h3 class="font-display text-lg font-bold text-slate-900">{{ s.name }}</h3>
-        <p class="mt-2 text-sm leading-relaxed text-slate-500">{{ s.description }}</p>
-      </div>
-      {% empty %}
-      {% for item in default_services %}
-      <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
-        <div class="feature-icon"><i class="bi bi-{{ item.icon }}"></i></div>
-        <h3 class="font-display text-lg font-bold text-slate-900">{{ item.name }}</h3>
-        <p class="mt-2 text-sm text-slate-500">{{ item.desc }}</p>
-      </div>
-      {% endfor %}
-      {% endfor %}
-    </div>
-  </div>
-</section>
-
-<!-- ============ POURQUOI NOUS ============ -->
-<section id="pourquoi" class="bg-white py-16 lg:py-24">
-  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-    <div class="grid items-center gap-12 lg:grid-cols-2">
-      <div>
-        <span class="text-xs font-bold uppercase tracking-widest text-accent-500">Nos atouts</span>
-        <h2 class="mt-2 font-display text-3xl font-extrabold text-slate-900 lg:text-4xl">Pourquoi choisir {{ company.company_name }} ?</h2>
-        <p class="mt-3 text-slate-500">Un accompagnement complet, de la maquette à la livraison, pour des résultats qui font la différence.</p>
-        <ul class="mt-8 space-y-4">
-          <li class="flex gap-3">
-            <span class="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-emerald-100 text-emerald-600"><i class="bi bi-check-lg"></i></span>
-            <div><strong class="font-display text-slate-900">Qualité d'impression</strong>
-              <p class="text-sm text-slate-500">Équipements récents, rendus précis et couleurs respectées.</p></div>
-          </li>
-          <li class="flex gap-3">
-            <span class="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-emerald-100 text-emerald-600"><i class="bi bi-check-lg"></i></span>
-            <div><strong class="font-display text-slate-900">Délais respectés</strong>
-              <p class="text-sm text-slate-500">Planning de production suivi en temps réel dans notre atelier.</p></div>
-          </li>
-          <li class="flex gap-3">
-            <span class="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-emerald-100 text-emerald-600"><i class="bi bi-check-lg"></i></span>
-            <div><strong class="font-display text-slate-900">Prix compétitifs</strong>
-              <p class="text-sm text-slate-500">Devis transparent, sans surprise, adapté à votre budget.</p></div>
-          </li>
-          <li class="flex gap-3">
-            <span class="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-emerald-100 text-emerald-600"><i class="bi bi-check-lg"></i></span>
-            <div><strong class="font-display text-slate-900">Accompagnement &amp; livraison</strong>
-              <p class="text-sm text-slate-500">De la maquette à la livraison sur site ou à votre adresse.</p></div>
-          </li>
-        </ul>
-        <div class="mt-8 flex flex-wrap gap-3">
-          <a href="{% url 'website:quote_request' %}" class="btn btn-primary"><i class="bi bi-send"></i> Obtenir un devis</a>
-          <a href="#contact" class="btn btn-outline-secondary"><i class="bi bi-telephone"></i> Nous contacter</a>
-        </div>
-      </div>
-      <div>
-        <div class="rounded-2xl bg-gradient-to-br from-primary-900 to-primary-950 p-8 text-white shadow-lift">
-          <h3 class="font-display text-xl font-bold">Informations pratiques</h3>
-          <ul class="mt-6 space-y-4">
-            <li class="flex items-center gap-3"><span class="grid h-9 w-9 place-items-center rounded-lg bg-white/10"><i class="bi bi-geo-alt text-accent-400"></i></span><span class="text-sm">{{ company.address|default:'Lubumbashi, RD Congo' }}</span></li>
-            <li class="flex items-center gap-3"><span class="grid h-9 w-9 place-items-center rounded-lg bg-white/10"><i class="bi bi-telephone text-accent-400"></i></span><a href="tel:{{ company.phone }}" class="text-sm hover:text-accent-300">{{ company.phone|default:'+243 ...' }}</a></li>
-            <li class="flex items-center gap-3"><span class="grid h-9 w-9 place-items-center rounded-lg bg-white/10"><i class="bi bi-envelope text-accent-400"></i></span><a href="mailto:{{ company.email }}" class="text-sm hover:text-accent-300">{{ company.email|default:'contact@jps-printing.com' }}</a></li>
-            <li class="flex items-center gap-3"><span class="grid h-9 w-9 place-items-center rounded-lg bg-white/10"><i class="bi bi-clock text-accent-400"></i></span><span class="text-sm">Lun – Sam : 08h00 – 18h00</span></li>
-          </ul>
-          <div class="mt-8 rounded-xl border border-white/10 bg-white/5 p-4">
-            <p class="text-sm font-semibold text-white">Besoin d'un conseil ?</p>
-            <p class="mt-1 text-xs text-slate-300">Parlez-nous de votre projet, nous vous guidons vers la meilleure solution.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============ PORTFOLIO ============ -->
-<section id="realisations" class="py-16 lg:py-24">
-  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-    <div class="mx-auto max-w-2xl text-center">
-      <span class="text-xs font-bold uppercase tracking-widest text-accent-500">Portfolio</span>
-      <h2 class="mt-2 font-display text-3xl font-extrabold text-slate-900 lg:text-4xl">Nos réalisations</h2>
-      <p class="mt-3 text-slate-500">Quelques exemples concrets de projets livrés à nos clients.</p>
-    </div>
-    <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-      {% for item in portfolio %}
-      <div class="anim-fade-in-up anim-delay-{{ forloop.counter0|add:1 }} group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card transition hover:-translate-y-1 hover:shadow-lift">
-        <div class="relative aspect-[4/3] overflow-hidden bg-slate-100">
-          {% if item.image %}
-          <img src="{{ item.image.url }}" alt="{{ item.title }}" class="h-full w-full object-cover transition duration-500 group-hover:scale-105">
-          {% else %}
-          <div class="flex h-full w-full items-center justify-center bg-gradient-to-br from-primary-100 to-accent-100 text-4xl text-primary-900/40"><i class="bi bi-images"></i></div>
-          {% endif %}
-          <span class="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-xs font-semibold text-primary-900 backdrop-blur">{{ item.category }}</span>
-        </div>
-        <div class="p-4">
-          <h3 class="font-display text-sm font-bold text-slate-900">{{ item.title }}</h3>
-          {% if item.description %}<p class="mt-1 text-xs text-slate-500 line-clamp-2">{{ item.description }}</p>{% endif %}
-        </div>
-      </div>
-      {% empty %}
-      {% for item in default_portfolio %}
-      <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card">
-        <div class="flex aspect-[4/3] items-center justify-center bg-gradient-to-br from-primary-100 to-accent-100 text-4xl text-primary-900/40"><i class="bi bi-{{ item.icon }}"></i></div>
-        <div class="p-4">
-          <h3 class="font-display text-sm font-bold text-slate-900">{{ item.title }}</h3>
-          <span class="mt-1 inline-block rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">{{ item.category }}</span>
-        </div>
-      </div>
-      {% endfor %}
-      {% endfor %}
-    </div>
-  </div>
-</section>
-
-<!-- ============ TEMOIGNAGES ============ -->
-<section id="temoignages" class="bg-white py-16 lg:py-24">
-  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-    <div class="mx-auto max-w-2xl text-center">
-      <span class="text-xs font-bold uppercase tracking-widest text-accent-500">Témoignages</span>
-      <h2 class="mt-2 font-display text-3xl font-extrabold text-slate-900 lg:text-4xl">Ils nous font confiance</h2>
-    </div>
-    <div class="mt-12 grid gap-5 lg:grid-cols-3">
-      {% for t in testimonials %}
-      <div class="anim-fade-in-up anim-delay-{{ forloop.counter }} rounded-2xl border border-slate-200 bg-slate-50 p-6 transition hover:bg-white hover:shadow-lift">
-        <div class="flex gap-1 text-amber-400"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i></div>
-        <p class="mt-4 text-sm leading-relaxed text-slate-600">« {{ t.text }} »</p>
-        <div class="mt-5 flex items-center gap-3">
-          <span class="avatar-circle h-10 w-10 text-sm anim-float-slow">{{ t.name|first }}</span>
-          <div>
-            <p class="text-sm font-semibold text-slate-900">{{ t.name }}</p>
-            <p class="text-xs text-slate-500">{{ t.role }}</p>
-          </div>
-        </div>
-      </div>
-      {% endfor %}
-    </div>
-  </div>
-</section>
-
-<!-- ============ CONTACT ============ -->
-<section id="contact" class="py-16 lg:py-24">
-  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-    <div class="grid gap-10 lg:grid-cols-5">
-      <div class="lg:col-span-2">
-        <span class="text-xs font-bold uppercase tracking-widest text-accent-500">Contact</span>
-        <h2 class="mt-2 font-display text-3xl font-extrabold text-slate-900">Parlons de votre projet</h2>
-        <p class="mt-3 text-slate-500">Une question, un besoin spécifique ? Écrivez-nous, notre équipe vous répond rapidement.</p>
-        <ul class="mt-8 space-y-4">
-          <li class="flex items-center gap-3"><span class="grid h-10 w-10 place-items-center rounded-xl bg-accent-500/10 text-accent-600"><i class="bi bi-geo-alt"></i></span><span class="text-sm text-slate-600">{{ company.address|default:'Lubumbashi, RD Congo' }}</span></li>
-          <li class="flex items-center gap-3"><span class="grid h-10 w-10 place-items-center rounded-xl bg-accent-500/10 text-accent-600"><i class="bi bi-telephone"></i></span><a href="tel:{{ company.phone }}" class="text-sm text-slate-600 hover:text-primary-800">{{ company.phone|default:'+243 ...' }}</a></li>
-          <li class="flex items-center gap-3"><span class="grid h-10 w-10 place-items-center rounded-xl bg-accent-500/10 text-accent-600"><i class="bi bi-envelope"></i></span><a href="mailto:{{ company.email }}" class="text-sm text-slate-600 hover:text-primary-800">{{ company.email|default:'contact@jps-printing.com' }}</a></li>
-          <li class="flex items-center gap-3"><span class="grid h-10 w-10 place-items-center rounded-xl bg-accent-500/10 text-accent-600"><i class="bi bi-clock"></i></span><span class="text-sm text-slate-600">Lun – Sam : 08h00 – 18h00</span></li>
-        </ul>
-      </div>
-      <div class="lg:col-span-3">
-        <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-card sm:p-8">
-          {% if messages %}
-            {% for message in messages %}
-              <div class="alert alert-{{ message.tags|default:'info' }} mb-4">{{ message }}</div>
-            {% endfor %}
-          {% endif %}
-          <form method="post" action="{% url 'website:contact' %}" novalidate>
-            {% csrf_token %}
-            {% if form.non_field_errors %}<div class="alert alert-danger mb-4">{{ form.non_field_errors }}</div>{% endif %}
-            <div class="grid gap-4 sm:grid-cols-2">
-              {% for field in form %}
-              <div class="{% if field.name == 'subject' or field.name == 'message' %}sm:col-span-2{% endif %}">
-                <label class="form-label">{{ field.label }}{% if field.field.required %} <span class="text-red-600">*</span>{% endif %}</label>
-                {{ field }}
-                {% if field.errors %}<p class="mt-1 text-xs text-red-600">{{ field.errors.0 }}</p>{% endif %}
-              </div>
-              {% endfor %}
-            </div>
-            <div class="mt-6 flex flex-wrap items-center gap-3">
-              <button class="btn btn-accent btn-lg"><i class="bi bi-send"></i> Envoyer le message</button>
-              <a href="{% url 'website:quote_request' %}" class="btn btn-outline-primary"><i class="bi bi-file-earmark-text"></i> ou demander un devis</a>
-            </div>
-          </form>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============ CTA ============ -->
-<section class="py-16 lg:py-20">
-  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-    <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary-900 via-primary-800 to-accent-700 px-6 py-14 text-center shadow-lift sm:px-12">
-      <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(circle at 1px 1px, #fff 1px, transparent 0); background-size: 24px 24px;"></div>
-      <div class="relative">
-        <h2 class="font-display text-3xl font-extrabold text-white lg:text-4xl">Prêt à imprimer avec nous ?</h2>
-        <p class="mx-auto mt-3 max-w-xl text-slate-200">Recevez votre devis en 24h, gratuitement et sans engagement.</p>
-        <div class="mt-8 flex flex-wrap justify-center gap-3">
-          <a href="{% url 'website:quote_request' %}" class="btn btn-accent btn-lg shadow-lg shadow-black/20"><i class="bi bi-file-earmark-text"></i> Demander un devis gratuit</a>
-          <a href="#contact" class="btn btn-outline-light btn-lg"><i class="bi bi-chat-dots"></i> Nous écrire</a>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/website-home.css' %}">
 {% endblock %}
 
-{% block scripts %}
-<script>
-(function () {
-  // --- Scroll reveal: elements below the fold animate in when visible ---
-  if ('IntersectionObserver' in window) {
-    var hidden = document.querySelectorAll('.anim-fade-in-up, .anim-zoom-in');
-    hidden.forEach(function (el) {
-      var r = el.getBoundingClientRect();
-      if (r.top > window.innerHeight) el.classList.add('anim-paused');
+{% block content %}
+<section class="hero-centered min-h-screen flex items-center pt-24 text-white">
+    <video id="heroVideo" class="hero-video" autoplay muted loop playsinline preload="none">
+        <source src="{% static 'videos/6994780_Generative_Ai_Hacking_3840x2160.mp4' %}" type="video/mp4">
+    </video>
+
+    <script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const video = document.getElementById("heroVideo");
+        video.playbackRate = 0.2; // 0.5 = moitié de la vitesse
     });
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          var el = entry.target;
-          el.classList.remove('anim-paused');
-          io.unobserve(el);
-        }
-      });
-    }, { threshold: 0.12 });
-    hidden.forEach(function (el) { io.observe(el); });
-  }
+    </script>
+    <div class="hero-overlay"></div>
+    <div class="hero-grid"></div>
 
-  // --- Carousel ---
-  var root = document.querySelector('[data-carousel]');
-  if (!root) return;
-  var track = root.querySelector('[data-carousel-track]');
-  var dots = Array.prototype.slice.call(root.querySelectorAll('[data-carousel-dots] button'));
-  var slides = track.children.length;
-  var index = 0;
-  var timer = null;
+    <span class="orb orb-z3 bg-cga-gold/20 top-20 right-10"></span>
+    <span class="orb orb-z3 orb-delay-12 bg-blue-400/15 bottom-8 left-0"></span>
 
-  function go(i) {
-    index = (i + slides) % slides;
-    track.style.transform = 'translateX(-' + index * 100 + '%)';
-    dots.forEach(function (d, k) {
-      d.classList.toggle('w-2', k !== index);
-      d.classList.toggle('bg-white/40', k !== index);
-      d.classList.toggle('w-6', k === index);
-      d.classList.toggle('bg-white/90', k === index);
-    });
-  }
-  function next() { go(index + 1); }
-  function prev() { go(index - 1); }
-  function autoplay() {
-    clearInterval(timer);
-    timer = setInterval(next, 5000);
-  }
+    <span class="code-stream orb-z3 stream-1"></span>
+    <span class="code-stream gold orb-z3 stream-2"></span>
+    <span class="code-stream green orb-z3 stream-3"></span>
+    <span class="code-stream orb-z3 stream-4"></span>
+    <span class="code-stream gold orb-z3 stream-5"></span>
+    <span class="code-stream green orb-z3 stream-6"></span>
+    <span class="code-stream orb-z3 stream-7"></span>
 
-  root.querySelector('[data-carousel-prev]').addEventListener('click', function () { prev(); autoplay(); });
-  root.querySelector('[data-carousel-next]').addEventListener('click', function () { next(); autoplay(); });
-  dots.forEach(function (d, k) {
-    d.addEventListener('click', function () { go(k); autoplay(); });
-  });
-  root.addEventListener('mouseenter', function () { clearInterval(timer); });
-  root.addEventListener('mouseleave', autoplay);
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 text-center relative hero-content-z4">
+        <div class="reveal">
+            <p class="inline-flex items-center rounded-full border border-white/30 bg-white/10 px-4 py-2 text-xs font-bold tracking-[0.16em] uppercase">
+                <i class="fa-solid fa-circle-nodes mr-2 text-cga-gold"></i> Digital Execution Partner
+            </p>
 
-  autoplay();
-})();
-</script>
+            <h1 class="mt-6 text-4xl sm:text-5xl lg:text-6xl font-black leading-[1.05]">
+                Code, Growth Alive
+            </h1>
+
+            <p class="mt-5 text-lg text-slate-200 max-w-2xl mx-auto">
+                Nous transformons vos objectifs business en systèmes digitaux robustes: web, mobile, IA, design, réseau et formation.
+            </p>
+
+            <div class="mt-8 flex flex-wrap gap-3 justify-center">
+                <a href="{% url 'website:services' %}" class="btn-ripple inline-flex w-full items-center justify-center gap-2 rounded-full bg-cga-gold px-6 py-3 text-sm font-bold text-cga-dark sm:w-auto">
+                    <i class="fa-solid fa-layer-group"></i>
+                    Voir nos services
+                </a>
+                <a href="{% url 'website:quote' %}" class="btn-ripple inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/35 px-6 py-3 text-sm font-bold text-white hover:bg-white/10 transition sm:w-auto">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    Demander un devis
+                </a>
+            </div>
+
+            <div class="mt-10 flex flex-wrap items-center justify-center gap-2 text-left">
+                <span class="hero-code-line">const product = ship(fast, clean, scalable);</span>
+                <span class="hero-code-line">if (impact &gt; target) { grow(); }</span>
+                <span class="hero-code-line">pipeline.status = 'active';</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-20 bg-white section-connector">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="reveal text-center max-w-3xl mx-auto">
+            <p class="text-cga-gold text-xs font-bold tracking-[0.2em] uppercase">Organisation</p>
+            <h2 class="text-3xl sm:text-4xl font-black mt-3">Nos pôles de delivery</h2>
+        </div>
+
+        <div class="mt-10 grid md:grid-cols-2 lg:grid-cols-4 gap-5 network-grid">
+            {% for pole in service_poles %}
+            <a href="{% url pole.url_name %}" class="reveal group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1 hover:border-cga-gold/30"{% if not forloop.first %} data-delay="{% widthratio forloop.counter0 1 80 %}ms"{% endif %}>
+                <div class="absolute top-0 right-0 w-24 h-24 rounded-full -mr-8 -mt-8 transition-transform duration-300 group-hover:scale-150" style="background: rgba(212, 160, 23, {% if forloop.counter == 1 %}0.04{% elif forloop.counter == 2 %}0.06{% elif forloop.counter == 3 %}0.08{% else %}0.10{% endif %});"></div>
+                <div class="relative z-10">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="flex items-center justify-center w-12 h-12 rounded-full bg-cga-gold/10 text-cga-gold text-lg">
+                            <i class="{{ pole.icon_class }}"></i>
+                        </div>
+                        <h3 class="font-black text-lg text-slate-800">{{ pole.short_name }}</h3>
+                    </div>
+                    <p class="text-sm text-slate-600 leading-relaxed">{{ pole.summary }}</p>
+                    {% if pole.stack %}
+                    <div class="mt-4 flex flex-wrap gap-1.5">
+                        {% for tech in pole.stack %}
+                        <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-medium tracking-wide border border-cga-gold/15" style="background: rgba(212, 160, 23, 0.06); color: #8B7D3C;">
+                            {{ tech }}
+                        </span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    <span class="inline-flex items-center gap-1 mt-4 text-xs font-semibold uppercase tracking-wider text-cga-gold transition-colors group-hover:text-amber-600">
+                        Découvrir <i class="fa-solid fa-arrow-right text-[10px] transition-transform duration-300 group-hover:translate-x-1"></i>
+                    </span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Careers Section -->
+<section class="py-20 bg-gradient-to-b from-white to-slate-50">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="reveal text-center max-w-3xl mx-auto">
+            <p class="text-cga-gold text-xs font-bold tracking-[0.2em] uppercase">Grandir avec nous</p>
+            <h2 class="text-3xl sm:text-4xl font-black mt-3">Rejoignez notre équipe</h2>
+            <p class="mt-4 text-base text-slate-600">Chez CGA, nous cherchons des talents passionnés par l'innovation et la croissance. Explorez nos opportunités carrière.</p>
+        </div>
+
+        {% if open_jobs %}
+        <div class="mt-12 grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for job in open_jobs %}
+            <a href="{% url 'website:job_detail' job.slug %}" class="reveal group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm hover:shadow-lg hover:border-cga-gold/50 transition-all duration-300">
+                <div class="absolute top-0 right-0 w-20 h-20 bg-cga-gold/5 rounded-full -mr-8 -mt-8 group-hover:scale-150 transition-transform duration-300"></div>
+                
+                <div class="relative z-10">
+                    <div class="flex items-start justify-between mb-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-900 group-hover:text-cga-gold transition-colors">{{ job.title }}</h3>
+                            <p class="text-sm text-slate-600 mt-1">{{ job.location }}</p>
+                        </div>
+                        <span class="inline-flex rounded-full bg-cga-gold/10 px-3 py-1 text-xs font-semibold text-cga-gold">
+                            {{ job.get_job_type_display }}
+                        </span>
+                    </div>
+
+                    <p class="text-sm text-slate-600 mb-4 line-clamp-2">{{ job.short_description|default:job.description|truncatewords:20 }}</p>
+
+                    <div class="flex items-center justify-between pt-4 border-t border-slate-100">
+                        <div class="flex items-center gap-2">
+                            {% if job.experience_level %}
+                            <span class="text-xs bg-slate-100 text-slate-700 px-2 py-1 rounded-full">
+                                {{ job.get_experience_level_display }}
+                            </span>
+                            {% endif %}
+                            {% if job.is_remote %}
+                            <span class="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-full">
+                                <i class="fas fa-globe mr-1"></i>Télétravail
+                            </span>
+                            {% endif %}
+                        </div>
+                        <i class="fas fa-arrow-right text-cga-gold opacity-0 group-hover:opacity-100 transition-opacity"></i>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+
+        <div class="mt-12 text-center">
+            <a href="{% url 'website:job_listings' %}" class="btn-ripple inline-flex items-center justify-center gap-2 rounded-full bg-cga-gold px-6 py-3 text-sm font-bold text-cga-dark hover:bg-cga-gold/90 transition">
+                <i class="fas fa-briefcase"></i>
+                Voir toutes les offres
+            </a>
+        </div>
+        {% else %}
+        <div class="mt-12 text-center py-12 bg-white rounded-2xl border border-slate-200">
+            <i class="fas fa-briefcase text-4xl text-slate-300 mb-4"></i>
+            <p class="text-slate-600">Aucune offre d'emploi disponible pour le moment</p>
+            <p class="text-sm text-slate-500 mt-2">Consultez régulièrement cette page pour découvrir nos prochaines opportunités</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<section class="py-16 bg-gradient-to-b from-white to-slate-50">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="reveal rounded-3xl border border-slate-200 bg-white p-8 md:p-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6 shadow-sm">
+            <div>
+                <h3 class="text-3xl font-black text-slate-900">Ready to ship your next growth system?</h3>
+                <p class="text-slate-600 mt-2">Parlons produit, exécution et impact business.</p>
+            </div>
+            <a href="{% url 'website:quote' %}" class="btn-ripple inline-flex items-center justify-center px-6 py-3 rounded-full bg-cga-gold text-cga-dark font-bold">
+                Démarrer avec CGA
+            </a>
+        </div>
+    </div>
+</section>
+
+{% if partners or technologies %}
+<section class="py-20 bg-white">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="reveal text-center max-w-3xl mx-auto mb-14">
+            <p class="text-cga-gold text-xs font-bold tracking-[0.2em] uppercase">Écosystème</p>
+            <h2 class="text-3xl sm:text-4xl font-black mt-3">Ils construisent avec nous</h2>
+            <p class="mt-4 text-base text-slate-600">Partenaires de confiance et technologies qui alimentent nos delivery.</p>
+        </div>
+
+        {% if partners %}
+        <div class="reveal mb-16">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-6">Partenaires</p>
+            <div class="flex flex-wrap items-center justify-center gap-6">
+                {% for partner in partners %}
+                <div class="group relative flex flex-col items-center gap-2">
+                    <div class="flex h-20 w-20 items-center justify-center rounded-2xl border border-slate-100 bg-white p-3 shadow-sm transition-all duration-300 hover:shadow-md hover:border-cga-gold/30 hover:-translate-y-1">
+                        {% if partner.logo %}
+                            <img src="{{ partner.logo.url }}" alt="{{ partner.name }}" class="h-full w-full object-contain grayscale hover:grayscale-0 transition-all duration-300">
+                        {% else %}
+                            <span class="text-2xl text-slate-300"><i class="fa-solid fa-building"></i></span>
+                        {% endif %}
+                    </div>
+                    {% if partner.website_url %}
+                    <a href="{{ partner.website_url }}" target="_blank" rel="noopener noreferrer" class="text-xs text-slate-400 hover:text-cga-gold transition-colors text-center max-w-[6rem] truncate">
+                        {{ partner.name }}
+                    </a>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if technologies %}
+        <div class="reveal">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-6">Technologies</p>
+            <div class="flex flex-wrap items-center justify-center gap-3">
+                {% for tech in technologies %}
+                <div class="group inline-flex items-center gap-2.5 rounded-xl border border-slate-100 bg-white px-4 py-2.5 shadow-sm transition-all duration-300 hover:shadow-md hover:border-cga-gold/30 hover:-translate-y-0.5">
+                    {% if tech.icon_class %}
+                        <i class="{{ tech.icon_class }}" {% if tech.color %}style="color:{{ tech.color }}"{% endif %}></i>
+                    {% elif tech.logo_url %}
+                        <img src="{{ tech.logo_url }}" alt="{{ tech.name }}" class="h-5 w-5 object-contain">
+                    {% endif %}
+                    <span class="text-sm font-medium text-slate-700 group-hover:text-cga-gold transition-colors">{{ tech.name }}</span>
+                    <span class="text-[10px] font-medium text-slate-400 bg-slate-50 px-1.5 py-0.5 rounded">{{ tech.get_category_display }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endif %}
+
 {% endblock %}

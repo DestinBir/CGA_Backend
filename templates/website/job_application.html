@@ -1,0 +1,219 @@
+{% extends 'website/public_base.html' %}
+
+{% block meta_title %}Candidature | Code, Growth Alive{% endblock %}
+{% block meta_description %}Postulez pour un emploi ou un stage chez Code, Growth Alive.{% endblock %}
+
+{% block content %}
+<section class="hero-gradient immersive-layer text-white pt-32 pb-20 section-connector">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-4xl reveal">
+            <p class="text-cga-gold text-xs font-bold tracking-[0.2em] uppercase">Candidature</p>
+            <h1 class="mt-4 text-4xl sm:text-5xl font-black leading-tight">Nous aimerions vous connaître</h1>
+            <p class="mt-5 text-slate-200 max-w-3xl">Postulez pour un emploi ou un stage en partageant votre CV, vos liens et vos ambitions. Nous examinons chaque candidature avec attention.</p>
+        </div>
+    </div>
+</section>
+
+<section class="py-16 bg-white section-connector">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-8">
+        <aside class="lg:col-span-4 reveal">
+            <div class="card-soft border border-gray-200 p-7 sticky top-24">
+                <h2 class="text-xl font-black text-cga-dark">Nous recherchons</h2>
+                <div class="mt-5 space-y-4 text-sm text-gray-600">
+                    <div class="flex items-start gap-3">
+                        <i class="fas fa-check-circle text-cga-gold mt-0.5 flex-shrink-0"></i>
+                        <span>Développement web, mobile, IA et data</span>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <i class="fas fa-check-circle text-cga-gold mt-0.5 flex-shrink-0"></i>
+                        <span>Design, UX/UI et multimédia</span>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <i class="fas fa-check-circle text-cga-gold mt-0.5 flex-shrink-0"></i>
+                        <span>Réseaux, sécurité et infrastructure</span>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <i class="fas fa-check-circle text-cga-gold mt-0.5 flex-shrink-0"></i>
+                        <span>Formation et support opérationnel</span>
+                    </div>
+                </div>
+                
+                <div class="mt-7 pt-7 border-t border-gray-200">
+                    <p class="text-xs uppercase tracking-widest font-bold text-cga-gold mb-2">Conseil</p>
+                    <p class="text-sm text-gray-600 flex items-start gap-2">
+                        <i class="fas fa-lightbulb text-cga-gold mt-0.5 flex-shrink-0"></i>
+                        <span>Un lien vers votre portfolio, GitHub ou réalisations aide l'équipe à mieux évaluer votre profil.</span>
+                    </p>
+                </div>
+            </div>
+        </aside>
+
+        <div class="lg:col-span-8 reveal">
+            <form method="post" enctype="multipart/form-data" class="space-y-6 card-soft border border-gray-200 p-8" aria-label="Formulaire de candidature">
+                {% csrf_token %}
+                
+                {% if form.non_field_errors %}
+                    <div class="rounded-lg border-l-4 border-red-500 bg-red-50 p-4 text-red-800">
+                        <p class="font-bold mb-2"><i class="fa-solid fa-exclamation-circle mr-2"></i>Erreurs du formulaire:</p>
+                        <ul class="list-inside space-y-1 text-sm">
+                            {% for error in form.non_field_errors %}
+                                <li>• {{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+                
+                <div>
+                    <p class="text-xs uppercase tracking-widest font-bold text-cga-gold mb-4">Photo de profil</p>
+                    <div class="flex items-center gap-6 mb-6">
+                        <div id="photoPreview" class="flex h-24 w-24 flex-shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-dashed border-gray-300 bg-gray-50 text-gray-400">
+                            <i class="fas fa-camera text-2xl"></i>
+                        </div>
+                        <div class="flex-1">
+                            <label for="id_photo" class="cursor-pointer inline-flex items-center gap-2 rounded-lg bg-cga-gold px-4 py-2 text-sm font-bold text-cga-dark hover:bg-cga-dark hover:text-cga-gold transition-colors">
+                                <i class="fas fa-upload"></i>Choisir une photo
+                                <input type="file" name="photo" accept=".jpg,.jpeg,.png,.webp" id="id_photo" class="hidden" onchange="previewPhoto(event)">
+                            </label>
+                            <p class="mt-1.5 text-xs text-gray-500">JPG, PNG ou WebP. Optionnel.</p>
+                            {% if form.photo.errors %}<p class="mt-1 text-xs text-red-600"><i class="fa-solid fa-circle-xmark mr-1"></i>{{ form.photo.errors.0 }}</p>{% endif %}
+                        </div>
+                    </div>
+                    <p class="text-xs uppercase tracking-widest font-bold text-cga-gold mb-4">Informations de base</p>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="id_application_type" class="block text-sm font-bold text-cga-dark mb-1.5">Type <span class="text-red-600">*</span></label>
+                            {{ form.application_type }}
+                            {% if form.application_type.errors %}
+                                <p class="mt-1 text-xs text-red-600"><i class="fa-solid fa-circle-xmark mr-1"></i>{{ form.application_type.errors.0 }}</p>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <label for="id_experience_level" class="block text-sm font-bold text-cga-dark mb-1.5">Niveau <span class="text-red-600">*</span></label>
+                            {{ form.experience_level }}
+                            {% if form.experience_level.errors %}
+                                <p class="mt-1 text-xs text-red-600"><i class="fa-solid fa-circle-xmark mr-1"></i>{{ form.experience_level.errors.0 }}</p>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <label for="id_full_name" class="block text-sm font-bold text-cga-dark mb-1.5">Nom complet <span class="text-red-600">*</span></label>
+                            {{ form.full_name }}
+                            {% if form.full_name.errors %}
+                                <p class="mt-1 text-xs text-red-600"><i class="fa-solid fa-circle-xmark mr-1"></i>{{ form.full_name.errors.0 }}</p>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <label for="id_email" class="block text-sm font-bold text-cga-dark mb-1.5">Email <span class="text-red-600">*</span></label>
+                            {{ form.email }}
+                            {% if form.email.errors %}
+                                <p class="mt-1 text-xs text-red-600"><i class="fa-solid fa-circle-xmark mr-1"></i>{{ form.email.errors.0 }}</p>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <label for="id_phone" class="block text-sm font-bold text-cga-dark mb-1.5">Téléphone</label>
+                            {{ form.phone }}
+                            {% if form.phone.errors %}
+                                <p class="mt-1 text-xs text-red-600"><i class="fa-solid fa-circle-xmark mr-1"></i>{{ form.phone.errors.0 }}</p>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <label for="id_availability_date" class="block text-sm font-bold text-cga-dark mb-1.5">Disponibilité</label>
+                            {{ form.availability_date }}
+                            {% if form.availability_date.errors %}
+                                <p class="mt-1 text-xs text-red-600"><i class="fa-solid fa-circle-xmark mr-1"></i>{{ form.availability_date.errors.0 }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-gray-200">
+                    <p class="text-xs uppercase tracking-widest font-bold text-cga-gold mb-4">Intérêts professionnels</p>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="id_desired_position" class="block text-sm font-bold text-cga-dark mb-1.5">Poste ou domaine <span class="text-red-600">*</span></label>
+                            {{ form.desired_position }}
+                            {% if form.desired_position.errors %}
+                                <p class="mt-1 text-xs text-red-600"><i class="fa-solid fa-circle-xmark mr-1"></i>{{ form.desired_position.errors.0 }}</p>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <label for="id_service_pole" class="block text-sm font-bold text-cga-dark mb-1.5">Pôle</label>
+                            {{ form.service_pole }}
+                            {% if form.service_pole.errors %}
+                                <p class="mt-1 text-xs text-red-600"><i class="fa-solid fa-circle-xmark mr-1"></i>{{ form.service_pole.errors.0 }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-gray-200">
+                    <p class="text-xs uppercase tracking-widest font-bold text-cga-gold mb-4">Présence en ligne</p>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="id_portfolio_url" class="block text-sm font-bold text-cga-dark mb-1.5">Portfolio</label>
+                            {{ form.portfolio_url }}
+                            <p class="mt-1 text-xs text-gray-600"><i class="fas fa-info-circle mr-1"></i>Lien vers vos réalisations (GitHub, behance, etc.)</p>
+                            {% if form.portfolio_url.errors %}
+                                <p class="mt-1 text-xs text-red-600"><i class="fa-solid fa-circle-xmark mr-1"></i>{{ form.portfolio_url.errors.0 }}</p>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <label for="id_linkedin_url" class="block text-sm font-bold text-cga-dark mb-1.5">LinkedIn</label>
+                            {{ form.linkedin_url }}
+                            <p class="mt-1 text-xs text-gray-600"><i class="fas fa-info-circle mr-1"></i>Votre profil LinkedIn (optionnel)</p>
+                            {% if form.linkedin_url.errors %}
+                                <p class="mt-1 text-xs text-red-600"><i class="fa-solid fa-circle-xmark mr-1"></i>{{ form.linkedin_url.errors.0 }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-gray-200">
+                    <p class="text-xs uppercase tracking-widest font-bold text-cga-gold mb-4">Documents</p>
+                    
+                    <div class="mb-4">
+                        <label for="id_cover_letter" class="block text-sm font-bold text-cga-dark mb-1.5">Motivation <span class="text-red-600">*</span></label>
+                        {{ form.cover_letter }}
+                        <p class="mt-1 text-xs text-gray-600"><i class="fas fa-info-circle mr-1"></i>Présentez votre profil, vos réalisations et vos ambitions chez CGA</p>
+                        {% if form.cover_letter.errors %}
+                            <p class="mt-1 text-xs text-red-600"><i class="fa-solid fa-circle-xmark mr-1"></i>{{ form.cover_letter.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                    
+                    <div>
+                        <label for="id_cv" class="block text-sm font-bold text-cga-dark mb-1.5">CV</label>
+                        <div class="relative rounded-lg border-2 border-dashed border-gray-300 p-7 text-center hover:border-cga-gold transition-colors bg-cga-light/20 cursor-pointer group">
+                            {{ form.cv }}
+                            <div class="pointer-events-none">
+                                <i class="fa-solid fa-cloud-arrow-up text-3xl text-gray-400 group-hover:text-cga-gold transition-colors mb-3 block"></i>
+                                <p class="text-sm font-bold text-gray-700">Cliquez ou glissez votre CV ici</p>
+                                <p class="text-xs text-gray-600 mt-1">PDF, DOC, DOCX (max. 5 MB)</p>
+                            </div>
+                        </div>
+                        {% if form.cv.errors %}
+                            <p class="mt-2 text-xs text-red-600"><i class="fa-solid fa-circle-xmark mr-1"></i>{{ form.cv.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full inline-flex items-center justify-center gap-2 mt-8 px-6 py-3.5 rounded-lg bg-cga-gold text-cga-dark font-bold hover:bg-cga-dark hover:text-cga-gold transition-colors text-lg">
+                    <i class="fas fa-paper-plane"></i>Envoyer ma candidature
+                </button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<script>
+function previewPhoto(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const preview = document.getElementById('photoPreview');
+        preview.innerHTML = '<img src="' + e.target.result + '" class="h-full w-full rounded-full object-cover">';
+        preview.classList.remove('border-dashed', 'border-gray-300');
+    };
+    reader.readAsDataURL(file);
+}
+</script>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends 'emails/base_email.html' %}
+
+{% block header_title %}Decision concernant votre candidature{% endblock %}
+{% block header_subtitle %}<p>CGA - Code Growth Alive</p>{% endblock %}
+
+{% block content %}
+<p>Cher {{ application.full_name }},</p>
+
+<p>Merci beaucoup d'avoir postule pour le poste de <strong>{{ application.desired_position }}</strong> chez CGA. Nous avons examine votre candidature avec attention.</p>
+
+<div class="details-box" style="background: #fef2f2; border-left: 4px solid #dc2626;">
+  <h3>Resultat de la selection</h3>
+  <p>Malheureusement, apres un examen approfondi, nous avons decide de ne pas poursuivre avec votre candidature pour cette position. Nous avons retenu d'autres candidats dont le profil correspondait plus precisement aux exigences specifiques du poste a ce moment.</p>
+</div>
+
+{% if feedback %}
+<div class="details-box" style="background: #fef2f2; border-left: 4px solid #dc2626;">
+  <h3>Commentaires</h3>
+  <p>{{ feedback }}</p>
+</div>
+{% endif %}
+
+<p>Cependant, ne vous decouragez pas. Ce rejet n'est pas une reflet de votre valeur en tant que professionnel. Le recrutement depend souvent de besoins specifiques a un moment donne.</p>
+
+<p>Nous vous encourageons a consulter nos autres offres d'emploi et a candidater pour d'autres positions qui pourraient correspondre a votre profil et vos competences.</p>
+
+<p>Nous apprecons l'interet que vous portez a CGA et vous souhaitons beaucoup de succes dans vos futures demarches professionnelles.</p>
+
+<p>Cordialement,<br>
+<strong>L'equipe Ressources Humaines</strong><br>
+<strong>CGA - Code Growth Alive</strong></p>
+{% endblock %}

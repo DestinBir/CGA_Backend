@@ -1,0 +1,27 @@
+{% extends 'emails/base_email.html' %}
+
+{% block header_title %}Confirmez votre abonnement{% endblock %}
+{% block header_subtitle %}<p>Newsletter CGA</p>{% endblock %}
+
+{% block content %}
+{% if name %}
+<p>Bonjour {{ name }},</p>
+{% else %}
+<p>Bonjour,</p>
+{% endif %}
+
+<p>Merci de vous etre abonne a la newsletter CGA.</p>
+<p>Pour recevoir nos actualites, veuillez confirmer votre adresse email en cliquant sur le bouton ci-dessous :</p>
+
+<p style="text-align: center; color: #000000; font-size: 13px;">
+  <a href="{{ confirm_url }}" class="button">Confirmer mon abonnement</a>
+</p>
+
+<p style="color: #94a3b8; font-size: 13px;">
+  Si vous n'etes pas a l'origine de cette inscription, ignorez simplement cet email.
+</p>
+
+<p><strong>Email :</strong> {{ email }}</p>
+
+<p>Cordialement,<br><strong>L'equipe CGA</strong></p>
+{% endblock %}

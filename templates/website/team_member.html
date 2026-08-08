@@ -1,0 +1,130 @@
+{% extends 'website/public_base.html' %}
+{% load static %}
+
+{% block meta_title %}{{ member.get_full_name|default:member.username }} | Profil résumé{% endblock %}
+{% block meta_description %}Profil professionnel de {{ member.get_full_name|default:member.username }} chez Code, Growth Alive.{% endblock %}
+
+{% block content %}
+<section class="hero-gradient immersive-layer text-white pt-32 pb-16 section-connector">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="grid lg:grid-cols-3 gap-7 items-start">
+            <article class="reveal card-soft p-7 bg-white text-cga-text">
+                <div class="flex items-center gap-4">
+                    {% if member.avatar %}
+                        <img src="{{ member.avatar.url }}" alt="{{ member.get_full_name|default:member.username }}" class="team-photo-lg">
+                    {% else %}
+                        <img src="{% static 'images/logo dark.png' %}" alt="Avatar par défaut CGA" class="team-photo-lg bg-cga-light p-3">
+                    {% endif %}
+                    <div>
+                        <h1 class="text-2xl font-black leading-tight">{{ member.get_full_name|default:member.username }}</h1>
+                        <p class="text-cga-gold font-semibold text-sm">{{ member.position|default:member.get_role_display }}</p>
+                    </div>
+                </div>
+
+                <div class="mt-6 space-y-3 text-sm">
+                    {% if member.email %}
+                    <p class="flex items-center gap-2 text-gray-700"><i class="fa-regular fa-envelope text-cga-gold"></i>{{ member.email }}</p>
+                    {% endif %}
+                    {% if member.phone %}
+                    <p class="flex items-center gap-2 text-gray-700"><i class="fa-solid fa-phone text-cga-gold"></i>{{ member.phone }}</p>
+                    {% endif %}
+                    {% if member.date_joined %}
+                    <p class="flex items-center gap-2 text-gray-700"><i class="fa-regular fa-calendar text-cga-gold"></i>Chez CGA depuis {{ member.date_joined|date:"Y" }}</p>
+                    {% endif %}
+                </div>
+
+                <div class="mt-6 flex flex-wrap gap-2">
+                    {% for social in social_links %}
+                        {% if social.url %}
+                            <a href="{{ social.url }}" target="_blank" rel="noopener" class="btn-ripple inline-flex items-center gap-2 rounded-full border border-gray-200 px-4 py-2 text-xs font-bold hover:border-cga-gold hover:text-cga-gold transition">
+                                <i class="{{ social.icon }}"></i>{{ social.label }}
+                            </a>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </article>
+
+            <article class="reveal lg:col-span-2 card-soft p-7 bg-white text-cga-text">
+                <div class="flex items-center justify-between flex-wrap gap-3">
+                    <h2 class="text-2xl font-black flex items-center gap-2"><i class="fa-regular fa-id-badge text-cga-gold"></i>Résumé professionnel</h2>
+                    <a href="{% url 'website:about' %}" class="text-sm font-bold text-cga-gold inline-flex items-center gap-2">Retour équipe <i class="fa-solid fa-arrow-left"></i></a>
+                </div>
+
+                <p class="mt-4 text-gray-700 leading-relaxed">{{ member.portfolio_bio|default:member.bio|default:'Profil en cours de mise à jour.' }}</p>
+
+                <div class="mt-8 grid md:grid-cols-2 gap-5">
+                    <div class="card-soft p-5 bg-cga-light/50 border-0">
+                        <h3 class="font-black text-lg flex items-center gap-2"><i class="fa-solid fa-screwdriver-wrench text-cga-gold"></i>Compétences</h3>
+                        <div class="mt-4 flex flex-wrap gap-2">
+                            {% for skill in skills %}
+                                <span class="tech-chip">{{ skill }}</span>
+                            {% empty %}
+                                <p class="text-sm text-gray-500">Compétences à publier depuis le dashboard.</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="card-soft p-5 bg-cga-light/50 border-0">
+                        <h3 class="font-black text-lg flex items-center gap-2"><i class="fa-solid fa-briefcase text-cga-gold"></i>Infos profil</h3>
+                        <ul class="mt-4 space-y-2 text-sm text-gray-700">
+                            <li class="service-item">Rôle: {{ member.get_role_display }}</li>
+                            <li class="service-item">Position: {{ member.position|default:'—' }}</li>
+                            <li class="service-item">Dernière activité: {{ member.last_login|date:"d/m/Y" }}</li>
+                        </ul>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="py-20 bg-white section-connector">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="reveal max-w-3xl">
+            <p class="text-cga-gold text-xs uppercase tracking-[0.2em] font-bold">Expérience & contributions</p>
+            <h2 class="text-3xl font-black mt-3">Projets associés</h2>
+        </div>
+
+        <div class="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {% for project in member_projects %}
+                <article class="reveal hover-rise card-soft p-5" data-delay="{{ forloop.counter0 }}0ms">
+                    <p class="text-xs uppercase font-bold tracking-wide text-cga-gold">{{ project.get_category_display }}</p>
+                    <h3 class="mt-2 font-black text-lg">{{ project.title }}</h3>
+                    <p class="mt-2 text-sm text-gray-600">{{ project.description|truncatewords:14 }}</p>
+                    <a href="{% url 'website:portfolio_detail' slug=project.slug %}" class="inline-flex mt-4 text-cga-gold font-bold text-sm items-center gap-2">Voir le projet <i class="fa-solid fa-arrow-right"></i></a>
+                </article>
+            {% empty %}
+                <article class="card-soft p-7 col-span-full text-center text-gray-600">Les projets liés à ce profil seront affichés ici.</article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="py-20 bg-cga-light">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="reveal text-center max-w-3xl mx-auto">
+            <p class="text-cga-gold text-xs uppercase tracking-[0.2em] font-bold">Autres profils</p>
+            <h2 class="text-3xl font-black mt-3">Travaillons avec l'équipe CGA</h2>
+        </div>
+
+        <div class="mt-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {% for teammate in other_members %}
+                <article class="reveal card-soft p-5 hover-rise" data-delay="{{ forloop.counter0|add:1 }}0ms">
+                    <div class="flex items-center gap-3">
+                        {% if teammate.avatar %}
+                            <img src="{{ teammate.avatar.url }}" alt="{{ teammate.get_full_name|default:teammate.username }}" class="team-photo">
+                        {% else %}
+                            <img src="{% static 'images/logo dark.png' %}" alt="Avatar par défaut CGA" class="team-photo bg-cga-light p-2">
+                        {% endif %}
+                        <div>
+                            <h3 class="font-black text-sm">{{ teammate.get_full_name|default:teammate.username }}</h3>
+                            <p class="text-cga-gold text-xs font-semibold">{{ teammate.position|default:teammate.get_role_display }}</p>
+                        </div>
+                    </div>
+                    <a href="{% url 'website:team_member' slug=teammate.slug %}" class="inline-flex mt-4 text-cga-gold font-bold text-xs items-center gap-2">Voir profil <i class="fa-solid fa-arrow-right"></i></a>
+                </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

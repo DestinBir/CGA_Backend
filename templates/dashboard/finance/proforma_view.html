@@ -1,0 +1,210 @@
+{% extends 'dashboard_base.html' %}
+{% load static %}
+
+{% block dashboard_content %}
+<div class="space-y-6">
+    <div class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+            <div class="flex flex-wrap items-center gap-3">
+                <h1 class="text-3xl font-bold text-slate-900">{{ proforma.proforma_number }}</h1>
+                <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold
+                    {% if proforma.converted_to_invoice %}bg-green-100 text-green-700
+                    {% elif proforma.is_expired %}bg-red-100 text-red-700
+                    {% elif proforma.status == 'sent' %}bg-blue-100 text-blue-700
+                    {% elif proforma.status == 'cancelled' %}bg-slate-200 text-slate-700
+                    {% else %}bg-amber-100 text-amber-700{% endif %}">
+                    {% if proforma.converted_to_invoice %}Converti{% elif proforma.is_expired %}Expiré{% else %}{{ proforma.get_status_display }}{% endif %}
+                </span>
+            </div>
+            <p class="mt-1 text-slate-600">Proposition commerciale détaillée, prête à être envoyée ou convertie.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            <a href="{% url 'dashboard:proforma_update' proforma.pk %}" class="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800">
+                <i class="fas fa-edit"></i> Modifier
+            </a>
+            <form method="post" action="{% url 'dashboard:proforma_send' proforma.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+                    <i class="fas fa-envelope"></i> Envoyer
+                </button>
+            </form>
+            <a href="{% url 'dashboard:proforma_pdf' proforma.pk %}" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+                <i class="fas fa-download"></i> Télécharger
+            </a>
+            <a href="{% url 'dashboard:proforma_list' %}" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+                <i class="fas fa-arrow-left"></i> Retour
+            </a>
+        </div>
+    </div>
+
+    <div class="grid gap-4 md:grid-cols-4">
+        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <p class="text-sm text-slate-500">Client</p>
+            <p class="mt-2 text-lg font-semibold text-slate-900">{{ proforma.client.name }}</p>
+            {% if proforma.client.email %}<p class="mt-1 text-sm text-slate-500">{{ proforma.client.email }}</p>{% endif %}
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <p class="text-sm text-slate-500">Émis le</p>
+            <p class="mt-2 text-lg font-semibold text-slate-900">{{ proforma.issue_date|date:"d/m/Y" }}</p>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <p class="text-sm text-slate-500">Expire le</p>
+            <p class="mt-2 text-lg font-semibold {% if proforma.is_expired %}text-red-600{% else %}text-slate-900{% endif %}">{{ proforma.expiry_date|date:"d/m/Y" }}</p>
+            {% if not proforma.is_expired %}<p class="mt-1 text-sm text-slate-500">{{ days_remaining }} jour{{ days_remaining|pluralize }} restant{{ days_remaining|pluralize }}</p>{% endif %}
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <p class="text-sm text-slate-500">Total TTC</p>
+            <p class="mt-2 text-2xl font-bold text-slate-900">{{ proforma.currency }} {{ proforma.total_amount|floatformat:2 }}</p>
+        </div>
+    </div>
+
+    <div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+        <div class="overflow-hidden rounded-2xl border border-amber-200 bg-white shadow-sm">
+            <div class="border-b border-amber-100 bg-gradient-to-r from-amber-50 to-orange-50 px-8 py-8">
+                <div class="grid gap-8 md:grid-cols-2">
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-4">
+                            <img src="{% static 'images/logo.png' %}" alt="Code Growth Alive" class="h-12 w-auto">
+                            <span class="inline-flex rounded-full bg-amber-100 px-3 py-1 text-sm font-semibold text-amber-700">PROFORMA</span>
+                        </div>
+                        <div class="text-sm text-slate-600">
+                            <p class="font-semibold text-slate-900">Code Growth Alive</p>
+                            <p>Bukavu, République Démocratique du Congo</p>
+                            <p>info@codegrowthalive.com</p>
+                            <p>+243 893 027 075</p>
+                        </div>
+                    </div>
+                    <div class="grid gap-4 text-right sm:grid-cols-2">
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">Numéro</p>
+                            <p class="mt-2 text-2xl font-bold text-amber-700">{{ proforma.proforma_number }}</p>
+                        </div>
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">Devise</p>
+                            <p class="mt-2 text-base font-semibold text-slate-900">{{ proforma.currency }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid gap-6 border-b border-slate-200 px-8 py-6 md:grid-cols-2">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">Adressé à</p>
+                    <div class="mt-3 space-y-1 text-sm text-slate-600">
+                        <p class="text-lg font-semibold text-slate-900">{{ proforma.client.name }}</p>
+                        {% if proforma.client.email %}<p>{{ proforma.client.email }}</p>{% endif %}
+                        {% if proforma.client.phone %}<p>{{ proforma.client.phone }}</p>{% endif %}
+                        {% if proforma.client.address %}<p>{{ proforma.client.address }}</p>{% endif %}
+                    </div>
+                </div>
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">Émission</p>
+                        <p class="mt-3 text-base font-semibold text-slate-900">{{ proforma.issue_date|date:"d/m/Y" }}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">Expiration</p>
+                        <p class="mt-3 text-base font-semibold text-slate-900">{{ proforma.expiry_date|date:"d/m/Y" }}</p>
+                    </div>
+                </div>
+            </div>
+
+            {% if proforma.description %}
+            <div class="border-b border-slate-200 px-8 py-6">
+                <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">Résumé</p>
+                <p class="mt-3 whitespace-pre-line text-sm text-slate-700">{{ proforma.description }}</p>
+            </div>
+            {% endif %}
+
+            <div class="overflow-x-auto px-8 py-6">
+                <table class="min-w-full text-left text-sm">
+                    <thead>
+                        <tr class="border-b border-slate-200 text-slate-500">
+                            <th class="pb-3 font-semibold">Libellé</th>
+                            <th class="pb-3 font-semibold text-right">Qté</th>
+                            <th class="pb-3 font-semibold text-right">P.U.</th>
+                            <th class="pb-3 font-semibold text-right">Remise</th>
+                            <th class="pb-3 font-semibold text-right">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        {% for item in line_items %}
+                        <tr>
+                            <td class="py-4 font-medium text-slate-900">{{ item.libelle }}</td>
+                            <td class="py-4 text-right text-slate-700">{{ item.quantity }}</td>
+                            <td class="py-4 text-right text-slate-700">{{ proforma.currency }} {{ item.unit_price|floatformat:2 }}</td>
+                            <td class="py-4 text-right text-slate-700">{{ item.discount_percent|floatformat:2 }}%</td>
+                            <td class="py-4 text-right font-semibold text-slate-900">{{ proforma.currency }} {{ item.total|floatformat:2 }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="py-6 text-center text-slate-500">Aucune ligne enregistrée</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="border-t border-slate-200 bg-slate-50 px-8 py-6">
+                <div class="ml-auto max-w-sm space-y-3 text-sm">
+                    <div class="flex items-center justify-between text-slate-600">
+                        <span>Sous-total HT</span>
+                        <span class="font-medium text-slate-900">{{ proforma.currency }} {{ proforma.subtotal|floatformat:2 }}</span>
+                    </div>
+                    <div class="flex items-center justify-between text-slate-600">
+                        <span>TVA ({{ proforma.tax_rate|floatformat:2 }}%)</span>
+                        <span class="font-medium text-slate-900">{{ proforma.currency }} {{ proforma.tax_amount|floatformat:2 }}</span>
+                    </div>
+                    <div class="flex items-center justify-between border-t border-slate-200 pt-3">
+                        <span class="font-semibold text-slate-900">Total TTC</span>
+                        <span class="text-xl font-bold text-amber-700">{{ proforma.currency }} {{ proforma.total_amount|floatformat:2 }}</span>
+                    </div>
+                </div>
+            </div>
+
+            {% if proforma.notes %}
+            <div class="border-t border-slate-200 px-8 py-6">
+                <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">Conditions</p>
+                <p class="mt-3 whitespace-pre-line text-sm text-slate-700">{{ proforma.notes }}</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <aside class="space-y-6">
+            <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+                <h2 class="text-sm font-semibold text-slate-900">Statut</h2>
+                <div class="mt-4 flex flex-wrap gap-2">
+                    {% for status in allowed_statuses %}
+                    <form method="post" action="{% url 'dashboard:proforma_status_update' proforma.pk status %}">
+                        {% csrf_token %}
+                        <button type="submit" class="rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50">{{ status|capfirst }}</button>
+                    </form>
+                    {% empty %}
+                    <p class="text-sm text-slate-500">Aucune transition disponible.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            {% if not proforma.converted_to_invoice %}
+            <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+                <h2 class="text-sm font-semibold text-slate-900">Conversion</h2>
+                <p class="mt-3 text-sm text-slate-600">Créez une facture à partir de ce proforma en conservant toutes les lignes.</p>
+                <form method="post" action="{% url 'dashboard:proforma_convert' proforma.pk %}" class="mt-4">
+                    {% csrf_token %}
+                    <button type="submit" class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-green-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-green-700">
+                        <i class="fas fa-file-invoice"></i> Convertir en facture
+                    </button>
+                </form>
+            </div>
+            {% else %}
+            <div class="rounded-xl border border-green-200 bg-green-50 p-6 shadow-sm">
+                <h2 class="text-sm font-semibold text-green-900">Déjà converti</h2>
+                <a href="{% url 'dashboard:invoice_detail' proforma.converted_to_invoice.pk %}" class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-green-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-green-700">
+                    <i class="fas fa-arrow-right"></i> Ouvrir {{ proforma.converted_to_invoice.invoice_number }}
+                </a>
+            </div>
+            {% endif %}
+        </aside>
+    </div>
+</div>
+{% endblock %}

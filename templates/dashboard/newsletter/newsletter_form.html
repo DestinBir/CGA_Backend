@@ -1,0 +1,157 @@
+{% extends 'dashboard_base.html' %}
+{% load static %}
+
+{% block dashboard_content %}
+{% include 'dashboard/includes/page_header.html' with title=page_title  action_url='' %}
+
+<div class="grid lg:grid-cols-3 gap-6">
+    <!-- Formulaire -->
+    <section class="lg:col-span-2 rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+        {% if uses_console_email_backend %}
+            <div class="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+                <p class="font-semibold">Mode test actif</p>
+                <p class="mt-1">Tant que `EMAIL_HOST_PASSWORD` n'est pas configuré sur le serveur, les newsletters restent envoyées dans la console Django et non vers de vrais destinataires.</p>
+            </div>
+        {% endif %}
+
+        <div class="mb-6 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
+            Préparez votre contenu, enregistrez en brouillon, puis programmez ou envoyez depuis la fiche détail.
+        </div>
+
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+            
+            <!-- Titre -->
+            <div>
+                <label for="id_title" class="block text-sm font-semibold text-slate-900 mb-2">
+                    Titre de la newsletter
+                </label>
+                {{ form.title }}
+                {% if form.title.errors %}
+                    <p class="mt-2 text-sm text-red-600">{{ form.title.errors.0 }}</p>
+                {% endif %}
+                <p class="mt-2 text-sm text-slate-500">Le titre apparaît dans votre espace d'administration.</p>
+            </div>
+
+            <!-- Sujet -->
+            <div>
+                <label for="id_subject" class="block text-sm font-semibold text-slate-900 mb-2">
+                    Sujet de l'email
+                </label>
+                {{ form.subject }}
+                {% if form.subject.errors %}
+                    <p class="mt-2 text-sm text-red-600">{{ form.subject.errors.0 }}</p>
+                {% endif %}
+                <p class="mt-2 text-sm text-slate-500">Le sujet qui s'affichera dans la boîte de réception.</p>
+            </div>
+
+            <!-- Contenu HTML -->
+            <div>
+                <label for="id_content_html" class="block text-sm font-semibold text-slate-900 mb-2">
+                    Contenu de l'email (HTML)
+                </label>
+                {{ form.content_html }}
+                {% if form.content_html.errors %}
+                    <p class="mt-2 text-sm text-red-600">{{ form.content_html.errors.0 }}</p>
+                {% endif %}
+                <p class="mt-2 text-sm text-slate-500">Vous pouvez utiliser du HTML et des variables comme <code class="bg-slate-100 px-2 py-1 rounded text-xs">{{ '{' }}{{ '{' }}subscriber_email{{ '}' }}{{ '}' }}</code> et <code class="bg-slate-100 px-2 py-1 rounded text-xs">{{ '{' }}{{ '{' }}subscriber_name{{ '}' }}{{ '}' }}</code>.</p>
+            </div>
+
+            <!-- Date planifiée (optionnel) -->
+            <div>
+                <label for="id_scheduled_at" class="block text-sm font-semibold text-slate-900 mb-2">
+                    Date/heure planifiée (optionnel)
+                </label>
+                {{ form.scheduled_at }}
+                {% if form.scheduled_at.errors %}
+                    <p class="mt-2 text-sm text-red-600">{{ form.scheduled_at.errors.0 }}</p>
+                {% endif %}
+                <p class="mt-2 text-sm text-slate-500">Laissez vide pour garder un brouillon envoyable manuellement. Renseignez une date pour programmer l'envoi automatique.</p>
+            </div>
+
+            <!-- Boutons -->
+            <div class="flex flex-wrap gap-3 pt-6 border-t border-slate-200">
+                <button type="submit" class="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-6 py-3 text-sm font-semibold text-white hover:bg-slate-800">
+                    <i class="fas fa-check"></i>
+                    {% if form.instance.pk %}
+                        Mettre à jour
+                    {% else %}
+                        Créer la newsletter
+                    {% endif %}
+                </button>
+                <a href="{% url 'dashboard:newsletter_list' %}" class="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-6 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                    <i class="fas fa-times"></i> Annuler
+                </a>
+            </div>
+        </form>
+    </section>
+
+    <!-- Infos latérales -->
+    <aside class="space-y-6">
+        <!-- Informations -->
+        <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h3 class="text-sm font-semibold text-slate-900 mb-4">
+                <i class="fas fa-info-circle mr-2 text-blue-600"></i> Informations
+            </h3>
+            <ul class="space-y-3 text-sm text-slate-600">
+                <li>
+                    <strong class="text-slate-900">Abonnés actifs:</strong>
+                    <br>{{ active_subscribers }}
+                </li>
+                <li>
+                    <strong class="text-slate-900">Format:</strong>
+                    <br>HTML
+                </li>
+                <li>
+                    <strong class="text-slate-900">Canal:</strong>
+                    <br>{{ newsletter_email|default:'Newsletter SMTP' }}
+                </li>
+                <li>
+                    <strong class="text-slate-900">Statut:</strong>
+                    <br>
+                    {% if form.instance.pk %}
+                        <span class="
+                            text-xs font-bold px-2 py-1 rounded
+                            {% if form.instance.status == 'draft' %}bg-amber-100 text-amber-700
+                            {% elif form.instance.status == 'sent' %}bg-emerald-100 text-emerald-700
+                            {% elif form.instance.status == 'scheduled' %}bg-violet-100 text-violet-700
+                            {% elif form.instance.status == 'failed' %}bg-red-100 text-red-700
+                            {% endif %}
+                        ">
+                            {{ form.instance.get_status_display }}
+                        </span>
+                    {% else %}
+                        <span class="text-xs font-bold px-2 py-1 rounded bg-amber-100 text-amber-700">Brouillon</span>
+                    {% endif %}
+                </li>
+            </ul>
+        </section>
+
+        <!-- Conseils -->
+        <section class="rounded-2xl border border-slate-200 bg-blue-50 p-6 shadow-sm">
+            <h3 class="text-sm font-semibold text-slate-900 mb-4">
+                <i class="fas fa-lightbulb mr-2 text-blue-600"></i> Conseils
+            </h3>
+            <ul class="space-y-2 text-xs text-slate-700 list-disc list-inside">
+                <li>Écrivez un sujet accrocheur</li>
+                <li>Utilisez le HTML pour formater</li>
+                <li>Testez sur mobile</li>
+                <li>Incluez un CTA clair</li>
+                <li>Programmez l'envoi pour automatiser la diffusion</li>
+            </ul>
+        </section>
+    </aside>
+</div>
+
+<script>
+    // Apply visual classes to generated Django form fields
+    document.querySelectorAll('input[type="text"], input[type="datetime-local"], textarea, select').forEach(el => {
+        el.classList.add('w-full', 'px-4', 'py-2', 'rounded-lg', 'border', 'border-slate-200', 'bg-white', 'text-slate-900', 'placeholder-slate-400', 'focus:border-slate-400', 'focus:outline-none', 'focus:ring-2', 'focus:ring-slate-200');
+    });
+    
+    document.querySelectorAll('textarea').forEach(el => {
+        el.classList.add('font-mono', 'text-xs');
+        el.style.minHeight = '300px';
+    });
+</script>
+{% endblock %}

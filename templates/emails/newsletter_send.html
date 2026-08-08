@@ -1,0 +1,30 @@
+{% extends 'emails/base_email.html' %}
+
+{% block header_title %}Code, Growth Alive{% endblock %}
+{% block header_subtitle %}{% if newsletter_title %}<p>{{ newsletter_title }}</p>{% endif %}{% endblock %}
+
+{% block content %}
+<p>Bonjour {{ subscriber_name }},</p>
+
+{{ content_html|safe }}
+
+<div class="divider"></div>
+
+<p style="font-size: 13px; color: #64748b;">
+  Merci de lire notre newsletter. Continuez a construire avec CGA.
+</p>
+
+{% if unsubscribe_url %}
+<p style="margin-top: 16px; font-size: 12px;">
+  <a href="{{ unsubscribe_url }}" style="color: #94a3b8; text-decoration: underline;">
+    Se desabonner de cette newsletter
+  </a>
+</p>
+{% endif %}
+{% endblock %}
+
+{% block footer_extra %}
+<p style="margin-top: 8px; font-size: 11px;">
+  Vous avez recu cet email car vous etes abonne a notre newsletter.
+</p>
+{% endblock %}
