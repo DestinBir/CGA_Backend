@@ -4,6 +4,7 @@
 {% block dashboard_content %}
 <div class="mb-6 flex items-center justify-between">
     <div><h1 class="text-3xl font-bold text-slate-950">Stagiaires</h1><p class="text-slate-600">Suivez et gérez les stagiaires de CGA.</p></div>
+    <a href="{% url 'internships:dashboard_intern_create' %}" class="rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white">Créer</a>
 </div>
 <form method="get" class="mb-6 grid gap-3 rounded-2xl border bg-white p-5 sm:grid-cols-3">
     <input name="search" value="{{ request.GET.search }}" placeholder="Nom ou université" class="form-control">
@@ -42,7 +43,13 @@
                     {{ intern.get_status_display }}
                 </span>
             </td>
-            <td class="p-4 text-right"><a href="{% url 'internships:dashboard_intern_detail' intern.pk %}" class="text-blue-600 hover:text-blue-700 font-medium">Voir</a></td>
+            <td class="p-4 text-right">
+                <div class="flex items-center justify-end gap-3">
+                    <a href="{% url 'internships:dashboard_intern_detail' intern.pk %}" class="text-blue-600 hover:text-blue-700 font-medium">Voir</a>
+                    <a href="{% url 'internships:dashboard_intern_update' intern.pk %}" class="text-slate-600 hover:text-slate-900 font-medium">Modifier</a>
+                    <a href="{% url 'internships:dashboard_intern_delete' intern.pk %}" class="text-red-600 hover:text-red-700 font-medium">Supprimer</a>
+                </div>
+            </td>
         </tr>
         {% empty %}<tr><td colspan="6" class="p-8 text-center text-slate-500">Aucun stagiaire.</td></tr>{% endfor %}
         </tbody>

@@ -21,7 +21,7 @@ from dashboard.models import Conversation, Notification
 from website.models import JobApplication
 from .forms import CertificateVerificationForm, InternshipApplicationForm, InternshipForm, RemarkForm, TaskForm
 from .models import Certificate, CertificateVerification, Department, Intern, Internship, InternshipCategory, Mentor, Remark, Task
-from .pdf import attach_certificate_pdf, render_certificate_pdf
+from .pdf import attach_certificate_pdf, render_certificate_pdf, render_certificate_png
 
 
 STAFF_ROLES = ('admin', 'direction', 'marketing', 'project_manager')
@@ -216,29 +216,6 @@ class ApplicantDashboardView(InternshipPortalMixin, TemplateView):
         return context
 
 
-class InternTaskUpdateView(InternshipPortalMixin, View):
-    def post(self, request, pk):
-        task = get_object_or_404(Task, pk=pk, intern__user=request.user)
-        if task.intern.access_expired:
-            messages.error(request, "Accès expiré. Le stage est terminé depuis plus de 20 jours.")
-            return redirect('internships:applicant_dashboard')
-        new_status = request.POST.get('status')
-        valid_statuses = [s[0] for s in Task.STATUS_CHOICES]
-        if new_status in valid_statuses:
-            task.status = new_status
-            if new_status == 'done':
-                task.completed_at = timezone.now()
-            else:
-                task.completed_at = None
-            task.save(update_fields=['status', 'completed_at'])
-            task.intern.recalc_completion()
-            messages.success(request, 'Tâche mise à jour.')
-        redirect_url = reverse('internships:applicant_dashboard')
-        if task.intern_id:
-            redirect_url += f'?intern_id={task.intern_id}'
-        return redirect(redirect_url)
-
-
 class MentorTaskToggleView(LoginRequiredMixin, View):
     def post(self, request, pk):
         task = get_object_or_404(Task, pk=pk)
@@ -325,6 +302,12 @@ class InternProfileView(DetailView):
     def get_queryset(self):
         return Intern.objects.filter(is_public=True).select_related('internship', 'internship__department', 'mentor', 'mentor__user')
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        certificate = Certificate.objects.filter(status='issued', intern=self.object).select_related('intern').first()
+        context['interns_certificates'] = {self.object.pk: certificate} if certificate else {}
+        return context
+
 
 class CertificateVerifyView(FormView):
     template_name = 'internships/public/certificate_verify.html'
@@ -363,6 +346,21 @@ class CertificateDownloadView(View):
         pdf_bytes = certificate.pdf.read() if certificate.pdf else render_certificate_pdf(certificate, request=request)
         response = HttpResponse(pdf_bytes, content_type='application/pdf')
         response['Content-Disposition'] = f'attachment; filename="{certificate.certificate_number}.pdf"'
+        return response
+
+
+class CertificatePreviewView(View):
+    """Vue de prévisualisation du certificat au format PNG (affichage inline)."""
+
+    def get(self, request, *args, **kwargs):
+        certificate = get_object_or_404(Certificate, pk=kwargs['pk'], status='issued')
+        try:
+            png_bytes = render_certificate_png(certificate)
+        except Exception as exc:
+            logger.warning('Prévisualisation cairo impossible (%s), fallback placeholder.', exc)
+            return HttpResponse(status=404)
+        response = HttpResponse(png_bytes, content_type='image/png')
+        response['Cache-Control'] = 'max-age=3600'
         return response
 
 
@@ -566,7 +564,13 @@ class DashboardInternDetailView(InternDetailStaffOrMentorMixin, DetailView):
             intern.status = 'completed'
             intern.completion_percentage = 100
         context['page_title'] = intern.full_name
-        context['certificate'] = getattr(intern, 'certificate', None)
+        certificate = getattr(intern, 'certificate', None)
+        if certificate and certificate.status == 'issued' and not certificate.pdf:
+            try:
+                attach_certificate_pdf(certificate)
+            except Exception as exc:
+                logger.warning('Génération automatique du PDF du certificat %s impossible: %s', certificate, exc)
+        context['certificate'] = certificate
         context['evaluations'] = intern.evaluations.select_related('mentor').all()
         context['weekly_reports'] = intern.weekly_reports.all()[:5]
         context['remarks'] = intern.remarks.select_related('author').all()
@@ -599,13 +603,32 @@ class DashboardInternDetailView(InternDetailStaffOrMentorMixin, DetailView):
         return redirect('internships:dashboard_intern_detail', pk=intern.pk)
 
 
+class DashboardInternCreateView(InternshipStaffMixin, CreateView):
+    model = Intern
+    fields = [
+        'internship', 'mentor', 'full_name', 'university', 'country', 'bio',
+        'skills', 'projects', 'achievements', 'github', 'linkedin', 'portfolio',
+        'start_date', 'end_date', 'completion_percentage', 'status', 'is_public',
+    ]
+    template_name = 'internships/dashboard/intern_form.html'
+    context_object_name = 'intern'
+
+    def form_valid(self, form):
+        form.instance.created_by = self.request.user
+        form.instance.updated_by = self.request.user
+        messages.success(self.request, 'Stagiaire créé.')
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        return reverse_lazy('internships:dashboard_intern_detail', kwargs={'pk': self.object.pk})
+
+
 class DashboardInternUpdateView(InternshipStaffMixin, UpdateView):
     model = Intern
     fields = [
-        'full_name', 'university', 'country', 'bio', 'skills', 'projects',
-        'achievements', 'github', 'linkedin', 'portfolio',
+        'internship', 'mentor', 'full_name', 'university', 'country', 'bio',
+        'skills', 'projects', 'achievements', 'github', 'linkedin', 'portfolio',
         'start_date', 'end_date', 'completion_percentage', 'status', 'is_public',
-        'mentor',
     ]
     template_name = 'internships/dashboard/intern_form.html'
     context_object_name = 'intern'

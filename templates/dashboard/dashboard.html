@@ -159,7 +159,7 @@
             <h3 class="font-display text-2xl font-bold text-slate-900">Actions Rapides</h3>
             <p class="mt-1 text-sm text-slate-500">Accès direct aux principaux formulaires de création</p>
         </div>
-        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-7">
             <a href="{% url 'dashboard:client_create' %}" class="group flex items-center justify-between rounded-xl border border-slate-200 bg-gradient-to-br from-blue-50 to-white px-4 py-4 transition duration-300 hover:border-blue-300 hover:shadow-md">
                 <span class="flex items-center gap-3 font-medium text-slate-800"><i class="fas fa-user-plus text-lg text-blue-600"></i> <span class="hidden sm:inline">Nouveau Client</span><span class="sm:hidden">Client</span></span>
                 <i class="fas fa-arrow-right text-slate-300 group-hover:translate-x-1 transition"></i>
@@ -180,6 +180,16 @@
                 <span class="flex items-center gap-3 font-medium text-slate-800"><i class="fas fa-file-lines text-lg text-yellow-600"></i> <span class="hidden sm:inline">Proforma</span><span class="sm:hidden">Proforma</span></span>
                 <i class="fas fa-arrow-right text-slate-300 group-hover:translate-x-1 transition"></i>
             </a>
+            {% if request.user.role in STAFF_ROLES %}
+            <a href="{% url 'internships:dashboard_create' %}" class="group flex items-center justify-between rounded-xl border border-slate-200 bg-gradient-to-br from-violet-50 to-white px-4 py-4 transition duration-300 hover:border-violet-300 hover:shadow-md">
+                <span class="flex items-center gap-3 font-medium text-slate-800"><i class="fas fa-graduation-cap text-lg text-violet-600"></i> <span class="hidden sm:inline">Nouveau Stage</span><span class="sm:hidden">Stage</span></span>
+                <i class="fas fa-arrow-right text-slate-300 group-hover:translate-x-1 transition"></i>
+            </a>
+            <a href="{% url 'internships:dashboard_intern_create' %}" class="group flex items-center justify-between rounded-xl border border-slate-200 bg-gradient-to-br from-fuchsia-50 to-white px-4 py-4 transition duration-300 hover:border-fuchsia-300 hover:shadow-md">
+                <span class="flex items-center gap-3 font-medium text-slate-800"><i class="fas fa-users text-lg text-fuchsia-600"></i> <span class="hidden sm:inline">Nouveau Stagiaire</span><span class="sm:hidden">Stagiaire</span></span>
+                <i class="fas fa-arrow-right text-slate-300 group-hover:translate-x-1 transition"></i>
+            </a>
+            {% endif %}
         </div>
     </article>
 </section>

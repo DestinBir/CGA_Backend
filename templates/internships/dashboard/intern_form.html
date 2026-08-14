@@ -1,10 +1,15 @@
 {% extends 'dashboard_base.html' %}
-{% block page_title %}Modifier {{ intern.full_name }}{% endblock %}
+{% block page_title %}{% if intern.pk %}Modifier {{ intern.full_name }}{% else %}Créer un stagiaire{% endif %}{% endblock %}
 {% block dashboard_content %}
 <div class="max-w-3xl">
     <div class="mb-6">
+        {% if intern.pk %}
         <a href="{% url 'internships:dashboard_intern_detail' intern.pk %}" class="text-sm text-blue-600 hover:text-blue-700">&larr; Retour au profil</a>
         <h2 class="text-2xl font-bold text-slate-900">Modifier le stagiaire</h2>
+        {% else %}
+        <a href="{% url 'internships:dashboard_intern_list' %}" class="text-sm text-blue-600 hover:text-blue-700">&larr; Retour à la liste</a>
+        <h2 class="text-2xl font-bold text-slate-900">Créer un stagiaire</h2>
+        {% endif %}
     </div>
     <div class="rounded-2xl border bg-white p-6 shadow-sm">
         <form method="post" enctype="multipart/form-data" class="grid gap-5 sm:grid-cols-2">
@@ -18,7 +23,7 @@
             {% endfor %}
             <div class="sm:col-span-2 flex gap-3">
                 <button class="rounded-lg bg-blue-600 px-6 py-2.5 font-medium text-white hover:bg-blue-700"><i class="fas fa-save"></i> Enregistrer</button>
-                <a href="{% url 'internships:dashboard_intern_detail' intern.pk %}" class="rounded-lg border border-slate-300 px-6 py-2.5 font-medium text-slate-700 hover:bg-slate-50">Annuler</a>
+                <a href="{% if intern.pk %}{% url 'internships:dashboard_intern_detail' intern.pk %}{% else %}{% url 'internships:dashboard_intern_list' %}{% endif %}" class="rounded-lg border border-slate-300 px-6 py-2.5 font-medium text-slate-700 hover:bg-slate-50">Annuler</a>
             </div>
         </form>
     </div>
