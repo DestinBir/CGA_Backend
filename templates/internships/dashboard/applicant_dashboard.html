@@ -32,9 +32,11 @@
             <p class="text-slate-600">{{ selected_intern.full_name }} · {{ selected_intern.get_status_display }}</p>
         </div>
         <div class="flex items-center gap-3">
+            {% if selected_intern.mentor %}
             <a href="{% url 'internships:intern_mentor_chat' %}?intern_id={{ selected_intern.pk }}" class="inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm border hover:bg-slate-50">
-                <i class="fas fa-comment-dots"></i> Discuter avec mon mentor
+                <i class="fas fa-comment-dots"></i> Discuter avec mon superviseur
             </a>
+            {% endif %}
             {% for cert in certificates %}
             {% if cert.intern_id == selected_intern.pk %}
             <a href="{% url 'internships:certificate_verify_result' cert.uuid %}" class="inline-flex items-center gap-2 rounded-lg bg-amber-50 px-4 py-2.5 text-sm font-medium text-amber-700 border border-amber-200 hover:bg-amber-100">
@@ -45,7 +47,9 @@
         </div>
     </div>
     {% if selected_intern.mentor %}
-    <p class="mt-2 text-sm text-slate-500">Mentor: {{ selected_intern.mentor }}</p>
+    <p class="mt-2 text-sm text-slate-500">Superviseur: {{ selected_intern.mentor }}</p>
+    {% else %}
+    <p class="mt-2 text-sm text-slate-500">Aucun superviseur assigné pour le moment.</p>
     {% endif %}
 </div>
 {% endif %}
@@ -75,14 +79,12 @@
     <h2 class="text-xl font-bold">Mes tâches</h2>
     <div class="mt-4 space-y-1.5">
         {% for task in portal_tasks %}
-        <form method="post" action="{% url 'internships:intern_task_update' task.pk %}" class="flex items-center gap-3 rounded-lg border p-3 hover:bg-slate-50 transition-colors">
-            {% csrf_token %}
-            <input type="hidden" name="status" value="{% if task.status == 'done' %}todo{% else %}done{% endif %}">
-            <button type="submit" class="flex h-5 w-5 items-center justify-center rounded border-2 transition-colors
+        <div class="flex items-center gap-3 rounded-lg border p-3">
+            <span class="flex h-5 w-5 items-center justify-center rounded border-2
                 {% if task.status == 'done' %}bg-green-500 border-green-500 text-white
-                {% else %}border-slate-300 hover:border-slate-400{% endif %}">
+                {% else %}border-slate-300{% endif %}">
                 {% if task.status == 'done' %}<i class="fas fa-check text-[10px]"></i>{% endif %}
-            </button>
+            </span>
             <div class="flex-1">
                 <span class="text-sm {% if task.status == 'done' %}line-through text-slate-400{% else %}text-slate-700{% endif %}">
                     {{ task.title }}
@@ -93,7 +95,7 @@
             {% if task.mentor_feedback %}
             <span class="text-xs text-slate-500 bg-slate-100 rounded px-2 py-1" title="Feedback: {{ task.mentor_feedback }}"><i class="fas fa-comment"></i></span>
             {% endif %}
-        </form>
+        </div>
         {% empty %}
         <p class="text-sm text-slate-400 italic">Aucune tâche pour le moment.</p>
         {% endfor %}

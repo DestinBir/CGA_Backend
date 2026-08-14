@@ -499,9 +499,14 @@ class FinanceOverviewView(FinanceAccessMixin, DashboardAccessMixin, TemplateView
         
         today = timezone.now().date()
         
+        # ========== EXTERNAL TRANSACTIONS ==========
+        external_transactions = ExternalTransaction.objects.all()
+        external_income_total = external_transactions.filter(transaction_type='income').aggregate(total=Sum('amount'))['total'] or 0
+        external_expense_total = external_transactions.filter(transaction_type='expense').aggregate(total=Sum('amount'))['total'] or 0
+        
         # ========== REVENUES ==========
         all_payments = Payment.objects.all()
-        total_revenue = all_payments.aggregate(total=Sum('amount'))['total'] or 0
+        total_revenue = (all_payments.aggregate(total=Sum('amount'))['total'] or 0) + external_income_total
         recent_payments = all_payments.select_related('client').order_by('-payment_date')[:10]
         
         PAYMENT_METHOD_DISPLAY = dict(Payment.PAYMENT_METHOD)
@@ -515,11 +520,8 @@ class FinanceOverviewView(FinanceAccessMixin, DashboardAccessMixin, TemplateView
         
         # ========== EXPENSES ==========
         all_expenses = Expense.objects.all()
-        total_expenses = all_expenses.aggregate(total=Sum('amount'))['total'] or 0
+        total_expenses = (all_expenses.aggregate(total=Sum('amount'))['total'] or 0) + external_expense_total
         recent_expenses = all_expenses.order_by('-expense_date')[:10]
-        external_transactions = ExternalTransaction.objects.all()
-        external_income_total = external_transactions.filter(transaction_type='income').aggregate(total=Sum('amount'))['total'] or 0
-        external_expense_total = external_transactions.filter(transaction_type='expense').aggregate(total=Sum('amount'))['total'] or 0
         debts = external_transactions.filter(
             category__in=['loan', 'debt', 'supplier_invoice', 'subscription'],
             status__in=['pending', 'partial'],
@@ -608,11 +610,15 @@ class FinanceOverviewView(FinanceAccessMixin, DashboardAccessMixin, TemplateView
             first = today.replace(day=1) - timedelta(days=30 * i)
             last = (first + timedelta(days=35)).replace(day=1) - timedelta(days=1)
             month_label = first.strftime('%m/%y')
-            rev = all_payments.filter(payment_date__gte=first, payment_date__lte=last) \
-                .aggregate(total=Sum('amount'))['total'] or 0
-            exp = all_expenses.filter(expense_date__gte=first, expense_date__lte=last) \
-                .aggregate(total=Sum('amount'))['total'] or 0
-            monthly_data.append({'label': month_label, 'revenue': rev, 'expense': exp})
+            rev = (all_payments.filter(payment_date__gte=first, payment_date__lte=last)
+                   .aggregate(total=Sum('amount'))['total'] or 0)
+            ext_inc = (external_transactions.filter(transaction_type='income', transaction_date__gte=first, transaction_date__lte=last)
+                       .aggregate(total=Sum('amount'))['total'] or 0)
+            exp = (all_expenses.filter(expense_date__gte=first, expense_date__lte=last)
+                   .aggregate(total=Sum('amount'))['total'] or 0)
+            ext_exp = (external_transactions.filter(transaction_type='expense', transaction_date__gte=first, transaction_date__lte=last)
+                       .aggregate(total=Sum('amount'))['total'] or 0)
+            monthly_data.append({'label': month_label, 'revenue': rev + ext_inc, 'expense': exp + ext_exp})
         
         context.update({
             'total_revenue': total_revenue,
@@ -3076,7 +3082,12 @@ class InboxView(DashboardAccessMixin, ListView):
     paginate_by = 20
 
     def get_queryset(self):
-        return self.request.user.conversations.prefetch_related('participants').order_by('-updated_at')
+        user = self.request.user
+        conversations = user.conversations.prefetch_related('participants')
+        if user.can_access_internship_portal:
+            mentor_users = User.objects.filter(mentor_profile__interns__user=user)
+            conversations = conversations.filter(participants__in=mentor_users)
+        return conversations.order_by('-updated_at')
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -3122,6 +3133,12 @@ class ConversationCreateView(DashboardAccessMixin, CreateView):
     model = Conversation
     form_class = ConversationForm
     template_name = 'dashboard/messaging/conversation_form.html'
+
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.can_access_internship_portal:
+            messages.error(request, "Les stagiaires ne peuvent discuter qu'avec leur superviseur.")
+            return redirect('internships:applicant_dashboard')
+        return super().dispatch(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

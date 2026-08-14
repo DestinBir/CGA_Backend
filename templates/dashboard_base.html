@@ -275,9 +275,11 @@
                             <a href="{% url 'dashboard:user_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-user-gear w-5 text-center"></i> Utilisateurs</a>
                         {% endif %}
                         <a href="{% url 'dashboard:profile' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-user-circle w-5 text-center"></i> Mon profil</a>
+                        {% if not request.user.can_access_internship_portal %}
                         <a href="{% url 'dashboard:inbox' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white">
                             <i class="fas fa-envelope w-5 text-center"></i> Messagerie
                         </a>
+                        {% endif %}
                     </div>
                 </div>
             </nav>
