@@ -39,8 +39,9 @@ class AutoMarkOverdueMiddleware:
             from core.tasks import check_overdue_invoices_task
 
             check_overdue_invoices_task.delay()
-        except Exception:
-            logger.exception('Dispatch of overdue-invoice check failed')
+        except Exception as exc:
+            logger.warning('Celery broker unavailable (%s); running overdue check inline', exc)
+            check_overdue_invoices_task.run()
 
 
 class TrackingMiddleware:
@@ -62,8 +63,12 @@ class TrackingMiddleware:
         x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
         ip = x_forwarded_for.split(',')[0] if x_forwarded_for else request.META.get('REMOTE_ADDR')
 
+        session_key = request.session.session_key
+        if not session_key:
+            return response
+
         Visite.objects.create(
-            session_key=request.session.session_key,
+            session_key=session_key,
             page_url=path,
             ip_address=ip,
         )
