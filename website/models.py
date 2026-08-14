@@ -641,7 +641,8 @@ class SiteSettings(models.Model):
         from accounts.models import User
 
         self.clients_count = Client.objects.count()
-        self.projects_completed = PortfolioProject.objects.filter(is_active=True).count()
+        from projects.models import Project
+        self.projects_completed = Project.objects.filter(status='completed').count()
         self.team_members_count = User.objects.filter(is_core_team=True, is_active=True).count()
         self.services_count = Service.objects.filter(is_active=True).count()
 

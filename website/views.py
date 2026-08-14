@@ -316,8 +316,24 @@ class AboutView(TemplateView):
         context['core_team'] = User.objects.filter(is_core_team=True, is_active=True).order_by('display_order', 'first_name')
         context['partners'] = Partner.objects.filter(is_featured=True).order_by('order')
 
-        from internships.models import Intern
-        context['interns'] = Intern.objects.filter(is_public=True, status='active').select_related('internship', 'mentor').order_by('full_name')
+        from datetime import date
+
+        from django.db.models import Q
+
+        from internships.models import Certificate, Intern
+        interns = Intern.objects.filter(is_public=True).select_related('internship', 'mentor').order_by('full_name')
+        context['interns'] = interns
+        certificates = (
+            Certificate.objects
+            .filter(
+                status='issued',
+                intern__in=interns,
+            )
+            .filter(Q(intern__status='completed') | Q(intern__end_date__lte=date.today()))
+            .select_related('intern')
+        )
+        context['certificates_by_intern'] = {cert.intern_id: cert for cert in certificates}
+        context['interns_with_certificate'] = {cert.intern_id for cert in certificates}
 
         site_settings = SiteSettings.get_settings().sync_public_statistics()
         context['services_count'] = site_settings.services_count
