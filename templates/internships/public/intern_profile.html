@@ -1,4 +1,5 @@
 {% extends 'website/public_base.html' %}
+{% load cga_filters %}
 
 {% block content %}
 <section class="bg-white">
@@ -18,7 +19,7 @@
                 <p class="font-semibold">Mentor</p><p>{{ intern.mentor|default:"Non assigné" }}</p>
                 <p class="mt-4 font-semibold">Durée</p><p>{{ intern.start_date|date:"d/m/Y" }} - {{ intern.end_date|date:"d/m/Y" }}</p>
                 <div class="mt-4 flex flex-wrap gap-2">{% for skill in intern.skills_list %}<span class="rounded-full bg-white px-3 py-1 text-xs font-semibold">{{ skill }}</span>{% endfor %}</div>
-                {% if intern.certificate %}<a href="{% url 'internships:certificate_verify_result' intern.certificate.uuid %}" class="mt-5 block rounded-lg bg-cga-gold px-4 py-2 text-center font-bold text-slate-950">Voir le certificat</a>{% endif %}
+                {% with certificate=interns_certificates|get_item:intern.pk %}{% if certificate %}<a href="{% url 'internships:certificate_verify_result' certificate.uuid %}" class="mt-5 block rounded-lg bg-cga-gold px-4 py-2 text-center font-bold text-slate-950">Voir le certificat</a>{% endif %}{% endwith %}
             </aside>
         </div>
     </div>
