@@ -426,17 +426,42 @@ class Certificate(AuditModel):
 
     def save(self, *args, **kwargs):
         if not self.certificate_number:
-            year = timezone.localdate().year
-            prefix = f'CGA-INT-{year}-'
-            last = Certificate.objects.filter(certificate_number__startswith=prefix).order_by('-certificate_number').first()
-            next_number = 1
-            if last:
-                try:
-                    next_number = int(last.certificate_number.split('-')[-1]) + 1
-                except (TypeError, ValueError):
-                    next_number = 1
-            self.certificate_number = f'{prefix}{next_number:04d}'
+            self.certificate_number = self._generate_certificate_number()
         super().save(*args, **kwargs)
+
+    def _generate_certificate_number(self):
+        """Génère un numéro unique CGA-INT-<année>-<seq>, sans collision.
+
+        L'unicité est garantie par la contrainte DB + nouvelle tentative
+        en cas d'IntegrityError (double insertion simultanée).
+        """
+        from django.db import IntegrityError, transaction
+
+        year = timezone.localdate().year
+        prefix = f'CGA-INT-{year}-'
+
+        for _ in range(10):
+            with transaction.atomic():
+                last = (
+                    Certificate.objects
+                    .select_for_update()
+                    .filter(certificate_number__startswith=prefix)
+                    .order_by('-certificate_number')
+                    .first()
+                )
+                next_number = 1
+                if last:
+                    try:
+                        next_number = int(last.certificate_number.split('-')[-1]) + 1
+                    except (TypeError, ValueError):
+                        next_number = 1
+                candidate = f'{prefix}{next_number:04d}'
+                try:
+                    if not Certificate.objects.filter(certificate_number=candidate).exists():
+                        return candidate
+                except IntegrityError:
+                    continue
+        raise RuntimeError('Impossible de générer un numéro de certificat unique.')
 
     def get_verify_url(self):
         return reverse('internships:certificate_verify_result', kwargs={'uuid': self.uuid})
