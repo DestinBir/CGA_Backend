@@ -1,8 +1,11 @@
 from io import BytesIO
 
-from django.template.loader import render_to_string
+import logging
 
 from django.core.files.base import ContentFile
+from django.template.loader import render_to_string
+
+logger = logging.getLogger(__name__)
 
 
 def _escape_pdf_text(value):
@@ -38,6 +41,12 @@ def _simple_pdf(lines, title='Certificat'):
 
 
 def render_certificate_pdf(certificate, request=None):
+    try:
+        from . import certificate_render
+        return certificate_render.render_pdf_bytes(certificate)
+    except Exception as exc:
+        logger.warning('Rendu cairo du certificat impossible (%s), fallback weasyprint.', exc)
+
     base_url = None
     if request:
         base_url = request.build_absolute_uri('/')
@@ -54,6 +63,11 @@ def render_certificate_pdf(certificate, request=None):
             f'UUID: {certificate.uuid}',
         ])
     return HTML(string=html, base_url=base_url).write_pdf()
+
+
+def render_certificate_png(certificate):
+    from . import certificate_render
+    return certificate_render.render_png_bytes(certificate)
 
 
 def attach_certificate_pdf(certificate, request=None):
