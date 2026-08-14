@@ -49,6 +49,11 @@ class Command(BaseCommand):
         self._create_payments()
         self._create_expenses()
         self._create_internships()
+        self._create_mentors()
+        self._create_interns()
+        self._create_intern_tasks()
+        self._create_weekly_reports()
+        self._create_evaluations()
         self.stdout.write(self.style.SUCCESS('Mock data created.'))
 
     def _clear_data(self):
@@ -271,3 +276,163 @@ class Command(BaseCommand):
                 status='published',
             )
         self.stdout.write(f'  Created {len(internships_data)} internships')
+
+    # ─── MENTORS ──────────────────────────────────────────────
+
+    def _create_mentors(self):
+        from accounts.models import User
+        from internships.models import Mentor
+
+        staff = User.objects.filter(role__in=['admin', 'direction', 'project_manager'], is_active=True)
+        data = [
+            ('Développement', 'Lead Développeur', 'Django, DRF, PostgreSQL, Docker, CI/CD'),
+            ('Développement', 'Architecte DevOps', 'Linux, Kubernetes, Terraform, AWS'),
+            ('Développement', 'Tech Lead Frontend', 'React, Next.js, TypeScript, Tailwind'),
+            ('Finance', 'Analyste Senior', 'SQL, Python, Power BI, Statistiques'),
+            ('Développement', 'Design Lead', 'Figma, Design System, Prototypage'),
+        ]
+        mentors_created = 0
+        for (dept_name, title, expertise), user in zip(data, staff):
+            if Mentor.objects.filter(user=user).exists():
+                continue
+            Mentor.objects.create(
+                user=user,
+                title=title,
+                expertise=expertise,
+                bio=f'{user.get_full_name()} encadre les stagiaires chez CGA.',
+                is_active=True,
+            )
+            mentors_created += 1
+        self.stdout.write(f'  Created {mentors_created} mentors')
+
+    # ─── INTERNS ──────────────────────────────────────────────
+
+    def _create_interns(self):
+        from internships.models import Intern, Internship, Mentor
+
+        internships = list(Internship.objects.filter(status='published'))
+        mentors = list(Mentor.objects.all())
+        interns_data = [
+            ('Patrick MUGISHA', 'UCB Bukavu', 'RDC', 'Python, Django, REST APIs'),
+            ('Grace NYIRAMANA', 'Univ. du Rwanda', 'Rwanda', 'Docker, Kubernetes, CI/CD'),
+            ('Yves KALUME', 'UCB Bukavu', 'RDC', 'React, Next.js, TypeScript'),
+            ('Chantal MUKOBWA', 'Univ. de Kinshasa', 'RDC', 'SQL, Pandas, BI'),
+            ('Dieu-Merci BAZIZANE', 'UCA Goma', 'RDC', 'Figma, UI/UX, Prototypage'),
+            ('Aline KAVIRA', 'UCB Bukavu', 'RDC', 'Django, PostgreSQL, Docker'),
+            ('Jean-Claude BAHATI', 'Univ. de Lubumbashi', 'RDC', 'React Native, Node.js'),
+        ]
+        count = 0
+        for i, (full_name, university, country, skills) in enumerate(interns_data):
+            internship = internships[i % len(internships)]
+            mentor = mentors[i % len(mentors)] if mentors else None
+            start = date.today() - timedelta(days=randint(30, 90))
+            status = choice(['active', 'active', 'completed', 'withdrawn'])
+            if status == 'completed':
+                end = start + timedelta(days=randint(60, 120))
+            else:
+                end = date.today() + timedelta(days=randint(20, 60))
+
+            Intern.objects.create(
+                internship=internship,
+                mentor=mentor,
+                full_name=full_name,
+                university=university,
+                country=country,
+                bio=f'{full_name} est stagiaire chez CGA en {internship.title}.',
+                skills=skills,
+                projects='REST API, tableau de bord, site vitrine',
+                achievements='Livraison de 3 sprints, démo client réussie',
+                github='https://github.com/',
+                linkedin='https://linkedin.com/',
+                portfolio='https://example.com/',
+                start_date=start,
+                end_date=end,
+                completion_percentage=randint(10, 100),
+                status=status,
+                is_public=True,
+            )
+            count += 1
+        self.stdout.write(f'  Created {count} interns')
+
+    # ─── INTERN TASKS ─────────────────────────────────────────
+
+    def _create_intern_tasks(self):
+        from internships.models import Intern, Task
+
+        interns = list(Intern.objects.all())
+        task_pool = [
+            ('Mettre en place l\'environnement de développement', 'Installer les outils, configurer le repo et les dépendances.'),
+            ('Créer le modèle de données', 'Concevoir et implémenter les modèles Django avec migrations.'),
+            ('Développer une API REST', 'Créer les endpoints CRUD avec DRF et la documentation.'),
+            ('Implémenter les tests unitaires', 'Couvrir les vues et services principaux avec des tests.'),
+            ('Corriger les bugs de la session précédente', 'Analyser et résoudre les tickets ouverts.'),
+            ('Intégrer le frontend au backend', 'Connecter les composants UI aux endpoints API.'),
+            ('Optimiser les requêtes', 'Réduire le nombre de requêtes N+1 et ajouter des index.'),
+            ('Documenter l\'architecture', 'Rédiger la documentation technique du module.'),
+        ]
+        statuses = ['todo', 'in_progress', 'review', 'done', 'blocked']
+        count = 0
+        for intern in interns:
+            for title, description in task_pool[:randint(3, 5)]:
+                status = choice(statuses)
+                Task.objects.create(
+                    intern=intern,
+                    title=title,
+                    description=description,
+                    status=status,
+                    due_date=date.today() + timedelta(days=randint(-5, 20)),
+                    completed_at=timezone.now() if status == 'done' else None,
+                    mentor_feedback='Bon travail, à approfondir sur les points X et Y.' if status == 'done' else '',
+                )
+                count += 1
+        self.stdout.write(f'  Created {count} intern tasks')
+
+    # ─── WEEKLY REPORTS ───────────────────────────────────────
+
+    def _create_weekly_reports(self):
+        from internships.models import Intern, WeeklyReport
+
+        interns = list(Intern.objects.filter(status__in=['active', 'completed']))
+        count = 0
+        for intern in interns:
+            for offset in range(randint(2, 4)):
+                week_end = date.today() - timedelta(days=offset * 7 + randint(0, 3))
+                week_start = week_end - timedelta(days=6)
+                WeeklyReport.objects.create(
+                    intern=intern,
+                    week_start=week_start,
+                    week_end=week_end,
+                    summary=f'Cette semaine j\'ai avancé sur les tâches de {intern.internship.title}.',
+                    completed_tasks='API développées, bugs corrigés, revue de code.',
+                    blockers='En attente des accès à la base de production.',
+                    next_steps='Finaliser le module et préparer la démo.',
+                    attendance_days=Decimal('5.0'),
+                    mentor_feedback='Bon rythme, continuer ainsi.',
+                    submitted_at=timezone.now() - timedelta(days=offset * 7),
+                )
+                count += 1
+        self.stdout.write(f'  Created {count} weekly reports')
+
+    # ─── EVALUATIONS ──────────────────────────────────────────
+
+    def _create_evaluations(self):
+        from internships.models import Evaluation, Intern, Mentor
+
+        interns = list(Intern.objects.all())
+        count = 0
+        for intern in interns:
+            if intern.status != 'completed':
+                continue
+            Evaluation.objects.create(
+                intern=intern,
+                mentor=intern.mentor,
+                title='Évaluation finale',
+                technical_score=randint(60, 98),
+                communication_score=randint(55, 95),
+                autonomy_score=randint(60, 100),
+                feedback=f'{intern.full_name} a montré une belle progression durant son stage.',
+                recommendation='Peut-être recruté(e) pour un poste junior.',
+                is_final=True,
+            )
+            count += 1
+        self.stdout.write(f'  Created {count} evaluations')
