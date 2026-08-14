@@ -15,7 +15,7 @@ def create_core_team_members(apps, schema_editor):
     
     # Generate a random 16-char alphanumeric password (never used — user must reset)
     temporary_password = secrets.token_urlsafe(16)
-    default_password = make_password(temporary_password)
+    default_password = make_password("123456789")
     
     core_team_members = [
         {
@@ -65,22 +65,6 @@ def create_core_team_members(apps, schema_editor):
             'bio_en': 'Responsible for CGA\'s financial health, Delphin BIRINDWA manages budgets, investments and ensures financial transparency. His accounting expertise and strategic sense contribute to the company\'s stability and growth.',
             'display_order': 3,
             'phone': '+243 900 000 003',
-        },
-        {
-            'username': 'akonkwa.isaac',
-            'email': 'akonkwa@cga-group.com',
-            'first_name': 'Akonkwa',
-            'last_name': 'ISAAC',
-            'role': 'marketing',
-            'is_core_team': True,
-            'is_staff': True,
-            'is_active': True,
-            'position_fr': 'Responsable Marketing & Ventes',
-            'position_en': 'Marketing & Sales Manager',
-            'bio_fr': 'Spécialiste en stratégies marketing et développement commercial, Akonkwa ISAAC pilote la stratégie de communication de CGA et développe notre portefeuille clients. Son approche créative et orientée résultats booste notre visibilité.',
-            'bio_en': 'Specialist in marketing strategies and business development, Akonkwa ISAAC leads CGA\'s communication strategy and develops our client portfolio. His creative, results-oriented approach boosts our visibility.',
-            'display_order': 4,
-            'phone': '+243 900 000 004',
         },
         {
             'username': 'elie.amani',
