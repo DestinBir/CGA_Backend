@@ -34,12 +34,15 @@
       border-bottom: 4px solid #D4A017;
     }
     .header-logo {
-      margin-bottom: 12px;
+      margin-bottom: 16px;
     }
     .header-logo img {
-      max-width: 160px;
+      max-width: 140px;
       height: auto;
       display: inline-block;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 8px 14px;
     }
     .header h1 {
       margin: 0;
@@ -259,7 +262,7 @@
     <div class="card">
       <div class="header">
         <div class="header-logo">
-          <img src="static/images/logo.svg" alt="Code, Growth Alive" width="160">
+          <img src="{{ site_url }}{% static 'images/logo.png' %}" alt="Code, Growth Alive" width="140">
         </div>
         <h1>{% block header_title %}Code, Growth Alive{% endblock %}</h1>
         {% block header_subtitle %}{% endblock %}

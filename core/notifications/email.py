@@ -762,6 +762,7 @@ def send_job_application_confirmation(application, job):
         html_message = render_to_string('emails/job_application_confirmation.html', {
             'application': application,
             'job': job,
+            'site_url': getattr(settings, 'SITE_URL', 'http://127.0.0.1:8100').rstrip('/'),
         })
         text_message = strip_tags(html_message)
         
@@ -796,6 +797,7 @@ def _send_job_closed_notifications(job_id):
                 html_message = render_to_string('emails/job_closed_notification.html', {
                     'application': application,
                     'job': job,
+                    'site_url': getattr(settings, 'SITE_URL', 'http://127.0.0.1:8100').rstrip('/'),
                 })
                 text_message = strip_tags(html_message)
                 email = EmailMultiAlternatives(
@@ -830,7 +832,11 @@ def _send_decision_email(application_id, decision, feedback):
         else:
             subject = f"Mise à jour concernant votre candidature - {application.desired_position}"
             template = 'emails/application_rejected.html'
-        html_message = render_to_string(template, {'application': application, 'feedback': feedback})
+        html_message = render_to_string(template, {
+            'application': application,
+            'feedback': feedback,
+            'site_url': getattr(settings, 'SITE_URL', 'http://127.0.0.1:8100').rstrip('/'),
+        })
         text_message = strip_tags(html_message)
         email = EmailMultiAlternatives(
             subject=subject, body=text_message,
