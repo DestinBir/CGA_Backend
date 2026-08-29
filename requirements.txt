@@ -1,2 +1,0 @@
-# Kept for hosting panels that look for this name.
--r requirements/production.txt
