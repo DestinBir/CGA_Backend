@@ -196,6 +196,7 @@
                         {% if request.user.can_manage_services %}
                             <a href="{% url 'dashboard:service_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-briefcase w-5 text-center"></i> Services</a>
                         {% endif %}
+                        <a href="{% url 'dashboard:document_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-folder-open w-5 text-center"></i> Documents</a>
                         {% if request.user.can_manage_content %}
                             <a href="{% url 'dashboard:partner_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-handshake w-5 text-center"></i> Partenaires</a>
                         {% endif %}
@@ -225,7 +226,7 @@
                             <a href="{% url 'dashboard:job_listings' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-briefcase w-5 text-center"></i> Annonces d'emploi</a>
                         {% endif %}
                         {% if request.user.role in STAFF_ROLES %}
-                            <a href="{% url 'internships:dashboard_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-graduation-cap w-5 text-center"></i> Stages</a>
+                            <a href="{% url 'dashboard:job_listings' %}?category=internship" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-graduation-cap w-5 text-center"></i> Stages</a>
                             <a href="{% url 'internships:dashboard_intern_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-users w-5 text-center"></i> Stagiaires</a>
                         {% endif %}
                         {% if request.user.role in STAFF_ROLES or is_mentor %}
@@ -244,6 +245,7 @@
                             <a href="{% url 'dashboard:quote_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-file-signature w-5 text-center"></i> Devis</a>
                         {% endif %}
                         {% if request.user.can_manage_content %}
+                            <a href="{% url 'dashboard:traffic' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-chart-area w-5 text-center"></i> Trafic & Visites</a>
                             <a href="{% url 'dashboard:newsletter_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-envelope-circle-check w-5 text-center"></i> Newsletter</a>
                             <a href="{% url 'dashboard:team_report_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-chart-line w-5 text-center"></i> Rapports équipe</a>
                             <a href="{% url 'dashboard:feedback_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-star w-5 text-center"></i> Feedbacks</a>

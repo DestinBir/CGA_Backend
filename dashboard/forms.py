@@ -5,11 +5,33 @@ from projects.models import Project, ProjectMilestone
 from finance.models import Invoice, Payment, Expense
 from finance.models import Proforma
 from dashboard.models import Conversation, Message, Notification
+from documents.models import Document
 from services.models import Service, ServiceCarousel
 from website.models import (
     Partner, HomePage, Testimonial, Technology, PortfolioProject, LegalPage, Newsletter
 )
 from accounts.models import User
+
+class DocumentForm(forms.ModelForm):
+    class Meta:
+        model = Document
+        fields = ['title', 'category', 'description', 'tags', 'file', 'client', 'project']
+        widgets = {
+            'title': forms.TextInput(attrs={'class': 'form-control'}),
+            'category': forms.Select(attrs={'class': 'form-control'}),
+            'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
+            'tags': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'contrat, 2026, client'}),
+            'file': forms.ClearableFileInput(attrs={'class': 'form-control'}),
+            'client': forms.Select(attrs={'class': 'form-control'}),
+            'project': forms.Select(attrs={'class': 'form-control'}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['client'].required = False
+        self.fields['project'].required = False
+        self.fields['client'].queryset = Client.objects.order_by('name')
+        self.fields['project'].queryset = Project.objects.select_related('client').order_by('-created_at')
 
 class ClientForm(forms.ModelForm):
     class Meta:

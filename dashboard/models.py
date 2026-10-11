@@ -151,6 +151,8 @@ class Visite(models.Model):
     page_url = models.CharField(max_length=255)
     date_visite = models.DateTimeField(auto_now_add=True)
     ip_address = models.GenericIPAddressField(null=True, blank=True)
+    country = models.CharField(max_length=100, blank=True, default='')
+    country_code = models.CharField(max_length=3, blank=True, default='')
 
     class Meta:
         ordering = ['-date_visite']

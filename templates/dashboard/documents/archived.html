@@ -1,0 +1,49 @@
+{% extends 'dashboard_base.html' %}
+
+{% block dashboard_content %}
+{% include 'dashboard/includes/page_header.html' with title='Documents archivés' subtitle='Documents retirés de la liste principale. Vous pouvez les restaurer.' back_url='/dashboard/documents/' back_label='Retour aux documents' action_url='' %}
+
+<section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    {% if documents %}
+    <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-100 text-sm">
+            <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <tr>
+                    <th class="px-4 py-3">Document</th>
+                    <th class="px-4 py-3">Catégorie</th>
+                    <th class="px-4 py-3">Archivé le</th>
+                    <th class="px-4 py-3">Archivé par</th>
+                    <th class="px-4 py-3 text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                {% for document in documents %}
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="px-4 py-3">
+                        <a href="{% url 'dashboard:document_detail' document.pk %}" class="font-medium text-slate-800 hover:text-blue-600">{{ document.title }}</a>
+                    </td>
+                    <td class="px-4 py-3"><span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">{{ document.get_category_display }}</span></td>
+                    <td class="px-4 py-3 text-slate-500">{{ document.archived_at|date:"d/m/Y H:i" }}</td>
+                    <td class="px-4 py-3 text-slate-500">{{ document.archived_by|default:"—" }}</td>
+                    <td class="px-4 py-3">
+                        <div class="flex items-center justify-end gap-3">
+                            <form method="post" action="{% url 'dashboard:document_unarchive' document.pk %}" class="inline">
+                                {% csrf_token %}
+                                <button type="submit" class="text-sm font-semibold text-emerald-600 hover:text-emerald-700 transition-colors"><i class="fas fa-rotate-left mr-1"></i>Restaurer</button>
+                            </form>
+                            <form method="post" action="{% url 'dashboard:document_delete' document.pk %}" class="inline">
+                                {% csrf_token %}
+                                <button type="submit" class="text-sm font-semibold text-red-600 hover:text-red-700 transition-colors"><i class="fas fa-trash mr-1"></i>Supprimer</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        {% include 'dashboard/includes/empty_state.html' with icon='fas fa-box-archive' title='Aucun document archivé.' text='Les documents que vous archivez apparaîtront ici.' %}
+    {% endif %}
+</section>
+{% endblock %}

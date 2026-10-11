@@ -19,7 +19,7 @@ from projects.models import Project
 from finance.models import Invoice, Payment, Expense, FinancialReport, ExternalTransaction
 from finance.models import Proforma
 from services.models import Service, ServiceCarousel
-from dashboard.models import Conversation, Message, Notification, TeamReportHistory
+from dashboard.models import Conversation, Message, Notification, TeamReportHistory, Visite
 
 from website.models import (
     Contact, Quote, SiteSettings, Partner, Feedback, NewsletterSubscription,
@@ -51,47 +51,9 @@ from finance.forms import (
 )
 from core.status import InvoiceStatus, ProjectStatus
 from core.status.enums import get_allowed_transitions
+from core.utils.pdf import html_to_pdf
 from finance.ohada import ACCOUNTING_STANDARD
 from finance.services import _sum_document_totals
-
-
-def _escape_pdf_text(value):
-    return str(value).replace('\\', '\\\\').replace('(', '\\(').replace(')', '\\)')
-
-
-def build_simple_pdf(lines, title='Document'):
-    y = 780
-    content_lines = ['BT', '/F1 12 Tf', '50 800 Td', f'({_escape_pdf_text(title)}) Tj']
-    for line in lines:
-        y -= 18
-        if y < 60:
-            break
-        content_lines.append('T*')
-        content_lines.append(f'({_escape_pdf_text(line)}) Tj')
-    content_lines.append('ET')
-    stream = '\n'.join(content_lines).encode('latin-1', errors='replace')
-
-    objects = []
-    objects.append(b'1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n')
-    objects.append(b'2 0 obj << /Type /Pages /Count 1 /Kids [3 0 R] >> endobj\n')
-    objects.append(b'3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj\n')
-    objects.append(b'4 0 obj << /Length ' + str(len(stream)).encode() + b' >> stream\n' + stream + b'\nendstream endobj\n')
-    objects.append(b'5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj\n')
-
-    result = bytearray(b'%PDF-1.4\n%\xe2\xe3\xcf\xd3\n')
-    offsets = [0]
-    for obj in objects:
-        offsets.append(len(result))
-        result.extend(obj)
-    xref_offset = len(result)
-    result.extend(f'xref\n0 {len(offsets)}\n'.encode())
-    result.extend(b'0000000000 65535 f \n')
-    for offset in offsets[1:]:
-        result.extend(f'{offset:010d} 00000 n \n'.encode())
-    result.extend(
-        f'trailer << /Size {len(offsets)} /Root 1 0 R >>\nstartxref\n{xref_offset}\n%%EOF'.encode()
-    )
-    return bytes(result)
 
 
 def _create_or_select_client(cleaned_data, user):
@@ -270,7 +232,6 @@ class DashboardHomeView(DashboardAccessMixin, TemplateView):
         context['today'] = today
         
         # Tracking des visites
-        from dashboard.models import Visite
         visits_today = Visite.objects.filter(date_visite__date=today)
         context['visits_today'] = visits_today.count()
         context['unique_visitors_today'] = visits_today.values('session_key').distinct().count()
@@ -281,7 +242,13 @@ class DashboardHomeView(DashboardAccessMixin, TemplateView):
         context['top_pages'] = Visite.objects.values('page_url').annotate(
             count=Count('id')
         ).order_by('-count')[:5]
-        
+        context['top_countries'] = (
+            Visite.objects.exclude(country='')
+            .values('country', 'country_code')
+            .annotate(count=Count('id'))
+            .order_by('-count')[:5]
+        )
+
         # Graphique visites 7 jours
         visit_labels = []
         visit_data = []
@@ -292,7 +259,57 @@ class DashboardHomeView(DashboardAccessMixin, TemplateView):
             visit_data.append(day_count)
         context['visit_chart_labels'] = visit_labels
         context['visit_chart_data'] = visit_data
+
+        # Courbe des visites sur 30 jours
+        context['visit_30d'] = Visite.objects.filter(
+            date_visite__gte=now - timedelta(days=30)
+        ).count()
         
+        return context
+
+
+class TrafficDashboardView(ContentAccessMixin, DashboardAccessMixin, TemplateView):
+    template_name = 'dashboard/traffic.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Trafic & Visites'
+
+        now = timezone.now()
+        today = now.date()
+        queryset = Visite.objects.all()
+
+        context['visits_today'] = queryset.filter(date_visite__date=today).count()
+        context['visits_7d'] = queryset.filter(date_visite__gte=now - timedelta(days=7)).count()
+        context['visits_30d'] = queryset.filter(date_visite__gte=now - timedelta(days=30)).count()
+        context['visits_total'] = queryset.count()
+        context['unique_visitors_30d'] = (
+            queryset.filter(date_visite__gte=now - timedelta(days=30))
+            .values('session_key')
+            .distinct()
+            .count()
+        )
+
+        by_country = (
+            queryset.values('country', 'country_code')
+            .annotate(count=Count('id'), visitors=Count('session_key', distinct=True))
+            .order_by('-count')
+        )
+        context['visits_by_country'] = by_country
+        context['countries_count'] = by_country.exclude(country='').count()
+        context['unknown_country_count'] = queryset.filter(country='').count()
+        context['top_pages'] = (
+            queryset.values('page_url').annotate(count=Count('id')).order_by('-count')[:15]
+        )
+
+        labels, data = [], []
+        for days_ago in range(29, -1, -1):
+            day = today - timedelta(days=days_ago)
+            labels.append(day.strftime('%d/%m'))
+            data.append(queryset.filter(date_visite__date=day).count())
+        context['chart_labels'] = labels
+        context['chart_data'] = data
+
         return context
 
 
@@ -603,7 +620,47 @@ class FinanceOverviewView(FinanceAccessMixin, DashboardAccessMixin, TemplateView
         # ========== PROFIT MARGIN ==========
         net_profit = total_revenue - total_expenses
         profit_margin = (net_profit / total_revenue * 100) if total_revenue else 0
-        
+
+        # ========== PROJECT AMOUNTS ==========
+        projects = Project.objects.select_related('client').order_by('-budget')
+        project_budget_total = projects.aggregate(total=Sum('budget'))['total'] or 0
+        project_expense_total = projects.aggregate(total=Sum('total_expenses'))['total'] or 0
+        project_profit_total = project_budget_total - project_expense_total
+        project_profit_margin = (
+            project_profit_total / project_budget_total * 100
+        ) if project_budget_total else 0
+        over_budget_projects = [p for p in projects if p.is_over_budget]
+        project_rows = [
+            {
+                'project': p,
+                'budget': p.budget,
+                'expenses': p.total_expenses,
+                'profit': p.profit,
+                'margin': p.profit_margin,
+                'remaining': p.remaining_budget,
+                'is_over_budget': p.is_over_budget,
+            }
+            for p in projects[:10]
+        ]
+
+        # ========== COMPANY NET VALUE (assets - liabilities) ==========
+        active_projects = projects.filter(status=ProjectStatus.ACTIVE)
+        project_wip_value = sum(
+            (p.remaining_budget for p in active_projects if p.remaining_budget > 0),
+            Decimal('0.00'),
+        )
+        company_assets_total = (
+            net_profit
+            + pending_amount
+            + external_receivable_amount
+            + project_wip_value
+        )
+        company_liabilities_total = debt_amount
+        company_net_value = company_assets_total - company_liabilities_total
+        company_net_margin = (
+            company_net_value / total_revenue * 100
+        ) if total_revenue else 0
+
         # ========== MONTHLY TRENDS ==========
         monthly_data = []
         for i in range(5, -1, -1):
@@ -645,6 +702,19 @@ class FinanceOverviewView(FinanceAccessMixin, DashboardAccessMixin, TemplateView
             'monthly_data': monthly_data,
             'recent_payments': recent_payments,
             'recent_expenses': recent_expenses,
+            'project_budget_total': project_budget_total,
+            'project_expense_total': project_expense_total,
+            'project_profit_total': project_profit_total,
+            'project_profit_margin': project_profit_margin,
+            'over_budget_projects': over_budget_projects,
+            'project_rows': project_rows,
+            'projects_count': projects.count(),
+            'company_assets_total': company_assets_total,
+            'company_liabilities_total': company_liabilities_total,
+            'company_net_value': company_net_value,
+            'company_net_margin': company_net_margin,
+            'project_wip_value': project_wip_value,
+            'active_projects_count': active_projects.count(),
             'overdue_invoices': overdue_invoices[:10],
             'expired_proformas': expired_proformas[:10],
             'overdue_external_payments': overdue_external_payments[:10],
@@ -846,18 +916,14 @@ class InvoicePDFView(FinanceAccessMixin, DashboardAccessMixin, View):
     def get(self, request, pk):
         invoice = get_object_or_404(Invoice, pk=pk)
         html_string = render_to_string('finance/invoice_pdf.html', {'document': invoice})
-        
-        # Try to use WeasyPrint if available, otherwise return HTML for browser printing
-        try:
-            from weasyprint import HTML
-            pdf_bytes = HTML(string=html_string, base_url=request.build_absolute_uri('/')).write_pdf()
-            response = HttpResponse(pdf_bytes, content_type='application/pdf')
-            response['Content-Disposition'] = f'attachment; filename="facture-{invoice.invoice_number}.pdf"'
-            return response
-        except ImportError:
-            # Fallback: return HTML with print stylesheet
-            response = HttpResponse(html_string, content_type='text/html; charset=utf-8')
-            return response
+        pdf_bytes = html_to_pdf(
+            html_string,
+            base_url=request.build_absolute_uri('/'),
+            title=f'Facture {invoice.invoice_number}',
+        )
+        response = HttpResponse(pdf_bytes, content_type='application/pdf')
+        response['Content-Disposition'] = f'attachment; filename="facture-{invoice.invoice_number}.pdf"'
+        return response
 
 
 class ProformaListView(FinanceAccessMixin, DashboardAccessMixin, ListView):
@@ -1038,18 +1104,14 @@ class ProformaPDFView(FinanceAccessMixin, DashboardAccessMixin, View):
     def get(self, request, pk):
         proforma = get_object_or_404(Proforma, pk=pk)
         html_string = render_to_string('finance/proforma_pdf.html', {'document': proforma})
-        
-        # Try to use WeasyPrint if available, otherwise return HTML for browser printing
-        try:
-            from weasyprint import HTML
-            pdf_bytes = HTML(string=html_string, base_url=request.build_absolute_uri('/')).write_pdf()
-            response = HttpResponse(pdf_bytes, content_type='application/pdf')
-            response['Content-Disposition'] = f'attachment; filename="proforma-{proforma.proforma_number}.pdf"'
-            return response
-        except ImportError:
-            # Fallback: return HTML with print stylesheet
-            response = HttpResponse(html_string, content_type='text/html; charset=utf-8')
-            return response
+        pdf_bytes = html_to_pdf(
+            html_string,
+            base_url=request.build_absolute_uri('/'),
+            title=f'Proforma {proforma.proforma_number}',
+        )
+        response = HttpResponse(pdf_bytes, content_type='application/pdf')
+        response['Content-Disposition'] = f'attachment; filename="proforma-{proforma.proforma_number}.pdf"'
+        return response
 
 
 class ProformaSendView(FinanceAccessMixin, DashboardAccessMixin, View):
@@ -2798,12 +2860,12 @@ class JobApplicationListView(CRMAccessMixin, DashboardAccessMixin, ListView):
         elif assigned == 'assigned':
             queryset = queryset.filter(assigned_to__isnull=False)
 
-        # Filter by listing title from job listing detail links
+        # Filter by listing from job listing detail links
         position = self.request.GET.get('position')
         if position:
             job = JobListing.objects.filter(pk=position).first()
             if job:
-                queryset = queryset.filter(desired_position__iexact=job.title)
+                queryset = queryset.filter(Q(job=job) | Q(desired_position__iexact=job.title))
         
         # Search
         search = self.request.GET.get('search')
@@ -2898,10 +2960,10 @@ class JobListingListView(CRMAccessMixin, DashboardAccessMixin, ListView):
         if status:
             queryset = queryset.filter(status=status)
         
-        # Filter by job type
-        job_type = self.request.GET.get('job_type')
-        if job_type:
-            queryset = queryset.filter(job_type=job_type)
+        # Filter by category (internship = stage)
+        category = self.request.GET.get('category')
+        if category:
+            queryset = queryset.filter(category=category)
         
         # Search
         search = self.request.GET.get('search')
@@ -2924,7 +2986,7 @@ class JobListingListView(CRMAccessMixin, DashboardAccessMixin, ListView):
 
         for job in context.get('object_list', []):
             job.current_application_count = JobApplication.objects.filter(
-                desired_position__iexact=job.title
+                Q(job=job) | Q(desired_position__iexact=job.title)
             ).count()
 
         return context
@@ -2934,6 +2996,15 @@ class JobListingCreateView(CRMAccessMixin, DashboardAccessMixin, CreateView):
     """Créer une nouvelle offre d'emploi"""
     model = JobListing
     template_name = 'dashboard/careers/job_listing_form.html'
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        if self.request.method == 'GET':
+            initial = kwargs.setdefault('initial', {})
+            category = self.request.GET.get('category')
+            if category:
+                initial['category'] = category
+        return kwargs
 
     def get_form_class(self):
         from website.forms import JobListingForm
@@ -2945,7 +3016,7 @@ class JobListingCreateView(CRMAccessMixin, DashboardAccessMixin, CreateView):
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['page_title'] = 'Créer une Offre d\'Emploi'
+        context['page_title'] = 'Créer une Offre'
         return context
 
     def get_success_url(self):
@@ -2984,10 +3055,10 @@ class JobListingDetailView(CRMAccessMixin, DashboardAccessMixin, DetailView):
         context = super().get_context_data(**kwargs)
         context['page_title'] = f'Offre: {self.object.title}'
         context['applications'] = JobApplication.objects.filter(
-            desired_position__icontains=self.object.title
+            Q(job=self.object) | Q(desired_position__icontains=self.object.title)
         ).order_by('-created_at')[:10]
         context['application_count'] = JobApplication.objects.filter(
-            desired_position__icontains=self.object.title
+            Q(job=self.object) | Q(desired_position__icontains=self.object.title)
         ).count()
         return context
 
@@ -3015,7 +3086,7 @@ class JobListingDeleteView(CRMAccessMixin, DashboardAccessMixin, DeleteView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['application_count'] = JobApplication.objects.filter(
-            desired_position__iexact=self.object.title
+            Q(job=self.object) | Q(desired_position__iexact=self.object.title)
         ).count()
         return context
     
@@ -3565,15 +3636,14 @@ class BalanceSheetPDFView(FinanceAccessMixin, DashboardAccessMixin, View):
         }
 
         html_string = render_to_string('finance/balance_sheet_pdf.html', ctx)
-        try:
-            from weasyprint import HTML
-            pdf_bytes = HTML(string=html_string, base_url=request.build_absolute_uri('/')).write_pdf()
-            response = HttpResponse(pdf_bytes, content_type='application/pdf')
-            response['Content-Disposition'] = 'attachment; filename="bilan-comptable.pdf"'
-            return response
-        except ImportError:
-            response = HttpResponse(html_string, content_type='text/html; charset=utf-8')
-            return response
+        pdf_bytes = html_to_pdf(
+            html_string,
+            base_url=request.build_absolute_uri('/'),
+            title='Bilan comptable',
+        )
+        response = HttpResponse(pdf_bytes, content_type='application/pdf')
+        response['Content-Disposition'] = 'attachment; filename="bilan-comptable.pdf"'
+        return response
 
 
 class PartnerDetailView(ContentAccessMixin, DashboardAccessMixin, DetailView):

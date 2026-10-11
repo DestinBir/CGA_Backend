@@ -4,6 +4,60 @@
 {% block dashboard_content %}
 {% include 'dashboard/includes/page_header.html' with title='Finance' subtitle='Vue consolidée des revenus, dépenses et encours de facturation.'  action_url='' %}
 
+<!-- Company Net Value -->
+<section class="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div class="grid gap-6 xl:grid-cols-3">
+        <div class="rounded-2xl bg-slate-950 p-6 text-white">
+            <p class="text-sm text-slate-300">Valeur nette de l'entreprise</p>
+            <p class="mt-3 font-display text-4xl font-bold {% if company_net_value >= 0 %}text-emerald-400{% else %}text-red-400{% endif %}">
+                ${{ company_net_value|floatformat:2 }}
+            </p>
+            <p class="mt-1 text-xs text-slate-400">{{ company_net_margin|floatformat:1 }} % du chiffre d'affaires</p>
+            <p class="mt-4 text-xs text-slate-400">Actifs − Passifs (trésorerie, créances clients & externes et valeur des projets en cours, moins les dettes)</p>
+        </div>
+
+        <div class="rounded-2xl border border-emerald-100 bg-emerald-50/50 p-6">
+            <div class="flex items-center justify-between">
+                <h3 class="font-display text-sm font-bold uppercase tracking-wide text-emerald-700">Actifs</h3>
+                <span class="text-lg font-bold text-emerald-700">${{ company_assets_total|floatformat:2 }}</span>
+            </div>
+            <dl class="mt-4 space-y-2 text-sm">
+                <div class="flex items-center justify-between gap-3">
+                    <dt class="text-slate-600">Trésorerie nette (encaissements − dépenses)</dt>
+                    <dd class="font-semibold text-slate-900">${{ net_profit|floatformat:2 }}</dd>
+                </div>
+                <div class="flex items-center justify-between gap-3">
+                    <dt class="text-slate-600">Créances clients (factures en attente/impayées)</dt>
+                    <dd class="font-semibold text-slate-900">${{ pending_amount|floatformat:2 }}</dd>
+                </div>
+                <div class="flex items-center justify-between gap-3">
+                    <dt class="text-slate-600">Créances externes</dt>
+                    <dd class="font-semibold text-slate-900">${{ external_receivable_amount|floatformat:2 }}</dd>
+                </div>
+                <div class="flex items-center justify-between gap-3">
+                    <dt class="text-slate-600">Projets en cours ({{ active_projects_count }}) — budget restant</dt>
+                    <dd class="font-semibold text-slate-900">${{ project_wip_value|floatformat:2 }}</dd>
+                </div>
+            </dl>
+        </div>
+
+        <div class="rounded-2xl border border-red-100 bg-red-50/50 p-6">
+            <div class="flex items-center justify-between">
+                <h3 class="font-display text-sm font-bold uppercase tracking-wide text-red-700">Passifs</h3>
+                <span class="text-lg font-bold text-red-700">${{ company_liabilities_total|floatformat:2 }}</span>
+            </div>
+            <dl class="mt-4 space-y-2 text-sm">
+                <div class="flex items-center justify-between gap-3">
+                    <dt class="text-slate-600">Dettes ouvertes (fournisseurs, emprunts, abonnements)</dt>
+                    <dd class="font-semibold text-slate-900">${{ debt_amount|floatformat:2 }}</dd>
+                </div>
+            </dl>
+            <p class="mt-4 text-xs text-slate-500">La valeur nette = actifs − passifs.</p>
+        </div>
+    </div>
+</section>
+
+
 <!-- KPI Cards -->
 <section class="mb-6 grid gap-4 md:grid-cols-2 xl:grid-cols-5">
     <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -90,6 +144,72 @@
         </div>
     </section>
 </div>
+
+<!-- Project Amounts -->
+<section class="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div class="mb-4 flex items-center justify-between">
+        <div>
+            <h3 class="font-display text-lg font-bold text-slate-900">Montants des projets</h3>
+            <p class="mt-0.5 text-sm text-slate-500">{{ projects_count }} projet(s) — budgets, dépenses et rentabilité</p>
+        </div>
+        <a href="{% url 'dashboard:project_list' %}" class="text-sm font-semibold text-blue-600 hover:text-blue-700">Voir tout</a>
+    </div>
+
+    <div class="mb-6 grid gap-4 md:grid-cols-3">
+        <div class="rounded-xl border border-slate-100 bg-slate-50/50 p-4">
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Budget total projets</p>
+            <p class="mt-1 text-2xl font-bold text-slate-900">${{ project_budget_total|floatformat:2 }}</p>
+        </div>
+        <div class="rounded-xl border border-red-100 bg-red-50/50 p-4">
+            <p class="text-xs font-semibold uppercase tracking-wide text-red-500">Dépenses projets</p>
+            <p class="mt-1 text-2xl font-bold text-red-600">${{ project_expense_total|floatformat:2 }}</p>
+        </div>
+        <div class="rounded-xl border border-emerald-100 bg-emerald-50/50 p-4">
+            <p class="text-xs font-semibold uppercase tracking-wide text-emerald-500">Marge projets</p>
+            <p class="mt-1 text-2xl font-bold {% if project_profit_total >= 0 %}text-emerald-700{% else %}text-red-600{% endif %}">${{ project_profit_total|floatformat:2 }}</p>
+            <p class="mt-0.5 text-xs {% if project_profit_margin >= 0 %}text-emerald-600{% else %}text-red-500{% endif %}">{{ project_profit_margin|floatformat:1 }} % de marge</p>
+        </div>
+    </div>
+
+    <div class="overflow-x-auto">
+        <table class="min-w-full text-sm">
+            <thead>
+                <tr class="border-b border-slate-200 text-left text-xs uppercase tracking-wide text-slate-400">
+                    <th class="py-2 pr-4 font-semibold">Projet</th>
+                    <th class="py-2 pr-4 font-semibold">Client</th>
+                    <th class="py-2 pr-4 text-right font-semibold">Budget</th>
+                    <th class="py-2 pr-4 text-right font-semibold">Dépenses</th>
+                    <th class="py-2 pr-4 text-right font-semibold">Marge</th>
+                    <th class="py-2 text-right font-semibold">%</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in project_rows %}
+                <tr class="border-b border-slate-100 last:border-0 {% if row.is_over_budget %}bg-red-50/40{% endif %}">
+                    <td class="py-2 pr-4">
+                        <a href="{% url 'dashboard:project_detail' row.project.pk %}" class="font-medium text-slate-800 hover:text-blue-600">{{ row.project.name }}</a>
+                        {% if row.is_over_budget %}<span class="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-semibold text-red-600">Dépassement</span>{% endif %}
+                    </td>
+                    <td class="py-2 pr-4 text-slate-600">{{ row.project.client.name }}</td>
+                    <td class="py-2 pr-4 text-right font-semibold text-slate-900">${{ row.budget|floatformat:2 }}</td>
+                    <td class="py-2 pr-4 text-right text-red-600">${{ row.expenses|floatformat:2 }}</td>
+                    <td class="py-2 pr-4 text-right font-semibold {% if row.profit >= 0 %}text-emerald-600{% else %}text-red-600{% endif %}">${{ row.profit|floatformat:2 }}</td>
+                    <td class="py-2 text-right {% if row.margin >= 0 %}text-emerald-600{% else %}text-red-600{% endif %}">{{ row.margin|floatformat:1 }} %</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="py-4 text-center text-slate-500">Aucun projet enregistré.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if over_budget_projects %}
+    <p class="mt-4 rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <i class="fas fa-exclamation-triangle mr-1"></i>
+        {{ over_budget_projects|length }} projet(s) en dépassement de budget.
+    </p>
+    {% endif %}
+</section>
 
 <!-- Factures & Proformas -->
 <div class="mb-6 grid gap-6 xl:grid-cols-2">

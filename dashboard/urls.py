@@ -1,13 +1,17 @@
 from django.urls import path
 from . import views
 from . import bulk_views
+from . import document_views
 
 app_name = 'dashboard'
 
 urlpatterns = [
     # Dashboard principal
     path('', views.DashboardHomeView.as_view(), name='home'),
-    
+
+    # Trafic & visites
+    path('traffic/', views.TrafficDashboardView.as_view(), name='traffic'),
+
     # Clients
     path('clients/', views.ClientListView.as_view(), name='client_list'),
     path('clients/create/', views.ClientCreateView.as_view(), name='client_create'),
@@ -188,4 +192,14 @@ urlpatterns = [
     path('feedbacks/<int:pk>/approve/', views.FeedbackApproveView.as_view(), name='feedback_approve'),
     path('feedbacks/<int:pk>/reject/', views.FeedbackRejectView.as_view(), name='feedback_reject'),
     path('feedbacks/<int:pk>/feature/', views.FeedbackFeatureView.as_view(), name='feedback_feature'),
+
+    # Centre de documents
+    path('documents/', document_views.DocumentListView.as_view(), name='document_list'),
+    path('documents/archived/', document_views.DocumentArchivedListView.as_view(), name='document_archived'),
+    path('documents/create/', document_views.DocumentCreateView.as_view(), name='document_create'),
+    path('documents/<int:pk>/', document_views.DocumentDetailView.as_view(), name='document_detail'),
+    path('documents/<int:pk>/edit/', document_views.DocumentUpdateView.as_view(), name='document_update'),
+    path('documents/<int:pk>/archive/', document_views.DocumentArchiveView.as_view(), name='document_archive'),
+    path('documents/<int:pk>/unarchive/', document_views.DocumentUnarchiveView.as_view(), name='document_unarchive'),
+    path('documents/<int:pk>/delete/', document_views.DocumentDeleteView.as_view(), name='document_delete'),
 ]
