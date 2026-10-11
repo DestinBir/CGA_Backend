@@ -1,8 +1,11 @@
 import logging
 from datetime import datetime, timedelta
 
+from django.contrib.auth import get_user_model
 from django.core.mail import send_mail, EmailMultiAlternatives, get_connection
+from django.db.models import Q
 from django.template.loader import render_to_string
+from django.urls import reverse
 from django.utils.html import strip_tags
 from django.conf import settings
 from django.utils import timezone
@@ -13,6 +16,7 @@ from core.tasks import (
     send_newsletter_task,
     send_job_closed_task,
     send_application_decision_task,
+    send_application_received_task,
 )
 
 
@@ -382,7 +386,7 @@ def _send_email_sync(subject, recipient_list, template_name, context, html_messa
                 to=recipient_list, connection=connection,
             )
             msg.attach_alternative(html_message, 'text/html')
-            return msg.send(fail_silently=fail_silently)
+            return msg.send()
         connection = get_email_connection_for_runtime(sender_type=sender_type, fail_silently=fail_silently)
         return send_mail(subject, '', from_email, recipient_list, connection=connection, fail_silently=fail_silently)
     except Exception as exc:
@@ -454,7 +458,7 @@ def send_email_with_template(
                 connection=connection,
             )
             msg.attach_alternative(html_message, 'text/html')
-            return msg.send(fail_silently=fail_silently)
+            return msg.send()
 
         # Fallback to simple email
         connection = get_email_connection_for_runtime(sender_type=sender_type, fail_silently=fail_silently)
@@ -664,7 +668,7 @@ def _send_newsletter_sync(newsletter):
                         connection=connection,
                     )
                     msg.attach_alternative(html_message, 'text/html')
-                    msg.send(fail_silently=False)
+                    msg.send()
 
                     sent_count += 1
                     log_entries.append(NewsletterLog(
@@ -751,33 +755,77 @@ def send_due_newsletters(now=None):
 # ============================================================================
 
 
-def send_job_application_confirmation(application, job):
+def _collect_application_recap(application):
+    """Construit les listes d'informations et de fichiers pour l'email de réception."""
+    answers_items = []
+    if isinstance(application.answers, dict) and application.answers:
+        for key, value in application.answers.items():
+            question = key.replace('_', ' ').capitalize() if isinstance(key, str) else str(key)
+            if isinstance(value, (list, tuple)):
+                value = ', '.join(str(v) for v in value)
+            answers_items.append((question, value))
+
+    files = []
+    for label, field in (
+        ('Photo', application.photo),
+        ('CV', application.cv),
+        ('Lettre de motivation (fichier)', application.cover_letter_file),
+        ('Relevé de notes', application.transcript),
+        ('Fichiers additionnels', application.additional_files),
+    ):
+        if field:
+            files.append((label, field.name.rsplit('/', 1)[-1]))
+
+    return answers_items, files
+
+
+def send_job_application_received_sync(application_id):
     """
-    Envoie un email de confirmation à un candidat.
-    Called when application is submitted.
+    Email de réception envoyé au candidat après soumission avec TOUTES les
+    informations soumises pour vérification. Copie aux équipes internes.
     """
+    from website.models import JobApplication
+
     try:
-        subject = f"Candidature reçue - {job.title}"
-        
-        html_message = render_to_string('emails/job_application_confirmation.html', {
+        application = JobApplication.objects.select_related('job').get(pk=application_id)
+        job = application.job
+        answers_items, files = _collect_application_recap(application)
+
+        subject = f"Candidature reçue — {job.title if job else application.desired_position}"
+        html_message = render_to_string('emails/job_application_received.html', {
             'application': application,
             'job': job,
+            'answers_items': answers_items,
+            'files': files,
             'site_url': getattr(settings, 'SITE_URL', 'http://127.0.0.1:8100').rstrip('/'),
         })
         text_message = strip_tags(html_message)
-        
+
+        staff_emails = list(
+            get_user_model().objects.filter(
+                is_active=True,
+                role__in=('admin', 'direction', 'project_manager', 'marketing'),
+            ).exclude(email='').values_list('email', flat=True)
+        )
+
         email = EmailMultiAlternatives(
             subject=subject,
             body=text_message,
             from_email=settings.DEFAULT_FROM_EMAIL,
             to=[application.email],
+            cc=staff_emails,
         )
         email.attach_alternative(html_message, "text/html")
         email.send(fail_silently=False)
-        
-        logger.info(f'Application confirmation sent to {application.email} for job {job.id}')
+
+        logger.info('Application reception email sent to %s (cc staff: %d)', application.email, len(staff_emails))
     except Exception as exc:
-        logger.exception(f'Error sending application confirmation to {application.email}: {exc}')
+        logger.exception(f'Error sending application reception email to application {application_id}: {exc}')
+
+
+def send_job_application_received(application):
+    """Email de réception (async via Celery)."""
+    send_application_received_task.delay(application.pk)
 
 
 def _send_job_closed_notifications(job_id):
@@ -786,7 +834,7 @@ def _send_job_closed_notifications(job_id):
     try:
         job = JobListing.objects.get(pk=job_id)
         applications = JobApplication.objects.filter(
-            desired_position__icontains=job.title,
+            Q(job=job) | Q(desired_position__icontains=job.title),
             status__in=['new', 'screening'],
         )
         sent_count = 0
@@ -821,22 +869,75 @@ def notify_applicants_on_job_closed(job):
     send_job_closed_task.delay(job.pk)
 
 
-def _send_decision_email(application_id, decision, feedback):
-    """Send application decision email in background thread."""
+def _send_status_update_sync(application_id, old_status, new_status):
+    """
+    Envoie l'email de mise à jour de statut d'une candidature.
+    - accepted: provisionne le compte (rôle stagiaire + mot de passe par défaut)
+      et envoie les identifiants de connexion au dashboard.
+    - rejected / screening / interview / archived: email dédié ou générique.
+    """
     from website.models import JobApplication
+    from core.services.applications import handle_application_acceptance
+
     try:
-        application = JobApplication.objects.get(pk=application_id)
-        if decision == 'accepted':
-            subject = f"Bonne nouvelle! Votre candidature pour {application.desired_position} a été acceptée"
-            template = 'emails/application_accepted.html'
+        application = JobApplication.objects.select_related('job').get(pk=application_id)
+        job = application.job
+        feedback = application.notes
+
+        if new_status == 'accepted':
+            credentials = handle_application_acceptance(application)
+            domain = getattr(settings, 'SITE_URL', '').rstrip('/') or f'https://{settings.DEFAULT_FROM_EMAIL.split("@")[-1]}'
+            login_url = f'{domain}{reverse("accounts:login")}'
+            subject = f"Bonne nouvelle ! Votre candidature pour {job.title if job else application.desired_position} a été acceptée"
+            html_message = render_to_string('emails/application_accepted.html', {
+                'application': application,
+                'job': job,
+                'feedback': feedback,
+                'username': credentials['username'],
+                'default_password': credentials['password'],
+                'login_url': login_url,
+                'site_url': domain,
+            })
         else:
-            subject = f"Mise à jour concernant votre candidature - {application.desired_position}"
-            template = 'emails/application_rejected.html'
-        html_message = render_to_string(template, {
-            'application': application,
-            'feedback': feedback,
-            'site_url': getattr(settings, 'SITE_URL', 'http://127.0.0.1:8100').rstrip('/'),
-        })
+            STATUS_INFO = {
+                'new': (
+                    'Candidature enregistrée',
+                    'Nous avons bien reçu votre dossier, il va être étudié par notre équipe.',
+                    '',
+                ),
+                'screening': (
+                    'Présélection',
+                    'Votre profil a retenu notre attention : votre dossier est en cours de présélection.',
+                    '',
+                ),
+                'interview': (
+                    'Entretien',
+                    'Félicitations, vous êtes présélectionné(e) pour un entretien. Notre équipe vous contactera très prochainement pour convenir d\'un créneau.',
+                    '',
+                ),
+                'archived': (
+                    'Candidature archivée',
+                    'Votre candidature a été archivée. Elle reste consultable et nous vous encourageons à postuler à nos futures offres.',
+                    '',
+                ),
+            }
+            headline, message, box_class = STATUS_INFO.get(new_status, (
+                'Mise à jour',
+                f'Le statut de votre candidature est maintenant : {application.get_status_display()}.',
+                '',
+            ))
+            subject = f"Mise à jour concernant votre candidature — {job.title if job else application.desired_position}"
+            html_message = render_to_string('emails/application_status_update.html', {
+                'application': application,
+                'job': job,
+                'feedback': feedback,
+                'status_label': application.get_status_display(),
+                'status_headline': headline,
+                'status_message': message,
+                'status_box_class': box_class,
+                'site_url': getattr(settings, 'SITE_URL', 'http://127.0.0.1:8100').rstrip('/'),
+            })
+
         text_message = strip_tags(html_message)
         email = EmailMultiAlternatives(
             subject=subject, body=text_message,
@@ -845,11 +946,16 @@ def _send_decision_email(application_id, decision, feedback):
         )
         email.attach_alternative(html_message, "text/html")
         email.send(fail_silently=False)
-        logger.info('Application %s notification sent to %s', decision, application.email)
+        logger.info('Application status email (%s -> %s) sent to %s', old_status, new_status, application.email)
     except Exception:
-        logger.exception('Error sending application decision to application %s', application_id)
+        logger.exception('Error sending status update for application %s', application_id)
+
+
+def notify_application_status_change(application_id, old_status, new_status):
+    """Envoie la notification de changement de statut (async via Celery)."""
+    send_application_decision_task.delay(application_id, old_status, new_status)
 
 
 def send_application_decision(application, decision, feedback=None):
-    """Send decision notification to applicant (async)."""
-    send_application_decision_task.delay(application.pk, decision, feedback)
+    """Rétrocompatibilité: decision 'accepted'/'rejected'."""
+    notify_application_status_change(application.pk, None, decision)

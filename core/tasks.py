@@ -39,10 +39,18 @@ def send_job_closed_task(job_id):
 
 
 @shared_task
-def send_application_decision_task(application_id, decision, feedback=None):
-    from core.notifications.email import _send_decision_email
+def send_application_received_task(application_id):
+    from core.notifications.email import send_job_application_received_sync
 
-    _send_decision_email(application_id, decision, feedback)
+    send_job_application_received_sync(application_id)
+
+
+@shared_task
+def send_application_decision_task(application_id, old_status=None, new_status=None):
+    from core.notifications.email import _send_status_update_sync
+
+    if new_status:
+        _send_status_update_sync(application_id, old_status, new_status)
 
 
 @shared_task
