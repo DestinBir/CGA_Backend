@@ -11,13 +11,13 @@ from .models import Certificate, Intern
 
 @receiver(post_save, sender=JobApplication)
 def notify_application_status(sender, instance, created, **kwargs):
-    if created or instance.application_type != 'internship':
+    if created or not instance.job_id:
         return
     if instance.status in {'accepted', 'rejected', 'interview'} and instance.applicant:
         Notification.objects.create(
             user=instance.applicant,
             title='Mise à jour de candidature',
-            message=f'Votre candidature pour {instance.internship.title} est maintenant: {instance.get_status_display()}.',
+            message=f'Votre candidature pour {instance.job.title} est maintenant: {instance.get_status_display()}.',
             notification_type='general',
             link=reverse('internships:applicant_dashboard'),
         )
@@ -35,7 +35,7 @@ def generate_certificate_for_completed_intern(sender, instance, created, **kwarg
         Notification.objects.create(
             user=instance.user,
             title='Certificat généré',
-            message=f'Votre certificat pour {instance.internship.title} est disponible.',
+            message=f'Votre certificat pour {instance.job.title} est disponible.',
             notification_type='general',
             link=reverse('internships:applicant_dashboard'),
         )

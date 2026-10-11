@@ -1,6 +1,6 @@
 Bonjour,
 
-Le stagiaire {{ intern.full_name }} ({{ intern.internship.title }}) a atteint 100% de progression et son stage est terminé.
+Le stagiaire {{ intern.full_name }} ({{ intern.job.title }}) a atteint 100% de progression et son stage est terminé.
 
 Veuillez générer son certificat de stage en cliquant sur le lien ci-dessous :
 

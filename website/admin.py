@@ -4,6 +4,7 @@ from .models import (
     HomePage, Testimonial, TeamMember, NewsletterSubscription, Contact,
     Quote, SiteSettings, Partner, LegalPage, Technology, PortfolioProject,
     Newsletter, NewsletterLog, NewsletterUnsubscribe, JobApplication,
+    JobListing,
 )
 
 @admin.register(HomePage)
@@ -92,9 +93,47 @@ class QuoteAdmin(admin.ModelAdmin):
     mark_as_accepted.short_description = "Marquer comme accepté"
 
 
+@admin.register(JobListing)
+class JobListingAdmin(admin.ModelAdmin):
+    list_display = ['title', 'category', 'department', 'status', 'location', 'deadline', 'application_count', 'published_at']
+    list_filter = ['category', 'status', 'work_mode', 'experience_level', 'department', 'deadline']
+    search_fields = ['title', 'description', 'required_skills', 'tags']
+    prepopulated_fields = {'slug': ('title',)}
+    date_hierarchy = 'published_at'
+    fieldsets = (
+        ('Annonce', {
+            'fields': ('title', 'slug', 'category', 'department', 'cover_image', 'status')
+        }),
+        ('Informations', {
+            'fields': ('duration', 'location', 'work_mode', 'available_positions', 'experience_level', 'deadline')
+        }),
+        ('Contenu', {
+            'fields': ('short_description', 'description', 'responsibilities', 'requirements', 'benefits', 'required_skills', 'tags')
+        }),
+        ('Détails emploi', {
+            'classes': ('collapse',),
+            'fields': ('service_pole', 'team_size', 'reporting_to', 'salary_min', 'salary_max', 'salary_currency', 'is_remote')
+        }),
+        ('Contact & questions', {
+            'classes': ('collapse',),
+            'fields': ('contact_email', 'contact_person', 'questions')
+        }),
+    )
+    actions = ['publish_listings', 'close_listings']
+
+    @admin.action(description='Publier les annonces sélectionnées')
+    def publish_listings(self, request, queryset):
+        from django.utils import timezone
+        queryset.filter(status='draft').update(status='published', published_at=timezone.now())
+
+    @admin.action(description='Fermer les annonces sélectionnées')
+    def close_listings(self, request, queryset):
+        queryset.update(status='closed')
+
+
 @admin.register(JobApplication)
 class JobApplicationAdmin(admin.ModelAdmin):
-    list_display = ['full_name', 'application_type', 'desired_position', 'service_pole', 'experience_level', 'status', 'created_at']
+    list_display = ['full_name', 'application_type', 'job', 'desired_position', 'service_pole', 'experience_level', 'status', 'created_at']
     list_filter = ['application_type', 'status', 'experience_level', 'service_pole', 'created_at']
     search_fields = ['full_name', 'email', 'phone', 'desired_position', 'cover_letter']
     readonly_fields = ['created_at', 'updated_at']
@@ -103,8 +142,8 @@ class JobApplicationAdmin(admin.ModelAdmin):
         ('Candidat', {
             'fields': ('application_type', 'full_name', 'first_name', 'last_name', 'email', 'phone', 'photo')
         }),
-        ('Informations stage', {
-            'fields': ('internship', 'country', 'city', 'university', 'faculty', 'degree', 'graduation_year'),
+        ('Informations académiques', {
+            'fields': ('job', 'country', 'city', 'university', 'faculty', 'degree', 'graduation_year'),
             'classes': ('collapse',),
         }),
         ('Profil', {

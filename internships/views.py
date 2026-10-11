@@ -4,7 +4,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.core.mail import send_mail
-from django.db.models import Count, Q
+from django.db.models import Q
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
@@ -18,9 +18,9 @@ from core.utils.ratelimit import rate_limit
 from accounts.models import User
 from dashboard.models import Conversation, Notification
 
-from website.models import JobApplication
-from .forms import CertificateVerificationForm, InternshipApplicationForm, InternshipForm, RemarkForm, TaskForm
-from .models import Certificate, CertificateVerification, Department, Intern, Internship, InternshipCategory, Mentor, Remark, Task
+from website.models import JobApplication, JobListing
+from .forms import CertificateVerificationForm, InternshipApplicationForm, RemarkForm, TaskForm
+from .models import Certificate, CertificateVerification, Department, Intern, Mentor, Remark, Task
 from .pdf import attach_certificate_pdf, render_certificate_pdf, render_certificate_png
 
 
@@ -38,15 +38,16 @@ def auto_complete_interns(queryset=None):
 
 
 class InternshipListView(ListView):
-    model = Internship
+    """Liste publique des offres de stage (= annonces avec category='internship')."""
+    model = JobListing
     template_name = 'internships/public/list.html'
     context_object_name = 'internships'
     paginate_by = 9
 
     def get_queryset(self):
         queryset = (
-            Internship.objects.filter(status='published')
-            .select_related('department', 'category')
+            JobListing.objects.filter(status='published', category=JobListing.Category.INTERNSHIP)
+            .select_related('department')
             .order_by('-published_at', '-created_at')
         )
         search = self.request.GET.get('search')
@@ -57,56 +58,68 @@ class InternshipListView(ListView):
                 Q(required_skills__icontains=search) |
                 Q(tags__icontains=search)
             )
-        category = self.request.GET.get('category')
-        if category:
-            queryset = queryset.filter(category__slug=category)
-        department = self.request.GET.get('department')
-        if department:
-            queryset = queryset.filter(department__slug=department)
         work_mode = self.request.GET.get('mode')
         if work_mode:
             queryset = queryset.filter(work_mode=work_mode)
+        department = self.request.GET.get('department')
+        if department:
+            queryset = queryset.filter(department__slug=department)
         return queryset
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['page_title'] = 'Offres de stage'
-        context['categories'] = InternshipCategory.objects.filter(is_active=True)
         context['departments'] = Department.objects.filter(is_active=True)
-        context['work_modes'] = Internship.WORK_MODE_CHOICES
+        context['categories'] = [
+            {'value': value, 'label': label}
+            for value, label in JobListing.CATEGORY_CHOICES
+        ]
+        context['work_modes'] = JobListing.WORK_MODE_CHOICES
         return context
 
 
 class InternshipDetailView(DetailView):
-    model = Internship
+    model = JobListing
     template_name = 'internships/public/detail.html'
     context_object_name = 'internship'
     slug_field = 'slug'
 
     def get_queryset(self):
-        return Internship.objects.filter(status='published').select_related('department', 'category')
+        return JobListing.objects.filter(
+            status='published', category=JobListing.Category.INTERNSHIP,
+        ).select_related('department')
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['page_title'] = self.object.title
-        context['related_internships'] = Internship.objects.filter(
+        context['related_internships'] = JobListing.objects.filter(
             status='published',
-            category=self.object.category,
+            category=JobListing.Category.INTERNSHIP,
         ).exclude(pk=self.object.pk)[:3]
         return context
 
 
 @method_decorator(rate_limit(key='internship_apply', max_requests=5, period=60), name='post')
 class InternshipApplyView(CreateView):
+    """Candidature à une offre de stage (annonce category='internship').
+
+    Le pipeline unifié (compte utilisateur, newsletter annonces d'emploi,
+    email de réception) est déclenché par le post_save de JobApplication.
+    """
     model = JobApplication
     form_class = InternshipApplicationForm
     template_name = 'internships/public/apply.html'
 
     def dispatch(self, request, *args, **kwargs):
-        self.internship = get_object_or_404(Internship, slug=kwargs['slug'], status='published')
-        if not self.internship.is_open:
+        self.job = get_object_or_404(
+            JobListing,
+            slug=kwargs['slug'],
+            status='published',
+            category=JobListing.Category.INTERNSHIP,
+        )
+        if not self.job.is_open:
             messages.error(request, 'Cette offre de stage n’accepte plus de candidatures.')
-            return redirect(self.internship.get_absolute_url())
+            return redirect(self.job.get_absolute_url())
         return super().dispatch(request, *args, **kwargs)
 
     def get_initial(self):
@@ -116,49 +129,24 @@ class InternshipApplyView(CreateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['internship'] = self.internship
-        context['page_title'] = f'Candidature - {self.internship.title}'
+        context['job'] = self.job
+        context['page_title'] = f'Candidature - {self.job.title}'
         return context
 
     def form_valid(self, form):
         form.instance.application_type = 'internship'
-        form.instance.internship = self.internship
-        form.instance.desired_position = self.internship.title
+        form.instance.job = self.job
+        form.instance.desired_position = self.job.title
+        if self.job.service_pole and not form.instance.service_pole:
+            form.instance.service_pole = self.job.service_pole
         if self.request.user.is_authenticated:
             form.instance.applicant = self.request.user
         response = super().form_valid(form)
-        self._send_notifications(self.object)
-        messages.success(self.request, 'Votre candidature a été envoyée avec succès. Un email de confirmation vous a été envoyé.')
+        messages.success(self.request, 'Votre candidature a été envoyée avec succès. Un email de récapitulatif vous a été envoyé.')
         return response
 
     def get_success_url(self):
-        return reverse('internships:detail', kwargs={'slug': self.internship.slug})
-
-    def _send_notifications(self, application):
-        subject = f'Candidature reçue - {application.internship.title}'
-        message = (
-            f'Bonjour {application.full_name},\n\n'
-            f'Votre candidature pour le stage "{application.internship.title}" a bien été reçue.\n'
-            'Notre équipe reviendra vers vous après analyse.\n\n'
-            'Cordialement,\nL’équipe CGA'
-        )
-        try:
-            from core.notifications.email import send_email_async
-            send_email_async(subject, [application.email], html_message=message.replace('\n', '<br>'), from_email=settings.DEFAULT_FROM_EMAIL)
-        except Exception as exc:
-            logger.exception('Failed to send internship confirmation email for application %s: %s', application.pk, exc)
-
-        recipients = User.objects.filter(is_active=True, role__in=STAFF_ROLES)
-        Notification.objects.bulk_create([
-            Notification(
-                user=user,
-                title='Nouvelle candidature stage',
-                message=f'{application.full_name} a postulé à {application.internship.title}.',
-                notification_type='general',
-                link=reverse('internships:dashboard_application_detail', kwargs={'pk': application.pk}),
-            )
-            for user in recipients
-        ])
+        return reverse('internships:detail', kwargs={'slug': self.job.slug})
 
 
 class InternshipPortalMixin(LoginRequiredMixin, UserPassesTestMixin):
@@ -183,11 +171,11 @@ class ApplicantDashboardView(InternshipPortalMixin, TemplateView):
         context['applications'] = JobApplication.objects.filter(
             Q(applicant=self.request.user) | Q(email__iexact=self.request.user.email),
             application_type='internship',
-        ).select_related('internship', 'internship__department')
-        context['certificates'] = Certificate.objects.filter(intern__user=self.request.user).select_related('intern', 'intern__internship')
+        ).select_related('job', 'job__department')
+        context['certificates'] = Certificate.objects.filter(intern__user=self.request.user).select_related('intern', 'intern__job')
         context['notifications'] = self.request.user.notifications.filter(is_read=False)[:10]
 
-        interns = Intern.objects.filter(user=self.request.user).select_related('mentor', 'mentor__user', 'internship').prefetch_related('tasks')
+        interns = Intern.objects.filter(user=self.request.user).select_related('mentor', 'mentor__user', 'job').prefetch_related('tasks')
         for intern in interns:
             if intern.end_date and intern.end_date <= date.today() and intern.status == 'active':
                 Intern.objects.filter(pk=intern.pk).update(status='completed', completion_percentage=100)
@@ -235,7 +223,7 @@ class MentorTaskToggleView(LoginRequiredMixin, View):
 
 class InternMentorChatView(InternshipPortalMixin, View):
     def get(self, request):
-        intern_qs = Intern.objects.filter(user=request.user).select_related('mentor', 'mentor__user', 'internship')
+        intern_qs = Intern.objects.filter(user=request.user).select_related('mentor', 'mentor__user', 'job')
         intern_id = request.GET.get('intern_id')
         if intern_id:
             intern = get_object_or_404(intern_qs, pk=intern_id)
@@ -254,7 +242,7 @@ class InternMentorChatView(InternshipPortalMixin, View):
         conversation = Conversation.objects.filter(participants=request.user).filter(participants=mentor.user).first()
         if not conversation:
             conversation = Conversation.objects.create(
-                subject=f'Stage — {intern.internship}',
+                subject=f'Stage — {intern.job}',
                 created_by=request.user,
             )
             conversation.participants.add(request.user, mentor.user)
@@ -268,7 +256,7 @@ class InternDirectoryView(ListView):
     paginate_by = 12
 
     def get_queryset(self):
-        queryset = Intern.objects.filter(is_public=True).select_related('internship', 'internship__department', 'mentor')
+        queryset = Intern.objects.filter(is_public=True).select_related('job', 'job__department', 'mentor')
         search = self.request.GET.get('search')
         if search:
             queryset = queryset.filter(
@@ -300,7 +288,7 @@ class InternProfileView(DetailView):
     slug_field = 'slug'
 
     def get_queryset(self):
-        return Intern.objects.filter(is_public=True).select_related('internship', 'internship__department', 'mentor', 'mentor__user')
+        return Intern.objects.filter(is_public=True).select_related('job', 'job__department', 'mentor', 'mentor__user')
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -337,12 +325,12 @@ class CertificateVerifyResultView(DetailView):
     slug_url_kwarg = 'uuid'
 
     def get_queryset(self):
-        return Certificate.objects.select_related('intern', 'intern__internship', 'intern__internship__department')
+        return Certificate.objects.select_related('intern', 'intern__job', 'intern__job__department')
 
 
 class CertificateDownloadView(View):
     def get(self, request, *args, **kwargs):
-        certificate = get_object_or_404(Certificate, pk=kwargs['pk'], status='issued')
+        certificate = get_object_or_404(Certificate, uuid=kwargs['uuid'], status='issued')
         pdf_bytes = certificate.pdf.read() if certificate.pdf else render_certificate_pdf(certificate, request=request)
         response = HttpResponse(pdf_bytes, content_type='application/pdf')
         response['Content-Disposition'] = f'attachment; filename="{certificate.certificate_number}.pdf"'
@@ -353,7 +341,7 @@ class CertificatePreviewView(View):
     """Vue de prévisualisation du certificat au format PNG (affichage inline)."""
 
     def get(self, request, *args, **kwargs):
-        certificate = get_object_or_404(Certificate, pk=kwargs['pk'], status='issued')
+        certificate = get_object_or_404(Certificate, uuid=kwargs['uuid'], status='issued')
         try:
             png_bytes = render_certificate_png(certificate)
         except Exception as exc:
@@ -390,82 +378,13 @@ class InternDetailStaffOrMentorMixin(LoginRequiredMixin, UserPassesTestMixin):
         return redirect('dashboard:home')
 
 
-class DashboardInternshipListView(InternshipStaffMixin, ListView):
-    model = Internship
-    template_name = 'internships/dashboard/internship_list.html'
-    paginate_by = 20
-
-    def get_queryset(self):
-        queryset = Internship.objects.select_related('department', 'category').annotate(application_total=Count('job_applications')).order_by('-created_at')
-        search = self.request.GET.get('search')
-        if search:
-            queryset = queryset.filter(title__icontains=search)
-        status = self.request.GET.get('status')
-        if status:
-            queryset = queryset.filter(status=status)
-        return queryset
-
-
-class DashboardInternshipCreateView(InternshipStaffMixin, CreateView):
-    model = Internship
-    form_class = InternshipForm
-    template_name = 'internships/dashboard/internship_form.html'
-    success_url = reverse_lazy('internships:dashboard_list')
-
-    def form_valid(self, form):
-        form.instance.created_by = self.request.user
-        form.instance.updated_by = self.request.user
-        messages.success(self.request, 'Offre de stage créée.')
-        return super().form_valid(form)
-
-
-class DashboardInternshipUpdateView(InternshipStaffMixin, UpdateView):
-    model = Internship
-    form_class = InternshipForm
-    template_name = 'internships/dashboard/internship_form.html'
-    success_url = reverse_lazy('internships:dashboard_list')
-
-    def form_valid(self, form):
-        form.instance.updated_by = self.request.user
-        messages.success(self.request, 'Offre de stage mise à jour.')
-        return super().form_valid(form)
-
-
-class DashboardInternshipDeleteView(InternshipStaffMixin, DeleteView):
-    model = Internship
-    template_name = 'internships/dashboard/internship_confirm_delete.html'
-    success_url = reverse_lazy('internships:dashboard_list')
-
-    def delete(self, request, *args, **kwargs):
-        messages.success(request, 'Offre de stage supprimée.')
-        return super().delete(request, *args, **kwargs)
-
-
-class DashboardInternshipBulkDeleteView(InternshipStaffMixin, View):
-    success_url = reverse_lazy('internships:dashboard_list')
-
-    def post(self, request):
-        ids = request.POST.getlist('selected_ids')
-        if not ids:
-            messages.warning(request, 'Aucune offre de stage sélectionnée.')
-            return redirect(self.success_url)
-        count, _ = Internship.objects.filter(pk__in=ids).delete()
-        messages.success(request, f'{count} offre(s) de stage supprimée(s) avec succès.')
-        return redirect(self.success_url)
-
-
-class DashboardInternshipDetailView(InternshipStaffMixin, DetailView):
-    model = Internship
-    template_name = 'internships/dashboard/internship_detail.html'
-
-
 class DashboardApplicationListView(InternshipStaffMixin, ListView):
     model = JobApplication
     template_name = 'internships/dashboard/application_list.html'
     paginate_by = 25
 
     def get_queryset(self):
-        queryset = JobApplication.objects.filter(application_type='internship').select_related('internship', 'internship__department')
+        queryset = JobApplication.objects.filter(application_type='internship').select_related('job', 'job__department')
         search = self.request.GET.get('search')
         if search:
             queryset = queryset.filter(Q(first_name__icontains=search) | Q(last_name__icontains=search) | Q(email__icontains=search))
@@ -502,7 +421,7 @@ class MentorProgressDashboardView(LoginRequiredMixin, ListView):
     context_object_name = 'interns'
 
     def get_queryset(self):
-        queryset = Intern.objects.select_related('internship', 'mentor', 'mentor__user').prefetch_related('weekly_reports', 'tasks', 'evaluations', 'remarks')
+        queryset = Intern.objects.select_related('job', 'mentor', 'mentor__user').prefetch_related('weekly_reports', 'tasks', 'evaluations', 'remarks')
         auto_complete_interns(queryset)
         if self.request.user.role not in STAFF_ROLES:
             mentor = Mentor.objects.filter(user=self.request.user).first()
@@ -540,7 +459,7 @@ class DashboardInternListView(InternshipStaffMixin, ListView):
     paginate_by = 25
 
     def get_queryset(self):
-        queryset = Intern.objects.select_related('internship', 'mentor').order_by('-created_at')
+        queryset = Intern.objects.select_related('job', 'mentor').order_by('-created_at')
         auto_complete_interns(queryset)
         search = self.request.GET.get('search')
         if search:
@@ -606,7 +525,7 @@ class DashboardInternDetailView(InternDetailStaffOrMentorMixin, DetailView):
 class DashboardInternCreateView(InternshipStaffMixin, CreateView):
     model = Intern
     fields = [
-        'internship', 'mentor', 'full_name', 'university', 'country', 'bio',
+        'job', 'mentor', 'full_name', 'university', 'country', 'bio',
         'skills', 'projects', 'achievements', 'github', 'linkedin', 'portfolio',
         'start_date', 'end_date', 'completion_percentage', 'status', 'is_public',
     ]
@@ -626,7 +545,7 @@ class DashboardInternCreateView(InternshipStaffMixin, CreateView):
 class DashboardInternUpdateView(InternshipStaffMixin, UpdateView):
     model = Intern
     fields = [
-        'internship', 'mentor', 'full_name', 'university', 'country', 'bio',
+        'job', 'mentor', 'full_name', 'university', 'country', 'bio',
         'skills', 'projects', 'achievements', 'github', 'linkedin', 'portfolio',
         'start_date', 'end_date', 'completion_percentage', 'status', 'is_public',
     ]
@@ -671,7 +590,7 @@ class DashboardInternSendCertificateView(InternshipStaffMixin, View):
             Notification.objects.create(
                 user=intern.user,
                 title='Certificat disponible',
-                message=f'Votre certificat pour {intern.internship.title} est prêt.',
+                message=f'Votre certificat pour {intern.job.title} est prêt.',
                 notification_type='general',
                 link=reverse('internships:certificate_verify_result', kwargs={'uuid': certificate.uuid}),
             )

@@ -14,7 +14,7 @@
         {% for application in object_list %}
         <tr class="border-b">
             <td class="p-4"><p class="font-semibold">{{ application.full_name }}</p><p class="text-sm text-slate-500">{{ application.email }}</p></td>
-            <td class="p-4">{{ application.internship.title }}</td>
+            <td class="p-4">{{ application.job.title }}</td>
             <td class="p-4">{{ application.get_status_display }}</td>
             <td class="p-4">{{ application.created_at|date:"d/m/Y" }}</td>
             <td class="p-4 text-right"><a class="text-blue-600" href="{% url 'internships:dashboard_application_detail' application.pk %}">Voir</a></td>

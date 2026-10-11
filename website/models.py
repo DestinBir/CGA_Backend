@@ -318,7 +318,12 @@ class Quote(models.Model):
     requirements = models.TextField(blank=True, verbose_name='Exigences spécifiques')
     attachments = models.FileField(
         upload_to='quotes/attachments/', null=True, blank=True, verbose_name='Fichiers joints',
-        validators=[validate_document_size],
+        validators=[
+            FileExtensionValidator(allowed_extensions=[
+                'pdf', 'doc', 'docx', 'xls', 'xlsx', 'png', 'jpg', 'jpeg', 'zip',
+            ]),
+            validate_document_size,
+        ],
     )
     
     # Gestion
@@ -327,7 +332,10 @@ class Quote(models.Model):
     estimated_price = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True, verbose_name='Prix estimé')
     quote_document = models.FileField(
         upload_to='quotes/documents/', null=True, blank=True, verbose_name='Document de devis',
-        validators=[validate_document_size],
+        validators=[
+            FileExtensionValidator(allowed_extensions=['pdf']),
+            validate_document_size,
+        ],
     )
     notes = models.TextField(blank=True, verbose_name='Notes internes')
     
@@ -385,7 +393,7 @@ class JobApplication(models.Model):
 
     application_type = models.CharField(max_length=20, choices=APPLICATION_TYPE_CHOICES, default='job', verbose_name='Type')
 
-    internship = models.ForeignKey('internships.Internship', on_delete=models.SET_NULL, null=True, blank=True, related_name='job_applications', verbose_name='Stage')
+    job = models.ForeignKey('JobListing', on_delete=models.SET_NULL, null=True, blank=True, related_name='job_applications', verbose_name='Annonce')
     applicant = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='job_applications')
 
     photo = models.ImageField(upload_to='careers/photos/', blank=True, null=True, verbose_name='Photo de profil')
@@ -416,7 +424,7 @@ class JobApplication(models.Model):
 
     cover_letter = models.TextField(verbose_name='Motivation')
     cover_letter_file = models.FileField(upload_to='careers/cover_letters/', blank=True, null=True, validators=[FileExtensionValidator(['pdf', 'doc', 'docx']), validate_document_size], verbose_name='Lettre de motivation (fichier)')
-    cv = models.FileField(upload_to='careers/cv/', null=True, blank=True, verbose_name='CV')
+    cv = models.FileField(upload_to='careers/cv/', null=True, blank=True, validators=[FileExtensionValidator(['pdf', 'doc', 'docx']), validate_document_size], verbose_name='CV')
     transcript = models.FileField(upload_to='careers/transcripts/', blank=True, null=True, validators=[FileExtensionValidator(['pdf', 'jpg', 'jpeg', 'png']), validate_document_size], verbose_name='Relevé de notes')
     additional_files = models.FileField(upload_to='careers/additional/', blank=True, null=True, validators=[FileExtensionValidator(['pdf', 'zip', 'doc', 'docx', 'jpg', 'jpeg', 'png']), validate_document_size], verbose_name='Fichiers additionnels')
     consent = models.BooleanField(default=False, verbose_name='Consentement')
@@ -436,17 +444,17 @@ class JobApplication(models.Model):
         indexes = [
             models.Index(fields=['email']),
             models.Index(fields=['status', 'created_at']),
-            models.Index(fields=['internship', 'status']),
+            models.Index(fields=['job', 'status']),
         ]
 
     def __str__(self):
-        if self.application_type == 'internship' and self.internship_id:
-            return f"{self.full_name} - {self.internship.title}"
+        if self.job_id:
+            return f"{self.full_name} - {self.job.title}"
         return f"{self.full_name} - {self.get_application_type_display()} - {self.desired_position}"
 
     @property
     def is_internship(self):
-        return self.application_type == 'internship'
+        return self.application_type == 'internship' or (self.job and self.job.is_internship)
 
 
 class Newsletter(models.Model):
@@ -959,14 +967,20 @@ class Feedback(models.Model):
 
 class JobListing(models.Model):
     """
-    Offres d'emploi et de stages publiées sur le site
+    Modèle unifié pour toutes les annonces: emplois et stages.
+    Un stage est une annonce avec category='internship'.
     """
-    JOB_TYPE_CHOICES = [
-        ('cdi', 'CDI'),
-        ('cdd', 'CDD'),
-        ('stage', 'Stage'),
-        ('freelance', 'Freelance'),
-        ('apprenticeship', 'Apprenticeship'),
+    class Category(models.TextChoices):
+        INTERNSHIP = 'internship', 'Stage'
+        FULL_TIME = 'full_time', 'Temps plein'
+        PART_TIME = 'part_time', 'Temps partiel'
+
+    CATEGORY_CHOICES = Category.choices
+
+    WORK_MODE_CHOICES = [
+        ('remote', 'À distance'),
+        ('hybrid', 'Hybride'),
+        ('onsite', 'Présentiel'),
     ]
 
     STATUS_CHOICES = [
@@ -989,10 +1003,23 @@ class JobListing(models.Model):
     slug = models.SlugField(unique=True, verbose_name='URL')
     description = models.TextField(verbose_name='Description complète')
     short_description = models.CharField(max_length=500, blank=True, verbose_name='Description courte')
-    
+
+    # Catégorie: un stage est une annonce avec category='internship'
+    category = models.CharField(max_length=20, choices=Category.choices, default=Category.FULL_TIME, verbose_name='Catégorie')
+    department = models.ForeignKey(
+        'internships.Department', on_delete=models.SET_NULL,
+        null=True, blank=True, related_name='job_listings', verbose_name='Département',
+    )
+    cover_image = models.ImageField(upload_to='internships/covers/', blank=True, null=True, verbose_name='Image')
+    duration = models.CharField(max_length=100, blank=True, verbose_name='Durée')
+    work_mode = models.CharField(max_length=20, choices=WORK_MODE_CHOICES, default='hybrid', verbose_name='Mode de travail')
+    available_positions = models.PositiveIntegerField(default=1, verbose_name='Places disponibles')
+
     # Détails du poste
-    job_type = models.CharField(max_length=20, choices=JOB_TYPE_CHOICES, verbose_name='Type de contrat')
     experience_level = models.CharField(max_length=20, choices=EXPERIENCE_LEVEL_CHOICES, default='junior', verbose_name='Niveau requis')
+    responsibilities = models.TextField(blank=True, verbose_name='Responsabilités')
+    requirements = models.TextField(blank=True, verbose_name='Prérequis')
+    tags = models.CharField(max_length=300, blank=True, verbose_name='Tags')
     required_skills = models.TextField(help_text='Séparer les compétences par des virgules', verbose_name='Compétences requises')
     
     # Contexte
@@ -1037,7 +1064,7 @@ class JobListing(models.Model):
         ]
     
     def __str__(self):
-        return f"{self.title} ({self.get_job_type_display()})"
+        return f"{self.title} ({self.get_category_display()})"
     
     def save(self, *args, **kwargs):
         if not self.slug:
@@ -1065,6 +1092,10 @@ class JobListing(models.Model):
             self.status == 'published' and
             (not self.deadline or self.deadline >= timezone.now().date())
         )
+
+    @property
+    def is_internship(self):
+        return self.category == 'internship'
     
     @property
     def salary_display(self):
@@ -1083,3 +1114,7 @@ class JobListing(models.Model):
     @property
     def benefits_list(self):
         return [benefit.strip() for benefit in self.benefits.splitlines() if benefit.strip()]
+
+    @property
+    def tags_list(self):
+        return [item.strip() for item in self.tags.split(',') if item.strip()]

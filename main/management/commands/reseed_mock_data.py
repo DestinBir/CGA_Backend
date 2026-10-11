@@ -244,15 +244,11 @@ class Command(BaseCommand):
     # ─── INTERNSHIPS ──────────────────────────────────────────
 
     def _create_internships(self):
-        from internships.models import Internship, Department, InternshipCategory, Internship
+        from internships.models import Department
 
         dept = Department.objects.first()
         if not dept:
             dept = Department.objects.create(name='Développement', slug='developpement', is_active=True)
-
-        cat = InternshipCategory.objects.first()
-        if not cat:
-            cat = InternshipCategory.objects.create(name='Développement Web', slug='developpement-web')
 
         internships_data = [
             ('Développeur Django Junior', 'Stage développeur Django/DRF', 'Développer des APIs REST avec Django REST Framework', 'Connaissances en Python et Django', 'Tutorat, expérience pratique'),
@@ -262,7 +258,7 @@ class Command(BaseCommand):
             ('Assistant UI/UX Design', 'Stage design d\'interfaces', 'Créer des maquettes et prototypes UI/UX', 'Connaissances en Figma, design thinking', 'Portfolio, certification'),
         ]
         for title, desc, responsibilities, requirements, benefits in internships_data:
-            Internship.objects.create(
+            JobListing.objects.create(
                 title=title,
                 description=desc,
                 responsibilities=responsibilities,
@@ -270,9 +266,12 @@ class Command(BaseCommand):
                 benefits=benefits,
                 deadline=date.today() + timedelta(days=randint(30, 90)),
                 department=dept,
-                category=cat,
+                category=JobListing.Category.INTERNSHIP,
                 location='Bukavu',
                 duration='3 mois',
+                work_mode='hybrid',
+                experience_level='student',
+                contact_email='info@codegrowthalive.com',
                 status='published',
             )
         self.stdout.write(f'  Created {len(internships_data)} internships')
@@ -308,9 +307,10 @@ class Command(BaseCommand):
     # ─── INTERNS ──────────────────────────────────────────────
 
     def _create_interns(self):
-        from internships.models import Intern, Internship, Mentor
+        from internships.models import Intern, Mentor
+from website.models import JobListing
 
-        internships = list(Internship.objects.filter(status='published'))
+        internships = list(JobListing.objects.filter(status='published', category=JobListing.Category.INTERNSHIP))
         mentors = list(Mentor.objects.all())
         interns_data = [
             ('Patrick MUGISHA', 'UCB Bukavu', 'RDC', 'Python, Django, REST APIs'),
@@ -333,7 +333,7 @@ class Command(BaseCommand):
                 end = date.today() + timedelta(days=randint(20, 60))
 
             Intern.objects.create(
-                internship=internship,
+                job=internship,
                 mentor=mentor,
                 full_name=full_name,
                 university=university,

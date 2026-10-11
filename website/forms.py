@@ -322,7 +322,9 @@ class JobListingForm(forms.ModelForm):
         model = JobListing
         fields = [
             'title', 'slug', 'description', 'short_description',
-            'job_type', 'experience_level', 'required_skills',
+            'category', 'department', 'cover_image', 'duration', 'work_mode',
+            'available_positions', 'experience_level', 'responsibilities',
+            'requirements', 'required_skills', 'tags',
             'service_pole', 'team_size', 'reporting_to',
             'salary_min', 'salary_max', 'salary_currency', 'benefits',
             'location', 'is_remote', 'status', 'contact_email', 'contact_person',
@@ -347,8 +349,33 @@ class JobListingForm(forms.ModelForm):
                 'rows': 3,
                 'placeholder': 'Résumé court pour les listes'
             }),
-            'job_type': forms.Select(attrs={
+            'category': forms.Select(attrs={
                 'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg'
+            }),
+            'work_mode': forms.Select(attrs={
+                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg'
+            }),
+            'duration': forms.TextInput(attrs={
+                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg',
+                'placeholder': 'Ex: 3 mois'
+            }),
+            'available_positions': forms.NumberInput(attrs={
+                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg',
+                'min': 1
+            }),
+            'responsibilities': forms.Textarea(attrs={
+                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg',
+                'rows': 5,
+                'placeholder': 'Responsabilités du poste'
+            }),
+            'requirements': forms.Textarea(attrs={
+                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg',
+                'rows': 5,
+                'placeholder': 'Prérequis du poste'
+            }),
+            'tags': forms.TextInput(attrs={
+                'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg',
+                'placeholder': 'Ex: django, python, remote'
             }),
             'experience_level': forms.Select(attrs={
                 'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg'
@@ -405,7 +432,13 @@ class JobListingForm(forms.ModelForm):
             'slug': 'URL',
             'description': 'Description complète',
             'short_description': 'Description courte',
-            'job_type': 'Type de contrat',
+            'category': 'Catégorie (un stage est une annonce de catégorie Stage)',
+            'work_mode': 'Mode de travail',
+            'duration': 'Durée',
+            'available_positions': 'Places disponibles',
+            'responsibilities': 'Responsabilités',
+            'requirements': 'Prérequis',
+            'tags': 'Tags (séparés par des virgules)',
             'experience_level': 'Niveau requis',
             'required_skills': 'Compétences requises',
             'service_pole': 'Pôle/Département',

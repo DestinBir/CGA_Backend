@@ -7,7 +7,7 @@
         <article class="lg:col-span-2">
             <a href="{% url 'internships:list' %}" class="text-sm font-semibold text-slate-600">← Toutes les offres</a>
             <h1 class="mt-4 text-4xl font-black text-slate-950">{{ internship.title }}</h1>
-            <p class="mt-3 text-slate-600">{{ internship.department.name }} · {{ internship.category.name }} · {{ internship.duration }}</p>
+            <p class="mt-3 text-slate-600">{{ internship.department.name }} · Stage · {{ internship.duration }}</p>
             {% if internship.cover_image %}<img src="{{ internship.cover_image.url }}" alt="{{ internship.title }}" class="mt-6 h-72 w-full rounded-lg object-cover">{% endif %}
             <div class="prose prose-slate mt-8 max-w-none">
                 <h2>Description</h2><p>{{ internship.description|linebreaks }}</p>
@@ -24,7 +24,7 @@
                         <dd class="mt-1">
                             {% if internship.work_mode == 'remote' %}
                             <span class="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700"><i class="fas fa-globe"></i> REMOTE</span>
-                            {% elif internship.work_mode == 'on_site' %}
+                            {% elif internship.work_mode == 'onsite' %}
                             <span class="inline-flex items-center gap-1 rounded-full bg-violet-100 px-3 py-1 text-xs font-bold text-violet-700"><i class="fas fa-building"></i> ON-SITE</span>
                             {% elif internship.work_mode == 'hybrid' %}
                             <span class="inline-flex items-center gap-1 rounded-full bg-blue-100 px-3 py-1 text-xs font-bold text-blue-700"><i class="fas fa-house-laptop"></i> HYBRID</span>

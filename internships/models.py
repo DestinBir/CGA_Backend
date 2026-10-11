@@ -3,8 +3,7 @@ from datetime import date, timedelta
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.core.mail import send_mail
-from django.core.validators import FileExtensionValidator, MinValueValidator, MaxValueValidator
+from django.core.validators import MaxValueValidator
 from django.db import models
 from django.template.loader import render_to_string
 from django.urls import reverse
@@ -66,104 +65,6 @@ class Department(AuditModel):
         super().save(*args, **kwargs)
 
 
-class InternshipCategory(AuditModel):
-    name = models.CharField(max_length=160, unique=True, verbose_name='Nom')
-    slug = models.SlugField(max_length=180, unique=True, blank=True)
-    description = models.TextField(blank=True, verbose_name='Description')
-    is_active = models.BooleanField(default=True, verbose_name='Actif')
-
-    class Meta:
-        ordering = ['name']
-        verbose_name = 'Type de stage'
-        verbose_name_plural = 'Types de stage'
-        indexes = [
-            models.Index(fields=['slug']),
-            models.Index(fields=['is_active', 'name']),
-        ]
-
-    def __str__(self):
-        return self.name
-
-    def save(self, *args, **kwargs):
-        if not self.slug:
-            self.slug = slugify(self.name)
-        super().save(*args, **kwargs)
-
-
-class Internship(AuditModel):
-    STATUS_CHOICES = [
-        ('draft', 'Brouillon'),
-        ('published', 'Publié'),
-        ('closed', 'Fermé'),
-        ('archived', 'Archivé'),
-    ]
-    WORK_MODE_CHOICES = [
-        ('remote', 'À distance'),
-        ('hybrid', 'Hybride'),
-        ('onsite', 'Présentiel'),
-    ]
-
-    title = models.CharField(max_length=220, verbose_name='Titre')
-    slug = models.SlugField(max_length=240, unique=True, blank=True)
-    category = models.ForeignKey(InternshipCategory, on_delete=models.PROTECT, related_name='internships', verbose_name='Type')
-    department = models.ForeignKey(Department, on_delete=models.PROTECT, related_name='internships', verbose_name='Département')
-    cover_image = models.ImageField(upload_to='internships/covers/', blank=True, null=True, verbose_name='Image')
-    duration = models.CharField(max_length=100, verbose_name='Durée')
-    location = models.CharField(max_length=160, default='Bukavu, RDC', verbose_name='Localisation')
-    work_mode = models.CharField(max_length=20, choices=WORK_MODE_CHOICES, default='hybrid', verbose_name='Mode')
-    available_positions = models.PositiveIntegerField(default=1, validators=[MinValueValidator(1)], verbose_name='Places disponibles')
-    description = models.TextField(verbose_name='Description')
-    responsibilities = models.TextField(verbose_name='Responsabilités')
-    requirements = models.TextField(verbose_name='Prérequis')
-    benefits = models.TextField(blank=True, verbose_name='Avantages')
-    required_skills = models.CharField(max_length=500, blank=True, verbose_name='Compétences requises')
-    tags = models.CharField(max_length=300, blank=True, verbose_name='Tags')
-    deadline = models.DateField(verbose_name='Date limite')
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='draft', verbose_name='Statut')
-    published_at = models.DateTimeField(null=True, blank=True, verbose_name='Publié le')
-
-    class Meta:
-        ordering = ['-published_at', '-created_at']
-        verbose_name = 'Stage'
-        verbose_name_plural = 'Stages'
-        indexes = [
-            models.Index(fields=['slug']),
-            models.Index(fields=['status', 'deadline']),
-            models.Index(fields=['department', 'status']),
-            models.Index(fields=['category', 'status']),
-        ]
-
-    def __str__(self):
-        return self.title
-
-    def save(self, *args, **kwargs):
-        if not self.slug:
-            base = slugify(self.title) or 'stage'
-            self.slug = base
-            counter = 1
-            while Internship.objects.filter(slug=self.slug).exclude(pk=self.pk).exists():
-                self.slug = f'{base}-{counter}'
-                counter += 1
-        if self.status == 'published' and not self.published_at:
-            self.published_at = timezone.now()
-        super().save(*args, **kwargs)
-
-    @property
-    def is_open(self):
-        return self.status == 'published' and self.deadline >= timezone.localdate()
-
-    @property
-    def skills_list(self):
-        return [item.strip() for item in self.required_skills.split(',') if item.strip()]
-
-    @property
-    def tags_list(self):
-        return [item.strip() for item in self.tags.split(',') if item.strip()]
-
-    def get_absolute_url(self):
-        return reverse('internships:detail', kwargs={'slug': self.slug})
-
-
 class Mentor(AuditModel):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='mentor_profile', verbose_name='Utilisateur')
     department = models.ForeignKey(Department, on_delete=models.SET_NULL, null=True, blank=True, related_name='mentors')
@@ -195,7 +96,7 @@ class Intern(AuditModel):
 
     application = models.OneToOneField('website.JobApplication', on_delete=models.SET_NULL, null=True, blank=True, related_name='intern_profile')
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='intern_profiles')
-    internship = models.ForeignKey(Internship, on_delete=models.PROTECT, related_name='interns')
+    job = models.ForeignKey('website.JobListing', on_delete=models.PROTECT, related_name='interns', verbose_name='Annonce')
     mentor = models.ForeignKey(Mentor, on_delete=models.SET_NULL, null=True, blank=True, related_name='interns')
     slug = models.SlugField(max_length=220, unique=True, blank=True)
     full_name = models.CharField(max_length=180, verbose_name='Nom complet')
@@ -224,7 +125,7 @@ class Intern(AuditModel):
         indexes = [
             models.Index(fields=['slug']),
             models.Index(fields=['status', 'is_public']),
-            models.Index(fields=['internship', 'status']),
+            models.Index(fields=['job', 'status']),
             models.Index(fields=['mentor', 'status']),
         ]
 

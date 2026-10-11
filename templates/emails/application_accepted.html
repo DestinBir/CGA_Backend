@@ -1,29 +1,43 @@
 {% extends 'emails/base_email.html' %}
 
-{% block header_title %}Felicitations{% endblock %}
-{% block header_subtitle %}<p>Votre candidature a ete acceptee</p>{% endblock %}
+{% block header_title %}Félicitations !{% endblock %}
+{% block header_subtitle %}<p>Votre candidature a été acceptée</p>{% endblock %}
 
 {% block content %}
 <p>Cher {{ application.full_name }},</p>
 
-<p>Nous sommes ravis de vous informer que <strong>votre candidature pour le poste de {{ application.desired_position }} a ete acceptee</strong>.</p>
+<p>Nous sommes ravis de vous informer que <strong>votre candidature
+{% if job %}pour {{ job.title }}{% else %}pour le poste de {{ application.desired_position }}{% endif %}
+a été acceptée</strong>.</p>
 
 <div class="details-box details-box-success" style="background: #f0fdf4; border-left: 4px solid #16a34a;">
-  <h3>Prochaines etapes</h3>
-  <p>Un membre de notre equipe Ressources Humaines vous contactera tres prochainement pour discuter des details de votre position et du processus d'integration.</p>
-  <p>Veuillez vous assurer que les informations de contact fournies lors de votre candidature (email et telephone) sont a jour.</p>
+  <h3>Vos identifiants d'accès au dashboard</h3>
+  <p>Votre compte est déjà actif. Connectez-vous dès maintenant :</p>
+  <div class="info-row"><span class="info-label">Nom d'utilisateur</span><span class="info-value"><strong>{{ username }}</strong></span></div>
+  <div class="info-row"><span class="info-label">Mot de passe par défaut</span><span class="info-value"><strong>{{ default_password }}</strong></span></div>
+  <p style="margin-top: 12px;">Pour votre sécurité, vous devrez changer ce mot de passe lors de votre première connexion.</p>
 </div>
 
-{% if feedback %}
-<div class="details-box" style="background: #f0fdf4; border-left: 4px solid #16a34a;">
-  <h3>Commentaires</h3>
-  <p>{{ feedback }}</p>
+<div style="text-align: center;">
+  <a href="{{ login_url }}" class="button">Accéder à mon tableau de bord</a>
 </div>
-{% endif %}
 
-<p>Nous attendons avec impatience de vous accueillir au sein de l'equipe CGA.</p>
+<div class="details-box">
+  <h3>Prochaines étapes</h3>
+  <ol>
+    <li>Cliquez sur le bouton ci-dessus (ou rendez-vous sur <a href="{{ login_url }}">{{ login_url }}</a>).</li>
+    <li>Connectez-vous avec le nom d'utilisateur et le mot de passe indiqués ci-dessus.</li>
+    <li>Changez votre mot de passe dès la première connexion.</li>
+  </ol>
+  {% if feedback %}
+  <h3 style="margin-top: 16px;">Commentaires</h3>
+  <p>{{ feedback|linebreaksbr }}</p>
+  {% endif %}
+</div>
+
+<p>Nous attendons avec impatience de vous accueillir au sein de l'équipe CGA.</p>
 
 <p>Cordialement,<br>
-<strong>L'equipe Ressources Humaines</strong><br>
+<strong>L'équipe Ressources Humaines</strong><br>
 <strong>CGA - Code Growth Alive</strong></p>
 {% endblock %}

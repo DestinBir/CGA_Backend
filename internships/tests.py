@@ -8,23 +8,21 @@ from django.utils import timezone
 from website.models import JobApplication
 
 from .forms import InternshipApplicationForm
-from .models import Certificate, Department, Intern, Internship, InternshipCategory
+from website.models import JobListing
+from .models import Certificate, Department, Intern
 
 
 class InternshipTestDataMixin:
     def setUp(self):
-        self.category, _ = InternshipCategory.objects.get_or_create(
-            name='Backend Development',
-            defaults={'slug': 'backend-development'},
-        )
         self.department, _ = Department.objects.get_or_create(
             name='CODEGA',
             defaults={'slug': 'codega'},
         )
-        self.internship = Internship.objects.create(
+        self.internship = JobListing.objects.create(
             title='Django Backend Intern',
-            category=self.category,
+            category=JobListing.Category.INTERNSHIP,
             department=self.department,
+            contact_email='info@codegrowthalive.com',
             duration='3 mois',
             location='Bukavu',
             work_mode='hybrid',
@@ -44,11 +42,11 @@ class InternshipModelTests(InternshipTestDataMixin, TestCase):
     def test_internship_slug_and_open_state(self):
         self.assertEqual(self.internship.slug, 'django-backend-intern')
         self.assertTrue(self.internship.is_open)
-        self.assertEqual(self.internship.skills_list, ['Python', 'Django', 'SQL'])
+        self.assertEqual(self.internship.required_skills_list, ['Python', 'Django', 'SQL'])
 
     def test_certificate_number_is_generated(self):
         intern = Intern.objects.create(
-            internship=self.internship,
+            job=self.internship,
             full_name='Jane Candidate',
             start_date=timezone.localdate(),
             end_date=timezone.localdate() + timedelta(days=90),
@@ -111,17 +109,17 @@ class InternshipViewTests(InternshipTestDataMixin, TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertTrue(JobApplication.objects.filter(
             email='jane@example.com',
-            internship=self.internship,
+            job=self.internship,
             application_type='internship',
         ).exists())
 
     def test_dashboard_requires_login(self):
-        response = self.client.get(reverse('internships:dashboard_list'))
+        response = self.client.get(reverse('internships:dashboard_applications'))
         self.assertEqual(response.status_code, 302)
 
     def test_dashboard_allows_staff_role(self):
         User = get_user_model()
         user = User.objects.create_user(username='manager', password='pass12345', role='project_manager')
         self.client.force_login(user)
-        response = self.client.get(reverse('internships:dashboard_list'))
+        response = self.client.get(reverse('internships:dashboard_applications'))
         self.assertEqual(response.status_code, 200)

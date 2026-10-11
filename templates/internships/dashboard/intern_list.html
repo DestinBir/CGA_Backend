@@ -24,7 +24,7 @@
         {% for intern in interns %}
         <tr class="border-b">
             <td class="p-4 font-semibold">{{ intern.full_name }}</td>
-            <td class="p-4">{{ intern.internship.title }}</td>
+            <td class="p-4">{{ intern.job.title }}</td>
             <td class="p-4">{{ intern.mentor|default:"-" }}</td>
             <td class="p-4">
                 <div class="flex items-center gap-2">

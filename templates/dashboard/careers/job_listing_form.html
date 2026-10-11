@@ -36,12 +36,13 @@
             </div>
 
             <div>
-                <label for="{{ form.job_type.id_for_label }}" class="mb-2 block font-semibold text-slate-900">
-                    {{ form.job_type.label }}
+                <label for="{{ form.category.id_for_label }}" class="mb-2 block font-semibold text-slate-900">
+                    {{ form.category.label }}
                 </label>
-                {{ form.job_type }}
-                {% if form.job_type.errors %}
-                <div class="mt-2 text-sm text-red-600">{{ form.job_type.errors }}</div>
+
+                {{ form.category }}
+                {% if form.category.errors %}
+                <div class="mt-2 text-sm text-red-600">{{ form.category.errors }}</div>
                 {% endif %}
             </div>
         </div>

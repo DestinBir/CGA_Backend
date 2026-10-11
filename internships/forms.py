@@ -1,9 +1,8 @@
 from django import forms
-from django.utils import timezone
 
 from website.models import JobApplication
 
-from .models import CertificateVerification, Internship, Remark, WeeklyReport, Task, Evaluation
+from .models import CertificateVerification, Remark, WeeklyReport, Task, Evaluation
 
 
 FIELD_CLASS = 'w-full px-4 py-2.5 border border-gray-200 rounded-lg bg-white text-sm focus:border-cga-gold focus:outline-none transition-colors'
@@ -59,40 +58,18 @@ class InternshipApplicationForm(forms.ModelForm):
         self.fields['transcript'].widget.attrs['accept'] = '.pdf,.jpg,.jpeg,.png'
         self.fields['additional_files'].widget.attrs['accept'] = '.pdf,.zip,.doc,.docx,.jpg,.jpeg,.png'
 
+    def save(self, commit=True):
+        application = super().save(commit=False)
+        application.full_name = f"{application.first_name} {application.last_name}".strip()
+        if commit:
+            application.save()
+        return application
+
     def clean_consent(self):
         consent = self.cleaned_data.get('consent')
         if not consent:
             raise forms.ValidationError('Vous devez accepter le traitement de votre candidature.')
         return consent
-
-
-class InternshipForm(forms.ModelForm):
-    class Meta:
-        model = Internship
-        fields = [
-            'title', 'slug', 'category', 'department', 'cover_image', 'duration',
-            'location', 'work_mode', 'available_positions', 'description',
-            'responsibilities', 'requirements', 'benefits', 'required_skills',
-            'deadline', 'status', 'tags',
-        ]
-        widgets = {
-            'deadline': forms.DateInput(attrs={'type': 'date'}),
-            'description': forms.Textarea(attrs={'rows': 5}),
-            'responsibilities': forms.Textarea(attrs={'rows': 5}),
-            'requirements': forms.Textarea(attrs={'rows': 5}),
-            'benefits': forms.Textarea(attrs={'rows': 4}),
-        }
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        for field in self.fields.values():
-            field.widget.attrs['class'] = field.widget.attrs.get('class', 'form-control')
-
-    def clean_deadline(self):
-        deadline = self.cleaned_data['deadline']
-        if deadline < timezone.localdate():
-            raise forms.ValidationError('La date limite ne peut pas être dans le passé.')
-        return deadline
 
 
 class CertificateVerificationForm(forms.ModelForm):

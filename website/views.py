@@ -321,7 +321,7 @@ class AboutView(TemplateView):
         from django.db.models import Q
 
         from internships.models import Certificate, Intern
-        interns = Intern.objects.filter(is_public=True).select_related('internship', 'mentor').order_by('full_name')
+        interns = Intern.objects.filter(is_public=True).select_related('job', 'mentor').order_by('full_name')
         context['interns'] = interns
         certificates = (
             Certificate.objects
@@ -785,10 +785,10 @@ class JobListingsView(ListView):
     def get_queryset(self):
         queryset = JobListing.objects.filter(status='published').order_by('-published_at')
         
-        # Filter by job type
-        job_type = self.request.GET.get('job_type')
-        if job_type:
-            queryset = queryset.filter(job_type=job_type)
+        # Filter by category (un stage est une annonce avec category='internship')
+        category = self.request.GET.get('category')
+        if category:
+            queryset = queryset.filter(category=category)
         
         # Filter by experience level
         level = self.request.GET.get('level')
@@ -817,7 +817,7 @@ class JobListingsView(ListView):
         context = super().get_context_data(**kwargs)
         context['page_title'] = 'Offres d\'Emploi'
         context['total_jobs'] = JobListing.objects.filter(status='published').count()
-        context['job_types'] = JobListing.JOB_TYPE_CHOICES
+        context['categories'] = JobListing.CATEGORY_CHOICES
         context['experience_levels'] = JobListing.EXPERIENCE_LEVEL_CHOICES
         return context
 
@@ -838,7 +838,7 @@ class JobListingDetailView(DetailView):
         
         # Use dynamic form with questions
         from website.forms import create_application_form_with_questions
-        application_type = 'internship' if self.object.job_type == 'stage' else 'job'
+        application_type = 'internship' if self.object.is_internship else 'job'
         context['application_form'] = create_application_form_with_questions(
             self.object,
             initial={
@@ -849,7 +849,7 @@ class JobListingDetailView(DetailView):
         
         context['related_jobs'] = JobListing.objects.filter(
             status='published',
-            job_type=self.object.job_type
+            category=self.object.category
         ).exclude(pk=self.object.pk)[:4]
         
         # Count applications for this job
@@ -865,7 +865,7 @@ class JobListingDetailView(DetailView):
         from website.forms import create_application_form_with_questions
         self.object = self.get_object()
         job = self.object
-        application_type = 'internship' if job.job_type == 'stage' else 'job'
+        application_type = 'internship' if job.is_internship else 'job'
 
         if not job.is_open:
             messages.error(request, 'Cette offre n\'accepte plus de candidatures.')
@@ -880,6 +880,7 @@ class JobListingDetailView(DetailView):
         if form.is_valid():
             application = form.save(commit=False)
             application.application_type = application_type
+            application.job = job
             application.desired_position = job.title
             if job.service_pole and not application.service_pole:
                 application.service_pole = job.service_pole
@@ -893,20 +894,9 @@ class JobListingDetailView(DetailView):
                     answers[question_id] = field_value
             
             application.answers = answers if answers else {}
+            # Le pipeline unifié (compte utilisateur, newsletter annonces,
+            # email de réception, notifications staff) est déclenché par le signal.
             application.save()
-            JobListing.objects.filter(pk=job.pk).update(application_count=F('application_count') + 1)
-            
-            # Subscribe to newsletter
-            NewsletterSubscription.subscribe(
-                email=application.email,
-                name=application.full_name,
-                phone=application.phone,
-                source='job_application'
-            )
-            
-            # Send confirmation email to applicant
-            from core.notifications.email import send_job_application_confirmation
-            send_job_application_confirmation(application, job)
             
             messages.success(
                 request,
@@ -922,12 +912,12 @@ class JobListingDetailView(DetailView):
 
 
 class InternshipListingsView(JobListingsView):
-    """Liste des offres de stage"""
+    """Liste des offres de stage (= annonces category='internship')"""
     template_name = 'website/careers/internships.html'
     
     def get_queryset(self):
         queryset = super().get_queryset()
-        return queryset.filter(job_type='stage')
+        return queryset.filter(category=JobListing.Category.INTERNSHIP)
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

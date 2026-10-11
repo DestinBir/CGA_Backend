@@ -1,0 +1,27 @@
+{% extends 'emails/base_email.html' %}
+
+{% block header_title %}Mise à jour de candidature{% endblock %}
+{% block header_subtitle %}<p>Votre candidature{% if job %} pour {{ job.title }}{% endif %} a évolué</p>{% endblock %}
+
+{% block content %}
+<p>Bonjour {{ application.full_name }},</p>
+
+<p>Voici une mise à jour concernant votre candidature
+{% if job %}pour <strong>{{ job.title }}</strong>{% else %}pour le poste de <strong>{{ application.desired_position }}</strong>{% endif %}.
+Son statut est maintenant : <strong>{{ status_label }}</strong>.</p>
+
+<div class="details-box {{ status_box_class }}">
+  <h3>{{ status_headline }}</h3>
+  <p>{{ status_message }}</p>
+</div>
+
+{% if feedback %}
+<div class="details-box">
+  <h3>Commentaires de notre équipe</h3>
+  <p>{{ feedback|linebreaksbr }}</p>
+</div>
+{% endif %}
+
+<p>Cordialement,<br>
+<strong>L'équipe CGA — Code Growth Alive</strong></p>
+{% endblock %}

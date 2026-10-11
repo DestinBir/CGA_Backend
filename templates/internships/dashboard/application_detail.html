@@ -9,7 +9,7 @@
             <div><dt class="text-sm text-slate-500">Email</dt><dd class="font-semibold">{{ application.email }}</dd></div>
             <div><dt class="text-sm text-slate-500">Téléphone</dt><dd class="font-semibold">{{ application.phone|default:"-" }}</dd></div>
             <div><dt class="text-sm text-slate-500">Université</dt><dd class="font-semibold">{{ application.university }}</dd></div>
-            <div><dt class="text-sm text-slate-500">Stage</dt><dd class="font-semibold">{{ application.internship.title }}</dd></div>
+            <div><dt class="text-sm text-slate-500">Annonce</dt><dd class="font-semibold">{{ application.job.title }}</dd></div>
         </dl>
         <section class="mt-6"><h2 class="font-bold">Motivation</h2><p class="mt-2 whitespace-pre-wrap text-slate-700">{{ application.cover_letter }}</p></section>
         <section class="mt-6"><h2 class="font-bold">Compétences</h2><p class="mt-2 whitespace-pre-wrap text-slate-700">{{ application.skills }}</p></section>

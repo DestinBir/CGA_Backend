@@ -1,0 +1,104 @@
+{% extends 'emails/base_email.html' %}
+
+{% block header_title %}Candidature reçue{% endblock %}
+{% block header_subtitle %}<p>Merci {{ application.full_name }} — vérifiez vos informations ci-dessous</p>{% endblock %}
+
+{% block content %}
+<p>Bonjour {{ application.full_name }},</p>
+
+<p>Nous avons bien reçu votre candidature
+{% if job %}pour <strong>{{ job.title }}</strong>{% else %}pour le poste de <strong>{{ application.desired_position }}</strong>{% endif %}.
+Veuillez vérifier les informations soumises; si quelque chose est incorrect, répondez à cet email pour nous le signaler.</p>
+
+<div class="details-box">
+  <h3>Vos informations</h3>
+  {% if application.first_name or application.last_name %}
+  <div class="info-row"><span class="info-label">Nom complet</span><span class="info-value">{{ application.full_name }}</span></div>
+  {% endif %}
+  <div class="info-row"><span class="info-label">Email</span><span class="info-value">{{ application.email }}</span></div>
+  {% if application.phone %}
+  <div class="info-row"><span class="info-label">Téléphone</span><span class="info-value">{{ application.phone }}</span></div>
+  {% endif %}
+  {% if application.country %}
+  <div class="info-row"><span class="info-label">Pays</span><span class="info-value">{{ application.country }}</span></div>
+  {% endif %}
+  {% if application.city %}
+  <div class="info-row"><span class="info-label">Ville</span><span class="info-value">{{ application.city }}</span></div>
+  {% endif %}
+  {% if application.university %}
+  <div class="info-row"><span class="info-label">Université</span><span class="info-value">{{ application.university }}</span></div>
+  {% endif %}
+  {% if application.faculty %}
+  <div class="info-row"><span class="info-label">Faculté</span><span class="info-value">{{ application.faculty }}</span></div>
+  {% endif %}
+  {% if application.degree %}
+  <div class="info-row"><span class="info-label">Diplôme</span><span class="info-value">{{ application.degree }}</span></div>
+  {% endif %}
+  {% if application.graduation_year %}
+  <div class="info-row"><span class="info-label">Année de diplomation</span><span class="info-value">{{ application.graduation_year }}</span></div>
+  {% endif %}
+  {% if application.experience_level %}
+  <div class="info-row"><span class="info-label">Niveau d'expérience</span><span class="info-value">{{ application.get_experience_level_display }}</span></div>
+  {% endif %}
+  {% if application.availability %}
+  <div class="info-row"><span class="info-label">Disponibilité</span><span class="info-value">{{ application.availability }}</span></div>
+  {% endif %}
+  {% if application.availability_date %}
+  <div class="info-row"><span class="info-label">Date de disponibilité</span><span class="info-value">{{ application.availability_date }}</span></div>
+  {% endif %}
+  {% if application.service_pole %}
+  <div class="info-row"><span class="info-label">Pôle souhaité</span><span class="info-value">{{ application.service_pole }}</span></div>
+  {% endif %}
+  {% if application.github_url %}
+  <div class="info-row"><span class="info-label">GitHub</span><span class="info-value">{{ application.github_url }}</span></div>
+  {% endif %}
+  {% if application.linkedin_url %}
+  <div class="info-row"><span class="info-label">LinkedIn</span><span class="info-value">{{ application.linkedin_url }}</span></div>
+  {% endif %}
+  {% if application.portfolio_url %}
+  <div class="info-row"><span class="info-label">Portfolio</span><span class="info-value">{{ application.portfolio_url }}</span></div>
+  {% endif %}
+</div>
+
+{% if application.skills %}
+<div class="details-box">
+  <h3>Compétences</h3>
+  <p>{{ application.skills }}</p>
+</div>
+{% endif %}
+
+{% if application.experience %}
+<div class="details-box">
+  <h3>Expérience</h3>
+  <p>{{ application.experience|linebreaksbr }}</p>
+</div>
+{% endif %}
+
+<div class="details-box">
+  <h3>Lettre de motivation</h3>
+  <p>{{ application.cover_letter|linebreaksbr }}</p>
+</div>
+
+{% if application.answers %}
+<div class="details-box">
+  <h3>Questions personnalisées</h3>
+  {% for question, answer in answers_items %}
+  <div class="info-row"><span class="info-label">{{ question }}</span><span class="info-value">{{ answer }}</span></div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if files %}
+<div class="details-box">
+  <h3>Documents joints</h3>
+  {% for label, filename in files %}
+  <div class="info-row"><span class="info-label">{{ label }}</span><span class="info-value">{{ filename }}</span></div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<p>Un accusé de réception séparé vous sera envoyé après analyse de votre dossier. Nous reviendrons vers vous très rapidement.</p>
+
+<p>Cordialement,<br>
+<strong>L'équipe CGA — Code Growth Alive</strong></p>
+{% endblock %}

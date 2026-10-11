@@ -32,13 +32,11 @@
             </select>
         </div>
         <div>
-            <select name="job_type" class="form-control">
-                <option value="">Tous les types</option>
-                <option value="cdi" {% if request.GET.job_type == 'cdi' %}selected{% endif %}>CDI</option>
-                <option value="cdd" {% if request.GET.job_type == 'cdd' %}selected{% endif %}>CDD</option>
-                <option value="stage" {% if request.GET.job_type == 'stage' %}selected{% endif %}>Stage</option>
-                <option value="freelance" {% if request.GET.job_type == 'freelance' %}selected{% endif %}>Freelance</option>
-                <option value="apprenticeship" {% if request.GET.job_type == 'apprenticeship' %}selected{% endif %}>Apprentissage</option>
+            <select name="category" class="form-control">
+                <option value="">Toutes les catégories</option>
+                {% for value, label in categories %}
+                <option value="{{ value }}" {% if request.GET.category == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
             </select>
         </div>
         <div>
@@ -86,7 +84,7 @@
                 </td>
                 <td class="px-6 py-4">
                     <span class="inline-flex rounded-full bg-blue-100 px-3 py-1 text-sm font-semibold text-blue-800">
-                        {{ job.get_job_type_display }}
+                        {{ job.get_category_display }}
                     </span>
                 </td>
                 <td class="px-6 py-4">

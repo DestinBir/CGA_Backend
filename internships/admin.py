@@ -4,7 +4,7 @@ from website.models import JobApplication
 
 from .models import (
     Certificate, CertificateVerification, Department, Evaluation,
-    Intern, Internship, InternshipCategory, Mentor, Task, WeeklyReport,
+    Intern, Mentor, Task, WeeklyReport,
 )
 
 
@@ -24,54 +24,6 @@ class DepartmentAdmin(AuditAdminMixin, admin.ModelAdmin):
     list_filter = ('is_active',)
     search_fields = ('name', 'description')
     prepopulated_fields = {'slug': ('name',)}
-
-
-@admin.register(InternshipCategory)
-class InternshipCategoryAdmin(AuditAdminMixin, admin.ModelAdmin):
-    list_display = ('name', 'is_active', 'created_at')
-    list_filter = ('is_active',)
-    search_fields = ('name', 'description')
-    prepopulated_fields = {'slug': ('name',)}
-
-
-class ApplicationInline(admin.TabularInline):
-    model = JobApplication
-    extra = 0
-    fields = ('full_name', 'email', 'status', 'created_at')
-    readonly_fields = ('created_at',)
-    can_delete = False
-    verbose_name = 'Candidature stage'
-    verbose_name_plural = 'Candidatures stage'
-
-    def get_queryset(self, request):
-        return super().get_queryset(request).filter(application_type='internship')
-
-
-@admin.register(Internship)
-class InternshipAdmin(AuditAdminMixin, admin.ModelAdmin):
-    list_display = ('title', 'category', 'department', 'status', 'deadline', 'available_positions', 'created_at')
-    list_filter = ('status', 'work_mode', 'category', 'department', 'deadline')
-    search_fields = ('title', 'description', 'required_skills', 'tags')
-    autocomplete_fields = ('category', 'department', 'created_by', 'updated_by')
-    prepopulated_fields = {'slug': ('title',)}
-    date_hierarchy = 'created_at'
-    inlines = [ApplicationInline]
-    fieldsets = (
-        ('Résumé', {'fields': ('title', 'slug', 'category', 'department', 'cover_image', 'status')}),
-        ('Informations', {'fields': ('duration', 'location', 'work_mode', 'available_positions', 'deadline', 'published_at')}),
-        ('Contenu', {'fields': ('description', 'responsibilities', 'requirements', 'benefits', 'required_skills', 'tags')}),
-        ('Audit', {'fields': ('created_by', 'updated_by', 'created_at', 'updated_at')}),
-    )
-    readonly_fields = AuditAdminMixin.readonly_fields + ('published_at',)
-    actions = ('publish', 'close')
-
-    @admin.action(description='Publier les stages sélectionnés')
-    def publish(self, request, queryset):
-        queryset.update(status='published')
-
-    @admin.action(description='Fermer les stages sélectionnés')
-    def close(self, request, queryset):
-        queryset.update(status='closed')
 
 
 @admin.register(Mentor)
@@ -96,10 +48,10 @@ class TaskInline(admin.TabularInline):
 
 @admin.register(Intern)
 class InternAdmin(AuditAdminMixin, admin.ModelAdmin):
-    list_display = ('full_name', 'internship', 'mentor', 'status', 'completion_percentage', 'is_public')
-    list_filter = ('status', 'is_public', 'internship__department')
+    list_display = ('full_name', 'job', 'mentor', 'status', 'completion_percentage', 'is_public')
+    list_filter = ('status', 'is_public', 'job__department')
     search_fields = ('full_name', 'university', 'skills')
-    autocomplete_fields = ('application', 'user', 'internship', 'mentor')
+    autocomplete_fields = ('application', 'user', 'job', 'mentor')
     prepopulated_fields = {'slug': ('full_name',)}
     inlines = [WeeklyReportInline, TaskInline]
     date_hierarchy = 'created_at'
