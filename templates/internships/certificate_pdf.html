@@ -17,7 +17,7 @@
         <h1>Certificat de stage</h1>
         <p>Ce certificat est décerné à</p>
         <div class="name">{{ certificate.intern.full_name }}</div>
-        <p>pour la complétion du stage {{ certificate.intern.internship.title }} au département {{ certificate.intern.internship.department.name }}.</p>
+        <p>pour la complétion du stage {{ certificate.intern.job.title }} au département {{ certificate.intern.job.department.name }}.</p>
         <p>Durée: {{ certificate.intern.start_date|date:"d/m/Y" }} - {{ certificate.intern.end_date|date:"d/m/Y" }}</p>
         <div class="meta">
             Numéro: {{ certificate.certificate_number }} · UUID: {{ certificate.uuid }} · Émis le {{ certificate.issue_date|date:"d/m/Y" }}
