@@ -6,8 +6,23 @@ from django.contrib import messages
 
 from .models import Service, ServiceFeature, ServiceCarousel
 
+# Service management is restricted to project, marketing, direction and admin roles.
+SERVICE_ROLES = ('admin', 'direction', 'project_manager', 'marketing')
 
-class ServiceListView(LoginRequiredMixin, ListView):
+
+class ServiceAccessMixin(LoginRequiredMixin):
+    """Restrict access to service-eligible roles."""
+
+    def dispatch(self, request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return self.handle_no_permission()
+        if request.user.role not in SERVICE_ROLES:
+            messages.error(request, "Accès réservé aux rôles projet, marketing, direction ou administration.")
+            return redirect('dashboard:home')
+        return super().dispatch(request, *args, **kwargs)
+
+
+class ServiceListView(ServiceAccessMixin, ListView):
     """List all services"""
     model = Service
     template_name = 'services/service_list.html'
@@ -34,7 +49,7 @@ class ServiceListView(LoginRequiredMixin, ListView):
         return context
 
 
-class ServiceDetailView(LoginRequiredMixin, DetailView):
+class ServiceDetailView(ServiceAccessMixin, DetailView):
     """Display service details"""
     model = Service
     template_name = 'services/service_detail.html'
@@ -48,7 +63,7 @@ class ServiceDetailView(LoginRequiredMixin, DetailView):
         return context
 
 
-class ServiceCreateView(LoginRequiredMixin, CreateView):
+class ServiceCreateView(ServiceAccessMixin, CreateView):
     """Create a new service"""
     model = Service
     template_name = 'services/service_form.html'
@@ -68,7 +83,7 @@ class ServiceCreateView(LoginRequiredMixin, CreateView):
         return reverse_lazy('services:detail', kwargs={'pk': self.object.pk})
 
 
-class ServiceUpdateView(LoginRequiredMixin, UpdateView):
+class ServiceUpdateView(ServiceAccessMixin, UpdateView):
     """Update a service"""
     model = Service
     template_name = 'services/service_form.html'
@@ -88,7 +103,7 @@ class ServiceUpdateView(LoginRequiredMixin, UpdateView):
         return reverse_lazy('services:detail', kwargs={'pk': self.object.pk})
 
 
-class ServiceDeleteView(LoginRequiredMixin, DeleteView):
+class ServiceDeleteView(ServiceAccessMixin, DeleteView):
     """Delete a service"""
     model = Service
     template_name = 'services/confirm_delete.html'
@@ -111,7 +126,7 @@ class ServiceDeleteView(LoginRequiredMixin, DeleteView):
 # Service Feature Views
 # ============================================================================
 
-class ServiceFeatureCreateView(LoginRequiredMixin, CreateView):
+class ServiceFeatureCreateView(ServiceAccessMixin, CreateView):
     """Add a feature to a service"""
     model = ServiceFeature
     template_name = 'services/feature_form.html'
@@ -126,7 +141,7 @@ class ServiceFeatureCreateView(LoginRequiredMixin, CreateView):
         return reverse_lazy('services:detail', kwargs={'pk': self.kwargs['service_pk']})
 
 
-class ServiceFeatureDeleteView(LoginRequiredMixin, DeleteView):
+class ServiceFeatureDeleteView(ServiceAccessMixin, DeleteView):
     """Delete a service feature"""
     model = ServiceFeature
     template_name = 'services/confirm_delete.html'
@@ -144,7 +159,7 @@ class ServiceFeatureDeleteView(LoginRequiredMixin, DeleteView):
 # Service Carousel Views
 # ============================================================================
 
-class ServiceCarouselCreateView(LoginRequiredMixin, CreateView):
+class ServiceCarouselCreateView(ServiceAccessMixin, CreateView):
     """Add a carousel image to a service"""
     model = ServiceCarousel
     template_name = 'services/carousel_form.html'
@@ -159,7 +174,7 @@ class ServiceCarouselCreateView(LoginRequiredMixin, CreateView):
         return reverse_lazy('services:detail', kwargs={'pk': self.kwargs['service_pk']})
 
 
-class ServiceCarouselDeleteView(LoginRequiredMixin, DeleteView):
+class ServiceCarouselDeleteView(ServiceAccessMixin, DeleteView):
     """Delete a carousel image"""
     model = ServiceCarousel
     template_name = 'services/confirm_delete.html'

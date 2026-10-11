@@ -1,5 +1,5 @@
 from django.shortcuts import redirect
-from django.urls import reverse
+from django.urls import resolve, Resolver404, reverse
 
 
 class MustChangePasswordMiddleware:
@@ -7,13 +7,14 @@ class MustChangePasswordMiddleware:
     Redirect authenticated users who must change their password
     to the password change page. Exempts the password change view
     itself, logout, and admin to avoid redirect loops.
+
+    Note: request.resolver_match n'est pas encore défini dans le middleware,
+    on résout donc l'URL manuellement via resolve().
     """
 
     EXEMPT_URL_NAMES = {
         'accounts:password_change',
         'accounts:logout',
-        'admin:index',
-        'admin:logout',
     }
 
     def __init__(self, get_response):
@@ -21,11 +22,18 @@ class MustChangePasswordMiddleware:
 
     def __call__(self, request):
         if request.user.is_authenticated and request.user.must_change_password:
-            url_name = request.resolver_match.url_name if request.resolver_match else ''
-            namespace = request.resolver_match.namespace if request.resolver_match else ''
-            full_name = f'{namespace}:{url_name}' if namespace else url_name
+            if request.path.startswith('/admin/'):
+                return self.get_response(request)
 
-            if full_name not in self.EXEMPT_URL_NAMES and not request.path.startswith('/admin/'):
+            try:
+                match = resolve(request.path)
+                namespace = match.namespace
+                url_name = match.url_name or ''
+                full_name = f'{namespace}:{url_name}' if namespace else url_name
+            except Resolver404:
+                full_name = ''
+
+            if full_name not in self.EXEMPT_URL_NAMES:
                 return redirect(reverse('accounts:password_change'))
 
         return self.get_response(request)

@@ -1,17 +1,19 @@
 from django.shortcuts import redirect
 from django.contrib import messages
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse_lazy
 from django.views.generic import View
 from django.db import transaction
 from django.contrib.auth import get_user_model
 
 from dashboard.models import Notification, Conversation
+from dashboard.views import CRMAccessMixin, UserManagementMixin
 from website.models import Contact
 
 User = get_user_model()
 
 
-class BulkDeleteView(View):
+class BulkDeleteView(LoginRequiredMixin, View):
     model = None
     success_url = None
     success_message = '{count} élément(s) supprimé(s) avec succès.'
@@ -29,7 +31,7 @@ class BulkDeleteView(View):
         return str(self.success_url) if self.success_url else reverse_lazy('dashboard:home')
 
 
-class BulkStatusUpdateView(View):
+class BulkStatusUpdateView(LoginRequiredMixin, View):
     model = None
     status_field = 'status'
     success_url = None
@@ -52,7 +54,7 @@ class BulkStatusUpdateView(View):
         return str(self.success_url) if self.success_url else reverse_lazy('dashboard:home')
 
 
-class BulkAssignView(View):
+class BulkAssignView(LoginRequiredMixin, View):
     model = None
     assign_field = 'assigned_to'
     success_url = None
@@ -90,7 +92,7 @@ class NotificationBulkDeleteView(BulkDeleteView):
         return redirect(self.success_url)
 
 
-class NotificationBulkMarkReadView(View):
+class NotificationBulkMarkReadView(LoginRequiredMixin, View):
     success_url = reverse_lazy('dashboard:notifications')
 
     def post(self, request):
@@ -103,26 +105,26 @@ class NotificationBulkMarkReadView(View):
         return redirect(self.success_url)
 
 
-class ContactBulkDeleteView(BulkDeleteView):
+class ContactBulkDeleteView(CRMAccessMixin, BulkDeleteView):
     model = Contact
     success_url = reverse_lazy('dashboard:contact_list')
     success_message = '{count} contact(s) supprimé(s) avec succès.'
 
 
-class ContactBulkStatusUpdateView(BulkStatusUpdateView):
+class ContactBulkStatusUpdateView(CRMAccessMixin, BulkStatusUpdateView):
     model = Contact
     success_url = reverse_lazy('dashboard:contact_list')
     success_message = '{count} contact(s) mis à jour avec succès.'
 
 
-class ContactBulkAssignView(BulkAssignView):
+class ContactBulkAssignView(CRMAccessMixin, BulkAssignView):
     model = Contact
     assign_field_id = 'assigned_to'
     success_url = reverse_lazy('dashboard:contact_list')
     success_message = '{count} contact(s) assigné(s) avec succès.'
 
 
-class ConversationBulkDeleteView(View):
+class ConversationBulkDeleteView(LoginRequiredMixin, View):
     success_url = reverse_lazy('dashboard:inbox')
 
     def post(self, request):
@@ -139,7 +141,7 @@ class ConversationBulkDeleteView(View):
         return redirect(self.success_url)
 
 
-class UserBulkDeleteView(BulkDeleteView):
+class UserBulkDeleteView(UserManagementMixin, BulkDeleteView):
     model = User
     success_url = reverse_lazy('dashboard:user_list')
     success_message = '{count} utilisateur(s) supprimé(s) avec succès.'
@@ -161,7 +163,7 @@ class UserBulkDeleteView(BulkDeleteView):
         return redirect(self.success_url)
 
 
-class UserBulkStatusUpdateView(View):
+class UserBulkStatusUpdateView(UserManagementMixin, View):
     success_url = reverse_lazy('dashboard:user_list')
 
     def post(self, request):

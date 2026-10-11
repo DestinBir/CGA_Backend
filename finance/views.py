@@ -1,6 +1,8 @@
+from functools import wraps
+
 from django.shortcuts import render, get_object_or_404, redirect
 from django.http import FileResponse, HttpResponse, JsonResponse
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.views import redirect_to_login
 from django.contrib import messages
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -23,11 +25,40 @@ from core.status.enums import get_allowed_transitions
 from clients.models import Client
 
 
+# Finance data is restricted to finance, direction and admin roles.
+FINANCE_ROLES = ('admin', 'direction', 'finance')
+
+
+class FinanceAccessMixin(LoginRequiredMixin):
+    """Restrict access to finance-eligible roles."""
+
+    def dispatch(self, request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return self.handle_no_permission()
+        if request.user.role not in FINANCE_ROLES:
+            messages.error(request, "Accès réservé à la finance, à la direction et aux administrateurs.")
+            return redirect('dashboard:home')
+        return super().dispatch(request, *args, **kwargs)
+
+
+def finance_required(view_func):
+    """Function-view equivalent of FinanceAccessMixin."""
+    @wraps(view_func)
+    def _wrapped(request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return redirect_to_login(request.get_full_path())
+        if request.user.role not in FINANCE_ROLES:
+            messages.error(request, "Accès réservé à la finance, à la direction et aux administrateurs.")
+            return redirect('dashboard:home')
+        return view_func(request, *args, **kwargs)
+    return _wrapped
+
+
 # ============================================================================
 # Invoice Views
 # ============================================================================
 
-class InvoiceListView(LoginRequiredMixin, ListView):
+class InvoiceListView(FinanceAccessMixin, ListView):
     """List all invoices with filtering and statistics"""
     model = Invoice
     template_name = 'dashboard/finance/invoice_list.html'
@@ -84,7 +115,7 @@ class InvoiceListView(LoginRequiredMixin, ListView):
         return context
 
 
-class InvoiceDetailView(LoginRequiredMixin, DetailView):
+class InvoiceDetailView(FinanceAccessMixin, DetailView):
     """Display invoice details with PDF download option"""
     model = Invoice
     template_name = 'dashboard/finance/invoice_view.html'
@@ -112,7 +143,7 @@ class InvoiceDetailView(LoginRequiredMixin, DetailView):
         return context
 
 
-class InvoiceCreateView(LoginRequiredMixin, CreateView):
+class InvoiceCreateView(FinanceAccessMixin, CreateView):
     """Create a new invoice with line items"""
     model = Invoice
     form_class = InvoiceForm
@@ -160,7 +191,7 @@ class InvoiceCreateView(LoginRequiredMixin, CreateView):
         return reverse_lazy('finance:invoice_detail', kwargs={'pk': self.object.pk})
 
 
-class InvoiceUpdateView(LoginRequiredMixin, UpdateView):
+class InvoiceUpdateView(FinanceAccessMixin, UpdateView):
     """Update an invoice with line items"""
     model = Invoice
     form_class = InvoiceForm
@@ -190,7 +221,7 @@ class InvoiceUpdateView(LoginRequiredMixin, UpdateView):
         return reverse_lazy('finance:invoice_detail', kwargs={'pk': self.object.pk})
 
 
-@login_required
+@finance_required
 def download_invoice_pdf(request, invoice_id):
     """Download invoice as PDF (A4 format)"""
     invoice = get_object_or_404(Invoice, id=invoice_id)
@@ -210,7 +241,7 @@ def download_invoice_pdf(request, invoice_id):
         return HttpResponse('Une erreur est survenue lors de la génération du PDF.', status=500)
 
 
-@login_required
+@finance_required
 def download_proforma_pdf(request, proforma_id):
     """Download proforma as PDF (A4 format)"""
     proforma = get_object_or_404(Proforma, id=proforma_id)
@@ -230,7 +261,7 @@ def download_proforma_pdf(request, proforma_id):
         return HttpResponse('Une erreur est survenue lors de la génération du PDF.', status=500)
 
 
-@login_required
+@finance_required
 @require_http_methods(["POST"])
 def send_invoice_email(request, invoice_id):
     """Send invoice via email to client"""
@@ -257,7 +288,7 @@ def send_invoice_email(request, invoice_id):
         }, status=400)
 
 
-@login_required
+@finance_required
 @require_http_methods(["POST"])
 def send_proforma_email(request, proforma_id):
     """Send proforma via email to client"""
@@ -288,7 +319,7 @@ def send_proforma_email(request, proforma_id):
 # Proforma Views
 # ============================================================================
 
-class ProformaListView(LoginRequiredMixin, ListView):
+class ProformaListView(FinanceAccessMixin, ListView):
     """List all proformas"""
     model = Proforma
     template_name = 'dashboard/finance/proforma_list.html'
@@ -327,7 +358,7 @@ class ProformaListView(LoginRequiredMixin, ListView):
         return context
 
 
-class ProformaDetailView(LoginRequiredMixin, DetailView):
+class ProformaDetailView(FinanceAccessMixin, DetailView):
     """Display proforma details"""
     model = Proforma
     template_name = 'dashboard/finance/proforma_view.html'
@@ -352,7 +383,7 @@ class ProformaDetailView(LoginRequiredMixin, DetailView):
         return context
 
 
-class ProformaCreateView(LoginRequiredMixin, CreateView):
+class ProformaCreateView(FinanceAccessMixin, CreateView):
     """Create a new proforma with line items"""
     model = Proforma
     form_class = ProformaForm
@@ -400,7 +431,7 @@ class ProformaCreateView(LoginRequiredMixin, CreateView):
         return reverse_lazy('finance:proforma_detail', kwargs={'pk': self.object.pk})
 
 
-class ProformaUpdateView(LoginRequiredMixin, UpdateView):
+class ProformaUpdateView(FinanceAccessMixin, UpdateView):
     """Update a proforma with line items"""
     model = Proforma
     form_class = ProformaForm
@@ -430,7 +461,7 @@ class ProformaUpdateView(LoginRequiredMixin, UpdateView):
         return reverse_lazy('finance:proforma_detail', kwargs={'pk': self.object.pk})
 
 
-@login_required
+@finance_required
 def convert_proforma_to_invoice(request, proforma_id):
     """Convert proforma to actual invoice"""
     proforma = get_object_or_404(Proforma, id=proforma_id)
@@ -453,7 +484,7 @@ def convert_proforma_to_invoice(request, proforma_id):
 # Payment Views
 # ============================================================================
 
-@login_required
+@finance_required
 def record_payment(request, invoice_id):
     """Record a payment for an invoice"""
     invoice = get_object_or_404(Invoice, id=invoice_id)
@@ -481,7 +512,7 @@ def record_payment(request, invoice_id):
     return redirect('finance:invoice_detail', pk=invoice_id)
 
 
-class InvoiceDeleteView(LoginRequiredMixin, DeleteView):
+class InvoiceDeleteView(FinanceAccessMixin, DeleteView):
     """Delete an invoice"""
     model = Invoice
     template_name = 'dashboard/finance/confirm_delete.html'
@@ -500,7 +531,7 @@ class InvoiceDeleteView(LoginRequiredMixin, DeleteView):
         return super().delete(request, *args, **kwargs)
 
 
-class ProformaDeleteView(LoginRequiredMixin, DeleteView):
+class ProformaDeleteView(FinanceAccessMixin, DeleteView):
     """Delete a proforma"""
     model = Proforma
     template_name = 'dashboard/finance/confirm_delete.html'
@@ -523,7 +554,7 @@ class ProformaDeleteView(LoginRequiredMixin, DeleteView):
 # Expense Views
 # ============================================================================
 
-class ExpenseListView(LoginRequiredMixin, ListView):
+class ExpenseListView(FinanceAccessMixin, ListView):
     """List all expenses with filtering"""
     model = Expense
     template_name = 'dashboard/finance/expense_list.html'
@@ -553,7 +584,7 @@ class ExpenseListView(LoginRequiredMixin, ListView):
         return context
 
 
-class ExpenseCreateView(LoginRequiredMixin, CreateView):
+class ExpenseCreateView(FinanceAccessMixin, CreateView):
     """Create a new expense"""
     model = Expense
     template_name = 'dashboard/finance/expense_form.html'
@@ -573,7 +604,7 @@ class ExpenseCreateView(LoginRequiredMixin, CreateView):
         return reverse_lazy('finance:expense_list')
 
 
-class ExpenseUpdateView(LoginRequiredMixin, UpdateView):
+class ExpenseUpdateView(FinanceAccessMixin, UpdateView):
     """Update an expense"""
     model = Expense
     template_name = 'dashboard/finance/expense_form.html'
@@ -592,7 +623,7 @@ class ExpenseUpdateView(LoginRequiredMixin, UpdateView):
         return reverse_lazy('finance:expense_list')
 
 
-class ExpenseDeleteView(LoginRequiredMixin, DeleteView):
+class ExpenseDeleteView(FinanceAccessMixin, DeleteView):
     """Delete an expense"""
     model = Expense
     template_name = 'dashboard/finance/confirm_delete.html'
@@ -615,7 +646,7 @@ class ExpenseDeleteView(LoginRequiredMixin, DeleteView):
 # Finance Dashboard
 # ============================================================================
 
-@login_required
+@finance_required
 def finance_dashboard(request):
     """Finance module dashboard with comprehensive status grouping and statistics"""
     

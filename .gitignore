@@ -19,3 +19,6 @@ media/
 # OS
 .DS_Store
 Thumbs.db
+
+db.sqlite3
+ui_on_email_error.png

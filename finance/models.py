@@ -484,7 +484,13 @@ class Proforma(HasStatusMixin):
     # Details
     description = models.TextField(blank=True, help_text='Description du travail/service')
     notes = models.TextField(blank=True, help_text='Conditions générales, notes particulières')
-    pdf_file = models.FileField(upload_to='documents/proformas/', blank=True, null=True)
+    pdf_file = models.FileField(
+        upload_to='documents/proformas/', blank=True, null=True,
+        validators=[
+            FileExtensionValidator(allowed_extensions=['pdf']),
+            validate_document_size,
+        ],
+    )
     
     # Tracking
     created_at = models.DateTimeField(auto_now_add=True)

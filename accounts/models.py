@@ -1,5 +1,4 @@
 import secrets
-import uuid
 
 from django.contrib.auth.models import AbstractUser
 from django.db import models
@@ -153,7 +152,7 @@ class PasswordResetCode(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.code:
-            self.code = f"CGA-{uuid.uuid4().hex[:6].upper()}"
+            self.code = f"CGA-{secrets.token_hex(4).upper()}"
         if not self.expires_at:
             self.expires_at = timezone.now() + timedelta(minutes=15)
         super().save(*args, **kwargs)

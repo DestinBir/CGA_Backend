@@ -1,18 +1,86 @@
-from django.shortcuts import render, redirect, get_object_or_404
+from django.shortcuts import render, redirect
 from django.contrib.auth.views import LoginView as DjangoLoginView, PasswordChangeView as DjangoPasswordChangeView
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth import login
+from django.core.cache import cache
 from django.views.generic import TemplateView, UpdateView, FormView
 from django.urls import reverse_lazy, reverse
 from django.contrib import messages
 from .forms import LoginForm, ProfileEditForm, ForgotPasswordForm, ResetPasswordForm
 from .models import User, PasswordResetCode
 
+
+# Brute-force protection for the login form.
+LOGIN_MAX_ATTEMPTS = 5
+LOGIN_LOCKOUT_SECONDS = 900  # 15 minutes
+
+
+def _client_ip(request):
+    forwarded = request.META.get('HTTP_X_FORWARDED_FOR', '')
+    if forwarded:
+        return forwarded.split(',')[0].strip()
+    return request.META.get('REMOTE_ADDR', 'unknown')
+
+
+def _login_keys(request, username=''):
+    keys = [f'login:ip:{_client_ip(request)}']
+    username = (username or '').strip().lower()
+    if username:
+        keys.append(f'login:user:{username}')
+    return keys
+
+
+def _is_login_locked(request, username=''):
+    for key in _login_keys(request, username):
+        try:
+            if cache.get(key, 0) >= LOGIN_MAX_ATTEMPTS:
+                return True
+        except Exception:
+            pass
+    return False
+
+
+def _record_login_failure(request, username=''):
+    for key in _login_keys(request, username):
+        try:
+            if not cache.add(key, 1, LOGIN_LOCKOUT_SECONDS):
+                cache.incr(key)
+        except Exception:
+            pass
+
+
+def _clear_login_failures(request, username=''):
+    for key in _login_keys(request, username):
+        try:
+            cache.delete(key)
+        except Exception:
+            pass
+
+
 class LoginView(DjangoLoginView):
     template_name = 'accounts/login.html'
     form_class = LoginForm
     redirect_authenticated_user = True
-    
+
+    def post(self, request, *args, **kwargs):
+        username = request.POST.get('username', '')
+        if _is_login_locked(request, username):
+            form = self.get_form()
+            form.add_error(
+                None,
+                "Trop de tentatives de connexion. Veuillez réessayer dans quelques minutes.",
+            )
+            return self.render_to_response(self.get_context_data(form=form))
+        return super().post(request, *args, **kwargs)
+
+    def form_invalid(self, form):
+        _record_login_failure(self.request, self.request.POST.get('username', ''))
+        return super().form_invalid(form)
+
+    def form_valid(self, form):
+        _clear_login_failures(self.request, form.cleaned_data.get('username', ''))
+        return super().form_valid(form)
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['page_title'] = 'Connexion'
@@ -61,11 +129,49 @@ class ForgotPasswordView(FormView):
     template_name = 'accounts/forgot_password.html'
     form_class = ForgotPasswordForm
     success_url = reverse_lazy('accounts:login')
+    generic_message = (
+        'Si un compte existe avec cette adresse, un code de vérification '
+        'a été envoyé.'
+    )
+    max_attempts = 5
+    window_seconds = 3600
+
+    def _client_ip(self):
+        forwarded = self.request.META.get('HTTP_X_FORWARDED_FOR', '')
+        if forwarded:
+            return forwarded.split(',')[0].strip()
+        return self.request.META.get('REMOTE_ADDR', 'unknown')
+
+    def _is_rate_limited(self, email):
+        from django.core.cache import cache
+        keys = [f'pwreset:ip:{self._client_ip()}', f'pwreset:email:{email.lower()}']
+        for key in keys:
+            try:
+                if cache.get(key, 0) >= self.max_attempts:
+                    return True
+            except Exception:
+                pass
+        for key in keys:
+            try:
+                cache.set(key, cache.get(key, 0) + 1, self.window_seconds)
+            except Exception:
+                pass
+        return False
 
     def form_valid(self, form):
-        email = form.cleaned_data['email']
+        email = form.cleaned_data['email'].strip()
+
+        # Throttle reset requests to prevent spam / brute-forcing codes.
+        if self._is_rate_limited(email):
+            messages.success(self.request, self.generic_message)
+            return super().form_valid(form)
+
         try:
-            user = User.objects.get(email=email)
+            user = User.objects.get(email__iexact=email)
+        except User.DoesNotExist:
+            user = None
+
+        if user is not None:
             reset_code = PasswordResetCode.objects.create(user=user)
             subject = 'CGA - Code de réinitialisation de mot de passe'
             message = f"""Bonjour {user.get_full_name() or user.username},
@@ -82,12 +188,12 @@ Cordialement,
 L'équipe CGA"""
             try:
                 from core.notifications.email import send_email_async
-                send_email_async(subject, [email], html_message=message.replace('\n', '<br>'), from_email='noreply@codegrowthalive.com')
+                send_email_async(subject, [user.email], html_message=message.replace('\n', '<br>'), from_email='noreply@codegrowthalive.com')
             except Exception:
                 pass
-            messages.success(self.request, f'Un code de vérification a été envoyé à {email}')
-        except User.DoesNotExist:
-            messages.success(self.request, f'Si un compte existe avec {email}, un code de vérification a été envoyé.')
+
+        # Always return the same message to avoid account enumeration.
+        messages.success(self.request, self.generic_message)
         return super().form_valid(form)
 
     def get_context_data(self, **kwargs):
@@ -101,10 +207,18 @@ class ResetPasswordView(FormView):
     form_class = ResetPasswordForm
 
     def dispatch(self, request, *args, **kwargs):
-        self.reset_code = get_object_or_404(PasswordResetCode, code=self.kwargs['code'], is_used=False)
+        reset_code = PasswordResetCode.objects.filter(code=self.kwargs['code'], is_used=False).first()
+        if reset_code is None or not reset_code.is_valid:
+            messages.error(request, 'Ce code de réinitialisation est invalide ou a expiré. Veuillez en demander un nouveau.')
+            return redirect('accounts:forgot_password')
+        self.reset_code = reset_code
         return super().dispatch(request, *args, **kwargs)
 
     def form_valid(self, form):
+        # Re-check validity to close the race window between dispatch and submit.
+        if not self.reset_code.is_valid:
+            messages.error(self.request, 'Ce code de réinitialisation est invalide ou a expiré. Veuillez en demander un nouveau.')
+            return redirect('accounts:forgot_password')
         user = self.reset_code.user
         password = form.cleaned_data['new_password1']
         user.set_password(password)
