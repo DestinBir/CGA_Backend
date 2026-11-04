@@ -13,12 +13,12 @@ def _escape_pdf_text(value):
 
 
 def _simple_pdf(lines, title='Certificat'):
-    content = ['BT', '/F1 18 Tf', '50 780 Td', f'({_escape_pdf_text(title)}) Tj', '/F1 12 Tf']
+    content_lines = ['BT', '/F1 18 Tf', '50 780 Td', f'({_escape_pdf_text(title)}) Tj', '/F1 12 Tf']
     for line in lines:
-        content.append('T*')
-        content.append(f'({_escape_pdf_text(line)}) Tj')
-    content.append('ET')
-    stream = '\n'.join(content).encode('latin-1', errors='replace')
+        content_lines.append('T*')
+        content_lines.append(f'({_escape_pdf_text(line)}) Tj')
+    content_lines.append('ET')
+    stream = '\n'.join(content_lines).encode('latin-1', errors='replace')
     objects = [
         b'1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n',
         b'2 0 obj << /Type /Pages /Count 1 /Kids [3 0 R] >> endobj\n',
@@ -45,24 +45,48 @@ def render_certificate_pdf(certificate, request=None):
         from . import certificate_render
         return certificate_render.render_pdf_bytes(certificate)
     except Exception as exc:
-        logger.warning('Rendu cairo du certificat impossible (%s), fallback weasyprint.', exc)
+        logger.warning('Rendu cairo du certificat impossible (%s), tentative alternatives.', exc)
 
     base_url = None
     if request:
         base_url = request.build_absolute_uri('/')
-    html = render_to_string('internships/certificate_pdf.html', {'certificate': certificate})
+    html_string = render_to_string('internships/certificate_pdf.html', {'certificate': certificate})
+
+    # Try xhtml2pdf
+    try:
+        from xhtml2pdf import pisa
+        from io import BytesIO
+        pdf = BytesIO()
+        pisa_status = pisa.CreatePDF(html_string, dest=pdf, encoding='utf-8')
+        if not pisa_status.err:
+            pdf.seek(0)
+            return pdf.getvalue()
+    except Exception as exc:
+        logger.warning('xhtml2pdf failed: %s', exc)
+
+    # Try pdfkit
+    try:
+        import pdfkit
+        pdf_bytes = pdfkit.from_string(html_string, False)
+        return pdf_bytes
+    except Exception as exc:
+        logger.warning('pdfkit failed: %s', exc)
+
+    # Try WeasyPrint
     try:
         from weasyprint import HTML
-    except ImportError:
-        return _simple_pdf([
-            f'Certificat de stage: {certificate.certificate_number}',
-            f'Stagiaire: {certificate.intern.full_name}',
-            f'Stage: {certificate.intern.internship.title}',
-            f'Departement: {certificate.intern.internship.department.name}',
-            f'Emis le: {certificate.issue_date:%d/%m/%Y}',
-            f'UUID: {certificate.uuid}',
-        ])
-    return HTML(string=html, base_url=base_url).write_pdf()
+        return HTML(string=html_string, base_url=base_url).write_pdf()
+    except Exception as exc:
+        logger.warning('weasyprint failed: %s', exc)
+
+    return _simple_pdf([
+        f'Certificat de stage: {certificate.certificate_number}',
+        f'Stagiaire: {certificate.intern.full_name}',
+        f'Stage: {certificate.intern.internship.title}',
+        f'Departement: {certificate.intern.internship.department.name}',
+        f'Emis le: {certificate.issue_date:%d/%m/%Y}',
+        f'UUID: {certificate.uuid}',
+    ])
 
 
 def render_certificate_png(certificate):

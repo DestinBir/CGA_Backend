@@ -1,0 +1,63 @@
+{% extends 'dashboard_base.html' %}
+{% load static %}
+
+{% block dashboard_content %}
+{% include 'dashboard/includes/page_header.html' with title=page_title subtitle="Enregistrer un prix, une distinction ou une récompense obtenue." %}
+
+<div class="mx-auto max-w-4xl">
+    <form method="post" enctype="multipart/form-data" class="space-y-6">
+        {% csrf_token %}
+        <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h3 class="mb-4 text-lg font-semibold text-slate-900">Informations générales</h3>
+            <div class="grid gap-4 md:grid-cols-2">
+                <div class="md:col-span-2">
+                    <label class="mb-1 block text-sm font-medium text-slate-700">Titre de la récompense *</label>
+                    {{ form.title }}
+                </div>
+                <div>
+                    <label class="mb-1 block text-sm font-medium text-slate-700">Organisation décernante *</label>
+                    {{ form.organization }}
+                </div>
+                <div>
+                    <label class="mb-1 block text-sm font-medium text-slate-700">Date de remise *</label>
+                    {{ form.award_date }}
+                </div>
+                <div>
+                    <label class="mb-1 block text-sm font-medium text-slate-700">Catégorie</label>
+                    {{ form.category }}
+                </div>
+                <div>
+                    <label class="mb-1 block text-sm font-medium text-slate-700">Montant/prix (USD)</label>
+                    {{ form.amount }}
+                </div>
+                <div class="md:col-span-2">
+                    <label class="mb-1 block text-sm font-medium text-slate-700">Description</label>
+                    {{ form.description }}
+                </div>
+                <div class="md:col-span-2">
+                    <label class="mb-1 block text-sm font-medium text-slate-700">Certificat / Pièce justificative</label>
+                    {{ form.certificate }}
+                </div>
+                <div class="md:col-span-2">
+                    <label class="mb-1 block text-sm font-medium text-slate-700">Notes</label>
+                    {{ form.notes }}
+                </div>
+                <div class="md:col-span-2 flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+                    {{ form.is_public }}
+                    <div>
+                        <label for="{{ form.is_public.id_for_label }}" class="text-sm font-semibold text-slate-700">Publier sur le site</label>
+                        <p class="text-xs text-slate-500">Afficher cette récompense sur les pages publiques Home et À propos.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <a href="{% url 'dashboard:award_list' %}" class="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Annuler</a>
+            <button type="submit" class="rounded-xl bg-amber-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-amber-700">
+                <i class="fas fa-trophy mr-1"></i> Enregistrer
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

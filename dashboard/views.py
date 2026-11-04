@@ -16,7 +16,7 @@ from decimal import Decimal, ROUND_HALF_UP
 
 from clients.models import Client
 from projects.models import Project
-from finance.models import Invoice, Payment, Expense, FinancialReport, ExternalTransaction
+from finance.models import Invoice, Payment, Expense, FinancialReport, ExternalTransaction, Award
 from finance.models import Proforma
 from services.models import Service, ServiceCarousel
 from dashboard.models import Conversation, Message, Notification, TeamReportHistory
@@ -33,7 +33,7 @@ from .forms import (ClientForm, ProjectForm, InvoiceForm, PaymentForm, ExpenseFo
                     HomePageForm, TestimonialForm, CoreTeamMemberForm, TechnologyForm,
                     PortfolioProjectForm, LegalPageForm, NewsletterForm, ManualNotificationForm,
                     ConversationForm, MessageForm, ClientProspectEmailForm,
-                    NotificationForm as NotificationEditForm)
+                    NotificationForm as NotificationEditForm, AwardForm)
 from core.notifications.email import (
     collect_team_report_data,
     email_backend_can_send,
@@ -269,30 +269,180 @@ class DashboardHomeView(DashboardAccessMixin, TemplateView):
         context['system_status_tone'] = 'success'
         context['today'] = today
         
-        # Tracking des visites
+        # Tracking des visites (site public uniquement)
         from dashboard.models import Visite
-        visits_today = Visite.objects.filter(date_visite__date=today)
+        from dashboard.tracking import filter_public_visits
+
+        public_visits = filter_public_visits(Visite.objects.all())
+        visits_today = public_visits.filter(date_visite__date=today)
         context['visits_today'] = visits_today.count()
         context['unique_visitors_today'] = visits_today.values('session_key').distinct().count()
-        context['visits_month'] = Visite.objects.filter(
+        context['visits_month'] = public_visits.filter(
             date_visite__month=current_month,
             date_visite__year=current_year,
         ).count()
-        context['top_pages'] = Visite.objects.values('page_url').annotate(
+        context['top_pages'] = public_visits.values('page_url').annotate(
             count=Count('id')
         ).order_by('-count')[:5]
+        context['top_countries'] = (
+            public_visits.exclude(country='')
+            .values('country', 'country_code')
+            .annotate(count=Count('id'))
+            .order_by('-count')[:5]
+        )
+        context['visits_30d'] = public_visits.filter(
+            date_visite__gte=now - timedelta(days=30)
+        ).count()
         
         # Graphique visites 7 jours
         visit_labels = []
         visit_data = []
         for days_ago in range(6, -1, -1):
             day = today - timedelta(days=days_ago)
-            day_count = Visite.objects.filter(date_visite__date=day).count()
+            day_count = public_visits.filter(date_visite__date=day).count()
             visit_labels.append(day.strftime('%a'))
             visit_data.append(day_count)
         context['visit_chart_labels'] = visit_labels
         context['visit_chart_data'] = visit_data
         
+        return context
+
+
+class TrafficDashboardView(ContentAccessMixin, DashboardAccessMixin, TemplateView):
+    """Full website traffic section with filtering by period, page and country."""
+
+    template_name = 'dashboard/traffic.html'
+    paginate_by = 25
+
+    @staticmethod
+    def _parse_date(value):
+        from datetime import date
+
+        try:
+            return date.fromisoformat(value)
+        except (TypeError, ValueError):
+            return None
+
+    def _base_queryset(self):
+        from dashboard.models import Visite
+        from dashboard.tracking import filter_public_visits
+
+        return filter_public_visits(Visite.objects.all())
+
+    def _filtered_queryset(self, queryset):
+        params = self.request.GET
+
+        date_from = self._parse_date(params.get('date_from'))
+        date_to = self._parse_date(params.get('date_to'))
+        path = params.get('path', '').strip()
+        country = params.get('country', '').strip()
+
+        if date_from:
+            queryset = queryset.filter(date_visite__date__gte=date_from)
+        if date_to:
+            queryset = queryset.filter(date_visite__date__lte=date_to)
+        if path:
+            queryset = queryset.filter(page_url__icontains=path)
+        if country:
+            queryset = queryset.filter(country=country)
+
+        return queryset, {
+            'date_from': date_from,
+            'date_to': date_to,
+            'path': path,
+            'country': country,
+        }
+
+    def get_context_data(self, **kwargs):
+        from datetime import timedelta
+
+        from django.core.paginator import Paginator
+
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Trafic & Visites'
+
+        now = timezone.now()
+        today = now.date()
+        base = self._base_queryset()
+        filtered, active_filters = self._filtered_queryset(base)
+
+        context['visits_today'] = base.filter(date_visite__date=today).count()
+        context['visits_7d'] = base.filter(date_visite__gte=now - timedelta(days=7)).count()
+        context['visits_30d'] = base.filter(date_visite__gte=now - timedelta(days=30)).count()
+        context['visits_total'] = base.count()
+        context['unique_visitors_30d'] = (
+            base.filter(date_visite__gte=now - timedelta(days=30))
+            .values('session_key')
+            .distinct()
+            .count()
+        )
+
+        context['filtered_count'] = filtered.count()
+        context['filtered_unique'] = filtered.values('session_key').distinct().count()
+
+        by_country = (
+            filtered.values('country', 'country_code')
+            .annotate(count=Count('id'), visitors=Count('session_key', distinct=True))
+            .order_by('-count')
+        )
+        context['visits_by_country'] = by_country
+        context['countries_count'] = (
+            base.exclude(country='').values('country', 'country_code').distinct().count()
+        )
+        context['unknown_country_count'] = base.filter(country='').count()
+        context['country_options'] = (
+            base.exclude(country='')
+            .values_list('country', flat=True)
+            .distinct()
+            .order_by('country')
+        )
+        context['top_pages'] = (
+            filtered.values('page_url').annotate(count=Count('id')).order_by('-count')[:15]
+        )
+
+        # Chart range: selected dates when provided, otherwise the last 30 days.
+        chart_end = active_filters['date_to'] or today
+        chart_start = active_filters['date_from'] or (chart_end - timedelta(days=29))
+        if chart_start > chart_end:
+            chart_start, chart_end = chart_end, chart_start
+        if (chart_end - chart_start).days > 92:
+            chart_start = chart_end - timedelta(days=92)
+
+        chart_source = base
+        if active_filters['date_from']:
+            chart_source = chart_source.filter(date_visite__date__gte=chart_start)
+        if active_filters['date_to']:
+            chart_source = chart_source.filter(date_visite__date__lte=chart_end)
+        if active_filters['path']:
+            chart_source = chart_source.filter(page_url__icontains=active_filters['path'])
+        if active_filters['country']:
+            chart_source = chart_source.filter(country=active_filters['country'])
+
+        labels, data = [], []
+        day = chart_start
+        while day <= chart_end:
+            labels.append(day.strftime('%d/%m'))
+            data.append(chart_source.filter(date_visite__date=day).count())
+            day += timedelta(days=1)
+        context['chart_labels'] = labels
+        context['chart_data'] = data
+
+        paginator = Paginator(filtered.order_by('-date_visite'), self.paginate_by)
+        page_obj = paginator.get_page(self.request.GET.get('page'))
+        context['page_obj'] = page_obj
+        context['visits'] = page_obj.object_list
+
+        context['active_filters'] = {k: v for k, v in self.request.GET.items() if v}
+        context['active_date_from'] = active_filters['date_from'].isoformat() if active_filters['date_from'] else ''
+        context['active_date_to'] = active_filters['date_to'].isoformat() if active_filters['date_to'] else ''
+        context['active_path'] = active_filters['path']
+        context['active_country'] = active_filters['country']
+        context['has_filters'] = any(active_filters.values())
+
+        query = self.request.GET.copy()
+        query.pop('page', None)
+        context['filter_query'] = query.urlencode()
+
         return context
 
 
@@ -842,22 +992,16 @@ class InvoiceStatusUpdateView(FinanceAccessMixin, DashboardAccessMixin, View):
 
 
 class InvoicePDFView(FinanceAccessMixin, DashboardAccessMixin, View):
-    """Génération PDF professionnelle de facture"""
+    """Génération PDF professionnelle de facture - Version web"""
     def get(self, request, pk):
         invoice = get_object_or_404(Invoice, pk=pk)
-        html_string = render_to_string('finance/invoice_pdf.html', {'document': invoice})
-        
-        # Try to use WeasyPrint if available, otherwise return HTML for browser printing
-        try:
-            from weasyprint import HTML
-            pdf_bytes = HTML(string=html_string, base_url=request.build_absolute_uri('/')).write_pdf()
-            response = HttpResponse(pdf_bytes, content_type='application/pdf')
-            response['Content-Disposition'] = f'attachment; filename="facture-{invoice.invoice_number}.pdf"'
-            return response
-        except ImportError:
-            # Fallback: return HTML with print stylesheet
-            response = HttpResponse(html_string, content_type='text/html; charset=utf-8')
-            return response
+        from core.pdf_utils import WebPDFGenerator
+        return WebPDFGenerator.render_from_template(
+            'finance/invoice_pdf.html',
+            {'document': invoice},
+            filename=f"facture-{invoice.invoice_number}.pdf",
+            request=request
+        )
 
 
 class ProformaListView(FinanceAccessMixin, DashboardAccessMixin, ListView):
@@ -1034,22 +1178,16 @@ class ProformaStatusUpdateView(FinanceAccessMixin, DashboardAccessMixin, View):
 
 
 class ProformaPDFView(FinanceAccessMixin, DashboardAccessMixin, View):
-    """Génération PDF professionnelle de proforma"""
+    """Génération PDF professionnelle de proforma - Version web"""
     def get(self, request, pk):
         proforma = get_object_or_404(Proforma, pk=pk)
-        html_string = render_to_string('finance/proforma_pdf.html', {'document': proforma})
-        
-        # Try to use WeasyPrint if available, otherwise return HTML for browser printing
-        try:
-            from weasyprint import HTML
-            pdf_bytes = HTML(string=html_string, base_url=request.build_absolute_uri('/')).write_pdf()
-            response = HttpResponse(pdf_bytes, content_type='application/pdf')
-            response['Content-Disposition'] = f'attachment; filename="proforma-{proforma.proforma_number}.pdf"'
-            return response
-        except ImportError:
-            # Fallback: return HTML with print stylesheet
-            response = HttpResponse(html_string, content_type='text/html; charset=utf-8')
-            return response
+        from core.pdf_utils import WebPDFGenerator
+        return WebPDFGenerator.render_from_template(
+            'finance/proforma_pdf.html',
+            {'document': proforma},
+            filename=f"proforma-{proforma.proforma_number}.pdf",
+            request=request
+        )
 
 
 class ProformaSendView(FinanceAccessMixin, DashboardAccessMixin, View):
@@ -3455,7 +3593,7 @@ class BalanceSheetView(FinanceAccessMixin, DashboardAccessMixin, TemplateView):
 
 
 class BalanceSheetPDFView(FinanceAccessMixin, DashboardAccessMixin, View):
-    """Génération PDF du bilan comptable"""
+    """Génération PDF du bilan comptable - Version web"""
     def get(self, request):
         today = timezone.now().date()
 
@@ -3564,16 +3702,13 @@ class BalanceSheetPDFView(FinanceAccessMixin, DashboardAccessMixin, View):
             'now': today,
         }
 
-        html_string = render_to_string('finance/balance_sheet_pdf.html', ctx)
-        try:
-            from weasyprint import HTML
-            pdf_bytes = HTML(string=html_string, base_url=request.build_absolute_uri('/')).write_pdf()
-            response = HttpResponse(pdf_bytes, content_type='application/pdf')
-            response['Content-Disposition'] = 'attachment; filename="bilan-comptable.pdf"'
-            return response
-        except ImportError:
-            response = HttpResponse(html_string, content_type='text/html; charset=utf-8')
-            return response
+        from core.pdf_utils import WebPDFGenerator
+        return WebPDFGenerator.render_from_template(
+            'finance/balance_sheet_pdf.html',
+            ctx,
+            filename='bilan-comptable.pdf',
+            request=request
+        )
 
 
 class PartnerDetailView(ContentAccessMixin, DashboardAccessMixin, DetailView):
@@ -3651,3 +3786,83 @@ class NotificationUpdateView(UserManagementMixin, DashboardAccessMixin, UpdateVi
     def form_valid(self, form):
         messages.success(self.request, 'Notification modifiée avec succès.')
         return super().form_valid(form)
+
+
+# ========== Awards / Prix et Récompenses ==========
+
+class AwardListView(FinanceAccessMixin, DashboardAccessMixin, ListView):
+    model = Award
+    template_name = 'dashboard/finance/awards_list.html'
+    context_object_name = 'awards'
+    paginate_by = 20
+
+    def get_queryset(self):
+        return Award.objects.all().order_by('-award_date')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Prix et récompenses'
+        context['total_amount'] = Award.objects.aggregate(total=Sum('amount'))['total'] or 0
+        context['count'] = Award.objects.count()
+        return context
+
+
+class AwardDetailView(FinanceAccessMixin, DashboardAccessMixin, DetailView):
+    model = Award
+    template_name = 'dashboard/finance/award_detail.html'
+    context_object_name = 'award'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = self.object.title
+        return context
+
+
+class AwardCreateView(FinanceAccessMixin, DashboardAccessMixin, CreateView):
+    model = Award
+    form_class = AwardForm
+    template_name = 'dashboard/finance/award_form.html'
+    success_url = reverse_lazy('dashboard:award_list')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Ajouter un prix/récompense'
+        context['action'] = 'create'
+        return context
+
+    def form_valid(self, form):
+        form.instance.created_by = self.request.user
+        messages.success(self.request, 'Prix/récompense ajouté avec succès.')
+        return super().form_valid(form)
+
+
+class AwardUpdateView(FinanceAccessMixin, DashboardAccessMixin, UpdateView):
+    model = Award
+    form_class = AwardForm
+    template_name = 'dashboard/finance/award_form.html'
+    success_url = reverse_lazy('dashboard:award_list')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Modifier le prix/récompense'
+        context['action'] = 'update'
+        return context
+
+    def form_valid(self, form):
+        messages.success(self.request, 'Prix/récompense modifié avec succès.')
+        return super().form_valid(form)
+
+
+class AwardDeleteView(FinanceAccessMixin, DashboardAccessMixin, DeleteView):
+    model = Award
+    template_name = 'dashboard/finance/confirm_delete.html'
+    success_url = reverse_lazy('dashboard:award_list')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['cancel_url'] = reverse_lazy('dashboard:award_detail', kwargs={'pk': self.object.pk})
+        return context
+
+    def delete(self, request, *args, **kwargs):
+        messages.success(request, 'Prix/récompense supprimé avec succès.')
+        return super().delete(request, *args, **kwargs)

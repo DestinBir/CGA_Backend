@@ -23,6 +23,7 @@ from website.models import (
     JobApplication, JobListing,
 )
 from accounts.models import User
+from finance.models import Award
 from .forms import ContactForm, NewsletterForm, QuoteForm, FeedbackForm, JobApplicationForm
 from core.notifications import (
     send_contact_form_confirmation,
@@ -264,6 +265,7 @@ class HomeView(TemplateView):
         context['featured_portfolio'] = PortfolioProject.objects.filter(is_active=True, is_featured=True).order_by('order')[:6]
         context['core_team'] = User.objects.filter(is_core_team=True, is_active=True).order_by('display_order', 'first_name')[:6]
         context['open_jobs'] = JobListing.objects.filter(status='published').order_by('-published_at')[:3]
+        context['awards'] = Award.objects.filter(is_public=True).order_by('-award_date')[:3]
 
         site_settings = SiteSettings.get_settings().sync_public_statistics()
         context['site_settings'] = site_settings
@@ -315,6 +317,7 @@ class AboutView(TemplateView):
         context['team_members'] = TeamMember.objects.filter(is_active=True)
         context['core_team'] = User.objects.filter(is_core_team=True, is_active=True).order_by('display_order', 'first_name')
         context['partners'] = Partner.objects.filter(is_featured=True).order_by('order')
+        context['awards'] = Award.objects.filter(is_public=True).order_by('-award_date')
 
         from datetime import date
 

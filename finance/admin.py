@@ -7,6 +7,7 @@ from .models import (
     Payment,
     Proforma,
     ProformaLineItem,
+    Award,
 )
 
 
@@ -63,4 +64,13 @@ class FinancialReportAdmin(admin.ModelAdmin):
     list_display = ['month', 'accounting_standard', 'total_revenue', 'total_expenses', 'net_profit', 'generated_by']
     list_filter = ['accounting_standard', 'month']
     date_hierarchy = 'month'
+    readonly_fields = ['created_at']
+
+
+@admin.register(Award)
+class AwardAdmin(admin.ModelAdmin):
+    list_display = ['title', 'organization', 'award_date', 'amount', 'category', 'is_public', 'created_at']
+    list_filter = ['is_public', 'award_date', 'category']
+    search_fields = ['title', 'organization', 'description']
+    date_hierarchy = 'award_date'
     readonly_fields = ['created_at']

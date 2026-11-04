@@ -1,0 +1,78 @@
+{% extends 'dashboard_base.html' %}
+{% load static %}
+
+{% block dashboard_content %}
+{% include 'dashboard/includes/page_header.html' with title='Prix & Récompenses' subtitle='Historique des prix, distinctions et récompenses obtenus.' action_url='dashboard:award_create' action_label='Ajouter un prix' %}
+
+<section class="mb-6 grid gap-4 md:grid-cols-3">
+    <div class="rounded-2xl border border-amber-200 bg-amber-50 p-6 shadow-sm">
+        <p class="text-sm text-amber-700">Total récompenses</p>
+        <p class="mt-3 text-3xl font-bold text-amber-700">{{ count }}</p>
+    </div>
+    <div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 shadow-sm">
+        <p class="text-sm text-emerald-700">Montant total</p>
+        <p class="mt-3 text-3xl font-bold text-emerald-700">${{ total_amount|floatformat:2 }}</p>
+    </div>
+    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <p class="text-sm text-slate-500">Actions rapides</p>
+        <div class="mt-3 flex flex-wrap gap-2">
+            <a href="{% url 'dashboard:award_create' %}" class="inline-flex items-center gap-2 rounded-xl bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700">
+                <i class="fas fa-trophy"></i> Nouveau prix
+            </a>
+            <a href="{% url 'dashboard:finance_overview' %}" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                <i class="fas fa-arrow-left"></i> Finance
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-200 text-sm">
+            <thead class="bg-slate-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Récompense</th>
+                    <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Organisation</th>
+                    <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Catégorie</th>
+                    <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Date</th>
+                    <th class="px-6 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">Montant</th>
+                    <th class="px-6 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 bg-white">
+                {% for award in awards %}
+                <tr class="hover:bg-slate-50">
+                    <td class="px-6 py-4">
+                        <a href="{% url 'dashboard:award_detail' award.pk %}" class="font-semibold text-slate-900 hover:text-blue-600">{{ award.title }}</a>
+                        {% if award.is_public %}
+                        <span class="ml-2 inline-flex rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-700">Public</span>
+                        {% else %}
+                        <span class="ml-2 inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-500">Privé</span>
+                        {% endif %}
+                        {% if award.description %}<p class="mt-1 text-xs text-slate-500 line-clamp-1">{{ award.description }}</p>{% endif %}
+                    </td>
+                    <td class="px-6 py-4 text-slate-700">{{ award.organization }}</td>
+                    <td class="px-6 py-4 text-slate-600">{{ award.category|default:'—' }}</td>
+                    <td class="px-6 py-4 text-slate-600">{{ award.award_date|date:"d/m/Y" }}</td>
+                    <td class="px-6 py-4 text-right font-semibold text-emerald-600">{% if award.amount %}${{ award.amount|floatformat:2 }}{% else %}—{% endif %}</td>
+                    <td class="px-6 py-4 text-right">
+                        <div class="flex justify-end gap-2">
+                            <a href="{% url 'dashboard:award_detail' award.pk %}" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">Voir</a>
+                            <a href="{% url 'dashboard:award_update' award.pk %}" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">Modifier</a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="px-6 py-12 text-center text-slate-500">
+                        <i class="fas fa-trophy text-4xl text-slate-300 mb-3"></i>
+                        <p>Aucun prix ou récompense enregistré.</p>
+                        <a href="{% url 'dashboard:award_create' %}" class="mt-3 inline-flex items-center gap-2 rounded-xl bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700">Ajouter le premier prix</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

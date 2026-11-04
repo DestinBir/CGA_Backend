@@ -213,6 +213,7 @@
                             <a href="{% url 'dashboard:expense_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-receipt w-5 text-center"></i> Dépenses</a>
                             <a href="{% url 'dashboard:external_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-exchange-alt w-5 text-center"></i> Transactions ext.</a>
                             <a href="{% url 'dashboard:balance_sheet' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-scale-balanced w-5 text-center"></i> Bilan comptable</a>
+                            <a href="{% url 'dashboard:award_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-trophy w-5 text-center"></i> Prix & Récompenses</a>
                         {% endif %}
                     </div>
                 </div>
@@ -244,6 +245,7 @@
                             <a href="{% url 'dashboard:quote_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-file-signature w-5 text-center"></i> Devis</a>
                         {% endif %}
                         {% if request.user.can_manage_content %}
+                            <a href="{% url 'dashboard:traffic' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-chart-area w-5 text-center"></i> Trafic & Visites</a>
                             <a href="{% url 'dashboard:newsletter_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-envelope-circle-check w-5 text-center"></i> Newsletter</a>
                             <a href="{% url 'dashboard:team_report_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-chart-line w-5 text-center"></i> Rapports équipe</a>
                             <a href="{% url 'dashboard:feedback_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-star w-5 text-center"></i> Feedbacks</a>

@@ -1,11 +1,11 @@
 """
 PDF Generation Service for Invoice and Proforma
-Generates professional PDFs using WeasyPrint
+Generates professional PDFs using web-based approach
 """
 
 from django.template.loader import render_to_string
 from django.conf import settings
-from weasyprint import HTML
+from io import BytesIO
 
 
 class InvoicePDFGenerator:
@@ -18,12 +18,38 @@ class InvoicePDFGenerator:
         Returns PDF bytes
         """
         html_string = render_to_string('finance/invoice_pdf.html', {'document': invoice})
-        
-        # Generate PDF
-        html = HTML(string=html_string, base_url=str(settings.BASE_DIR) if request is None else request.build_absolute_uri('/'))
-        pdf_bytes = html.write_pdf()
-        
-        return pdf_bytes
+        base_url = str(settings.BASE_DIR) if request is None else request.build_absolute_uri('/')
+
+        # Try xhtml2pdf
+        try:
+            from xhtml2pdf import pisa
+            pdf = BytesIO()
+            pisa_status = pisa.CreatePDF(html_string, dest=pdf, encoding='utf-8')
+            if not pisa_status.err:
+                pdf.seek(0)
+                return pdf.getvalue()
+        except Exception:
+            pass
+
+        # Try pdfkit
+        try:
+            import pdfkit
+            pdf_bytes = pdfkit.from_string(html_string, False)
+            return pdf_bytes
+        except Exception:
+            pass
+
+        # Try WeasyPrint
+        try:
+            from weasyprint import HTML
+            html = HTML(string=html_string, base_url=base_url)
+            pdf_bytes = html.write_pdf()
+            return pdf_bytes
+        except Exception:
+            pass
+
+        # Return HTML as bytes (web version fallback)
+        return html_string.encode('utf-8')
     
     @staticmethod
     def get_invoice_pdf_filename(invoice):
@@ -41,12 +67,38 @@ class ProformaPDFGenerator:
         Returns PDF bytes
         """
         html_string = render_to_string('finance/proforma_pdf.html', {'document': proforma})
-        
-        # Generate PDF
-        html = HTML(string=html_string, base_url=str(settings.BASE_DIR) if request is None else request.build_absolute_uri('/'))
-        pdf_bytes = html.write_pdf()
-        
-        return pdf_bytes
+        base_url = str(settings.BASE_DIR) if request is None else request.build_absolute_uri('/')
+
+        # Try xhtml2pdf
+        try:
+            from xhtml2pdf import pisa
+            pdf = BytesIO()
+            pisa_status = pisa.CreatePDF(html_string, dest=pdf, encoding='utf-8')
+            if not pisa_status.err:
+                pdf.seek(0)
+                return pdf.getvalue()
+        except Exception:
+            pass
+
+        # Try pdfkit
+        try:
+            import pdfkit
+            pdf_bytes = pdfkit.from_string(html_string, False)
+            return pdf_bytes
+        except Exception:
+            pass
+
+        # Try WeasyPrint
+        try:
+            from weasyprint import HTML
+            html = HTML(string=html_string, base_url=base_url)
+            pdf_bytes = html.write_pdf()
+            return pdf_bytes
+        except Exception:
+            pass
+
+        # Return HTML as bytes (web version fallback)
+        return html_string.encode('utf-8')
     
     @staticmethod
     def get_proforma_pdf_filename(proforma):

@@ -504,3 +504,22 @@ class MessageForm(forms.ModelForm):
         labels = {
             'body': 'Message',
         }
+
+
+from finance.models import Award
+
+
+class AwardForm(forms.ModelForm):
+    class Meta:
+        model = Award
+        fields = ['title', 'organization', 'award_date', 'description', 'amount', 'category', 'certificate', 'notes', 'is_public']
+        widgets = {
+            'title': forms.TextInput(attrs={'class': 'w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20'}),
+            'organization': forms.TextInput(attrs={'class': 'w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20'}),
+            'award_date': forms.DateInput(attrs={'type': 'date', 'class': 'w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20'}),
+            'description': forms.Textarea(attrs={'rows': 3, 'class': 'w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20'}),
+            'amount': forms.NumberInput(attrs={'step': '0.01', 'class': 'w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20'}),
+            'category': forms.TextInput(attrs={'class': 'w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20'}),
+            'certificate': forms.FileInput(attrs={'class': 'w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20'}),
+            'notes': forms.Textarea(attrs={'rows': 3, 'class': 'w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20'}),
+        }

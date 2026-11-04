@@ -671,3 +671,28 @@ class ProformaLineItem(models.Model):
         subtotal = self.quantity * self.unit_price
         discount = (subtotal * self.discount_percent) / 100
         return subtotal - discount
+
+
+class Award(models.Model):
+    """
+    Prix et récompenses obtenus
+    """
+    title = models.CharField(max_length=200, verbose_name='Titre de la récompense')
+    organization = models.CharField(max_length=200, verbose_name='Organisation décernante')
+    award_date = models.DateField(verbose_name='Date de remise')
+    description = models.TextField(blank=True, verbose_name='Description')
+    amount = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True, verbose_name='Montant/prix en USD')
+    category = models.CharField(max_length=100, blank=True, verbose_name='Catégorie')
+    certificate = models.FileField(upload_to='awards/', blank=True, null=True, verbose_name='Certificat')
+    notes = models.TextField(blank=True, verbose_name='Notes')
+    is_public = models.BooleanField(default=True, verbose_name='Publier sur le site')
+    created_at = models.DateTimeField(auto_now_add=True)
+    created_by = models.ForeignKey('accounts.User', on_delete=models.SET_NULL, null=True)
+
+    class Meta:
+        verbose_name = 'Prix et récompense'
+        verbose_name_plural = 'Prix et récompenses'
+        ordering = ['-award_date']
+
+    def __str__(self):
+        return f"{self.title} - {self.organization}"

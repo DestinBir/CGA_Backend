@@ -49,28 +49,41 @@ class TrackingMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):
+        response = self.get_response(request)
+        try:
+            self._track(request)
+        except Exception as exc:  # tracking must never break a page load
+            logger.warning('Visit tracking failed for %s: %s', request.path, exc)
+        return response
+
+    def _track(self, request):
+        from .tracking import client_ip, is_trackable, resolve_country, should_dedupe
+
+        if request.method != 'GET':
+            return
+        if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+            return
+        if not is_trackable(request.path):
+            return
+
         if not request.session.session_key:
             request.session.create()
 
-        response = self.get_response(request)
-
-        path = request.path
-        if path.startswith('/static/') or path.startswith('/admin/'):
-            return response
+        session_key = request.session.session_key
+        if not session_key:
+            return
+        if should_dedupe(session_key, request.path):
+            return
 
         from .models import Visite
 
-        x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
-        ip = x_forwarded_for.split(',')[0] if x_forwarded_for else request.META.get('REMOTE_ADDR')
-
-        session_key = request.session.session_key
-        if not session_key:
-            return response
+        ip = client_ip(request)
+        country, country_code = resolve_country(ip)
 
         Visite.objects.create(
             session_key=session_key,
-            page_url=path,
+            page_url=request.path,
             ip_address=ip,
+            country=country,
+            country_code=country_code,
         )
-
-        return response

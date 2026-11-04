@@ -5,15 +5,15 @@
 <div class="mx-auto max-w-7xl space-y-6">
     <div class="flex flex-wrap items-start justify-between gap-4">
         <div>
-            <h1 class="text-3xl font-bold text-slate-900">Bilan Comptable</h1>
-            <p class="mt-1 text-slate-600">Synthèse financière au {{ now|date:"d/m/Y" }}.</p>
+            <h1 class="text-3xl font-bold text-slate-900">Journal de Comptes / Bilan Comptable</h1>
+            <p class="mt-1 text-slate-600">État de situation financière consolidé au {{ now|date:"d/m/Y" }} - Plan Comptable Général OHADA/SYSCOHADA</p>
         </div>
-        <div class="flex gap-2">
+        <div class="flex flex-wrap gap-2">
             <a href="{% url 'dashboard:finance_overview' %}" class="rounded-2xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
                 <i class="fas fa-arrow-left mr-1"></i> Tableau de bord
             </a>
-            <a href="{% url 'dashboard:balance_sheet_pdf' %}" class="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 shadow-sm">
-                <i class="fas fa-file-pdf mr-1"></i> Télécharger PDF
+            <a href="{% url 'dashboard:balance_sheet_pdf' %}" class="inline-flex items-center gap-2 rounded-2xl border border-blue-200 bg-blue-50 px-5 py-2.5 text-sm font-semibold text-blue-700 hover:bg-blue-100 shadow-sm">
+                <i class="fas fa-file-pdf mr-1"></i> Télécharger PDF / Version web
             </a>
         </div>
     </div>
@@ -59,8 +59,13 @@
     </div>
 
     <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 class="text-lg font-semibold text-slate-900">Grand Livre par compte OHADA</h2>
-        <p class="mt-1 text-sm text-slate-500">Soldes débiteurs et créditeurs par compte.</p>
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-lg font-semibold text-slate-900">Journal des Écritures Comptables</h2>
+                <p class="mt-1 text-sm text-slate-500">Regroupement par classe de compte OHADA - Synthèse consolidée de toutes les opérations (Factures, Paiements, Dépenses, Transactions externes).</p>
+            </div>
+            <span class="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">SYSCOHADA</span>
+        </div>
 
         {% for section_name, accounts in sections.items %}
         <div class="mt-6">

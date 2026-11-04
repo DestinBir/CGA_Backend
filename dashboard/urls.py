@@ -7,6 +7,9 @@ app_name = 'dashboard'
 urlpatterns = [
     # Dashboard principal
     path('', views.DashboardHomeView.as_view(), name='home'),
+
+    # Trafic & visites du site public
+    path('traffic/', views.TrafficDashboardView.as_view(), name='traffic'),
     
     # Clients
     path('clients/', views.ClientListView.as_view(), name='client_list'),
@@ -61,6 +64,11 @@ urlpatterns = [
     path('finance/external/<int:pk>/', views.ExternalTransactionDetailView.as_view(), name='external_detail'),
     path('finance/external/<int:pk>/edit/', views.ExternalTransactionUpdateView.as_view(), name='external_update'),
     path('finance/external/<int:pk>/delete/', views.ExternalTransactionDeleteView.as_view(), name='external_delete'),
+    path('finance/awards/', views.AwardListView.as_view(), name='award_list'),
+    path('finance/awards/create/', views.AwardCreateView.as_view(), name='award_create'),
+    path('finance/awards/<int:pk>/', views.AwardDetailView.as_view(), name='award_detail'),
+    path('finance/awards/<int:pk>/edit/', views.AwardUpdateView.as_view(), name='award_update'),
+    path('finance/awards/<int:pk>/delete/', views.AwardDeleteView.as_view(), name='award_delete'),
     path('finance/bilan/', views.BalanceSheetView.as_view(), name='balance_sheet'),
     path('finance/bilan/pdf/', views.BalanceSheetPDFView.as_view(), name='balance_sheet_pdf'),
     path('reports/team/', views.TeamReportHistoryListView.as_view(), name='team_report_list'),
