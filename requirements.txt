@@ -1,10 +1,18 @@
+# Core
 Django
 Pillow
 whitenoise
 gunicorn
 requests
-weasyprint
-pydyf
 cryptography
 django-axes
+
+# Background tasks
 celery[redis]
+
+# PDF generation (ordered fallbacks)
+xhtml2pdf
+pdfkit
+weasyprint
+pydyf
+reportlab
