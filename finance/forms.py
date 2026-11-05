@@ -11,6 +11,9 @@ from finance.models import Proforma
 from finance.models import ProformaLineItem
 from clients.models import Client
 from projects.models import Project
+from .ohada import OHADA_ACCOUNTS
+
+VALID_ACCOUNT_CODES = {code for code, _label in OHADA_ACCOUNTS.values()} | {'101', '108', '164', '401', '16'}
 
 
 class ClientChoiceField(forms.ModelChoiceField):
@@ -241,6 +244,10 @@ class InvoiceForm(forms.ModelForm):
 
         if create_new_client and not cleaned_data.get('client_email'):
             raise forms.ValidationError("L'email du client est requis pour créer un nouveau client.")
+        for field in ('receivable_account_code', 'revenue_account_code', 'tax_account_code'):
+            code = cleaned_data.get(field)
+            if code and code not in VALID_ACCOUNT_CODES:
+                self.add_error(field, 'Code comptable SYSCOHADA invalide.')
         
         return cleaned_data
 
@@ -357,6 +364,10 @@ class ProformaForm(forms.ModelForm):
         
         if create_new_client and not client_name:
             raise forms.ValidationError('Client name is required if creating a new client.')
+        for field in ('receivable_account_code', 'revenue_account_code', 'tax_account_code'):
+            code = cleaned_data.get(field)
+            if code and code not in VALID_ACCOUNT_CODES:
+                self.add_error(field, 'Code comptable SYSCOHADA invalide.')
 
         if create_new_client and not cleaned_data.get('client_email'):
             raise forms.ValidationError("L'email du client est requis pour créer un nouveau client.")
