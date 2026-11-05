@@ -22,12 +22,21 @@ class MustChangePasswordMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):
-        if request.user.is_authenticated and request.user.must_change_password:
+        if request.user.is_authenticated and getattr(request.user, 'must_change_password', False):
+            password_change_path = reverse('accounts:password_change')
             url_name = request.resolver_match.url_name if request.resolver_match else ''
             namespace = request.resolver_match.namespace if request.resolver_match else ''
             full_name = f'{namespace}:{url_name}' if namespace else url_name
 
-            if full_name not in self.EXEMPT_URL_NAMES and not request.path.startswith('/admin/'):
-                return redirect(reverse('accounts:password_change'))
+            is_password_change_request = (
+                request.path == password_change_path
+                or request.path.rstrip('/') == password_change_path.rstrip('/')
+            )
+            if (
+                not is_password_change_request
+                and full_name not in self.EXEMPT_URL_NAMES
+                and not request.path.startswith('/admin/')
+            ):
+                return redirect(password_change_path)
 
         return self.get_response(request)
