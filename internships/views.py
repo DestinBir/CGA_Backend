@@ -343,6 +343,12 @@ class CertificateVerifyResultView(DetailView):
 class CertificateDownloadView(View):
     def get(self, request, *args, **kwargs):
         certificate = get_object_or_404(Certificate, pk=kwargs['pk'], status='issued')
+        intern = certificate.intern
+        is_staff = request.user.is_authenticated and request.user.role in STAFF_ROLES
+        is_owner = request.user.is_authenticated and intern.user_id == request.user.pk
+        is_mentor = request.user.is_authenticated and intern.mentor_id and intern.mentor.user_id == request.user.pk
+        if not (is_staff or is_owner or is_mentor):
+            return redirect('accounts:login')
         pdf_bytes = certificate.pdf.read() if certificate.pdf else render_certificate_pdf(certificate, request=request)
         response = HttpResponse(pdf_bytes, content_type='application/pdf')
         response['Content-Disposition'] = f'attachment; filename="{certificate.certificate_number}.pdf"'
@@ -354,6 +360,12 @@ class CertificatePreviewView(View):
 
     def get(self, request, *args, **kwargs):
         certificate = get_object_or_404(Certificate, pk=kwargs['pk'], status='issued')
+        intern = certificate.intern
+        is_staff = request.user.is_authenticated and request.user.role in STAFF_ROLES
+        is_owner = request.user.is_authenticated and intern.user_id == request.user.pk
+        is_mentor = request.user.is_authenticated and intern.mentor_id and intern.mentor.user_id == request.user.pk
+        if not (is_staff or is_owner or is_mentor):
+            return redirect('accounts:login')
         try:
             png_bytes = render_certificate_png(certificate)
         except Exception as exc:
