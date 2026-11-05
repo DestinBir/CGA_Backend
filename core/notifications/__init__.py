@@ -19,7 +19,6 @@ from .email import (
     send_team_report,
     collect_team_report_data,
     record_team_report_history,
-    email_backend_can_send,
 )
 from .events import (
     emit_new_client_event,
@@ -44,7 +43,6 @@ __all__ = [
     'send_team_report',
     'collect_team_report_data',
     'record_team_report_history',
-    'email_backend_can_send',
     'emit_new_client_event',
     'emit_new_project_event',
     'emit_new_invoice_event',
