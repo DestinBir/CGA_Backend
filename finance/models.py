@@ -1,5 +1,5 @@
 from django.db import models
-from django.core.validators import FileExtensionValidator
+from django.core.validators import FileExtensionValidator, MinValueValidator, MaxValueValidator
 from django.utils import timezone
 from decimal import Decimal
 from datetime import timedelta
@@ -31,7 +31,7 @@ class Invoice(HasStatusMixin):
     
     # Amount will be calculated from line items - kept for backward compatibility
     amount = models.DecimalField(max_digits=12, decimal_places=2, blank=True, null=True)
-    tax_rate = models.DecimalField(max_digits=5, decimal_places=2, default=0, help_text='Taux de TVA en %')
+    tax_rate = models.DecimalField(max_digits=5, decimal_places=2, default=0, validators=[MinValueValidator(0), MaxValueValidator(100)], help_text='Taux de TVA en %')
     accounting_standard = models.CharField(max_length=20, default=ACCOUNTING_STANDARD)
     receivable_account_code = models.CharField(max_length=20, default=OHADA_ACCOUNTS["client_receivable"][0])
     revenue_account_code = models.CharField(max_length=20, default=OHADA_ACCOUNTS["service_revenue"][0])
@@ -95,7 +95,7 @@ class Invoice(HasStatusMixin):
     
     @property
     def is_overdue(self):
-        return self.status != InvoiceStatus.PAID and self.due_date < timezone.now().date()
+        return self.status not in (InvoiceStatus.PAID, InvoiceStatus.CANCELLED) and self.due_date < timezone.now().date()
     
     @property
     def is_sent(self):
@@ -115,6 +115,11 @@ class Invoice(HasStatusMixin):
         if is_new:
             emit_new_invoice_event(self)
 
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        if self.due_date and self.issue_date and self.due_date < self.issue_date:
+            raise ValidationError({'due_date': "L'échéance doit être postérieure ou égale à la date d'émission."})
+
 
 class Payment(models.Model):
     """
@@ -131,7 +136,7 @@ class Payment(models.Model):
     client = models.ForeignKey('clients.Client', on_delete=models.CASCADE, related_name='payments')
     invoice = models.ForeignKey(Invoice, on_delete=models.SET_NULL, null=True, blank=True, related_name='payments')
     
-    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    amount = models.DecimalField(max_digits=12, decimal_places=2, validators=[MinValueValidator(Decimal('0.01'))])
     payment_method = models.CharField(max_length=20, choices=PAYMENT_METHOD)
     accounting_standard = models.CharField(max_length=20, default=ACCOUNTING_STANDARD)
     debit_account_code = models.CharField(max_length=20, blank=True)
@@ -147,6 +152,9 @@ class Payment(models.Model):
         verbose_name = 'Paiement'
         verbose_name_plural = 'Paiements'
         ordering = ['-payment_date']
+        constraints = [
+            models.CheckConstraint(condition=models.Q(amount__gt=0), name='payment_amount_positive'),
+        ]
     
     def __str__(self):
         return f"Paiement {self.amount} USD - {self.client.name}"
@@ -180,6 +188,43 @@ class Payment(models.Model):
                 OHADA_ACCOUNTS["bank"][0],
             )
         super().save(*args, **kwargs)
+        self.sync_invoice_status()
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        if self.invoice_id and self.client_id and self.invoice.client_id != self.client_id:
+            raise ValidationError({'client': "Le client doit correspondre à celui de la facture."})
+        if self.invoice_id:
+            paid = self.invoice.payments.exclude(pk=self.pk).aggregate(total=models.Sum('amount'))['total'] or Decimal('0')
+            if paid + self.amount > self.invoice.total_amount:
+                raise ValidationError({'amount': "Le paiement dépasse le reste dû de la facture."})
+
+    def sync_invoice_status(self):
+        if not self.invoice_id:
+            return
+        invoice = Invoice.objects.get(pk=self.invoice_id)
+        paid = invoice.payments.aggregate(total=models.Sum('amount'))['total'] or Decimal('0')
+        status = (
+            InvoiceStatus.PAID if paid >= invoice.total_amount
+            else InvoiceStatus.PARTIALLY_PAID if paid > 0
+            else invoice.status
+        )
+        if invoice.status != status:
+            Invoice.objects.filter(pk=invoice.pk).update(status=status, updated_at=timezone.now())
+
+    def delete(self, *args, **kwargs):
+        invoice_id = self.invoice_id
+        result = super().delete(*args, **kwargs)
+        invoice = Invoice.objects.filter(pk=invoice_id).first() if invoice_id else None
+        if invoice:
+            paid = invoice.payments.aggregate(total=models.Sum('amount'))['total'] or Decimal('0')
+            invoice.status = (
+                InvoiceStatus.PAID if paid >= invoice.total_amount
+                else InvoiceStatus.PARTIALLY_PAID if paid > 0
+                else InvoiceStatus.OVERDUE if invoice.due_date < timezone.now().date() else InvoiceStatus.SENT
+            )
+            invoice.save(update_fields=['status', 'updated_at'])
+        return result
 
 
 class Expense(models.Model):
@@ -199,7 +244,7 @@ class Expense(models.Model):
     
     category = models.CharField(max_length=50, choices=EXPENSE_CATEGORY)
     description = models.CharField(max_length=200)
-    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    amount = models.DecimalField(max_digits=12, decimal_places=2, validators=[MinValueValidator(Decimal('0.01'))])
     accounting_standard = models.CharField(max_length=20, default=ACCOUNTING_STANDARD)
     ohada_account_code = models.CharField(max_length=20, blank=True)
     expense_date = models.DateField(default=timezone.now)
@@ -223,6 +268,9 @@ class Expense(models.Model):
         verbose_name = 'Dépense'
         verbose_name_plural = 'Dépenses'
         ordering = ['-expense_date']
+        constraints = [
+            models.CheckConstraint(condition=models.Q(amount__gt=0), name='expense_amount_positive'),
+        ]
     
     def __str__(self):
         return f"{self.get_category_display()} - {self.amount} USD"
@@ -339,8 +387,8 @@ class ExternalTransaction(models.Model):
     ]
 
     description = models.CharField(max_length=255, verbose_name='Description')
-    amount = models.DecimalField(max_digits=12, decimal_places=2, verbose_name='Montant')
-    paid_amount = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal('0.00'), verbose_name='Montant payé')
+    amount = models.DecimalField(max_digits=12, decimal_places=2, validators=[MinValueValidator(Decimal('0.01'))], verbose_name='Montant')
+    paid_amount = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal('0.00'), validators=[MinValueValidator(0)], verbose_name='Montant payé')
     transaction_type = models.CharField(max_length=20, choices=EXTERNAL_TYPE, verbose_name='Type')
     category = models.CharField(max_length=20, choices=CATEGORY_CHOICES, verbose_name='Catégorie')
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending', verbose_name='Statut')
@@ -362,6 +410,11 @@ class ExternalTransaction(models.Model):
         verbose_name = 'Transaction externe'
         verbose_name_plural = 'Transactions externes'
         ordering = ['-transaction_date']
+        constraints = [
+            models.CheckConstraint(condition=models.Q(amount__gt=0), name='external_amount_positive'),
+            models.CheckConstraint(condition=models.Q(paid_amount__gte=0), name='external_paid_non_negative'),
+            models.CheckConstraint(condition=models.Q(paid_amount__lte=models.F('amount')), name='external_paid_not_over_amount'),
+        ]
 
     def __str__(self):
         direction = 'Entrée' if self.transaction_type == 'income' else 'Sortie'
@@ -394,6 +447,42 @@ class ExternalTransaction(models.Model):
     def is_receivable_like(self):
         return self.category in ('receivable', 'receivable_payment')
 
+    @property
+    def accounting_entries(self):
+        cash_account = OHADA_ACCOUNTS["bank"][0]
+        balance_accounts = {
+            'capital': ('101', 'Capital'),
+            'loan': ('164', 'Emprunts'),
+            'receivable': (OHADA_ACCOUNTS["client_receivable"][0], 'Clients'),
+            'receivable_payment': (OHADA_ACCOUNTS["client_receivable"][0], 'Clients'),
+            'supplier_invoice': ('401', 'Fournisseurs'),
+            'debt': ('16', 'Dettes financières'),
+            'debt_payment': ('16', 'Dettes financières'),
+            'loan_repayment': ('164', 'Emprunts'),
+            'owners_draw': ('108', 'Compte de l exploitant'),
+        }
+        account, label = balance_accounts.get(
+            self.category,
+            (self.ohada_account_code, self.ohada_account_label or 'Compte externe'),
+        )
+        amount = quantize_amount(self.amount)
+        if self.transaction_type == 'income':
+            return [
+                {'account': cash_account, 'label': OHADA_ACCOUNTS["bank"][1], 'debit': amount, 'credit': Decimal('0.00')},
+                {'account': account, 'label': label, 'debit': Decimal('0.00'), 'credit': amount},
+            ]
+        return [
+            {'account': account, 'label': label, 'debit': amount, 'credit': Decimal('0.00')},
+            {'account': cash_account, 'label': OHADA_ACCOUNTS["bank"][1], 'debit': Decimal('0.00'), 'credit': amount},
+        ]
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        if self.paid_amount > self.amount:
+            raise ValidationError({'paid_amount': "Le montant payé ne peut pas dépasser le montant de la transaction."})
+        if self.due_date and self.transaction_date and self.due_date < self.transaction_date:
+            raise ValidationError({'due_date': "L'échéance doit être postérieure ou égale à la date de l'opération."})
+
     def save(self, *args, **kwargs):
         if self.paid_amount >= self.amount:
             self.status = 'paid'
@@ -415,13 +504,13 @@ class InvoiceLineItem(models.Model):
     libelle = models.CharField(max_length=255, verbose_name='Libellé')
     
     # Quantity and unit
-    quantity = models.DecimalField(max_digits=10, decimal_places=2, default=1)
+    quantity = models.DecimalField(max_digits=10, decimal_places=2, default=1, validators=[MinValueValidator(Decimal('0.01'))])
     
     # Unit price and total
     unit_price = models.DecimalField(max_digits=12, decimal_places=2)
     
     # Discount (optional)
-    discount_percent = models.DecimalField(max_digits=5, decimal_places=2, default=0, help_text='Remise en %')
+    discount_percent = models.DecimalField(max_digits=5, decimal_places=2, default=0, validators=[MinValueValidator(0), MaxValueValidator(100)], help_text='Remise en %')
     
     # Ordering
     order = models.PositiveIntegerField(default=0)
@@ -433,6 +522,11 @@ class InvoiceLineItem(models.Model):
         verbose_name = 'Ligne de Facture'
         verbose_name_plural = 'Lignes de Facture'
         ordering = ['order', 'created_at']
+        constraints = [
+            models.CheckConstraint(condition=models.Q(quantity__gt=0), name='invoice_line_quantity_positive'),
+            models.CheckConstraint(condition=models.Q(unit_price__gte=0), name='invoice_line_price_non_negative'),
+            models.CheckConstraint(condition=models.Q(discount_percent__gte=0, discount_percent__lte=100), name='invoice_line_discount_valid'),
+        ]
     
     def __str__(self):
         return f"{self.libelle} x {self.quantity}"
@@ -459,8 +553,8 @@ class Proforma(HasStatusMixin):
     project = models.ForeignKey('projects.Project', on_delete=models.SET_NULL, null=True, blank=True, related_name='proformas')
     
     # Financial details - kept for backward compatibility
-    amount = models.DecimalField(max_digits=12, decimal_places=2, blank=True, null=True, help_text='Montant HT')
-    tax_rate = models.DecimalField(max_digits=5, decimal_places=2, default=0, help_text='Taux de TVA en %')
+    amount = models.DecimalField(max_digits=12, decimal_places=2, blank=True, null=True, validators=[MinValueValidator(0)], help_text='Montant HT')
+    tax_rate = models.DecimalField(max_digits=5, decimal_places=2, default=0, validators=[MinValueValidator(0), MaxValueValidator(100)], help_text='Taux de TVA en %')
     currency = models.CharField(max_length=3, default='USD', help_text='Devise (USD, EUR, etc)')
     accounting_standard = models.CharField(max_length=20, default=ACCOUNTING_STANDARD)
     receivable_account_code = models.CharField(max_length=20, default=OHADA_ACCOUNTS["client_receivable"][0])
@@ -503,6 +597,11 @@ class Proforma(HasStatusMixin):
     
     def __str__(self):
         return f"Proforma {self.proforma_number} - {self.client.name}"
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        if self.expiry_date and self.issue_date and self.expiry_date < self.issue_date:
+            raise ValidationError({'expiry_date': "La date d'expiration doit être postérieure ou égale à la date d'émission."})
     
     @property
     def subtotal(self):
@@ -643,13 +742,13 @@ class ProformaLineItem(models.Model):
     libelle = models.CharField(max_length=255, verbose_name='Libellé')
     
     # Quantity and unit
-    quantity = models.DecimalField(max_digits=10, decimal_places=2, default=1)
+    quantity = models.DecimalField(max_digits=10, decimal_places=2, default=1, validators=[MinValueValidator(Decimal('0.01'))])
     
     # Unit price and total
     unit_price = models.DecimalField(max_digits=12, decimal_places=2)
     
     # Discount (optional)
-    discount_percent = models.DecimalField(max_digits=5, decimal_places=2, default=0, help_text='Remise en %')
+    discount_percent = models.DecimalField(max_digits=5, decimal_places=2, default=0, validators=[MinValueValidator(0), MaxValueValidator(100)], help_text='Remise en %')
     
     # Ordering
     order = models.PositiveIntegerField(default=0)
@@ -661,6 +760,11 @@ class ProformaLineItem(models.Model):
         verbose_name = 'Ligne de Proforma'
         verbose_name_plural = 'Lignes de Proforma'
         ordering = ['order', 'created_at']
+        constraints = [
+            models.CheckConstraint(condition=models.Q(quantity__gt=0), name='proforma_line_quantity_positive'),
+            models.CheckConstraint(condition=models.Q(unit_price__gte=0), name='proforma_line_price_non_negative'),
+            models.CheckConstraint(condition=models.Q(discount_percent__gte=0, discount_percent__lte=100), name='proforma_line_discount_valid'),
+        ]
     
     def __str__(self):
         return f"{self.libelle} x {self.quantity}"
