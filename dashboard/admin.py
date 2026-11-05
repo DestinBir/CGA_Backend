@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Conversation, DashboardWidget, Message, Notification, ActivityLog, TeamReportHistory
+from .models import DashboardWidget, Notification, ActivityLog, TeamReportHistory
 
 @admin.register(DashboardWidget)
 class DashboardWidgetAdmin(admin.ModelAdmin):
@@ -29,18 +29,3 @@ class TeamReportHistoryAdmin(admin.ModelAdmin):
     search_fields = ['title', 'payload']
     date_hierarchy = 'created_at'
     readonly_fields = ['created_at', 'updated_at', 'sent_at']
-
-
-@admin.register(Conversation)
-class ConversationAdmin(admin.ModelAdmin):
-    list_display = ['subject', 'created_at', 'updated_at']
-    filter_horizontal = ['participants']
-    date_hierarchy = 'created_at'
-
-
-@admin.register(Message)
-class MessageAdmin(admin.ModelAdmin):
-    list_display = ['conversation', 'sender', 'created_at', 'is_read']
-    list_filter = ['is_read', 'created_at']
-    search_fields = ['body', 'sender__username']
-    date_hierarchy = 'created_at'
