@@ -149,7 +149,7 @@
                         {% if member.avatar %}
                             <img class="h-full w-full object-cover object-top" src="{{ member.avatar.url }}" alt="{{ member.get_full_name|default:member.username }}">
                         {% else %}
-                            <img class="h-full w-full object-contain p-8" src="{% static 'images/logo dark.png' %}" alt="Avatar par défaut CGA">
+                            <img class="h-full w-full object-contain p-8" src="{% static 'images/logo.svg' %}" alt="Avatar par défaut CGA">
                         {% endif %}
                     </span>
                     <span class="mt-5 block min-w-0">

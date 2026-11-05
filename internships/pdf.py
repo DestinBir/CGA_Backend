@@ -90,8 +90,33 @@ def render_certificate_pdf(certificate, request=None):
 
 
 def render_certificate_png(certificate):
-    from . import certificate_render
-    return certificate_render.render_png_bytes(certificate)
+    try:
+        from . import certificate_render
+        return certificate_render.render_png_bytes(certificate)
+    except Exception as exc:
+        logger.warning('Rendu PNG Cairo indisponible (%s), utilisation du fallback PIL.', exc)
+        try:
+            from PIL import Image, ImageDraw
+        except ImportError:
+            raise RuntimeError('La prévisualisation nécessite Cairo ou Pillow.') from exc
+
+        image = Image.new('RGB', (1600, 1100), '#f7f8fb')
+        draw = ImageDraw.Draw(image)
+        draw.rectangle((35, 35, 1565, 1065), fill='white', outline='#c9972b', width=5)
+        draw.rectangle((58, 58, 1542, 1042), outline='#d9b866', width=2)
+        draw.rectangle((58, 58, 1542, 65), fill='#172033')
+        draw.text((800, 170), 'CERTIFICAT DE STAGE', anchor='mm', fill='#172033')
+        draw.text((800, 235), 'Code Growth Alive', anchor='mm', fill='#c9972b')
+        draw.text((800, 360), certificate.intern.full_name, anchor='mm', fill='#172033')
+        draw.line((360, 390, 1240, 390), fill='#c9972b', width=2)
+        draw.text((800, 490), f'Stage : {certificate.intern.internship.title}', anchor='mm', fill='#3c4658')
+        draw.text((800, 550), f'Du {certificate.intern.start_date:%d/%m/%Y} au {certificate.intern.end_date:%d/%m/%Y}', anchor='mm', fill='#3c4658')
+        draw.text((800, 700), f'Certificat : {certificate.certificate_number}', anchor='mm', fill='#657187')
+        draw.text((800, 750), f'Emis le : {certificate.issue_date:%d/%m/%Y}', anchor='mm', fill='#657187')
+        draw.text((800, 930), 'Direction — Code Growth Alive', anchor='mm', fill='#172033')
+        output = BytesIO()
+        image.save(output, format='PNG')
+        return output.getvalue()
 
 
 def attach_certificate_pdf(certificate, request=None):

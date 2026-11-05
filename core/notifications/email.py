@@ -344,6 +344,7 @@ def send_email_with_template(
             use_tls=email_config['use_tls'],
             use_ssl=email_config['use_ssl'],
             timeout=email_config['timeout'],
+            fail_silently=fail_silently,
         )
         msg = EmailMultiAlternatives(
             subject=subject,
@@ -353,7 +354,7 @@ def send_email_with_template(
             connection=connection,
         )
         msg.attach_alternative(html_message, 'text/html')
-        return msg.send(fail_silently=fail_silently)
+        return msg.send()
     
     # Fallback to simple email
     connection = get_connection(
@@ -364,6 +365,7 @@ def send_email_with_template(
         use_tls=email_config['use_tls'],
         use_ssl=email_config['use_ssl'],
         timeout=email_config['timeout'],
+        fail_silently=fail_silently,
     )
     return send_mail(
         subject,
@@ -376,12 +378,37 @@ def send_email_with_template(
 
 
 def send_email_async(subject, recipient_list, **kwargs):
-    """Compatibility entry point used by request handlers and notifications."""
-    return send_email_with_template(subject, recipient_list, **kwargs)
+    """Queue an email without passing Django model instances to Celery."""
+    from core.tasks import send_email_task
+
+    template_name = kwargs.pop('template_name', None)
+    context = kwargs.pop('context', None)
+    if template_name and context:
+        kwargs['html_message'] = render_to_string(f'emails/{template_name}', context)
+    try:
+        return send_email_task.delay(
+            subject,
+            list(recipient_list),
+            html_message=kwargs.get('html_message'),
+            from_email=kwargs.get('from_email'),
+        )
+    except Exception:
+        logger.exception('Unable to queue email; sending synchronously')
+        return send_email_with_template(subject, recipient_list, **kwargs)
 
 
-def _send_email_sync(subject, recipient_list, **kwargs):
-    return send_email_with_template(subject, recipient_list, **kwargs)
+def _send_email_sync(subject, recipient_list, template_name=None, context=None,
+                     html_message=None, from_email=None, sender_type='info',
+                     fail_silently=False):
+    return send_email_with_template(
+        subject,
+        recipient_list,
+        template_name=template_name,
+        context=context,
+        html_message=html_message,
+        from_email=from_email,
+        fail_silently=fail_silently,
+    )
 
 
 def send_job_application_confirmation(application, job=None):
@@ -431,7 +458,7 @@ def _send_job_closed_notifications(job_id):
 
 def _send_newsletter_sync(newsletter):
     from website.models import NewsletterSubscription
-    recipients = list(NewsletterSubscription.objects.filter(is_active=True).values_list('email', flat=True))
+    recipients = list(NewsletterSubscription.objects.filter(status='active').values_list('email', flat=True))
     if recipients:
         send_email_async(newsletter.subject, recipients, html_message=newsletter.content_html)
     newsletter.status = 'sent'

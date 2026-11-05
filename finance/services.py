@@ -10,6 +10,7 @@ from django.db import transaction
 from django.conf import settings
 from django.template.loader import render_to_string
 from decimal import Decimal
+from core.status import InvoiceStatus
 
 
 def _sum_document_totals(documents):

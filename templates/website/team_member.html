@@ -13,7 +13,7 @@
                     {% if member.avatar %}
                         <img src="{{ member.avatar.url }}" alt="{{ member.get_full_name|default:member.username }}" class="team-photo-lg">
                     {% else %}
-                        <img src="{% static 'images/logo dark.png' %}" alt="Avatar par défaut CGA" class="team-photo-lg bg-cga-light p-3">
+                        <img src="{% static 'images/logo.svg' %}" alt="Avatar par défaut CGA" class="team-photo-lg bg-cga-light p-3">
                     {% endif %}
                     <div>
                         <h1 class="text-2xl font-black leading-tight">{{ member.get_full_name|default:member.username }}</h1>
@@ -114,7 +114,7 @@
                         {% if teammate.avatar %}
                             <img src="{{ teammate.avatar.url }}" alt="{{ teammate.get_full_name|default:teammate.username }}" class="team-photo">
                         {% else %}
-                            <img src="{% static 'images/logo dark.png' %}" alt="Avatar par défaut CGA" class="team-photo bg-cga-light p-2">
+                            <img src="{% static 'images/logo.svg' %}" alt="Avatar par défaut CGA" class="team-photo bg-cga-light p-2">
                         {% endif %}
                         <div>
                             <h3 class="font-black text-sm">{{ teammate.get_full_name|default:teammate.username }}</h3>
