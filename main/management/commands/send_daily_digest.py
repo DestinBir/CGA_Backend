@@ -2,7 +2,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
 
 from core.notifications import send_team_report, send_due_newsletters
-from core.notifications.email import email_backend_can_send
+from core.notifications.email import email_delivery_is_configured
 
 
 class Command(BaseCommand):
@@ -62,9 +62,9 @@ class Command(BaseCommand):
                 self.stdout.write(f'Sections d\'activité: {len(digest["sections"])}')
             return
 
-        if not email_backend_can_send():
+        if not email_delivery_is_configured():
             raise CommandError(
-                "L'envoi est désactivé: configurez le SMTP ou un EMAIL_BACKEND Django valide avant de lancer cette commande."
+                "L'envoi réel est désactivé: configurez le SMTP dans les paramètres du site avant de lancer cette commande."
             )
 
         if options['report_only']:
