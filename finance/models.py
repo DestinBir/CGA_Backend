@@ -1,4 +1,5 @@
 from django.db import models
+from django import VERSION as DJANGO_VERSION
 from django.core.validators import FileExtensionValidator, MinValueValidator, MaxValueValidator
 from django.utils import timezone
 from decimal import Decimal
@@ -14,6 +15,12 @@ from .ohada import (
     account_label,
     quantize_amount,
 )
+
+
+def _check_constraint(condition, name):
+    """Support Django versions using either ``check`` or ``condition``."""
+    keyword = 'condition' if DJANGO_VERSION >= (5, 1) else 'check'
+    return models.CheckConstraint(**{keyword: condition}, name=name)
 
 
 class Invoice(HasStatusMixin):
@@ -153,7 +160,7 @@ class Payment(models.Model):
         verbose_name_plural = 'Paiements'
         ordering = ['-payment_date']
         constraints = [
-            models.CheckConstraint(condition=models.Q(amount__gt=0), name='payment_amount_positive'),
+            _check_constraint(models.Q(amount__gt=0), 'payment_amount_positive'),
         ]
     
     def __str__(self):
@@ -269,7 +276,7 @@ class Expense(models.Model):
         verbose_name_plural = 'Dépenses'
         ordering = ['-expense_date']
         constraints = [
-            models.CheckConstraint(condition=models.Q(amount__gt=0), name='expense_amount_positive'),
+            _check_constraint(models.Q(amount__gt=0), 'expense_amount_positive'),
         ]
     
     def __str__(self):
@@ -411,9 +418,9 @@ class ExternalTransaction(models.Model):
         verbose_name_plural = 'Transactions externes'
         ordering = ['-transaction_date']
         constraints = [
-            models.CheckConstraint(condition=models.Q(amount__gt=0), name='external_amount_positive'),
-            models.CheckConstraint(condition=models.Q(paid_amount__gte=0), name='external_paid_non_negative'),
-            models.CheckConstraint(condition=models.Q(paid_amount__lte=models.F('amount')), name='external_paid_not_over_amount'),
+            _check_constraint(models.Q(amount__gt=0), 'external_amount_positive'),
+            _check_constraint(models.Q(paid_amount__gte=0), 'external_paid_non_negative'),
+            _check_constraint(models.Q(paid_amount__lte=models.F('amount')), 'external_paid_not_over_amount'),
         ]
 
     def __str__(self):
@@ -523,9 +530,9 @@ class InvoiceLineItem(models.Model):
         verbose_name_plural = 'Lignes de Facture'
         ordering = ['order', 'created_at']
         constraints = [
-            models.CheckConstraint(condition=models.Q(quantity__gt=0), name='invoice_line_quantity_positive'),
-            models.CheckConstraint(condition=models.Q(unit_price__gte=0), name='invoice_line_price_non_negative'),
-            models.CheckConstraint(condition=models.Q(discount_percent__gte=0, discount_percent__lte=100), name='invoice_line_discount_valid'),
+            _check_constraint(models.Q(quantity__gt=0), 'invoice_line_quantity_positive'),
+            _check_constraint(models.Q(unit_price__gte=0), 'invoice_line_price_non_negative'),
+            _check_constraint(models.Q(discount_percent__gte=0, discount_percent__lte=100), 'invoice_line_discount_valid'),
         ]
     
     def __str__(self):
@@ -761,9 +768,9 @@ class ProformaLineItem(models.Model):
         verbose_name_plural = 'Lignes de Proforma'
         ordering = ['order', 'created_at']
         constraints = [
-            models.CheckConstraint(condition=models.Q(quantity__gt=0), name='proforma_line_quantity_positive'),
-            models.CheckConstraint(condition=models.Q(unit_price__gte=0), name='proforma_line_price_non_negative'),
-            models.CheckConstraint(condition=models.Q(discount_percent__gte=0, discount_percent__lte=100), name='proforma_line_discount_valid'),
+            _check_constraint(models.Q(quantity__gt=0), 'proforma_line_quantity_positive'),
+            _check_constraint(models.Q(unit_price__gte=0), 'proforma_line_price_non_negative'),
+            _check_constraint(models.Q(discount_percent__gte=0, discount_percent__lte=100), 'proforma_line_discount_valid'),
         ]
     
     def __str__(self):
