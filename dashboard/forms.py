@@ -7,9 +7,12 @@ from finance.models import Proforma
 from dashboard.models import Conversation, Message, Notification
 from services.models import Service, ServiceCarousel
 from website.models import (
-    Partner, HomePage, Testimonial, Technology, PortfolioProject, LegalPage, Newsletter
+    Partner, HomePage, Testimonial, TeamMember, Technology, PortfolioProject, LegalPage, Newsletter
 )
 from accounts.models import User
+from finance.ohada import OHADA_ACCOUNTS
+
+VALID_ACCOUNT_CODES = {code for code, _label in OHADA_ACCOUNTS.values()} | {'101', '108', '164', '401', '16'}
 
 class ClientForm(forms.ModelForm):
     class Meta:
@@ -89,6 +92,18 @@ class ProjectForm(forms.ModelForm):
         }
 
 class InvoiceForm(forms.ModelForm):
+    def clean(self):
+        cleaned_data = super().clean()
+        for field in ('receivable_account_code', 'revenue_account_code', 'tax_account_code'):
+            code = cleaned_data.get(field)
+            if code and code not in VALID_ACCOUNT_CODES:
+                self.add_error(field, 'Code comptable SYSCOHADA invalide.')
+        issue_date = cleaned_data.get('issue_date')
+        due_date = cleaned_data.get('due_date')
+        if issue_date and due_date and due_date < issue_date:
+            self.add_error('due_date', "L'échéance doit être postérieure ou égale à la date d'émission.")
+        return cleaned_data
+
     class Meta:
         model = Invoice
         fields = ['client', 'project', 'amount', 'tax_rate', 
@@ -110,6 +125,14 @@ class InvoiceForm(forms.ModelForm):
         }
 
 class PaymentForm(forms.ModelForm):
+    def clean(self):
+        cleaned_data = super().clean()
+        invoice = cleaned_data.get('invoice')
+        client = cleaned_data.get('client')
+        if invoice and client and invoice.client_id != client.pk:
+            self.add_error('client', "Le client doit correspondre à celui de la facture.")
+        return cleaned_data
+
     class Meta:
         model = Payment
         fields = ['client', 'invoice', 'amount', 'payment_method', 'payment_date', 
@@ -259,6 +282,22 @@ class CoreTeamMemberForm(forms.ModelForm):
         }
 
 
+class TeamMemberForm(forms.ModelForm):
+    class Meta:
+        model = TeamMember
+        fields = ['name', 'position', 'bio', 'photo', 'email', 'linkedin', 'order', 'is_active']
+        widgets = {
+            'name': forms.TextInput(attrs={'class': 'form-control'}),
+            'position': forms.TextInput(attrs={'class': 'form-control'}),
+            'bio': forms.Textarea(attrs={'class': 'form-control', 'rows': 4}),
+            'photo': forms.FileInput(attrs={'class': 'form-control'}),
+            'email': forms.EmailInput(attrs={'class': 'form-control'}),
+            'linkedin': forms.URLInput(attrs={'class': 'form-control'}),
+            'order': forms.NumberInput(attrs={'class': 'form-control', 'min': 0}),
+            'is_active': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+        }
+
+
 class TechnologyForm(forms.ModelForm):
     class Meta:
         model = Technology
@@ -341,9 +380,29 @@ class UserCreateForm(UserCreationForm):
         }
     
     def __init__(self, *args, **kwargs):
+        self.request = kwargs.pop('request', None)
         super().__init__(*args, **kwargs)
         self.fields['password1'].widget.attrs.update({'class': 'form-control'})
         self.fields['password2'].widget.attrs.update({'class': 'form-control'})
+
+    def clean_role(self):
+        role = self.cleaned_data['role']
+        if self.request and self.request.user.role != 'admin' and role == 'admin':
+            raise forms.ValidationError("Seul un administrateur peut attribuer le rôle administrateur.")
+        return role
+
+    def clean_is_staff(self):
+        value = self.cleaned_data['is_staff']
+        if self.request and self.request.user.role != 'admin' and value:
+            raise forms.ValidationError("Seul un administrateur peut activer l'accès staff.")
+        return value
+
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        user.must_change_password = True
+        if commit:
+            user.save()
+        return user
 
 
 class UserUpdateForm(forms.ModelForm):
@@ -374,6 +433,22 @@ class UserUpdateForm(forms.ModelForm):
             'github': forms.URLInput(attrs={'class': 'form-control'}),
             'display_order': forms.NumberInput(attrs={'class': 'form-control'}),
         }
+
+    def __init__(self, *args, **kwargs):
+        self.request = kwargs.pop('request', None)
+        super().__init__(*args, **kwargs)
+
+    def clean(self):
+        cleaned_data = super().clean()
+        actor = self.request.user if self.request else None
+        if actor and actor.role != 'admin':
+            if cleaned_data.get('role') == 'admin':
+                self.add_error('role', "Seul un administrateur peut attribuer le rôle administrateur.")
+            if cleaned_data.get('is_staff'):
+                self.add_error('is_staff', "Seul un administrateur peut activer l'accès staff.")
+            if self.instance.pk == actor.pk and cleaned_data.get('role') != self.instance.role:
+                self.add_error('role', "Vous ne pouvez pas modifier votre propre rôle.")
+        return cleaned_data
 
 
 class NewsletterForm(forms.ModelForm):
