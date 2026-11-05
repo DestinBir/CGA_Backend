@@ -65,6 +65,15 @@ class InternshipApplicationForm(forms.ModelForm):
             raise forms.ValidationError('Vous devez accepter le traitement de votre candidature.')
         return consent
 
+    def clean(self):
+        cleaned_data = super().clean()
+        first_name = (cleaned_data.get('first_name') or '').strip()
+        last_name = (cleaned_data.get('last_name') or '').strip()
+        if not first_name or not last_name:
+            raise forms.ValidationError('Le prénom et le nom sont obligatoires pour une candidature de stage.')
+        cleaned_data['full_name'] = f'{first_name} {last_name}'.strip()
+        return cleaned_data
+
 
 class InternshipForm(forms.ModelForm):
     class Meta:
