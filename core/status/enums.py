@@ -21,6 +21,7 @@ class InvoiceStatus(models.TextChoices):
     """Invoice lifecycle statuses"""
     DRAFT = 'draft', 'Draft'
     SENT = 'sent', 'Sent'
+    PARTIALLY_PAID = 'partially_paid', 'Partially paid'
     PAID = 'paid', 'Paid'
     OVERDUE = 'overdue', 'Overdue'
     CANCELLED = 'cancelled', 'Cancelled'
@@ -46,7 +47,8 @@ PROJECT_TRANSITIONS = {
 
 INVOICE_TRANSITIONS = {
     InvoiceStatus.DRAFT: [InvoiceStatus.SENT, InvoiceStatus.CANCELLED],
-    InvoiceStatus.SENT: [InvoiceStatus.PAID, InvoiceStatus.OVERDUE, InvoiceStatus.CANCELLED],
+    InvoiceStatus.SENT: [InvoiceStatus.PARTIALLY_PAID, InvoiceStatus.PAID, InvoiceStatus.OVERDUE, InvoiceStatus.CANCELLED],
+    InvoiceStatus.PARTIALLY_PAID: [InvoiceStatus.PAID, InvoiceStatus.OVERDUE, InvoiceStatus.CANCELLED],
     InvoiceStatus.PAID: [InvoiceStatus.CANCELLED],
     InvoiceStatus.OVERDUE: [InvoiceStatus.PAID, InvoiceStatus.CANCELLED],
     InvoiceStatus.CANCELLED: [],
