@@ -6,6 +6,7 @@ from datetime import timedelta
 from collections import defaultdict
 from django.utils import timezone
 from django.db.models import Sum, Q, Count
+from django.db import transaction
 from django.conf import settings
 from django.template.loader import render_to_string
 from decimal import Decimal
@@ -122,22 +123,49 @@ class InvoiceService:
         
         if payment_amount is None:
             payment_amount = invoice.total_amount
-        
-        # Create payment record
-        payment = Payment.objects.create(
-            client=invoice.client,
-            invoice=invoice,
-            amount=payment_amount,
-            payment_method=payment_method,
-            payment_date=timezone.now().date(),
-            recorded_by=user,
-        )
-        
-        # Update invoice status
-        invoice.status = InvoiceStatus.PAID
-        invoice.save(update_fields=['status', 'updated_at'])
-        
+        payment_amount = Decimal(str(payment_amount))
+        if payment_amount <= 0:
+            raise ValueError("Le montant du paiement doit être positif.")
+        paid = invoice.payments.aggregate(total=Sum('amount'))['total'] or Decimal('0')
+        remaining = invoice.total_amount - paid
+        if payment_amount > remaining:
+            raise ValueError(f"Le paiement dépasse le reste dû ({remaining:.2f}).")
+        with transaction.atomic():
+            payment = Payment(
+                client=invoice.client,
+                invoice=invoice,
+                amount=payment_amount,
+                payment_method=payment_method,
+                payment_date=timezone.now().date(),
+                recorded_by=user,
+            )
+            payment.full_clean()
+            payment.save()
         return payment
+
+    @staticmethod
+    def financial_totals(start_date=None, end_date=None):
+        """Return one accrual-based source of truth for finance dashboards."""
+        from .models import Expense, ExternalTransaction, Invoice
+        invoice_query = Invoice.objects.exclude(
+            status__in=[InvoiceStatus.CANCELLED, InvoiceStatus.DRAFT]
+        )
+        expense_query = Expense.objects.all()
+        if start_date and end_date:
+            invoice_query = invoice_query.filter(issue_date__range=(start_date, end_date))
+            expense_query = expense_query.filter(expense_date__range=(start_date, end_date))
+        revenue = sum((invoice.subtotal for invoice in invoice_query.prefetch_related('line_items')), Decimal('0'))
+        expenses = expense_query.aggregate(total=Sum('amount'))['total'] or Decimal('0')
+        external = ExternalTransaction.objects.exclude(status='cancelled')
+        if start_date and end_date:
+            external = external.filter(transaction_date__range=(start_date, end_date))
+        revenue += external.filter(
+            transaction_type='income', category__in=['other_income']
+        ).aggregate(total=Sum('amount'))['total'] or Decimal('0')
+        expenses += external.filter(
+            transaction_type='expense', category__in=['supplier_invoice', 'subscription', 'other']
+        ).aggregate(total=Sum('amount'))['total'] or Decimal('0')
+        return {'revenue': revenue, 'expenses': expenses, 'net_profit': revenue - expenses}
     
     @staticmethod
     def get_revenue_by_period(start_date, end_date, client=None):
