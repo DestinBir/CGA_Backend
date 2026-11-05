@@ -14,6 +14,8 @@ from core.utils.ratelimit import rate_limit
 
 logger = logging.getLogger(__name__)
 from django.db.models import Avg, F
+from django.db.models import Q
+from django.utils import timezone
 import logging
 from services.models import Service
 from projects.models import Project
@@ -264,7 +266,9 @@ class HomeView(TemplateView):
         context['technologies'] = Technology.objects.filter(is_active=True).order_by('category', 'order', 'name')
         context['featured_portfolio'] = PortfolioProject.objects.filter(is_active=True, is_featured=True).order_by('order')[:6]
         context['core_team'] = User.objects.filter(is_core_team=True, is_active=True).order_by('display_order', 'first_name')[:6]
-        context['open_jobs'] = JobListing.objects.filter(status='published').order_by('-published_at')[:3]
+        context['open_jobs'] = JobListing.objects.filter(
+            status='published',
+        ).filter(Q(deadline__isnull=True) | Q(deadline__gte=timezone.localdate())).order_by('-published_at')[:3]
         context['awards'] = Award.objects.filter(is_public=True).order_by('-award_date')[:3]
 
         site_settings = SiteSettings.get_settings().sync_public_statistics()
@@ -786,7 +790,9 @@ class JobListingsView(ListView):
     paginate_by = 12
     
     def get_queryset(self):
-        queryset = JobListing.objects.filter(status='published').order_by('-published_at')
+        queryset = JobListing.objects.filter(status='published').filter(
+            Q(deadline__isnull=True) | Q(deadline__gte=timezone.localdate())
+        ).order_by('-published_at')
         
         # Filter by job type
         job_type = self.request.GET.get('job_type')
@@ -819,7 +825,9 @@ class JobListingsView(ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['page_title'] = 'Offres d\'Emploi'
-        context['total_jobs'] = JobListing.objects.filter(status='published').count()
+        context['total_jobs'] = JobListing.objects.filter(status='published').filter(
+            Q(deadline__isnull=True) | Q(deadline__gte=timezone.localdate())
+        ).count()
         context['job_types'] = JobListing.JOB_TYPE_CHOICES
         context['experience_levels'] = JobListing.EXPERIENCE_LEVEL_CHOICES
         return context
@@ -833,7 +841,9 @@ class JobListingDetailView(DetailView):
     slug_field = 'slug'
     
     def get_queryset(self):
-        return JobListing.objects.filter(status='published')
+        return JobListing.objects.filter(status='published').filter(
+            Q(deadline__isnull=True) | Q(deadline__gte=timezone.localdate())
+        )
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -852,6 +862,8 @@ class JobListingDetailView(DetailView):
         
         context['related_jobs'] = JobListing.objects.filter(
             status='published',
+        ).filter(
+            Q(deadline__isnull=True) | Q(deadline__gte=timezone.localdate()),
             job_type=self.object.job_type
         ).exclude(pk=self.object.pk)[:4]
         
