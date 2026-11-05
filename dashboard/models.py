@@ -1,6 +1,19 @@
 from django.db import models
 from django.utils import timezone
-from django.urls import reverse
+
+
+class Visite(models.Model):
+    session_key = models.CharField(max_length=40, db_index=True)
+    page_url = models.CharField(max_length=255)
+    date_visite = models.DateTimeField(auto_now_add=True)
+    ip_address = models.GenericIPAddressField(null=True, blank=True)
+    country = models.CharField(max_length=100, blank=True, default='')
+    country_code = models.CharField(max_length=3, blank=True, default='')
+
+    class Meta:
+        ordering = ['-date_visite']
+        verbose_name = 'Visite'
+        verbose_name_plural = 'Visites'
 
 class DashboardWidget(models.Model):
     """
@@ -45,6 +58,56 @@ class Notification(models.Model):
     
     def __str__(self):
         return f"{self.user.username} - {self.title}"
+
+
+class Conversation(models.Model):
+    subject = models.CharField(max_length=200, blank=True)
+    participants = models.ManyToManyField('accounts.User', related_name='conversations')
+    created_by = models.ForeignKey(
+        'accounts.User',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='created_conversations',
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-updated_at']
+        verbose_name = 'Conversation'
+        verbose_name_plural = 'Conversations'
+
+    @property
+    def last_message(self):
+        return self.messages.select_related('sender').order_by('-created_at').first()
+
+    @property
+    def unread(self):
+        return self.messages.filter(is_read=False).exclude(sender=self.created_by).count()
+
+    def __str__(self):
+        return self.subject or f'Conversation {self.pk}'
+
+
+class Message(models.Model):
+    conversation = models.ForeignKey(Conversation, on_delete=models.CASCADE, related_name='messages')
+    sender = models.ForeignKey('accounts.User', on_delete=models.CASCADE, related_name='sent_messages')
+    body = models.TextField()
+    is_read = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['created_at']
+        verbose_name = 'Message'
+        verbose_name_plural = 'Messages'
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        Conversation.objects.filter(pk=self.conversation_id).update(updated_at=timezone.now())
+
+    def __str__(self):
+        return f'{self.sender} - {self.created_at:%d/%m/%Y %H:%M}'
 
 
 class ActivityLog(models.Model):
@@ -104,60 +167,3 @@ class TeamReportHistory(models.Model):
     @property
     def is_reviewed(self):
         return self.reviewed_at is not None
-
-
-class Conversation(models.Model):
-    participants = models.ManyToManyField('accounts.User', related_name='conversations')
-    subject = models.CharField(max_length=200, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    class Meta:
-        ordering = ['-updated_at']
-        verbose_name = 'Conversation'
-        verbose_name_plural = 'Conversations'
-
-    def __str__(self):
-        return self.subject or f'Conversation #{self.pk}'
-
-    def last_message(self):
-        return self.messages.order_by('-created_at').first()
-
-    def get_absolute_url(self):
-        return reverse('dashboard:conversation_detail', kwargs={'pk': self.pk})
-
-    def unread_count_for(self, user):
-        return self.messages.filter(is_read=False).exclude(sender=user).count()
-
-
-class Message(models.Model):
-    conversation = models.ForeignKey(Conversation, on_delete=models.CASCADE, related_name='messages')
-    sender = models.ForeignKey('accounts.User', on_delete=models.CASCADE, related_name='sent_messages')
-    body = models.TextField()
-    is_read = models.BooleanField(default=False)
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        ordering = ['created_at']
-        verbose_name = 'Message'
-        verbose_name_plural = 'Messages'
-
-    def __str__(self):
-        return f'{self.sender.get_full_name() or self.sender.username}: {self.body[:50]}'
-
-
-class Visite(models.Model):
-    session_key = models.CharField(max_length=40, db_index=True)
-    page_url = models.CharField(max_length=255)
-    date_visite = models.DateTimeField(auto_now_add=True)
-    ip_address = models.GenericIPAddressField(null=True, blank=True)
-    country = models.CharField(max_length=100, blank=True, default='')
-    country_code = models.CharField(max_length=3, blank=True, default='')
-
-    class Meta:
-        ordering = ['-date_visite']
-        verbose_name = 'Visite'
-        verbose_name_plural = 'Visites'
-
-    def __str__(self):
-        return f"{self.session_key} - {self.page_url}"
