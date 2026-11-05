@@ -10,6 +10,7 @@ from django.db import transaction
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 from datetime import timedelta
+from decimal import Decimal
 
 from .models import Invoice, Payment, InvoiceLineItem, Expense
 from finance.models import Proforma
@@ -21,13 +22,28 @@ from .services import _sum_document_totals
 from core.status import InvoiceStatus
 from core.status.enums import get_allowed_transitions
 from clients.models import Client
+from dashboard.views import FinanceAccessMixin
+from functools import wraps
+
+
+def finance_required(view_func):
+    @wraps(view_func)
+    def wrapped(request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            from django.contrib.auth.views import redirect_to_login
+            return redirect_to_login(request.get_full_path())
+        if request.user.role not in FinanceAccessMixin.allowed_roles:
+            messages.error(request, FinanceAccessMixin.permission_denied_message)
+            return redirect('dashboard:home')
+        return view_func(request, *args, **kwargs)
+    return wrapped
 
 
 # ============================================================================
 # Invoice Views
 # ============================================================================
 
-class InvoiceListView(LoginRequiredMixin, ListView):
+class InvoiceListView(FinanceAccessMixin, ListView):
     """List all invoices with filtering and statistics"""
     model = Invoice
     template_name = 'dashboard/finance/invoice_list.html'
@@ -84,7 +100,7 @@ class InvoiceListView(LoginRequiredMixin, ListView):
         return context
 
 
-class InvoiceDetailView(LoginRequiredMixin, DetailView):
+class InvoiceDetailView(FinanceAccessMixin, DetailView):
     """Display invoice details with PDF download option"""
     model = Invoice
     template_name = 'dashboard/finance/invoice_view.html'
@@ -112,7 +128,7 @@ class InvoiceDetailView(LoginRequiredMixin, DetailView):
         return context
 
 
-class InvoiceCreateView(LoginRequiredMixin, CreateView):
+class InvoiceCreateView(FinanceAccessMixin, CreateView):
     """Create a new invoice with line items"""
     model = Invoice
     form_class = InvoiceForm
@@ -160,7 +176,7 @@ class InvoiceCreateView(LoginRequiredMixin, CreateView):
         return reverse_lazy('finance:invoice_detail', kwargs={'pk': self.object.pk})
 
 
-class InvoiceUpdateView(LoginRequiredMixin, UpdateView):
+class InvoiceUpdateView(FinanceAccessMixin, UpdateView):
     """Update an invoice with line items"""
     model = Invoice
     form_class = InvoiceForm
@@ -190,7 +206,7 @@ class InvoiceUpdateView(LoginRequiredMixin, UpdateView):
         return reverse_lazy('finance:invoice_detail', kwargs={'pk': self.object.pk})
 
 
-@login_required
+@finance_required
 def download_invoice_pdf(request, invoice_id):
     """Download invoice as PDF (A4 format)"""
     invoice = get_object_or_404(Invoice, id=invoice_id)
@@ -210,7 +226,7 @@ def download_invoice_pdf(request, invoice_id):
         return HttpResponse('Une erreur est survenue lors de la génération du PDF.', status=500)
 
 
-@login_required
+@finance_required
 def download_proforma_pdf(request, proforma_id):
     """Download proforma as PDF (A4 format)"""
     proforma = get_object_or_404(Proforma, id=proforma_id)
@@ -230,7 +246,7 @@ def download_proforma_pdf(request, proforma_id):
         return HttpResponse('Une erreur est survenue lors de la génération du PDF.', status=500)
 
 
-@login_required
+@finance_required
 @require_http_methods(["POST"])
 def send_invoice_email(request, invoice_id):
     """Send invoice via email to client"""
@@ -257,7 +273,7 @@ def send_invoice_email(request, invoice_id):
         }, status=400)
 
 
-@login_required
+@finance_required
 @require_http_methods(["POST"])
 def send_proforma_email(request, proforma_id):
     """Send proforma via email to client"""
@@ -288,7 +304,7 @@ def send_proforma_email(request, proforma_id):
 # Proforma Views
 # ============================================================================
 
-class ProformaListView(LoginRequiredMixin, ListView):
+class ProformaListView(FinanceAccessMixin, ListView):
     """List all proformas"""
     model = Proforma
     template_name = 'dashboard/finance/proforma_list.html'
@@ -327,7 +343,7 @@ class ProformaListView(LoginRequiredMixin, ListView):
         return context
 
 
-class ProformaDetailView(LoginRequiredMixin, DetailView):
+class ProformaDetailView(FinanceAccessMixin, DetailView):
     """Display proforma details"""
     model = Proforma
     template_name = 'dashboard/finance/proforma_view.html'
@@ -352,7 +368,7 @@ class ProformaDetailView(LoginRequiredMixin, DetailView):
         return context
 
 
-class ProformaCreateView(LoginRequiredMixin, CreateView):
+class ProformaCreateView(FinanceAccessMixin, CreateView):
     """Create a new proforma with line items"""
     model = Proforma
     form_class = ProformaForm
@@ -400,7 +416,7 @@ class ProformaCreateView(LoginRequiredMixin, CreateView):
         return reverse_lazy('finance:proforma_detail', kwargs={'pk': self.object.pk})
 
 
-class ProformaUpdateView(LoginRequiredMixin, UpdateView):
+class ProformaUpdateView(FinanceAccessMixin, UpdateView):
     """Update a proforma with line items"""
     model = Proforma
     form_class = ProformaForm
@@ -430,7 +446,7 @@ class ProformaUpdateView(LoginRequiredMixin, UpdateView):
         return reverse_lazy('finance:proforma_detail', kwargs={'pk': self.object.pk})
 
 
-@login_required
+@finance_required
 def convert_proforma_to_invoice(request, proforma_id):
     """Convert proforma to actual invoice"""
     proforma = get_object_or_404(Proforma, id=proforma_id)
@@ -453,14 +469,14 @@ def convert_proforma_to_invoice(request, proforma_id):
 # Payment Views
 # ============================================================================
 
-@login_required
+@finance_required
 def record_payment(request, invoice_id):
     """Record a payment for an invoice"""
     invoice = get_object_or_404(Invoice, id=invoice_id)
     
     if request.method == 'POST':
         try:
-            amount = float(request.POST.get('amount', invoice.total_amount))
+            amount = Decimal(request.POST.get('amount', invoice.total_amount))
             method = request.POST.get('method', 'bank_transfer')
             
             payment = InvoiceService.mark_invoice_as_paid(
@@ -481,7 +497,7 @@ def record_payment(request, invoice_id):
     return redirect('finance:invoice_detail', pk=invoice_id)
 
 
-class InvoiceDeleteView(LoginRequiredMixin, DeleteView):
+class InvoiceDeleteView(FinanceAccessMixin, DeleteView):
     """Delete an invoice"""
     model = Invoice
     template_name = 'dashboard/finance/confirm_delete.html'
@@ -500,7 +516,7 @@ class InvoiceDeleteView(LoginRequiredMixin, DeleteView):
         return super().delete(request, *args, **kwargs)
 
 
-class ProformaDeleteView(LoginRequiredMixin, DeleteView):
+class ProformaDeleteView(FinanceAccessMixin, DeleteView):
     """Delete a proforma"""
     model = Proforma
     template_name = 'dashboard/finance/confirm_delete.html'
@@ -523,7 +539,7 @@ class ProformaDeleteView(LoginRequiredMixin, DeleteView):
 # Expense Views
 # ============================================================================
 
-class ExpenseListView(LoginRequiredMixin, ListView):
+class ExpenseListView(FinanceAccessMixin, ListView):
     """List all expenses with filtering"""
     model = Expense
     template_name = 'dashboard/finance/expense_list.html'
@@ -553,7 +569,7 @@ class ExpenseListView(LoginRequiredMixin, ListView):
         return context
 
 
-class ExpenseCreateView(LoginRequiredMixin, CreateView):
+class ExpenseCreateView(FinanceAccessMixin, CreateView):
     """Create a new expense"""
     model = Expense
     template_name = 'dashboard/finance/expense_form.html'
@@ -573,7 +589,7 @@ class ExpenseCreateView(LoginRequiredMixin, CreateView):
         return reverse_lazy('finance:expense_list')
 
 
-class ExpenseUpdateView(LoginRequiredMixin, UpdateView):
+class ExpenseUpdateView(FinanceAccessMixin, UpdateView):
     """Update an expense"""
     model = Expense
     template_name = 'dashboard/finance/expense_form.html'
@@ -592,7 +608,7 @@ class ExpenseUpdateView(LoginRequiredMixin, UpdateView):
         return reverse_lazy('finance:expense_list')
 
 
-class ExpenseDeleteView(LoginRequiredMixin, DeleteView):
+class ExpenseDeleteView(FinanceAccessMixin, DeleteView):
     """Delete an expense"""
     model = Expense
     template_name = 'dashboard/finance/confirm_delete.html'
@@ -615,7 +631,7 @@ class ExpenseDeleteView(LoginRequiredMixin, DeleteView):
 # Finance Dashboard
 # ============================================================================
 
-@login_required
+@finance_required
 def finance_dashboard(request):
     """Finance module dashboard with comprehensive status grouping and statistics"""
     
@@ -692,8 +708,9 @@ def finance_dashboard(request):
     all_invoices = Invoice.objects.exclude(status=InvoiceStatus.CANCELLED)
     all_proformas = Proforma.objects.exclude(status=InvoiceStatus.CANCELLED)
     
+    totals = InvoiceService.financial_totals()
     summary = {
-        'total_revenue': sum(inv.total_amount or inv.amount for inv in invoices_paid) or 0,
+        'total_revenue': totals['revenue'],
         'pending_revenue': sum(inv.total_amount or inv.amount for inv in invoices_sent) or 0,
         'overdue_revenue': sum(inv.total_amount or inv.amount for inv in overdue_invoices) or 0,
         'invoice_count': {
@@ -736,14 +753,15 @@ def finance_dashboard(request):
         first = today.replace(day=1) - timedelta(days=30 * i)
         last = (first + timedelta(days=35)).replace(day=1) - timedelta(days=1)
         month_label = first.strftime('%m/%y')
-        rev = all_payments.filter(payment_date__gte=first, payment_date__lte=last) \
-            .aggregate(total=Sum('amount'))['total'] or 0
-        exp = all_expenses.filter(expense_date__gte=first, expense_date__lte=last) \
-            .aggregate(total=Sum('amount'))['total'] or 0
-        monthly_data.append({'label': month_label, 'revenue': rev, 'expense': exp})
+        month_totals = InvoiceService.financial_totals(first, last)
+        monthly_data.append({
+            'label': month_label,
+            'revenue': month_totals['revenue'],
+            'expense': month_totals['expenses'],
+        })
 
     # ========== NET PROFIT ==========
-    net_profit = total_payments - total_expenses
+    net_profit = totals['net_profit']
 
     # ========== OVERDUE AMOUNT ==========
     overdue_amount = sum(inv.total_amount or inv.amount for inv in overdue_invoices)
@@ -756,8 +774,8 @@ def finance_dashboard(request):
         'summary': summary,
 
         # Revenue / Expenses / Profit
-        'total_revenue': total_payments,
-        'total_expenses': total_expenses,
+        'total_revenue': totals['revenue'],
+        'total_expenses': totals['expenses'],
         'net_profit': net_profit,
         'pending_amount': pending_amount,
         'overdue_amount': overdue_amount,
