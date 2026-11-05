@@ -12,6 +12,8 @@ class MustChangePasswordMiddleware:
     EXEMPT_URL_NAMES = {
         'accounts:password_change',
         'accounts:logout',
+        'accounts:forgot_password',
+        'accounts:reset_password',
         'admin:index',
         'admin:logout',
     }
