@@ -49,21 +49,29 @@ SECRET_KEY = os.getenv('DJANGO_SECRET_KEY') or hashlib.sha256(
 # Warn when using the insecure fallback key in production
 if not os.getenv('DJANGO_SECRET_KEY'):
     import sys
-    print(
-        'WARNING: DJANGO_SECRET_KEY is not set. '
-        'Using a deterministic fallback key derived from BASE_DIR. '
-        'This is INSECURE in production. Set DJANGO_SECRET_KEY in your environment.',
-        file=sys.stderr,
-    )
+    try:
+        print(
+            'WARNING: DJANGO_SECRET_KEY is not set. '
+            'Using a deterministic fallback key derived from BASE_DIR. '
+            'This is INSECURE in production. Set DJANGO_SECRET_KEY in your environment.',
+            file=sys.stderr,
+        )
+    except (OSError, ValueError):
+        # WSGI servers such as Passenger may expose a stderr without a file
+        # descriptor, which makes print() raise io.UnsupportedOperation.
+        pass
 
 # Local environment defaults.
 # For production, set DJANGO_DEBUG=False, DJANGO_ALLOWED_HOSTS and DJANGO_SECRET_KEY
 # in the environment, then uncomment/adapt the production security block below.
-DEBUG = True
+DEBUG = env_bool('DJANGO_DEBUG', True)
 
-ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1')
+# The leading dot matches the apex domain and every subdomain
+# (dashboard., mail.dashboard., www., ...).
+ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1,.codegrowthalive.com')
 CSRF_TRUSTED_ORIGINS = env_list(
     'DJANGO_CSRF_TRUSTED_ORIGINS',
+    'https://codegrowthalive.com,https://*.codegrowthalive.com,'
     'http://localhost:8000,http://127.0.0.1:8000',
 )
 SECURE_SSL_REDIRECT = env_bool('DJANGO_SECURE_SSL_REDIRECT', False)
