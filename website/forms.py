@@ -212,6 +212,14 @@ class JobApplicationForm(forms.ModelForm):
             if self.fields[field_name].required and field_name in ['phone', 'service_pole', 'availability_date', 'portfolio_url', 'linkedin_url', 'cv', 'photo']:
                 self.fields[field_name].required = False
 
+    def clean(self):
+        cleaned_data = super().clean()
+        if not cleaned_data.get('full_name'):
+            raise forms.ValidationError('Le nom complet est obligatoire.')
+        if cleaned_data.get('application_type') == 'internship':
+            raise forms.ValidationError('Les candidatures de stage doivent utiliser le formulaire stage dédié.')
+        return cleaned_data
+
     def clean_cv(self):
         cv = self.cleaned_data.get('cv')
         if not cv:
