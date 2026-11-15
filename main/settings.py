@@ -42,6 +42,13 @@ def env_list(name, default=''):
     return [item.strip() for item in os.getenv(name, default).split(',') if item.strip()]
 
 
+def positive_env_int(name, default):
+    value = int(os.getenv(name, default))
+    if value < 1:
+        raise ValueError(f'{name} must be a positive integer')
+    return value
+
+
 SECRET_KEY = os.getenv('DJANGO_SECRET_KEY') or hashlib.sha256(
     f'local-development:{BASE_DIR}'.encode()
 ).hexdigest()
@@ -83,6 +90,11 @@ CSRF_COOKIE_SECURE = env_bool('DJANGO_CSRF_COOKIE_SECURE', False)
 SESSION_COOKIE_HTTPONLY = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = 'DENY'
+
+SECURITY_LOGIN_FAILURE_LIMIT = positive_env_int('SECURITY_LOGIN_FAILURE_LIMIT', '5')
+SECURITY_LOGIN_WINDOW_SECONDS = positive_env_int('SECURITY_LOGIN_WINDOW_SECONDS', '900')
+SECURITY_LOGIN_BLOCK_SECONDS = positive_env_int('SECURITY_LOGIN_BLOCK_SECONDS', '900')
+
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
@@ -117,6 +129,7 @@ MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    'dashboard.security.SecurityMonitoringMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
