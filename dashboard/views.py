@@ -3,7 +3,8 @@ from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.views.generic import TemplateView, ListView, DetailView, CreateView, UpdateView, DeleteView, View
 from django.urls import reverse_lazy
 from django.contrib import messages
-from django.db.models import Sum, Count, Q, Avg
+from django import forms
+from django.db.models import Sum, Count, Q, Avg, F
 from django.db import transaction
 from django.utils import timezone
 from django.http import HttpResponse
@@ -28,11 +29,13 @@ from finance.models import ExternalTransaction, Award
 from .forms import (ClientForm, ProjectForm, InvoiceForm, PaymentForm, ExpenseForm, ProformaForm,
                     ServiceForm, ServiceCarouselForm, PartnerForm, UserCreateForm, UserUpdateForm,
                     HomePageForm, TestimonialForm, TeamMemberForm, TechnologyForm,
-                    PortfolioProjectForm, LegalPageForm, NewsletterForm, ConversationForm, MessageForm, AwardForm)
+                    PortfolioProjectForm, LegalPageForm, NewsletterForm, ConversationForm, MessageForm,
+                    AwardForm)
 from core.notifications.email import email_delivery_is_configured
 from finance.forms import (
     InvoiceForm as FinanceInvoiceForm,
     ProformaForm as FinanceProformaForm,
+    ExternalTransactionForm,
     InvoiceLineItemFormSet,
     ProformaLineItemFormSet,
 )
@@ -111,11 +114,112 @@ class BalanceSheetPDFView(LoginRequiredMixin, View):
         )
 
 
-class ExternalTransactionListView(ListView):
+class ExternalTransactionAccessMixin(LoginRequiredMixin, UserPassesTestMixin):
+    def test_func(self):
+        return self.request.user.is_authenticated and self.request.user.role in ('admin', 'direction', 'finance')
+
+
+class ExternalTransactionListView(ExternalTransactionAccessMixin, ListView):
     model = ExternalTransaction
     template_name = 'dashboard/finance/external_list.html'
     context_object_name = 'transactions'
+    paginate_by = 20
 
+    def get_queryset(self):
+        queryset = super().get_queryset().select_related('created_by')
+        transaction_type = self.request.GET.get('type')
+        category = self.request.GET.get('category')
+        status = self.request.GET.get('status')
+        search = self.request.GET.get('search')
+        if transaction_type:
+            queryset = queryset.filter(transaction_type=transaction_type)
+        if category:
+            queryset = queryset.filter(category=category)
+        if status:
+            queryset = queryset.filter(status=status)
+        if search:
+            queryset = queryset.filter(
+                Q(description__icontains=search)
+                | Q(counterparty_name__icontains=search)
+                | Q(reference__icontains=search)
+            )
+        if self.request.GET.get('overdue') == '1':
+            queryset = queryset.filter(
+                due_date__lt=timezone.localdate(),
+                status__in=('pending', 'partial'),
+                paid_amount__lt=F('amount'),
+            )
+        return queryset
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        transactions = ExternalTransaction.objects.all()
+        active_transactions = transactions.exclude(status='cancelled')
+        open_transactions = active_transactions.filter(status__in=('pending', 'partial'))
+        overdue_transactions = open_transactions.filter(
+            due_date__lt=timezone.localdate(),
+            paid_amount__lt=F('amount'),
+        )
+        context.update({
+            'categories': ExternalTransaction.CATEGORY_CHOICES,
+            'statuses': ExternalTransaction.STATUS_CHOICES,
+            'total_income': active_transactions.filter(transaction_type='income').aggregate(total=Sum('amount'))['total'] or Decimal('0'),
+            'total_expense': active_transactions.filter(transaction_type='expense').aggregate(total=Sum('amount'))['total'] or Decimal('0'),
+            'total_debts': open_transactions.filter(transaction_type='expense').aggregate(
+                total=Sum(F('amount') - F('paid_amount')),
+            )['total'] or Decimal('0'),
+            'total_receivables': open_transactions.filter(transaction_type='income').aggregate(
+                total=Sum(F('amount') - F('paid_amount')),
+            )['total'] or Decimal('0'),
+        })
+        context['net_balance'] = context['total_income'] - context['total_expense']
+        overdue_summary = overdue_transactions.aggregate(
+            total=Sum(F('amount') - F('paid_amount')),
+            count=Count('pk'),
+        )
+        context['overdue_total'] = overdue_summary['total'] or Decimal('0')
+        context['overdue_count'] = overdue_summary['count']
+        return context
+
+
+class ExternalTransactionDetailView(ExternalTransactionAccessMixin, DetailView):
+    model = ExternalTransaction
+    template_name = 'dashboard/finance/external_detail.html'
+    context_object_name = 'transaction'
+
+
+class ExternalTransactionCreateView(ExternalTransactionAccessMixin, CreateView):
+    model = ExternalTransaction
+    form_class = ExternalTransactionForm
+    template_name = 'dashboard/finance/external_form.html'
+    success_url = reverse_lazy('dashboard:external_list')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Nouvelle transaction'
+        return context
+
+    def form_valid(self, form):
+        form.instance.created_by = self.request.user
+        return super().form_valid(form)
+
+
+class ExternalTransactionUpdateView(ExternalTransactionAccessMixin, UpdateView):
+    model = ExternalTransaction
+    form_class = ExternalTransactionForm
+    template_name = 'dashboard/finance/external_form.html'
+    success_url = reverse_lazy('dashboard:external_list')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Modifier la transaction'
+        return context
+
+
+class ExternalTransactionDeleteView(ExternalTransactionAccessMixin, DeleteView):
+    model = ExternalTransaction
+    template_name = 'dashboard/finance/confirm_delete.html'
+    success_url = reverse_lazy('dashboard:external_list')
 
 class BalanceSheetView(TemplateView):
     template_name = 'dashboard/finance/balance_sheet.html'
@@ -542,10 +646,79 @@ class FinanceOverviewView(FinanceAccessMixin, DashboardAccessMixin, TemplateView
         context['total_revenue'] = totals['revenue']
         context['total_expenses'] = totals['expenses']
         context['net_profit'] = totals['net_profit']
-        
+        revenue = totals['revenue']
+        context['profit_margin'] = (totals['net_profit'] / revenue * 100) if revenue else Decimal('0')
+
         # Factures en attente
         context['pending_invoices'] = Invoice.objects.filter(status__in=['sent', 'overdue'])
-        context['pending_amount'] = context['pending_invoices'].aggregate(Sum('amount'))['amount__sum'] or 0
+        context['pending_amount'] = sum((invoice.total_amount for invoice in context['pending_invoices']), Decimal('0'))
+        context['overdue_invoices'] = Invoice.objects.filter(
+            due_date__lt=timezone.localdate(),
+            status__in=[InvoiceStatus.SENT, InvoiceStatus.PARTIALLY_PAID, InvoiceStatus.OVERDUE],
+        ).prefetch_related('line_items')
+        context['overdue_amount'] = sum((invoice.total_amount for invoice in context['overdue_invoices']), Decimal('0'))
+        context['invoice_stats'] = {}
+        for key, statuses in {
+            'draft': [InvoiceStatus.DRAFT],
+            'sent': [InvoiceStatus.SENT, InvoiceStatus.PARTIALLY_PAID, InvoiceStatus.OVERDUE],
+            'paid': [InvoiceStatus.PAID],
+            'canceled': [InvoiceStatus.CANCELLED],
+        }.items():
+            invoices = Invoice.objects.filter(status__in=statuses).prefetch_related('line_items')
+            context['invoice_stats'][key] = {
+                'count': invoices.count(),
+                'amount': sum((invoice.total_amount for invoice in invoices), Decimal('0')),
+            }
+
+        external = ExternalTransaction.objects.exclude(status='cancelled')
+        open_external = external.filter(status__in=('pending', 'partial'))
+        context['debt_amount'] = sum(
+            (tx.outstanding_amount for tx in open_external.filter(transaction_type='expense')),
+            Decimal('0'),
+        )
+        context['external_receivable_amount'] = sum(
+            (tx.outstanding_amount for tx in open_external.filter(transaction_type='income', category='receivable')),
+            Decimal('0'),
+        )
+        context['subscription_amount'] = sum(
+            (tx.outstanding_amount for tx in open_external.filter(category='subscription')),
+            Decimal('0'),
+        )
+        context['supplier_debt_amount'] = sum(
+            (tx.outstanding_amount for tx in open_external.filter(category='supplier_invoice')),
+            Decimal('0'),
+        )
+        context['overdue_external_payments'] = open_external.filter(
+            transaction_type='expense', due_date__lt=timezone.localdate(),
+        )
+        context['overdue_external_receivables'] = open_external.filter(
+            transaction_type='income', due_date__lt=timezone.localdate(),
+        )
+        context['expired_proformas'] = Proforma.objects.filter(
+            expiry_date__lt=timezone.localdate(),
+            status__in=['sent', 'draft'],
+        )
+
+        context['expense_by_category'] = [
+            {'label': label, 'total': Expense.objects.filter(category=value).aggregate(total=Sum('amount'))['total'] or 0}
+            for value, label in Expense.EXPENSE_CATEGORY
+        ]
+        context['monthly_data'] = []
+        current_month = timezone.localdate().replace(day=1)
+        for month_offset in range(5, -1, -1):
+            month_index = current_month.year * 12 + current_month.month - 1 - month_offset
+            month_year, month_number = divmod(month_index, 12)
+            month = current_month.replace(year=month_year, month=month_number + 1)
+            next_month_index = month_index + 1
+            next_month_year, next_month_number = divmod(next_month_index, 12)
+            next_month = month.replace(year=next_month_year, month=next_month_number + 1)
+            month_expenses = Expense.objects.filter(expense_date__gte=month, expense_date__lt=next_month).aggregate(total=Sum('amount'))['total'] or 0
+            month_invoices = Invoice.objects.filter(issue_date__gte=month, issue_date__lt=next_month).prefetch_related('line_items')
+            context['monthly_data'].append({
+                'label': month.strftime('%b %Y'),
+                'revenue': sum((invoice.subtotal for invoice in month_invoices), Decimal('0')),
+                'expense': month_expenses,
+            })
         
         # Derniers paiements
         context['recent_payments'] = Payment.objects.order_by('-payment_date')[:10]
