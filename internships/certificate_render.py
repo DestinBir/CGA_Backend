@@ -40,8 +40,8 @@ LIGHT_GRAY = (0.72, 0.72, 0.72)
 GRAY = (0.35, 0.35, 0.35)
 
 COMPANY = "CODE, GROWTH ALIVE"
-CERTIFICATE_TITLE = "CERTIFICATE"
-CERTIFICATE_SUBTITLE = "OF ACHIEVEMENT"
+CERTIFICATE_TITLE = "CERTIFICAT"
+CERTIFICATE_SUBTITLE = "DE STAGE"
 
 
 def _logo_path():
@@ -347,229 +347,159 @@ def draw_banner(ctx, text):
 # ============================================================
 
 def draw_certificate(ctx, data):
-    # --------------------------------------------------------
-    # BACKGROUND
-    # --------------------------------------------------------
-
-    set_source_rgb(ctx, WHITE)
+    set_source_rgb(ctx, (0.96, 0.97, 0.97))
     ctx.paint()
 
-    # --------------------------------------------------------
-    # BORDERS (double, teal + gold)
-    # --------------------------------------------------------
+    # A clean card, restrained brand accents, and generous space keep the
+    # certificate readable both on screen and when printed.
+    set_source_rgb(ctx, WHITE)
+    draw_rounded_rectangle(ctx, 18, 18, PAGE_WIDTH - 36, PAGE_HEIGHT - 36, 12)
+    ctx.fill()
 
     ctx.save()
-    ctx.set_line_width(1.2)
-    set_source_rgb(ctx, DARK_TEAL)
-    ctx.rectangle(16, 16, PAGE_WIDTH - 32, PAGE_HEIGHT - 32)
-    ctx.stroke()
-
-    ctx.set_line_width(0.7)
-    set_source_rgb(ctx, GOLD)
-    ctx.rectangle(24, 24, PAGE_WIDTH - 48, PAGE_HEIGHT - 48)
-    ctx.stroke()
-    ctx.restore()
-
-    # --------------------------------------------------------
-    # DECORATIONS
-    # --------------------------------------------------------
-
-    draw_top_right_decoration(ctx)
-    draw_bottom_left_decoration(ctx)
-
-    # --------------------------------------------------------
-    # CGA LOGO
-    # --------------------------------------------------------
-
-    draw_logo(ctx, data.get('logo'), x=34, y=40, max_width=120, max_height=75)
-
-    # --------------------------------------------------------
-    # COMPANY
-    # --------------------------------------------------------
-
-    draw_text(
-        ctx,
-        data.get('company', COMPANY),
-        x=230,
-        y=72,
-        width=380,
-        font_family="Arial",
-        font_size=10,
-        color=DARK_TEAL,
-        bold=True,
-    )
-
-    # --------------------------------------------------------
-    # CERTIFICATE
-    # --------------------------------------------------------
-
-    draw_text(
-        ctx,
-        data.get('title', CERTIFICATE_TITLE),
-        x=250,
-        y=100,
-        width=340,
-        font_family="Georgia",
-        font_size=22,
-        color=DARK_TEAL,
-        bold=True,
-    )
-
-    draw_text(
-        ctx,
-        data.get('subtitle', CERTIFICATE_SUBTITLE),
-        x=270,
-        y=127,
-        width=300,
-        font_family="Georgia",
-        font_size=11,
-        color=TEAL,
-    )
-
-    # Liseré doré sous le titre
-    ctx.save()
-    set_source_rgb(ctx, GOLD)
-    ctx.set_line_width(1.2)
-    ctx.move_to(330, 146)
-    ctx.line_to(510, 146)
-    ctx.stroke()
-    ctx.restore()
-
-    # --------------------------------------------------------
-    # PRESENTED TO
-    # --------------------------------------------------------
-
-    draw_text(
-        ctx,
-        data.get('presented_to', "THIS CERTIFICATE IS PRESENTED TO"),
-        x=220,
-        y=186,
-        width=400,
-        font_family="Arial",
-        font_size=9,
-        color=GRAY,
-    )
-
-    # --------------------------------------------------------
-    # RECIPIENT NAME
-    # --------------------------------------------------------
-
-    draw_text(
-        ctx,
-        data.get('recipient', ''),
-        x=160,
-        y=210,
-        width=520,
-        font_family="URW Chancery L",
-        font_size=30,
-        color=TEAL,
-    )
-
-    # --------------------------------------------------------
-    # DOTTED LINE
-    # --------------------------------------------------------
-
-    ctx.save()
-    ctx.set_dash([1, 5])
     ctx.set_line_width(1)
-    set_source_rgb(ctx, GRAY)
-    ctx.move_to(180, 262)
-    ctx.line_to(660, 262)
+    set_source_rgb(ctx, (0.86, 0.89, 0.89))
+    draw_rounded_rectangle(ctx, 18, 18, PAGE_WIDTH - 36, PAGE_HEIGHT - 36, 12)
     ctx.stroke()
+    set_source_rgb(ctx, DARK_TEAL)
+    ctx.rectangle(18, 18, PAGE_WIDTH - 36, 9)
+    ctx.fill()
+    set_source_rgb(ctx, GOLD)
+    ctx.rectangle(18, 27, PAGE_WIDTH - 36, 2)
+    ctx.fill()
     ctx.restore()
 
-    # --------------------------------------------------------
-    # BANNER
-    # --------------------------------------------------------
-
-    draw_banner(ctx, data.get('banner_text', ''))
-
-    # --------------------------------------------------------
-    # DESCRIPTION (interlignes aérés)
-    # --------------------------------------------------------
-
+    draw_logo(ctx, data.get('logo'), x=42, y=42, max_width=100, max_height=54)
     draw_text(
-        ctx,
-        data.get('description', ''),
-        x=190,
-        y=415,
-        width=455,
-        font_family="Arial",
-        font_size=9,
-        color=GRAY,
-        line_spacing=4,
+        ctx, data.get('company', COMPANY), x=155, y=51, width=320,
+        font_family="Arial", font_size=10, color=DARK_TEAL, bold=True,
+        align=Pango.Alignment.LEFT,
+    )
+    draw_text(
+        ctx, "BUKAVU · RÉPUBLIQUE DÉMOCRATIQUE DU CONGO",
+        x=155, y=68, width=360, font_family="Arial", font_size=7,
+        color=GRAY, align=Pango.Alignment.LEFT,
     )
 
-    # --------------------------------------------------------
-    # DATE + SIGNATURE
-    # --------------------------------------------------------
-
+    draw_rounded_rectangle(ctx, 620, 43, 175, 46, 8)
+    set_source_rgb(ctx, (0.95, 0.97, 0.96))
+    ctx.fill()
     draw_text(
-        ctx,
-        data.get('date_label', 'DATE'),
-        x=235,
-        y=500,
-        width=170,
-        font_family="Arial",
-        font_size=9,
-        color=DARK_TEAL,
-        bold=True,
+        ctx, "CERTIFICAT OFFICIEL", x=628, y=50, width=159,
+        font_family="Arial", font_size=7, color=GRAY, bold=True,
+    )
+    draw_text(
+        ctx, data.get('certificate_number', ''), x=628, y=66, width=159,
+        font_family="Arial", font_size=9, color=DARK_TEAL, bold=True,
     )
 
-    # Ligne sous DATE
+    draw_text(
+        ctx, data.get('title', CERTIFICATE_TITLE), x=140, y=116,
+        width=PAGE_WIDTH - 280, font_family="DejaVu Serif",
+        font_size=25, color=DARK_TEAL, bold=True,
+    )
+    draw_text(
+        ctx, data.get('subtitle', CERTIFICATE_SUBTITLE), x=180, y=151,
+        width=PAGE_WIDTH - 360, font_family="Arial", font_size=10,
+        color=TEAL, bold=True,
+    )
     ctx.save()
-    set_source_rgb(ctx, LIGHT_GRAY)
-    ctx.set_line_width(0.8)
-    ctx.move_to(200, 522)
-    ctx.line_to(440, 522)
+    set_source_rgb(ctx, GOLD)
+    ctx.set_line_width(2)
+    ctx.move_to(370, 176)
+    ctx.line_to(472, 176)
     ctx.stroke()
     ctx.restore()
 
-    # Signature autorisée sous la ligne
+    draw_text(
+        ctx, data.get('presented_to', "CE CERTIFICAT EST DÉCERNÉ À"),
+        x=150, y=194, width=PAGE_WIDTH - 300, font_family="Arial",
+        font_size=8, color=GRAY, bold=True,
+    )
+    draw_text(
+        ctx, data.get('recipient', ''), x=72, y=216,
+        width=PAGE_WIDTH - 144, font_family="DejaVu Serif",
+        font_size=27, color=TEAL, bold=True,
+    )
+    draw_text(
+        ctx, "POUR LA RÉUSSITE DE SON PARCOURS PROFESSIONNEL",
+        x=160, y=258, width=PAGE_WIDTH - 320, font_family="Arial",
+        font_size=8, color=GRAY,
+    )
+
+    draw_rounded_rectangle(ctx, 115, 284, PAGE_WIDTH - 230, 41, 7)
+    set_source_rgb(ctx, DARK_TEAL)
+    ctx.fill()
+    draw_text(
+        ctx, data.get('banner_text', ''), x=130, y=296,
+        width=PAGE_WIDTH - 260, font_family="Arial", font_size=12,
+        color=WHITE, bold=True,
+    )
+    draw_text(
+        ctx, data.get('description', ''), x=120, y=340,
+        width=PAGE_WIDTH - 240, font_family="Arial", font_size=9,
+        color=GRAY, line_spacing=3,
+    )
+
+    panel_x, panel_y, panel_width, panel_height = 54, 402, 620, 67
+    draw_rounded_rectangle(ctx, panel_x, panel_y, panel_width, panel_height, 8)
+    set_source_rgb(ctx, (0.96, 0.97, 0.97))
+    ctx.fill()
+    detail_columns = (
+        ("PÉRIODE DU STAGE", data.get('period', '')),
+        ("DATE D'ÉMISSION", data.get('date_label', '').replace("DATE : ", "")),
+        ("DÉPARTEMENT", data.get('department', '')),
+    )
+    column_width = panel_width / 3
+    for index, (label, value) in enumerate(detail_columns):
+        x = panel_x + index * column_width
+        if index:
+            ctx.save()
+            set_source_rgb(ctx, (0.84, 0.88, 0.88))
+            ctx.set_line_width(0.7)
+            ctx.move_to(x, panel_y + 13)
+            ctx.line_to(x, panel_y + panel_height - 13)
+            ctx.stroke()
+            ctx.restore()
+        draw_text(
+            ctx, label, x=x + 8, y=panel_y + 14, width=column_width - 16,
+            font_family="Arial", font_size=7, color=GRAY, bold=True,
+        )
+        draw_text(
+            ctx, value, x=x + 8, y=panel_y + 34, width=column_width - 16,
+            font_family="Arial", font_size=8, color=DARK_TEAL, bold=True,
+        )
+
+    ctx.save()
+    set_source_rgb(ctx, (0.84, 0.88, 0.88))
+    ctx.set_line_width(0.8)
+    ctx.move_to(58, 503)
+    ctx.line_to(350, 503)
+    ctx.stroke()
+    ctx.restore()
     if data.get('signature'):
         draw_text(
-            ctx,
-            data.get('signature'),
-            x=205,
-            y=527,
-            width=230,
-            font_family="URW Chancery L",
-            font_size=10,
-            color=DARK_TEAL,
+            ctx, data['signature'], x=58, y=480, width=292,
+            font_family="DejaVu Serif", font_size=11, color=DARK_TEAL,
+            italic=True, align=Pango.Alignment.LEFT,
         )
-
-    # --------------------------------------------------------
-    # QR CODE DE VALIDATION
-    # --------------------------------------------------------
+    draw_text(
+        ctx, "SIGNATURE AUTORISÉE · DIRECTION", x=58, y=509,
+        width=292, font_family="Arial", font_size=7, color=GRAY,
+        align=Pango.Alignment.LEFT,
+    )
 
     if data.get('verify_url'):
-        draw_qr(ctx, data.get('verify_url'), x=686, y=462, size=74)
-
+        draw_qr(ctx, data['verify_url'], x=715, y=478, size=48)
         draw_text(
-            ctx,
-            "Scannez pour vérifier",
-            x=630,
-            y=548,
-            width=185,
-            font_family="Arial",
-            font_size=7,
-            color=GRAY,
+            ctx, "VÉRIFIER L'AUTHENTICITÉ", x=665, y=545, width=145,
+            font_family="Arial", font_size=6, color=GRAY, bold=True,
         )
-
-    # --------------------------------------------------------
-    # CERTIFICATE NUMBER (en bas au centre)
-    # --------------------------------------------------------
 
     if data.get('certificate_number'):
         draw_text(
-            ctx,
-            data.get('certificate_number'),
-            x=300,
-            y=556,
-            width=240,
-            font_family="Arial Narrow",
-            font_size=8,
-            color=GRAY,
+            ctx, data['certificate_number'], x=360, y=523, width=280,
+            font_family="Arial", font_size=7, color=GRAY,
         )
 
 
@@ -588,9 +518,8 @@ def _certificate_data(certificate):
     internship = intern.internship
 
     description = (
-        "Ce certificat est décerné pour avoir complété avec succès\n"
-        f"le stage « {internship.title} » au département {internship.department.name}.\n"
-        f"Durée du stage : du {intern.start_date:%d/%m/%Y} au {intern.end_date:%d/%m/%Y}."
+        "Ce certificat atteste de la réalisation avec succès du stage au sein de "
+        f"Code Growth Alive, dans le département {internship.department.name}."
     )
 
     return {
@@ -600,9 +529,11 @@ def _certificate_data(certificate):
         'subtitle': CERTIFICATE_SUBTITLE,
         'presented_to': "CE CERTIFICAT EST DÉCERNÉ À",
         'recipient': intern.full_name,
-        'banner_text': internship.title.upper(),
+        'banner_text': internship.title,
         'description': description,
         'date_label': f"DATE : {certificate.issue_date:%d/%m/%Y}",
+        'period': f"{intern.start_date:%d/%m/%Y} — {intern.end_date:%d/%m/%Y}",
+        'department': internship.department.name,
         'date': certificate.issue_date,
         'signature': certificate.authorized_signature,
         'certificate_number': certificate.certificate_number,
