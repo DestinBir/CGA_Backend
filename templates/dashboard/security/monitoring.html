@@ -1,0 +1,81 @@
+{% extends 'dashboard_base.html' %}
+
+{% block page_title %}Sécurité et accès{% endblock %}
+{% block page_subtitle %}Surveillance des événements d'authentification{% endblock %}
+
+{% block dashboard_content %}
+<div class="space-y-6">
+    <div>
+        <h2 class="text-2xl font-bold text-slate-950">Sécurité et accès</h2>
+        <p class="mt-1 text-sm text-slate-500">Connexions, tentatives bloquées et accès refusés enregistrés par l'application.</p>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-3">
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <p class="text-sm text-slate-500">Échecs de connexion · 24 h</p>
+            <p class="mt-2 text-3xl font-bold text-amber-600">{{ failure_count }}</p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <p class="text-sm text-slate-500">Tentatives bloquées · 24 h</p>
+            <p class="mt-2 text-3xl font-bold text-red-600">{{ blocked_count }}</p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <p class="text-sm text-slate-500">Accès refusés · 24 h</p>
+            <p class="mt-2 text-3xl font-bold text-slate-900">{{ denied_count }}</p>
+        </div>
+    </div>
+
+    <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h3 class="text-lg font-bold text-slate-900">Blocages temporaires actifs</h3>
+        <p class="mt-1 text-sm text-slate-500">Les 50 blocages actifs dont l'expiration est la plus éloignée.</p>
+        <div class="mt-4 overflow-x-auto">
+            <table class="w-full text-left text-sm">
+                <thead class="text-slate-500"><tr><th class="py-2">Adresse IP</th><th class="py-2">Échecs</th><th class="py-2">Expiration</th></tr></thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for block in active_blocks %}
+                    <tr><td class="py-3 font-mono">{{ block.ip_address }}</td><td class="py-3">{{ block.failures }}</td><td class="py-3">{{ block.blocked_until|date:"d/m/Y H:i:s" }}</td></tr>
+                    {% empty %}
+                    <tr><td colspan="3" class="py-4 text-slate-500">Aucun blocage actif.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <h3 class="text-lg font-bold text-slate-900">Journal de sécurité</h3>
+                <p class="mt-1 text-sm text-slate-500">Aucun mot de passe ni identifiant soumis n'est conservé dans ce journal.</p>
+            </div>
+            <form method="get" class="flex gap-2">
+                <label for="security-kind" class="sr-only">Type d'événement</label>
+                <select id="security-kind" name="kind" class="rounded-xl border border-slate-200 px-3 py-2 text-sm">
+                    <option value="">Tous les événements</option>
+                    {% for value, label in kinds %}<option value="{{ value }}" {% if selected_kind == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+                </select>
+                <button class="rounded-xl bg-slate-950 px-4 py-2 text-sm font-bold text-white" type="submit">Filtrer</button>
+            </form>
+        </div>
+        <div class="mt-4 overflow-x-auto">
+            <table class="w-full text-left text-sm">
+                <thead class="text-slate-500"><tr><th class="py-2">Date</th><th class="py-2">Événement</th><th class="py-2">Utilisateur</th><th class="py-2">Adresse IP</th></tr></thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for event in events %}
+                    <tr><td class="py-3 whitespace-nowrap">{{ event.timestamp|date:"d/m/Y H:i:s" }}</td><td class="py-3">{{ event.get_kind_display }}</td><td class="py-3">{{ event.user.username|default:"—" }}</td><td class="py-3 font-mono">{{ event.ip_address|default:"—" }}</td></tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="py-4 text-slate-500">Aucun événement enregistré.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if is_paginated %}
+        <nav class="mt-5 flex items-center justify-between text-sm" aria-label="Pagination">
+            {% if page_obj.has_previous %}<a class="font-semibold text-blue-700" href="?kind={{ selected_kind|urlencode }}&amp;page={{ page_obj.previous_page_number }}">Précédent</a>{% else %}<span></span>{% endif %}
+            <span class="text-slate-500">Page {{ page_obj.number }} sur {{ paginator.num_pages }}</span>
+            {% if page_obj.has_next %}<a class="font-semibold text-blue-700" href="?kind={{ selected_kind|urlencode }}&amp;page={{ page_obj.next_page_number }}">Suivant</a>{% endif %}
+        </nav>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
