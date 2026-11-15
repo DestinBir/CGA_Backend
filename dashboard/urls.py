@@ -1,15 +1,21 @@
 from django.urls import path
 from . import views
+from .security_views import SecurityMonitoringView
 
 app_name = 'dashboard'
 
 urlpatterns = [
+    path('security/', SecurityMonitoringView.as_view(), name='security_monitoring'),
     path('inbox/', views.ConversationListView.as_view(), name='inbox'),
     path('inbox/create/', views.ConversationCreateView.as_view(), name='conversation_create'),
     path('inbox/<int:pk>/', views.ConversationDetailView.as_view(), name='conversation_detail'),
     path('inbox/<int:pk>/delete/', views.ConversationDeleteView.as_view(), name='conversation_delete'),
     path('inbox/bulk-delete/', views.ConversationBulkDeleteView.as_view(), name='conversation_bulk_delete'),
     path('finance/external/', views.ExternalTransactionListView.as_view(), name='external_list'),
+    path('finance/external/create/', views.ExternalTransactionCreateView.as_view(), name='external_create'),
+    path('finance/external/<int:pk>/', views.ExternalTransactionDetailView.as_view(), name='external_detail'),
+    path('finance/external/<int:pk>/edit/', views.ExternalTransactionUpdateView.as_view(), name='external_update'),
+    path('finance/external/<int:pk>/delete/', views.ExternalTransactionDeleteView.as_view(), name='external_delete'),
     path('finance/balance-sheet/', views.BalanceSheetView.as_view(), name='balance_sheet'),
     path('finance/balance-sheet/pdf/', views.BalanceSheetPDFView.as_view(), name='balance_sheet_pdf'),
     path('finance/awards/', views.AwardListView.as_view(), name='award_list'),
