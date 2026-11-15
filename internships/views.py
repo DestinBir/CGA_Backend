@@ -339,6 +339,17 @@ class CertificateVerifyResultView(DetailView):
     def get_queryset(self):
         return Certificate.objects.select_related('intern', 'intern__internship', 'intern__internship__department')
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        user = self.request.user
+        intern = self.object.intern
+        context['can_view_certificate_file'] = user.is_authenticated and (
+            user.role in STAFF_ROLES
+            or intern.user_id == user.pk
+            or (intern.mentor_id and intern.mentor.user_id == user.pk)
+        )
+        return context
+
 
 class CertificateDownloadView(View):
     def get(self, request, *args, **kwargs):
@@ -349,7 +360,7 @@ class CertificateDownloadView(View):
         is_mentor = request.user.is_authenticated and intern.mentor_id and intern.mentor.user_id == request.user.pk
         if not (is_staff or is_owner or is_mentor):
             return redirect('accounts:login')
-        pdf_bytes = certificate.pdf.read() if certificate.pdf else render_certificate_pdf(certificate, request=request)
+        pdf_bytes = render_certificate_pdf(certificate, request=request)
         response = HttpResponse(pdf_bytes, content_type='application/pdf')
         response['Content-Disposition'] = f'attachment; filename="{certificate.certificate_number}.pdf"'
         return response
