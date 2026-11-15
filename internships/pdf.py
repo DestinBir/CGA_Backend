@@ -96,24 +96,98 @@ def render_certificate_png(certificate):
     except Exception as exc:
         logger.warning('Rendu PNG Cairo indisponible (%s), utilisation du fallback PIL.', exc)
         try:
-            from PIL import Image, ImageDraw
+            from PIL import Image, ImageDraw, ImageFont
         except ImportError:
             raise RuntimeError('La prévisualisation nécessite Cairo ou Pillow.') from exc
 
-        image = Image.new('RGB', (1600, 1100), '#f7f8fb')
+        image = Image.new('RGB', (1600, 1100), '#f2f6f5')
         draw = ImageDraw.Draw(image)
-        draw.rectangle((35, 35, 1565, 1065), fill='white', outline='#c9972b', width=5)
-        draw.rectangle((58, 58, 1542, 1042), outline='#d9b866', width=2)
-        draw.rectangle((58, 58, 1542, 65), fill='#172033')
-        draw.text((800, 170), 'CERTIFICAT DE STAGE', anchor='mm', fill='#172033')
-        draw.text((800, 235), 'Code Growth Alive', anchor='mm', fill='#c9972b')
-        draw.text((800, 360), certificate.intern.full_name, anchor='mm', fill='#172033')
-        draw.line((360, 390, 1240, 390), fill='#c9972b', width=2)
-        draw.text((800, 490), f'Stage : {certificate.intern.internship.title}', anchor='mm', fill='#3c4658')
-        draw.text((800, 550), f'Du {certificate.intern.start_date:%d/%m/%Y} au {certificate.intern.end_date:%d/%m/%Y}', anchor='mm', fill='#3c4658')
-        draw.text((800, 700), f'Certificat : {certificate.certificate_number}', anchor='mm', fill='#657187')
-        draw.text((800, 750), f'Emis le : {certificate.issue_date:%d/%m/%Y}', anchor='mm', fill='#657187')
-        draw.text((800, 930), 'Direction — Code Growth Alive', anchor='mm', fill='#172033')
+        draw.rectangle((34, 34, 1566, 1066), fill='white', outline='#d7e1df', width=2)
+        draw.rectangle((34, 34, 1566, 62), fill='#075052')
+        draw.rectangle((34, 62, 1566, 70), fill='#d6aa48')
+
+        font_paths = {
+            'regular': '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
+            'bold': '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',
+            'serif': '/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf',
+            'serif_bold': '/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf',
+        }
+
+        def font(style, size):
+            try:
+                return ImageFont.truetype(font_paths[style], size)
+            except OSError:
+                return ImageFont.load_default()
+
+        def centered_text(text, y, selected_font, color, max_width=1400, spacing=8):
+            words = str(text).split()
+            lines = []
+            line = ''
+            for word in words:
+                candidate = f'{line} {word}'.strip()
+                if draw.textbbox((0, 0), candidate, font=selected_font)[2] <= max_width:
+                    line = candidate
+                else:
+                    if line:
+                        lines.append(line)
+                    line = word
+            if line:
+                lines.append(line)
+            for index, value in enumerate(lines):
+                bounds = draw.textbbox((0, 0), value, font=selected_font)
+                width = bounds[2] - bounds[0]
+                draw.text(((1600 - width) / 2, y + index * spacing), value, font=selected_font, fill=color)
+            return y + len(lines) * spacing
+
+        teal = '#075052'
+        muted = '#667a79'
+        gold = '#d6aa48'
+        draw.text((100, 112), 'CODE, GROWTH ALIVE', font=font('bold', 25), fill=teal)
+        draw.text((100, 150), 'BUKAVU · RÉPUBLIQUE DÉMOCRATIQUE DU CONGO', font=font('regular', 13), fill=muted)
+
+        draw.rounded_rectangle((1190, 105, 1510, 190), radius=16, fill='#f1f6f5')
+        draw.text((1350, 125), 'CERTIFICAT OFFICIEL', font=font('bold', 13), fill=muted, anchor='mm')
+        draw.text((1350, 160), certificate.certificate_number, font=font('bold', 19), fill=teal, anchor='mm')
+
+        draw.text((800, 255), 'CERTIFICAT', font=font('serif_bold', 49), fill=teal, anchor='mm')
+        draw.text((800, 312), 'DE STAGE', font=font('bold', 20), fill='#458080', anchor='mm')
+        draw.line((710, 350, 890, 350), fill=gold, width=4)
+        draw.text((800, 390), 'CE CERTIFICAT EST DÉCERNÉ À', font=font('bold', 15), fill=muted, anchor='mm')
+        centered_text(certificate.intern.full_name, 420, font('serif_bold', 40), '#1b6869', max_width=1400, spacing=48)
+        draw.text((800, 485), 'POUR LA RÉUSSITE DE SON PARCOURS PROFESSIONNEL', font=font('regular', 14), fill=muted, anchor='mm')
+
+        draw.rounded_rectangle((160, 525, 1440, 590), radius=15, fill=teal)
+        centered_text(certificate.intern.internship.title, 546, font('bold', 22), 'white', max_width=1200, spacing=26)
+        centered_text(
+            f"Stage réalisé au département {certificate.intern.internship.department.name} au sein de Code Growth Alive.",
+            615, font('regular', 16), '#46595a', max_width=1300, spacing=24,
+        )
+
+        panel = (95, 690, 1505, 835)
+        draw.rounded_rectangle(panel, radius=18, fill='#f3f6f5')
+        details = (
+            ('PÉRIODE DU STAGE', f'{certificate.intern.start_date:%d/%m/%Y} — {certificate.intern.end_date:%d/%m/%Y}'),
+            ("DATE D'ÉMISSION", f'{certificate.issue_date:%d/%m/%Y}'),
+            ('DÉPARTEMENT', certificate.intern.internship.department.name),
+        )
+        column_width = (panel[2] - panel[0]) // 3
+        for index, (label, value) in enumerate(details):
+            left = panel[0] + index * column_width
+            if index:
+                draw.line((left, 715, left, 810), fill='#d7e1df', width=2)
+            draw.text((left + column_width // 2, 730), label, font=font('bold', 13), fill=muted, anchor='mm')
+            draw.text((left + column_width // 2, 775), value, font=font('bold', 17), fill=teal, anchor='mm')
+
+        if certificate.authorized_signature:
+            draw.text((110, 900), certificate.authorized_signature, font=font('serif', 24), fill=teal)
+        draw.line((110, 940, 580, 940), fill='#aab9b7', width=2)
+        draw.text((110, 960), 'SIGNATURE AUTORISÉE · DIRECTION', font=font('bold', 12), fill=muted)
+
+        draw.rounded_rectangle((1070, 885, 1495, 1015), radius=16, fill='#f7f9f8', outline='#d7e1df', width=2)
+        draw.text((1282, 915), 'RÉFÉRENCE DE VÉRIFICATION', font=font('bold', 12), fill=muted, anchor='mm')
+        draw.text((1282, 958), str(certificate.uuid), font=font('regular', 13), fill=teal, anchor='mm')
+        draw.text((800, 1020), certificate.certificate_number, font=font('regular', 13), fill=muted, anchor='mm')
+
         output = BytesIO()
         image.save(output, format='PNG')
         return output.getvalue()
