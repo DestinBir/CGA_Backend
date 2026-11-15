@@ -127,6 +127,29 @@ class ActivityLog(models.Model):
         return f"{self.user.username if self.user else 'Anonyme'} - {self.action}"
 
 
+class SecurityEvent(models.Model):
+    class Kind(models.TextChoices):
+        LOGIN_SUCCESS = 'login_success', 'Connexion réussie'
+        LOGIN_FAILURE = 'login_failure', 'Échec de connexion'
+        LOGIN_BLOCKED = 'login_blocked', 'Connexion bloquée'
+        ACCESS_DENIED = 'access_denied', 'Accès refusé'
+
+    kind = models.CharField(max_length=20, choices=Kind.choices, db_index=True)
+    user = models.ForeignKey('accounts.User', on_delete=models.SET_NULL, null=True, blank=True)
+    ip_address = models.GenericIPAddressField(null=True, blank=True, db_index=True)
+    timestamp = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ['-timestamp', '-pk']
+
+
+class LoginIPState(models.Model):
+    ip_address = models.GenericIPAddressField(unique=True)
+    failures = models.PositiveIntegerField(default=0)
+    window_started_at = models.DateTimeField()
+    blocked_until = models.DateTimeField(null=True, blank=True)
+
+
 class TeamReportHistory(models.Model):
     """Historique des rapports d'équipe envoyés par email."""
 
