@@ -85,6 +85,25 @@ class InternshipViewTests(InternshipTestDataMixin, TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, self.internship.title)
 
+    def test_public_certificate_verification_displays_validity_without_private_file_access(self):
+        intern = Intern.objects.create(
+            internship=self.internship,
+            full_name='Jane Candidate',
+            start_date=timezone.localdate() - timedelta(days=90),
+            end_date=timezone.localdate(),
+            status='completed',
+        )
+        certificate = Certificate.objects.get(intern=intern)
+
+        response = self.client.get(
+            reverse('internships:certificate_verify_result', kwargs={'uuid': certificate.uuid}),
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Certificat authentique')
+        self.assertContains(response, certificate.certificate_number)
+        self.assertFalse(response.context['can_view_certificate_file'])
+
     def test_apply_creates_application(self):
         upload = SimpleUploadedFile('resume.pdf', b'%PDF-1.4\n', content_type='application/pdf')
         response = self.client.post(
