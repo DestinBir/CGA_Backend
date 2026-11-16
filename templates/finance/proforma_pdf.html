@@ -5,6 +5,7 @@
     <title>Proforma {{ document.proforma_number }}</title>
     <style>
         @page { size: A4; margin: 12mm; }
+        @media print { .pdf-warning { display: none; } }
         * { box-sizing: border-box; }
         body { margin: 0; background: #fff; color: #1a1a1a; font-family: "Segoe UI", Arial, sans-serif; font-size: 10pt; }
         .document { border: 1px solid #fde68a; border-radius: 14px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
@@ -42,6 +43,7 @@
     </style>
 </head>
 <body>
+    {% if pdf_unavailable %}<div class="pdf-warning" role="alert" style="padding: 12px; background: #fef3c7;">Le PDF est indisponible. Imprimez cette page ou contactez l'administrateur.</div>{% endif %}
 <main class="document">
     <header class="header">
         <div class="header-grid">
