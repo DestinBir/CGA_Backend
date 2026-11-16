@@ -11,6 +11,7 @@ from django.http import HttpResponse
 from django.template.loader import render_to_string
 from datetime import timedelta
 from decimal import Decimal
+import logging
 
 from clients.models import Client
 from projects.models import Project
@@ -31,6 +32,10 @@ from .forms import (ClientForm, ProjectForm, InvoiceForm, PaymentForm, ExpenseFo
                     HomePageForm, TestimonialForm, TeamMemberForm, TechnologyForm,
                     PortfolioProjectForm, LegalPageForm, NewsletterForm, ConversationForm, MessageForm,
                     AwardForm)
+from .bulk_views import (
+    NotificationBulkDeleteView as BaseNotificationBulkDeleteView,
+    NotificationBulkMarkReadView as BaseNotificationBulkMarkReadView,
+)
 from core.notifications.email import email_delivery_is_configured
 from finance.forms import (
     InvoiceForm as FinanceInvoiceForm,
@@ -41,6 +46,8 @@ from finance.forms import (
 )
 from core.status import InvoiceStatus
 from core.status.enums import get_allowed_transitions
+
+logger = logging.getLogger(__name__)
 
 
 class ConversationListView(LoginRequiredMixin, ListView):
@@ -916,6 +923,23 @@ class InvoicePDFView(FinanceAccessMixin, DashboardAccessMixin, View):
             # Fallback: return HTML with print stylesheet
             response = HttpResponse(html_string, content_type='text/html; charset=utf-8')
             return response
+        except AttributeError as exc:
+            if 'pango_context_set_round_glyph_positions' not in str(exc):
+                raise
+            logger.warning('Rendu PDF indisponible : version de Pango incompatible (%s).', exc)
+            html_string = render_to_string('finance/invoice_pdf.html', {'document': invoice, 'pdf_unavailable': True})
+            return HttpResponse(html_string, content_type='text/html; charset=utf-8')
+
+
+class InvoiceSendView(FinanceAccessMixin, DashboardAccessMixin, View):
+    def post(self, request, pk):
+        invoice = get_object_or_404(Invoice, pk=pk)
+        success, message = InvoiceService.send_invoice_to_client(invoice, send_pdf=True)
+        if success:
+            messages.success(request, message)
+        else:
+            messages.error(request, message)
+        return redirect('dashboard:invoice_detail', pk=invoice.pk)
 
 
 class ProformaListView(FinanceAccessMixin, DashboardAccessMixin, ListView):
@@ -1095,6 +1119,12 @@ class ProformaPDFView(FinanceAccessMixin, DashboardAccessMixin, View):
             # Fallback: return HTML with print stylesheet
             response = HttpResponse(html_string, content_type='text/html; charset=utf-8')
             return response
+        except AttributeError as exc:
+            if 'pango_context_set_round_glyph_positions' not in str(exc):
+                raise
+            logger.warning('Rendu PDF indisponible : version de Pango incompatible (%s).', exc)
+            html_string = render_to_string('finance/proforma_pdf.html', {'document': proforma, 'pdf_unavailable': True})
+            return HttpResponse(html_string, content_type='text/html; charset=utf-8')
 
 
 class ProformaSendView(FinanceAccessMixin, DashboardAccessMixin, View):
@@ -1181,6 +1211,45 @@ class PaymentListView(FinanceAccessMixin, DashboardAccessMixin, ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['page_title'] = 'Paiements'
+        context['payment_methods'] = Payment.PAYMENT_METHOD
+        return context
+
+
+class PaymentDetailView(FinanceAccessMixin, DashboardAccessMixin, DetailView):
+    model = Payment
+    template_name = 'dashboard/finance/payment_detail.html'
+    context_object_name = 'payment'
+
+
+class PaymentUpdateView(FinanceAccessMixin, DashboardAccessMixin, UpdateView):
+    model = Payment
+    form_class = PaymentForm
+    template_name = 'dashboard/finance/payment_form.html'
+    success_url = reverse_lazy('dashboard:payment_list')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Modifier le paiement'
+        return context
+
+    def form_valid(self, form):
+        previous_invoice_id = self.get_object().invoice_id
+        with transaction.atomic():
+            response = super().form_valid(form)
+            if previous_invoice_id != self.object.invoice_id and previous_invoice_id:
+                Payment.sync_status_for_invoice(previous_invoice_id)
+        messages.success(self.request, 'Paiement mis à jour avec succès.')
+        return response
+
+
+class PaymentDeleteView(FinanceAccessMixin, DashboardAccessMixin, DeleteView):
+    model = Payment
+    template_name = 'dashboard/finance/confirm_delete.html'
+    success_url = reverse_lazy('dashboard:payment_list')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['cancel_url'] = self.success_url
         return context
 
 
@@ -1237,6 +1306,29 @@ class ExpenseCreateView(FinanceAccessMixin, DashboardAccessMixin, CreateView):
         form.instance.recorded_by = self.request.user
         messages.success(self.request, 'Dépense enregistrée avec succès.')
         return super().form_valid(form)
+
+
+class ExpenseUpdateView(FinanceAccessMixin, DashboardAccessMixin, UpdateView):
+    model = Expense
+    form_class = ExpenseForm
+    template_name = 'dashboard/finance/expense_form.html'
+    success_url = reverse_lazy('dashboard:expense_list')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Modifier la dépense'
+        return context
+
+
+class ExpenseDeleteView(FinanceAccessMixin, DashboardAccessMixin, DeleteView):
+    model = Expense
+    template_name = 'dashboard/finance/confirm_delete.html'
+    success_url = reverse_lazy('dashboard:expense_list')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['cancel_url'] = self.success_url
+        return context
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -1868,12 +1960,32 @@ class NotificationListView(DashboardAccessMixin, ListView):
     paginate_by = 50
     
     def get_queryset(self):
-        return Notification.objects.filter(user=self.request.user)
+        queryset = Notification.objects.filter(user=self.request.user)
+        status = self.request.GET.get('status', 'all')
+        if status in ('read', 'unread'):
+            queryset = queryset.filter(is_read=status == 'read')
+        return queryset
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['page_title'] = 'Notifications'
+        context['active_status'] = self.request.GET.get('status', 'all')
+        context['unread_count'] = Notification.objects.filter(user=self.request.user, is_read=False).count()
         return context
+
+
+class MarkAllNotificationsReadView(DashboardAccessMixin, View):
+    def post(self, request):
+        Notification.objects.filter(user=request.user, is_read=False).update(is_read=True)
+        return redirect('dashboard:notifications')
+
+
+class NotificationBulkMarkReadView(DashboardAccessMixin, BaseNotificationBulkMarkReadView):
+    pass
+
+
+class NotificationBulkDeleteView(DashboardAccessMixin, BaseNotificationBulkDeleteView):
+    pass
 
 
 class MarkNotificationReadView(DashboardAccessMixin, View):
