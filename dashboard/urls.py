@@ -48,6 +48,7 @@ urlpatterns = [
     path('finance/invoices/<int:pk>/delete/', views.InvoiceDeleteView.as_view(), name='invoice_delete'),
     path('finance/invoices/<int:pk>/status/<str:new_status>/', views.InvoiceStatusUpdateView.as_view(), name='invoice_status_update'),
     path('finance/invoices/<int:pk>/pdf/', views.InvoicePDFView.as_view(), name='invoice_pdf'),
+    path('finance/invoices/<int:pk>/send/', views.InvoiceSendView.as_view(), name='invoice_send'),
     
     # Proformas
     path('finance/proformas/', views.ProformaListView.as_view(), name='proforma_list'),
@@ -62,8 +63,13 @@ urlpatterns = [
     
     path('finance/payments/', views.PaymentListView.as_view(), name='payment_list'),
     path('finance/payments/create/', views.PaymentCreateView.as_view(), name='payment_create'),
+    path('finance/payments/<int:pk>/', views.PaymentDetailView.as_view(), name='payment_detail'),
+    path('finance/payments/<int:pk>/edit/', views.PaymentUpdateView.as_view(), name='payment_update'),
+    path('finance/payments/<int:pk>/delete/', views.PaymentDeleteView.as_view(), name='payment_delete'),
     path('finance/expenses/', views.ExpenseListView.as_view(), name='expense_list'),
     path('finance/expenses/create/', views.ExpenseCreateView.as_view(), name='expense_create'),
+    path('finance/expenses/<int:pk>/edit/', views.ExpenseUpdateView.as_view(), name='expense_update'),
+    path('finance/expenses/<int:pk>/delete/', views.ExpenseDeleteView.as_view(), name='expense_delete'),
     path('finance/reports/', views.FinancialReportListView.as_view(), name='report_list'),
     path('finance/reports/generate/', views.GenerateReportView.as_view(), name='generate_report'),
     path('reports/team/', views.TeamReportHistoryListView.as_view(), name='team_report_list'),
@@ -102,6 +108,9 @@ urlpatterns = [
     
     # Notifications
     path('notifications/', views.NotificationListView.as_view(), name='notifications'),
+    path('notifications/mark-all-read/', views.MarkAllNotificationsReadView.as_view(), name='mark_all_notifications_read'),
+    path('notifications/bulk-mark-read/', views.NotificationBulkMarkReadView.as_view(), name='notification_bulk_mark_read'),
+    path('notifications/bulk-delete/', views.NotificationBulkDeleteView.as_view(), name='notification_bulk_delete'),
     path('notifications/<int:pk>/mark-read/', views.MarkNotificationReadView.as_view(), name='mark_notification_read'),
     
     # Partners
