@@ -10,7 +10,10 @@ from django.db import transaction
 from django.conf import settings
 from django.template.loader import render_to_string
 from decimal import Decimal
+import logging
 from core.status import InvoiceStatus
+
+logger = logging.getLogger(__name__)
 
 
 def _sum_document_totals(documents):
@@ -251,17 +254,13 @@ class InvoiceService:
             
             # Attach PDF if requested
             if send_pdf:
-                try:
-                    generator = InvoicePDFGenerator()
-                    pdf_content = generator.generate_invoice_pdf(invoice)
-                    email.attach(
-                        f'invoice_{invoice.invoice_number}.pdf',
-                        pdf_content.getvalue() if hasattr(pdf_content, 'getvalue') else pdf_content,
-                        'application/pdf'
-                    )
-                except Exception as pdf_error:
-                    # Continue without PDF if generation fails
-                    pass
+                generator = InvoicePDFGenerator()
+                pdf_content = generator.generate_invoice_pdf(invoice)
+                pdf_content = pdf_content.getvalue() if hasattr(pdf_content, 'getvalue') else pdf_content
+                if not isinstance(pdf_content, bytes) or not pdf_content.startswith(b'%PDF-'):
+                    logger.error('La génération du PDF de la facture %s a échoué.', invoice.pk)
+                    return False, "Impossible de générer le PDF de la facture ; aucun email n'a été envoyé."
+                email.attach(f'invoice_{invoice.invoice_number}.pdf', pdf_content, 'application/pdf')
             
             # Send email
             email.send()
@@ -272,8 +271,9 @@ class InvoiceService:
             
             return True, f'Invoice {invoice.invoice_number} sent successfully to {invoice.client.email}'
         
-        except Exception as e:
-            return False, f'Error sending invoice: {str(e)}'
+        except Exception:
+            logger.exception("Échec de l'envoi de la facture %s.", invoice.pk)
+            return False, "L'envoi de la facture a échoué. Contactez l'administrateur."
     
     @staticmethod
     def mark_invoice_as_sent(invoice):
