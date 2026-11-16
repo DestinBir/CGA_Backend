@@ -201,7 +201,7 @@ class Payment(models.Model):
         from django.core.exceptions import ValidationError
         if self.invoice_id and self.client_id and self.invoice.client_id != self.client_id:
             raise ValidationError({'client': "Le client doit correspondre à celui de la facture."})
-        if self.invoice_id:
+        if self.invoice_id and self.amount is not None:
             paid = self.invoice.payments.exclude(pk=self.pk).aggregate(total=models.Sum('amount'))['total'] or Decimal('0')
             if paid + self.amount > self.invoice.total_amount:
                 raise ValidationError({'amount': "Le paiement dépasse le reste dû de la facture."})
@@ -219,18 +219,24 @@ class Payment(models.Model):
         if invoice.status != status:
             Invoice.objects.filter(pk=invoice.pk).update(status=status, updated_at=timezone.now())
 
+    @classmethod
+    def sync_status_for_invoice(cls, invoice_id):
+        invoice = Invoice.objects.filter(pk=invoice_id).first()
+        if not invoice:
+            return
+        paid = invoice.payments.aggregate(total=models.Sum('amount'))['total'] or Decimal('0')
+        invoice.status = (
+            InvoiceStatus.PAID if paid >= invoice.total_amount
+            else InvoiceStatus.PARTIALLY_PAID if paid > 0
+            else InvoiceStatus.OVERDUE if invoice.due_date < timezone.now().date() else InvoiceStatus.SENT
+        )
+        invoice.save(update_fields=['status', 'updated_at'])
+
     def delete(self, *args, **kwargs):
         invoice_id = self.invoice_id
         result = super().delete(*args, **kwargs)
-        invoice = Invoice.objects.filter(pk=invoice_id).first() if invoice_id else None
-        if invoice:
-            paid = invoice.payments.aggregate(total=models.Sum('amount'))['total'] or Decimal('0')
-            invoice.status = (
-                InvoiceStatus.PAID if paid >= invoice.total_amount
-                else InvoiceStatus.PARTIALLY_PAID if paid > 0
-                else InvoiceStatus.OVERDUE if invoice.due_date < timezone.now().date() else InvoiceStatus.SENT
-            )
-            invoice.save(update_fields=['status', 'updated_at'])
+        if invoice_id:
+            self.sync_status_for_invoice(invoice_id)
         return result
 
 
