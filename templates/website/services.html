@@ -25,22 +25,33 @@
 
         <div class="space-y-8">
             {% for pole in service_poles %}
-                <article class="reveal card-soft border border-gray-200 overflow-hidden" data-delay="{{ forloop.counter0|add:1 }}0ms">
-                    <div class="p-7 border-b border-gray-100 bg-gradient-to-r from-white to-cga-light/40">
-                        <div class="flex flex-wrap items-center justify-between gap-3">
-                            <div class="flex items-center gap-3">
-                                <span class="icon-badge"><i class="fa-solid fa-layer-group"></i></span>
-                                <span class="text-xs uppercase font-bold tracking-widest text-cga-gold">Pôle {{ forloop.counter }}</span>
+                <article class="service-pole-card reveal card-soft border border-gray-200 overflow-hidden" data-delay="{{ forloop.counter0|add:1 }}0ms">
+                    <div class="service-pole-intro p-7 border-b border-gray-100 bg-gradient-to-r from-white to-cga-light/40">
+                        <div class="service-pole-copy">
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <div class="flex items-center gap-3">
+                                    <span class="icon-badge"><i class="fa-solid fa-layer-group"></i></span>
+                                    <span class="text-xs uppercase font-bold tracking-widest text-cga-gold">Pôle {{ forloop.counter }}</span>
+                                </div>
+                                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-cga-gold/10 text-cga-dark">
+                                    {{ pole.services_count }} service{{ pole.services_count|pluralize }}
+                                </span>
                             </div>
-                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-cga-gold/10 text-cga-dark">
-                                {{ pole.services_count }} service{{ pole.services_count|pluralize }}
-                            </span>
+
+                            <h2 class="text-2xl font-black mt-4">{{ pole.name }}</h2>
+                            <p class="text-gray-600 mt-3">{{ pole.summary }}</p>
+
+                            <div class="mt-4 flex flex-wrap gap-2">
+                                {% for badge in pole.stack %}
+                                    <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-cga-gold/10 text-cga-dark">{{ badge }}</span>
+                                {% endfor %}
+                            </div>
+
+                            <a href="{% url pole.url_name %}" class="inline-flex mt-5 text-cga-gold font-bold items-center gap-2 link-line">
+                                Voir le détail du pôle <i class="fa-solid fa-arrow-right"></i>
+                            </a>
                         </div>
-
-                        <h2 class="text-2xl font-black mt-4">{{ pole.name }}</h2>
-                        <p class="text-gray-600 mt-3">{{ pole.summary }}</p>
-
-                        <div class="mt-5 overflow-hidden rounded-2xl border border-gray-200 bg-white">
+                        <div class="service-pole-image overflow-hidden rounded-2xl border border-gray-200 bg-white">
                             <img
                                 src="{% static 'images/poles/' %}{{ pole.slug }}.jpg"
                                 alt="Illustration du pôle {{ pole.name }}"
@@ -48,16 +59,6 @@
                                 loading="lazy"
                             >
                         </div>
-
-                        <div class="mt-4 flex flex-wrap gap-2">
-                            {% for badge in pole.stack %}
-                                <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-cga-gold/10 text-cga-dark">{{ badge }}</span>
-                            {% endfor %}
-                        </div>
-
-                        <a href="{% url pole.url_name %}" class="inline-flex mt-5 text-cga-gold font-bold items-center gap-2 link-line">
-                            Voir le détail du pôle <i class="fa-solid fa-arrow-right"></i>
-                        </a>
                     </div>
 
                     <div class="p-7">

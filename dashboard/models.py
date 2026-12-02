@@ -1,5 +1,6 @@
 from django.db import models
 from django.utils import timezone
+from django.urls import Resolver404, resolve, reverse
 
 
 class Visite(models.Model):
@@ -58,6 +59,17 @@ class Notification(models.Model):
     
     def __str__(self):
         return f"{self.user.username} - {self.title}"
+
+    @property
+    def dashboard_link(self):
+        if self.title == 'Certificat généré' and self.link.startswith('/certificate/verify/'):
+            try:
+                match = resolve(self.link)
+            except Resolver404:
+                return self.link
+            if match.view_name == 'internships:certificate_verify_result':
+                return reverse('internships:dashboard_certificate_detail', kwargs=match.kwargs)
+        return self.link
 
 
 class Conversation(models.Model):

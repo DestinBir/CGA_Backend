@@ -33,9 +33,9 @@ SCALE = 3
 
 # Couleurs
 WHITE = (1.0, 1.0, 1.0)
-DARK_TEAL = (0.015, 0.29, 0.30)
-TEAL = (0.08, 0.48, 0.48)
-GOLD = (0.95, 0.68, 0.05)
+DARK_TEAL = (0.063, 0.235, 0.251)
+TEAL = (0.141, 0.361, 0.357)
+GOLD = (0.835, 0.667, 0.29)
 LIGHT_GRAY = (0.72, 0.72, 0.72)
 GRAY = (0.35, 0.35, 0.35)
 
@@ -350,8 +350,6 @@ def draw_certificate(ctx, data):
     set_source_rgb(ctx, (0.96, 0.97, 0.97))
     ctx.paint()
 
-    # A clean card, restrained brand accents, and generous space keep the
-    # certificate readable both on screen and when printed.
     set_source_rgb(ctx, WHITE)
     draw_rounded_rectangle(ctx, 18, 18, PAGE_WIDTH - 36, PAGE_HEIGHT - 36, 12)
     ctx.fill()
@@ -360,6 +358,10 @@ def draw_certificate(ctx, data):
     ctx.set_line_width(1)
     set_source_rgb(ctx, (0.86, 0.89, 0.89))
     draw_rounded_rectangle(ctx, 18, 18, PAGE_WIDTH - 36, PAGE_HEIGHT - 36, 12)
+    ctx.stroke()
+    ctx.set_line_width(0.5)
+    set_source_rgb(ctx, (0.86, 0.89, 0.89))
+    draw_rounded_rectangle(ctx, 27, 35, PAGE_WIDTH - 54, PAGE_HEIGHT - 62, 6)
     ctx.stroke()
     set_source_rgb(ctx, DARK_TEAL)
     ctx.rectangle(18, 18, PAGE_WIDTH - 36, 9)
@@ -422,13 +424,16 @@ def draw_certificate(ctx, data):
         font_size=27, color=TEAL, bold=True,
     )
     draw_text(
-        ctx, "POUR LA RÉUSSITE DE SON PARCOURS PROFESSIONNEL",
+        ctx, "POUR SON PARCOURS DE STAGE AU SEIN DE CODE, GROWTH ALIVE",
         x=160, y=258, width=PAGE_WIDTH - 320, font_family="Arial",
         font_size=8, color=GRAY,
     )
 
     draw_rounded_rectangle(ctx, 115, 284, PAGE_WIDTH - 230, 41, 7)
     set_source_rgb(ctx, DARK_TEAL)
+    ctx.fill()
+    set_source_rgb(ctx, GOLD)
+    ctx.rectangle(130, 323, PAGE_WIDTH - 260, 2)
     ctx.fill()
     draw_text(
         ctx, data.get('banner_text', ''), x=130, y=296,
@@ -441,14 +446,14 @@ def draw_certificate(ctx, data):
         color=GRAY, line_spacing=3,
     )
 
-    panel_x, panel_y, panel_width, panel_height = 54, 402, 620, 67
+    panel_x, panel_y, panel_width, panel_height = 54, 395, 620, 74
     draw_rounded_rectangle(ctx, panel_x, panel_y, panel_width, panel_height, 8)
     set_source_rgb(ctx, (0.96, 0.97, 0.97))
     ctx.fill()
     detail_columns = (
         ("PÉRIODE DU STAGE", data.get('period', '')),
-        ("DATE D'ÉMISSION", data.get('date_label', '').replace("DATE : ", "")),
         ("DÉPARTEMENT", data.get('department', '')),
+        ("DATE D'ÉMISSION", data.get('date_label', '').replace("DATE : ", "")),
     )
     column_width = panel_width / 3
     for index, (label, value) in enumerate(detail_columns):
@@ -509,8 +514,7 @@ def draw_certificate(ctx, data):
 
 def _verification_url(certificate):
     """URL absolue de vérification (utilisée pour le QR code)."""
-    domain = settings.DEFAULT_FROM_EMAIL.split('@')[-1] if '@' in settings.DEFAULT_FROM_EMAIL else 'codegrowthalive.com'
-    return f'https://{domain}{certificate.get_verify_url()}'
+    return settings.SITE_URL.rstrip('/') + certificate.get_verify_url()
 
 
 def _certificate_data(certificate):
@@ -518,7 +522,7 @@ def _certificate_data(certificate):
     internship = intern.internship
 
     description = (
-        "Ce certificat atteste de la réalisation avec succès du stage au sein de "
+        "Ce certificat atteste de la réalisation du stage au sein de "
         f"Code Growth Alive, dans le département {internship.department.name}."
     )
 

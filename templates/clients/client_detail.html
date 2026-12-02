@@ -26,9 +26,10 @@
             <h3 class="font-display text-lg font-bold text-slate-950">Résumé financier</h3>
             <dl class="mt-3 space-y-3">
                 <div class="flex justify-between"><dt class="text-sm text-slate-500">Projets</dt><dd class="text-sm font-semibold text-slate-900">{{ client.total_projects }}</dd></div>
-                <div class="flex justify-between"><dt class="text-sm text-slate-500">Revenu total</dt><dd class="text-sm font-semibold text-slate-900">{{ client.total_revenue }} USD</dd></div>
-                <div class="flex justify-between"><dt class="text-sm text-slate-500">Solde impayé</dt><dd class="text-sm font-semibold {% if outstanding_balance > 0 %}text-red-600{% else %}text-emerald-600{% endif %}">{{ outstanding_balance }} USD</dd></div>
+                <div class="flex justify-between"><dt class="text-sm text-slate-500">Budgets des projets</dt><dd class="text-sm font-semibold text-slate-900">{{ client.total_revenue }} USD</dd></div>
+                <div class="flex justify-between"><dt class="text-sm text-slate-500">Solde des factures émises</dt><dd class="text-sm font-semibold {% if outstanding_balance > 0 %}text-red-600{% else %}text-emerald-600{% endif %}">{{ outstanding_balance }} USD</dd></div>
             </dl>
+            <p class="mt-3 text-xs text-slate-500">Les paiements non affectés à une facture ne sont pas déduits.</p>
         </div>
         <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
             <h3 class="font-display text-lg font-bold text-slate-950">Documents</h3>

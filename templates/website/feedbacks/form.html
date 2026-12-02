@@ -1,14 +1,18 @@
-{% extends "website/layouts/base.html" %}
+{% extends "website/public_base.html" %}
 
-{% block title %}Soumettre un Avis - Code for Growth Alive{% endblock %}
+{% block meta_title %}Partager un avis | Code, Growth Alive{% endblock %}
 
 {% block content %}
-<section class="bg-white py-12 md:py-16">
-    <div class="max-w-2xl mx-auto px-4">
-        <h1 class="text-4xl font-bold text-gray-900 mb-4">Partagez votre avis</h1>
-        <p class="text-xl text-gray-600 mb-8">Votre retour nous aide à améliorer nos services</p>
-        
-        <form method="post" class="space-y-6">
+<section class="public-page-start hero-gradient immersive-layer text-white pb-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <p class="text-cga-gold text-xs font-bold uppercase tracking-[0.2em]">Votre expérience</p>
+        <h1 class="mt-4 text-4xl sm:text-5xl font-black">Partagez votre avis</h1>
+        <p class="mt-4 max-w-2xl text-lg text-slate-200">Votre retour nous aide à améliorer nos services.</p>
+    </div>
+</section>
+<section class="bg-slate-50 py-12 md:py-16">
+    <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
+        <form method="post" class="card-soft space-y-6 p-6 sm:p-8">
             {% csrf_token %}
             
             {% if form.non_field_errors %}
@@ -19,7 +23,7 @@
             
             <!-- Nom -->
             <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-2">{{ form.name.label }}</label>
+                <label for="{{ form.name.id_for_label }}" class="block text-sm font-semibold text-gray-700 mb-2">{{ form.name.label }}</label>
                 {{ form.name }}
                 {% if form.name.errors %}
                 <p class="text-red-600 text-sm mt-1">{{ form.name.errors|first }}</p>
@@ -28,7 +32,7 @@
             
             <!-- Email -->
             <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-2">{{ form.email.label }}</label>
+                <label for="{{ form.email.id_for_label }}" class="block text-sm font-semibold text-gray-700 mb-2">{{ form.email.label }}</label>
                 {{ form.email }}
                 {% if form.email.errors %}
                 <p class="text-red-600 text-sm mt-1">{{ form.email.errors|first }}</p>
@@ -37,7 +41,7 @@
             
             <!-- Subject -->
             <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-2">{{ form.subject.label }}</label>
+                <label for="{{ form.subject.id_for_label }}" class="block text-sm font-semibold text-gray-700 mb-2">{{ form.subject.label }}</label>
                 {{ form.subject }}
                 {% if form.subject.errors %}
                 <p class="text-red-600 text-sm mt-1">{{ form.subject.errors|first }}</p>
@@ -46,7 +50,7 @@
             
             <!-- Service (optionnel) -->
             <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-2">{{ form.service.label }}</label>
+                <label for="{{ form.service.id_for_label }}" class="block text-sm font-semibold text-gray-700 mb-2">{{ form.service.label }}</label>
                 {{ form.service }}
                 <p class="text-gray-600 text-sm mt-1">Optionnel: sélectionnez le service concerné</p>
                 {% if form.service.errors %}
@@ -56,7 +60,7 @@
             
             <!-- Avis -->
             <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-2">{{ form.message.label }}</label>
+                <label for="{{ form.message.id_for_label }}" class="block text-sm font-semibold text-gray-700 mb-2">{{ form.message.label }}</label>
                 {{ form.message }}
                 {% if form.message.errors %}
                 <p class="text-red-600 text-sm mt-1">{{ form.message.errors|first }}</p>
@@ -64,8 +68,8 @@
             </div>
             
             <!-- Rating (Étoiles) -->
-            <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-4">{{ form.rating.label }}</label>
+            <fieldset>
+                <legend class="block text-sm font-semibold text-gray-700 mb-4">{{ form.rating.label }}</legend>
                 <div class="space-y-3">
                     {% for value, label in form.rating.field.choices %}
                     <label class="flex items-center gap-3 cursor-pointer p-3 rounded-lg hover:bg-gray-50 transition-colors">
@@ -82,11 +86,11 @@
                 {% if form.rating.errors %}
                 <p class="text-red-600 text-sm mt-2">{{ form.rating.errors|first }}</p>
                 {% endif %}
-            </div>
+            </fieldset>
             
             <!-- Submit Button -->
             <div>
-                <button type="submit" class="w-full px-8 py-3 bg-cga-gold text-gray-900 rounded-lg font-bold hover:bg-yellow-500 transition-colors">
+                <button type="submit" class="w-full px-8 py-3 bg-cga-gold text-gray-900 rounded-full font-bold hover:bg-yellow-500 transition-colors">
                     Soumettre mon avis
                 </button>
             </div>

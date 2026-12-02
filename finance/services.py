@@ -15,6 +15,9 @@ from core.status import InvoiceStatus
 
 logger = logging.getLogger(__name__)
 
+REVENUE_TRANSACTION_CATEGORIES = ('other_income',)
+EXPENSE_TRANSACTION_CATEGORIES = ('supplier_invoice', 'subscription', 'other')
+
 
 def _sum_document_totals(documents):
     return sum((document.total_amount for document in documents), Decimal('0'))
@@ -56,11 +59,32 @@ class InvoiceService:
         from .models import Invoice
         from core.status import InvoiceStatus
         
-        today = timezone.now().date()
+        today = timezone.localdate()
         return Invoice.objects.filter(
             due_date__lt=today,
-            status=InvoiceStatus.SENT
+            status__in=[InvoiceStatus.SENT, InvoiceStatus.PARTIALLY_PAID, InvoiceStatus.OVERDUE],
         )
+
+    @staticmethod
+    def invoice_list_statistics():
+        from .models import Invoice
+
+        invoices = Invoice.objects.all()
+        paid = invoices.filter(status=InvoiceStatus.PAID).prefetch_related('line_items')
+        pending = invoices.filter(
+            status__in=[InvoiceStatus.SENT, InvoiceStatus.PARTIALLY_PAID, InvoiceStatus.OVERDUE]
+        ).prefetch_related('line_items', 'payments')
+        stats = {
+            'total': invoices.count(),
+            'paid': paid.count(),
+            'pending': pending.count(),
+            'overdue': InvoiceService.get_overdue_invoices().count(),
+        }
+        revenue = {
+            'total': _sum_document_totals(paid),
+            'pending': sum((invoice.outstanding_amount for invoice in pending), Decimal('0')),
+        }
+        return stats, revenue
     
     @staticmethod
     def calculate_client_total_revenue(client):
@@ -78,32 +102,31 @@ class InvoiceService:
     @staticmethod
     def get_client_invoice_statistics(client):
         """Get comprehensive invoice statistics for a client"""
-        from .models import Invoice, Payment
+        from .models import Invoice
         from core.status import InvoiceStatus
         
         invoices = Invoice.objects.filter(client=client)
         
         paid_invoices = invoices.filter(status=InvoiceStatus.PAID).prefetch_related('line_items')
-        pending_invoices = invoices.filter(status=InvoiceStatus.SENT).prefetch_related('line_items')
+        pending_invoices = invoices.filter(
+            status__in=[InvoiceStatus.SENT, InvoiceStatus.PARTIALLY_PAID, InvoiceStatus.OVERDUE]
+        ).prefetch_related('line_items', 'payments')
 
         stats = {
             'total_invoices': invoices.count(),
             'paid_invoices': invoices.filter(status=InvoiceStatus.PAID).count(),
-            'pending_invoices': invoices.filter(status=InvoiceStatus.SENT).count(),
+            'pending_invoices': pending_invoices.count(),
             'draft_invoices': invoices.filter(status=InvoiceStatus.DRAFT).count(),
             'total_amount': _sum_document_totals(invoices.prefetch_related('line_items')),
             'paid_amount': _sum_document_totals(paid_invoices),
-            'pending_amount': _sum_document_totals(pending_invoices),
+            'pending_amount': sum((invoice.outstanding_amount for invoice in pending_invoices), Decimal('0')),
             'overdue_amount': 0,
         }
         
         # Calculate overdue
         today = timezone.now().date()
-        overdue = invoices.filter(
-            due_date__lt=today,
-            status=InvoiceStatus.SENT
-        ).prefetch_related('line_items')
-        overdue = _sum_document_totals(overdue)
+        overdue = pending_invoices.filter(due_date__lt=today)
+        overdue = sum((invoice.outstanding_amount for invoice in overdue), Decimal('0'))
         stats['overdue_amount'] = overdue
         
         return stats
@@ -115,7 +138,7 @@ class InvoiceService:
         
         Args:
             invoice: Invoice instance
-            payment_amount: Amount paid (default: invoice.total_amount)
+            payment_amount: Amount paid (default: outstanding balance)
             payment_method: Method of payment
             user: User recording the payment
             
@@ -125,13 +148,13 @@ class InvoiceService:
         from .models import Invoice, Payment
         from core.status import InvoiceStatus
         
+        paid = invoice.payments.aggregate(total=Sum('amount'))['total'] or Decimal('0')
+        remaining = invoice.total_amount - paid
         if payment_amount is None:
-            payment_amount = invoice.total_amount
+            payment_amount = remaining.normalize()
         payment_amount = Decimal(str(payment_amount))
         if payment_amount <= 0:
             raise ValueError("Le montant du paiement doit être positif.")
-        paid = invoice.payments.aggregate(total=Sum('amount'))['total'] or Decimal('0')
-        remaining = invoice.total_amount - paid
         if payment_amount > remaining:
             raise ValueError(f"Le paiement dépasse le reste dû ({remaining:.2f}).")
         with transaction.atomic():
@@ -143,7 +166,7 @@ class InvoiceService:
                 payment_date=timezone.now().date(),
                 recorded_by=user,
             )
-            payment.full_clean()
+            payment.full_clean(exclude=['recorded_by'] if user is None else None)
             payment.save()
         return payment
 
@@ -164,10 +187,10 @@ class InvoiceService:
         if start_date and end_date:
             external = external.filter(transaction_date__range=(start_date, end_date))
         revenue += external.filter(
-            transaction_type='income', category__in=['other_income']
+            transaction_type='income', category__in=REVENUE_TRANSACTION_CATEGORIES
         ).aggregate(total=Sum('amount'))['total'] or Decimal('0')
         expenses += external.filter(
-            transaction_type='expense', category__in=['supplier_invoice', 'subscription', 'other']
+            transaction_type='expense', category__in=EXPENSE_TRANSACTION_CATEGORIES
         ).aggregate(total=Sum('amount'))['total'] or Decimal('0')
         return {'revenue': revenue, 'expenses': expenses, 'net_profit': revenue - expenses}
     

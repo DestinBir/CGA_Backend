@@ -3,6 +3,10 @@
 
 {% block meta_title %}{{ service.name_fr }} | Service CGA{% endblock %}
 {% block meta_description %}{{ service.description_fr|truncatewords:26 }}{% endblock %}
+{% block og_description %}{{ service.description|striptags|truncatewords:26 }}{% endblock %}
+{% block twitter_description %}{{ service.description|striptags|truncatewords:26 }}{% endblock %}
+{% block og_image %}{% if service.image %}{{ request.scheme }}://{{ request.get_host }}{{ service.image.url }}{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block twitter_image %}{% if service.image %}{{ request.scheme }}://{{ request.get_host }}{{ service.image.url }}{% else %}{{ block.super }}{% endif %}{% endblock %}
 
 {% block content %}
 <section class="hero-gradient hero-image-overlay immersive-layer text-white pt-32 pb-16 section-connector">

@@ -299,8 +299,11 @@ class NewsletterAdmin(admin.ModelAdmin):
         
         for newsletter in queryset.filter(status__in=['draft', 'failed']):
             try:
-                send_newsletter_to_subscribers(newsletter)
-                self.message_user(request, f"Newsletter '{newsletter.title}' envoyée avec succès!")
+                sent = send_newsletter_to_subscribers(newsletter)
+                if newsletter.status == 'sent':
+                    self.message_user(request, f"Newsletter '{newsletter.title}' : {sent} email(s) accepté(s) par le backend.")
+                else:
+                    self.message_user(request, f"Newsletter '{newsletter.title}' : {newsletter.failed_count} échec(s).", level='error')
             except Exception as e:
                 self.message_user(request, f"Erreur lors de l'envoi: {str(e)}", level='error')
     
@@ -309,7 +312,7 @@ class NewsletterAdmin(admin.ModelAdmin):
     def save_model(self, request, obj, form, change):
         if not obj.created_by:
             obj.created_by = request.user
-        obj.update_recipient_count()
+        obj.recipient_count = obj.get_active_subscribers().count()
         super().save_model(request, obj, form, change)
 
 

@@ -16,6 +16,7 @@
             <option value="">Tous les statuts</option>
             <option value="draft" {% if request.GET.status == 'draft' %}selected{% endif %}>Brouillon</option>
             <option value="sent" {% if request.GET.status == 'sent' %}selected{% endif %}>Envoyée</option>
+            <option value="partially_paid" {% if request.GET.status == 'partially_paid' %}selected{% endif %}>Partiellement payée</option>
             <option value="paid" {% if request.GET.status == 'paid' %}selected{% endif %}>Payée</option>
             <option value="overdue" {% if request.GET.status == 'overdue' %}selected{% endif %}>En retard</option>
             <option value="cancelled" {% if request.GET.status == 'cancelled' %}selected{% endif %}>Annulée</option>

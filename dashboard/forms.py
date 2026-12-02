@@ -84,8 +84,8 @@ class ProjectForm(forms.ModelForm):
             'progress_percent': forms.NumberInput(attrs={'class': 'form-control', 'min': 0, 'max': 100}),
             'status': forms.Select(attrs={'class': 'form-control'}),
             'priority': forms.Select(attrs={'class': 'form-control'}),
-            'start_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
-            'deadline': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
+            'start_date': forms.DateInput(format='%Y-%m-%d', attrs={'class': 'form-control', 'type': 'date'}),
+            'deadline': forms.DateInput(format='%Y-%m-%d', attrs={'class': 'form-control', 'type': 'date'}),
             'project_manager': forms.Select(attrs={'class': 'form-control'}),
             'team_members': forms.SelectMultiple(attrs={'class': 'form-control'}),
             'notes': forms.Textarea(attrs={'class': 'form-control', 'rows': 4}),
@@ -118,8 +118,8 @@ class InvoiceForm(forms.ModelForm):
             'receivable_account_code': forms.TextInput(attrs={'class': 'form-control'}),
             'revenue_account_code': forms.TextInput(attrs={'class': 'form-control'}),
             'tax_account_code': forms.TextInput(attrs={'class': 'form-control'}),
-            'issue_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
-            'due_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
+            'issue_date': forms.DateInput(format='%Y-%m-%d', attrs={'class': 'form-control', 'type': 'date'}),
+            'due_date': forms.DateInput(format='%Y-%m-%d', attrs={'class': 'form-control', 'type': 'date'}),
             'status': forms.Select(attrs={'class': 'form-control'}),
             'notes': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
         }
@@ -142,7 +142,7 @@ class PaymentForm(forms.ModelForm):
             'invoice': forms.Select(attrs={'class': 'form-control'}),
             'amount': forms.NumberInput(attrs={'class': 'form-control'}),
             'payment_method': forms.Select(attrs={'class': 'form-control'}),
-            'payment_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
+            'payment_date': forms.DateInput(format='%Y-%m-%d', attrs={'class': 'form-control', 'type': 'date'}),
             'debit_account_code': forms.TextInput(attrs={'class': 'form-control'}),
             'credit_account_code': forms.TextInput(attrs={'class': 'form-control'}),
             'reference': forms.TextInput(attrs={'class': 'form-control'}),
@@ -158,7 +158,7 @@ class ExpenseForm(forms.ModelForm):
             'category': forms.Select(attrs={'class': 'form-control'}),
             'description': forms.TextInput(attrs={'class': 'form-control'}),
             'amount': forms.NumberInput(attrs={'class': 'form-control'}),
-            'expense_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
+            'expense_date': forms.DateInput(format='%Y-%m-%d', attrs={'class': 'form-control', 'type': 'date'}),
             'project': forms.Select(attrs={'class': 'form-control'}),
             'ohada_account_code': forms.TextInput(attrs={'class': 'form-control'}),
             'receipt': forms.FileInput(attrs={'class': 'form-control'}),
@@ -182,8 +182,8 @@ class ProformaForm(forms.ModelForm):
             'receivable_account_code': forms.TextInput(attrs={'class': 'form-control'}),
             'revenue_account_code': forms.TextInput(attrs={'class': 'form-control'}),
             'tax_account_code': forms.TextInput(attrs={'class': 'form-control'}),
-            'issue_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
-            'expiry_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
+            'issue_date': forms.DateInput(format='%Y-%m-%d', attrs={'class': 'form-control', 'type': 'date'}),
+            'expiry_date': forms.DateInput(format='%Y-%m-%d', attrs={'class': 'form-control', 'type': 'date'}),
             'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
             'status': forms.Select(attrs={'class': 'form-control'}),
             'notes': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
@@ -470,9 +470,10 @@ class NewsletterForm(forms.ModelForm):
                 'rows': 15,
                 'placeholder': 'Contenu HTML de la newsletter...'
             }),
-            'scheduled_at': forms.DateTimeInput(attrs={
+            'scheduled_at': forms.DateTimeInput(format='%Y-%m-%dT%H:%M:%S', attrs={
                 'class': 'form-control',
                 'type': 'datetime-local',
+                'step': '1',
                 'placeholder': 'Programmer l\'envoi (optionnel)'
             }),
         }
@@ -591,7 +592,7 @@ class AwardForm(forms.ModelForm):
         widgets = {
             'title': forms.TextInput(attrs={'class': 'w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20'}),
             'organization': forms.TextInput(attrs={'class': 'w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20'}),
-            'award_date': forms.DateInput(attrs={'type': 'date', 'class': 'w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20'}),
+            'award_date': forms.DateInput(format='%Y-%m-%d', attrs={'type': 'date', 'class': 'w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20'}),
             'description': forms.Textarea(attrs={'rows': 3, 'class': 'w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20'}),
             'amount': forms.NumberInput(attrs={'step': '0.01', 'class': 'w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20'}),
             'category': forms.TextInput(attrs={'class': 'w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20'}),

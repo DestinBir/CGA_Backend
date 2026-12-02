@@ -2,14 +2,21 @@
 
 {% block dashboard_content %}
 {% include 'dashboard/includes/page_header.html' with title=page_title subtitle='Créez ou mettez à jour une réalisation publique complète.'  action_url='' %}
+{% if object.project and request.user.can_manage_projects %}
+<p class="mb-4 text-sm"><a class="font-semibold text-blue-600" href="{% url 'dashboard:project_detail' object.project.pk %}">Voir le projet lié : {{ object.project.name }}</a></p>
+{% endif %}
 
 <form method="post" enctype="multipart/form-data" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
     {% csrf_token %}
+    {{ form.non_field_errors }}
     <div class="grid gap-5 md:grid-cols-2">
         {% include 'dashboard/includes/form_fields.html' %}
     </div>
     <div class="mt-6 flex gap-3">
         <button type="submit" class="rounded-2xl bg-slate-950 px-5 py-3 text-sm font-semibold text-white">Enregistrer</button>
+        {% if object and not object.is_active %}
+            <button type="submit" name="publish" value="1" class="rounded-2xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white">Enregistrer et publier sur le site</button>
+        {% endif %}
         <a href="{% url 'dashboard:portfolio_list' %}" class="rounded-2xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700">Annuler</a>
     </div>
 </form>

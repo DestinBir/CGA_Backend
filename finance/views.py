@@ -18,7 +18,6 @@ from finance.models import ProformaLineItem
 from .forms import InvoiceForm, InvoiceLineItemFormSet, ProformaForm, ProformaLineItemFormSet, PaymentForm
 from .pdf_generator import InvoicePDFGenerator, BulkPDFGenerator
 from .services import InvoiceService, ProformaService, FinanceReportService
-from .services import _sum_document_totals
 from core.status import InvoiceStatus
 from core.status.enums import get_allowed_transitions
 from clients.models import Client
@@ -83,19 +82,7 @@ class InvoiceListView(FinanceAccessMixin, ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         
-        # Add statistics
-        context['stats'] = {
-            'total': Invoice.objects.count(),
-            'paid': Invoice.objects.filter(status=InvoiceStatus.PAID).count(),
-            'pending': Invoice.objects.filter(status=InvoiceStatus.SENT).count(),
-            'overdue': len(InvoiceService.get_overdue_invoices()),
-        }
-        
-        # Add revenue data
-        context['revenue'] = {
-            'total': _sum_document_totals(Invoice.objects.filter(status=InvoiceStatus.PAID).prefetch_related('line_items')),
-            'pending': _sum_document_totals(Invoice.objects.filter(status=InvoiceStatus.SENT).prefetch_related('line_items')),
-        }
+        context['stats'], context['revenue'] = InvoiceService.invoice_list_statistics()
         
         return context
 
@@ -137,7 +124,7 @@ class InvoiceCreateView(FinanceAccessMixin, CreateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         if 'formset' not in context:
-            context['formset'] = InvoiceLineItemFormSet(self.request.POST or None, instance=self.object)
+            context['formset'] = InvoiceLineItemFormSet(self.request.POST or None, instance=self.object, prefix='lines')
         return context
     
     def form_valid(self, form):
@@ -185,7 +172,7 @@ class InvoiceUpdateView(FinanceAccessMixin, UpdateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         if 'formset' not in context:
-            context['formset'] = InvoiceLineItemFormSet(self.request.POST or None, instance=self.object)
+            context['formset'] = InvoiceLineItemFormSet(self.request.POST or None, instance=self.object, prefix='lines')
         return context
     
     def form_valid(self, form):
@@ -193,11 +180,13 @@ class InvoiceUpdateView(FinanceAccessMixin, UpdateView):
         formset = context['formset']
         
         if formset.is_valid():
-            form.instance.client = form.cleaned_data.get('client')
-            form.instance.project = form.cleaned_data.get('project')
-            self.object = form.save()
-            formset.instance = self.object
-            formset.save()
+            from dashboard.views import _create_or_select_client, _sync_document_amount
+            with transaction.atomic():
+                form.instance.client = _create_or_select_client(form.cleaned_data, self.request.user)
+                self.object = form.save()
+                formset.instance = self.object
+                formset.save()
+                _sync_document_amount(self.object)
             return redirect(self.get_success_url())
         else:
             return self.form_invalid(form)
@@ -377,7 +366,7 @@ class ProformaCreateView(FinanceAccessMixin, CreateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         if 'formset' not in context:
-            context['formset'] = ProformaLineItemFormSet(self.request.POST or None, instance=self.object)
+            context['formset'] = ProformaLineItemFormSet(self.request.POST or None, instance=self.object, prefix='lines')
         return context
     
     def form_valid(self, form):
@@ -425,7 +414,7 @@ class ProformaUpdateView(FinanceAccessMixin, UpdateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         if 'formset' not in context:
-            context['formset'] = ProformaLineItemFormSet(self.request.POST or None, instance=self.object)
+            context['formset'] = ProformaLineItemFormSet(self.request.POST or None, instance=self.object, prefix='lines')
         return context
     
     def form_valid(self, form):
@@ -433,11 +422,13 @@ class ProformaUpdateView(FinanceAccessMixin, UpdateView):
         formset = context['formset']
         
         if formset.is_valid():
-            form.instance.client = form.cleaned_data.get('client')
-            form.instance.project = form.cleaned_data.get('project')
-            self.object = form.save()
-            formset.instance = self.object
-            formset.save()
+            from dashboard.views import _create_or_select_client, _sync_document_amount
+            with transaction.atomic():
+                form.instance.client = _create_or_select_client(form.cleaned_data, self.request.user)
+                self.object = form.save()
+                formset.instance = self.object
+                formset.save()
+                _sync_document_amount(self.object)
             return redirect(self.get_success_url())
         else:
             return self.form_invalid(form)
@@ -476,7 +467,8 @@ def record_payment(request, invoice_id):
     
     if request.method == 'POST':
         try:
-            amount = Decimal(request.POST.get('amount', invoice.total_amount))
+            amount_input = request.POST.get('amount')
+            amount = Decimal(amount_input) if amount_input is not None else None
             method = request.POST.get('method', 'bank_transfer')
             
             payment = InvoiceService.mark_invoice_as_paid(
@@ -637,7 +629,9 @@ def finance_dashboard(request):
     
     # ========== INVOICES BY STATUS ==========
     invoices_draft = Invoice.objects.filter(status=InvoiceStatus.DRAFT).order_by('-issue_date')
-    invoices_sent = Invoice.objects.filter(status=InvoiceStatus.SENT).order_by('-issue_date')
+    invoices_sent = Invoice.objects.filter(
+        status__in=[InvoiceStatus.SENT, InvoiceStatus.PARTIALLY_PAID, InvoiceStatus.OVERDUE]
+    ).prefetch_related('line_items', 'payments').order_by('-issue_date')
     invoices_paid = Invoice.objects.filter(status=InvoiceStatus.PAID).order_by('-issue_date')
     invoices_canceled = Invoice.objects.filter(status=InvoiceStatus.CANCELLED).order_by('-issue_date')
     
@@ -711,8 +705,8 @@ def finance_dashboard(request):
     totals = InvoiceService.financial_totals()
     summary = {
         'total_revenue': totals['revenue'],
-        'pending_revenue': sum(inv.total_amount or inv.amount for inv in invoices_sent) or 0,
-        'overdue_revenue': sum(inv.total_amount or inv.amount for inv in overdue_invoices) or 0,
+        'pending_revenue': sum((inv.outstanding_amount for inv in invoices_sent), Decimal('0')),
+        'overdue_revenue': sum((inv.outstanding_amount for inv in overdue_invoices), Decimal('0')),
         'invoice_count': {
             'total': all_invoices.count(),
             'paid': invoices_paid.count(),
@@ -750,8 +744,11 @@ def finance_dashboard(request):
     today = timezone.now().date()
     monthly_data = []
     for i in range(5, -1, -1):
-        first = today.replace(day=1) - timedelta(days=30 * i)
-        last = (first + timedelta(days=35)).replace(day=1) - timedelta(days=1)
+        month_index = today.year * 12 + today.month - 1 - i
+        year, month = divmod(month_index, 12)
+        first = today.replace(year=year, month=month + 1, day=1)
+        next_year, next_month = divmod(month_index + 1, 12)
+        last = first.replace(year=next_year, month=next_month + 1) - timedelta(days=1)
         month_label = first.strftime('%m/%y')
         month_totals = InvoiceService.financial_totals(first, last)
         monthly_data.append({
@@ -764,10 +761,10 @@ def finance_dashboard(request):
     net_profit = totals['net_profit']
 
     # ========== OVERDUE AMOUNT ==========
-    overdue_amount = sum(inv.total_amount or inv.amount for inv in overdue_invoices)
+    overdue_amount = sum((inv.outstanding_amount for inv in overdue_invoices), Decimal('0'))
 
     # ========== PENDING AMOUNT ==========
-    pending_amount = sum(inv.total_amount or inv.amount for inv in invoices_sent)
+    pending_amount = sum((inv.outstanding_amount for inv in invoices_sent), Decimal('0'))
 
     context = {
         # Summary statistics

@@ -180,13 +180,15 @@
             </a>
             {% endif %}
             {% if certificate %}
-            <a href="{% url 'internships:certificate_verify_result' certificate.uuid %}" class="flex items-center justify-center gap-2 rounded-lg border border-blue-300 bg-blue-50 px-4 py-2.5 text-sm font-medium text-blue-700 hover:bg-blue-100">
+            <a href="{% url 'internships:dashboard_certificate_detail' certificate.uuid %}" class="flex items-center justify-center gap-2 rounded-lg border border-blue-300 bg-blue-50 px-4 py-2.5 text-sm font-medium text-blue-700 hover:bg-blue-100">
                 <i class="fas fa-certificate"></i> Voir le certificat
             </a>
+            {% if certificate.status == 'issued' %}
             <a href="{% url 'internships:certificate_download' certificate.pk %}" class="flex items-center justify-center gap-2 rounded-lg border border-blue-300 bg-blue-50 px-4 py-2.5 text-sm font-medium text-blue-700 hover:bg-blue-100">
                 <i class="fas fa-download"></i> Télécharger le certificat
             </a>
-            {% elif not is_mentor %}
+            {% endif %}
+            {% elif not is_mentor and intern.status == 'completed' %}
             <form method="post" action="{% url 'internships:dashboard_intern_send_certificate' intern.pk %}">
                 {% csrf_token %}
                 <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm font-medium text-amber-700 hover:bg-amber-100">

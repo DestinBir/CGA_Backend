@@ -85,7 +85,7 @@ class InternshipForm(forms.ModelForm):
             'deadline', 'status', 'tags',
         ]
         widgets = {
-            'deadline': forms.DateInput(attrs={'type': 'date'}),
+            'deadline': forms.DateInput(format='%Y-%m-%d', attrs={'type': 'date'}),
             'description': forms.Textarea(attrs={'rows': 5}),
             'responsibilities': forms.Textarea(attrs={'rows': 5}),
             'requirements': forms.Textarea(attrs={'rows': 5}),
@@ -122,8 +122,8 @@ class WeeklyReportForm(forms.ModelForm):
         model = WeeklyReport
         fields = ['week_start', 'week_end', 'summary', 'completed_tasks', 'blockers', 'next_steps', 'attendance_days']
         widgets = {
-            'week_start': forms.DateInput(attrs={'type': 'date'}),
-            'week_end': forms.DateInput(attrs={'type': 'date'}),
+            'week_start': forms.DateInput(format='%Y-%m-%d', attrs={'type': 'date'}),
+            'week_end': forms.DateInput(format='%Y-%m-%d', attrs={'type': 'date'}),
             'summary': forms.Textarea(attrs={'rows': 4}),
             'completed_tasks': forms.Textarea(attrs={'rows': 4}),
             'blockers': forms.Textarea(attrs={'rows': 3}),
@@ -136,7 +136,7 @@ class TaskForm(forms.ModelForm):
         model = Task
         fields = ['intern', 'title', 'description', 'status', 'due_date', 'mentor_feedback']
         widgets = {
-            'due_date': forms.DateInput(attrs={'type': 'date'}),
+            'due_date': forms.DateInput(format='%Y-%m-%d', attrs={'type': 'date'}),
             'description': forms.Textarea(attrs={'rows': 3}),
             'mentor_feedback': forms.Textarea(attrs={'rows': 3}),
         }

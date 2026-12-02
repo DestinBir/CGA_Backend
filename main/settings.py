@@ -33,6 +33,7 @@ def load_env_file(path):
 
 
 load_env_file(BASE_DIR / '.env')
+SITE_URL = os.getenv('SITE_URL', 'https://codegrowthalive.com').rstrip('/')
 
 def env_bool(name, default=False):
     return os.getenv(name, str(default)).strip().lower() in {'1', 'true', 'yes', 'on'}
@@ -107,6 +108,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.sitemaps',
     'django.contrib.humanize',
     # Core infrastructure (status, notifications, utils)
     'core',

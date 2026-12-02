@@ -38,10 +38,11 @@
     <link rel="stylesheet" href="{% static 'css/public-site.css' %}">
     <link rel="stylesheet" href="{% static 'css/messages-toast.css' %}">
     <link rel="stylesheet" href="{% static 'css/ui-fixes.css' %}">
+    <link rel="stylesheet" href="{% static 'css/system-pages.css' %}">
     <meta name="format-detection" content="telephone=no">
     {% block extra_head %}{% endblock %}
 </head>
-<body class="font-sans text-cga-text bg-white antialiased flex flex-col min-h-screen">
+<body class="auth-page font-sans text-cga-text bg-white antialiased flex flex-col min-h-screen">
     <div id="scrollProgress" class="fixed top-0 left-0 h-1 bg-cga-gold z-[60]"></div>
 
     {% include 'components/messages_toast.html' %}

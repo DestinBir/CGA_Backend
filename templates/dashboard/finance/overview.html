@@ -3,6 +3,7 @@
 
 {% block dashboard_content %}
 {% include 'dashboard/includes/page_header.html' with title='Finance' subtitle='Vue consolidée des revenus, dépenses et encours de facturation.'  action_url='' %}
+<p class="mb-6 text-sm text-slate-500">Les revenus des factures sont calculés hors TVA ; les autres montants correspondent aux opérations enregistrées. Les montants à encaisser correspondent au solde TTC des factures émises, après paiements affectés.</p>
 
 <!-- KPI Cards -->
 <section class="mb-6 grid gap-4 md:grid-cols-2 xl:grid-cols-5">
@@ -78,9 +79,9 @@
     <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <div class="flex items-center justify-between">
             <div>
-                <p class="text-sm font-semibold text-slate-700">Journal de Comptes</p>
-                <p class="mt-2 text-2xl font-bold text-slate-900">Bilan & Grand Livre</p>
-                <p class="mt-1 text-sm text-slate-600">Vue consolidée professionnelle - Toutes écritures regroupées</p>
+                <p class="text-sm font-semibold text-slate-700">Pilotage financier</p>
+                <p class="mt-2 text-2xl font-bold text-slate-900">Rapport de gestion</p>
+                <p class="mt-1 text-sm text-slate-600">Analyse des produits et charges enregistrés sur une période.</p>
             </div>
             <div class="rounded-full bg-slate-100 p-4">
                 <i class="fas fa-book text-2xl text-slate-600"></i>
@@ -88,10 +89,7 @@
         </div>
         <div class="mt-4 flex flex-wrap gap-2">
             <a href="{% url 'dashboard:balance_sheet' %}" class="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800">
-                Accéder au journal <i class="fas fa-arrow-right"></i>
-            </a>
-            <a href="{% url 'dashboard:balance_sheet_pdf' %}" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
-                <i class="fas fa-file-pdf"></i> PDF Web
+                Voir le rapport <i class="fas fa-arrow-right"></i>
             </a>
         </div>
     </div>
@@ -145,7 +143,7 @@
                 <p class="mt-0.5 text-sm text-slate-500">${{ invoice_stats.draft.amount|floatformat:2 }}</p>
             </div>
             <div class="rounded-xl border border-amber-100 bg-amber-50/50 p-4">
-                <p class="text-xs font-semibold uppercase tracking-wide text-amber-500">Envoyées</p>
+                <p class="text-xs font-semibold uppercase tracking-wide text-amber-500">En cours</p>
                 <p class="mt-1 text-xl font-bold text-amber-700">{{ invoice_stats.sent.count }}</p>
                 <p class="mt-0.5 text-sm text-amber-600">${{ invoice_stats.sent.amount|floatformat:2 }}</p>
             </div>
@@ -364,17 +362,17 @@
             <i class="fas fa-money-bill-wave group-hover:scale-110 transition-transform"></i>
             <span class="block mt-0.5">Paiements</span>
         </a>
-        <a href="{% url 'dashboard:expense_list' %}" class="group rounded-xl bg-red-600 px-4 py-3 text-center font-medium text-white hover:bg-red-700 transition-all">
+        <a href="{% url 'dashboard:expense_create' %}" class="group rounded-xl bg-red-600 px-4 py-3 text-center font-medium text-white hover:bg-red-700 transition-all">
             <i class="fas fa-cart-plus group-hover:scale-110 transition-transform"></i>
-            <span class="block mt-0.5">Dépenses</span>
+            <span class="block mt-0.5">Nouvelle dépense</span>
         </a>
-        <a href="{% url 'dashboard:external_list' %}" class="group rounded-xl bg-indigo-600 px-4 py-3 text-center font-medium text-white hover:bg-indigo-700 transition-all">
+        <a href="{% url 'dashboard:transaction_list' %}" class="group rounded-xl bg-indigo-600 px-4 py-3 text-center font-medium text-white hover:bg-indigo-700 transition-all">
             <i class="fas fa-exchange-alt group-hover:scale-110 transition-transform"></i>
-            <span class="block mt-0.5">Transactions ext.</span>
+            <span class="block mt-0.5">Transactions</span>
         </a>
         <a href="{% url 'dashboard:balance_sheet' %}" class="group rounded-xl bg-slate-700 px-4 py-3 text-center font-medium text-white hover:bg-slate-800 transition-all">
             <i class="fas fa-scale-balanced group-hover:scale-110 transition-transform"></i>
-            <span class="block mt-0.5">Bilan comptable</span>
+            <span class="block mt-0.5">Rapport financier</span>
         </a>
     </div>
 </section>

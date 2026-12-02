@@ -1,9 +1,8 @@
-from datetime import date
-
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.core.mail import send_mail
+from django.db import transaction
 from django.db.models import Count, Q
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect
@@ -29,9 +28,20 @@ logger = logging.getLogger(__name__)
 
 
 def auto_complete_interns(queryset=None):
-    today = date.today()
-    interns = (queryset or Intern.objects).filter(end_date__lte=today, status='active')
-    updated = interns.update(status='completed', completion_percentage=100)
+    today = timezone.localdate()
+    interns = queryset if queryset is not None else Intern.objects.all()
+    ids = list(interns.filter(end_date__lte=today, status='active').values_list('pk', flat=True))
+    updated = 0
+    for pk in ids:
+        with transaction.atomic():
+            intern = Intern.objects.select_for_update().filter(
+                pk=pk, end_date__lte=today, status='active',
+            ).first()
+            if intern:
+                intern.status = 'completed'
+                intern.completion_percentage = 100
+                intern.save(update_fields=['status', 'completion_percentage'])
+                updated += 1
     if updated:
         logger.info(f'Auto-completed {updated} intern(s) whose end date has passed.')
     return updated
@@ -188,11 +198,7 @@ class ApplicantDashboardView(InternshipPortalMixin, TemplateView):
         context['notifications'] = self.request.user.notifications.filter(is_read=False)[:10]
 
         interns = Intern.objects.filter(user=self.request.user).select_related('mentor', 'mentor__user', 'internship').prefetch_related('tasks')
-        for intern in interns:
-            if intern.end_date and intern.end_date <= date.today() and intern.status == 'active':
-                Intern.objects.filter(pk=intern.pk).update(status='completed', completion_percentage=100)
-                intern.status = 'completed'
-                intern.completion_percentage = 100
+        auto_complete_interns(interns)
         context['interns'] = interns
 
         selected_id = self.request.GET.get('intern_id')
@@ -347,6 +353,36 @@ class CertificateVerifyResultView(DetailView):
             user.role in STAFF_ROLES
             or intern.user_id == user.pk
             or (intern.mentor_id and intern.mentor.user_id == user.pk)
+        )
+        return context
+
+
+class DashboardCertificateDetailView(LoginRequiredMixin, DetailView):
+    model = Certificate
+    template_name = 'internships/dashboard/certificate_detail.html'
+    context_object_name = 'certificate'
+    slug_field = 'uuid'
+    slug_url_kwarg = 'uuid'
+
+    def get_queryset(self):
+        certificates = Certificate.objects.select_related(
+            'intern', 'intern__internship', 'intern__internship__department', 'intern__mentor'
+        )
+        if self.request.user.role not in STAFF_ROLES:
+            certificates = certificates.filter(
+                Q(intern__user=self.request.user) | Q(intern__mentor__user=self.request.user)
+            )
+        return certificates
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        intern = self.object.intern
+        is_staff_or_mentor = self.request.user.role in STAFF_ROLES or (
+            intern.mentor_id and intern.mentor.user_id == self.request.user.pk
+        )
+        context['back_url'] = (
+            reverse('internships:dashboard_intern_detail', kwargs={'pk': intern.pk})
+            if is_staff_or_mentor else reverse('internships:applicant_dashboard')
         )
         return context
 
@@ -526,12 +562,12 @@ class MentorProgressDashboardView(LoginRequiredMixin, ListView):
 
     def get_queryset(self):
         queryset = Intern.objects.select_related('internship', 'mentor', 'mentor__user').prefetch_related('weekly_reports', 'tasks', 'evaluations', 'remarks')
-        auto_complete_interns(queryset)
         if self.request.user.role not in STAFF_ROLES:
             mentor = Mentor.objects.filter(user=self.request.user).first()
             if not mentor:
                 raise Http404
             queryset = queryset.filter(mentor=mentor)
+        auto_complete_interns(queryset)
         return queryset
 
     def get_context_data(self, **kwargs):
@@ -581,11 +617,9 @@ class DashboardInternDetailView(InternDetailStaffOrMentorMixin, DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        intern = self.get_object()
-        if intern.end_date and intern.end_date <= date.today() and intern.status == 'active':
-            Intern.objects.filter(pk=intern.pk).update(status='completed', completion_percentage=100)
-            intern.status = 'completed'
-            intern.completion_percentage = 100
+        intern = self.object
+        if auto_complete_interns(Intern.objects.filter(pk=intern.pk)):
+            intern.refresh_from_db()
         context['page_title'] = intern.full_name
         certificate = getattr(intern, 'certificate', None)
         if certificate and certificate.status == 'issued' and not certificate.pdf:
@@ -679,6 +713,9 @@ class DashboardInternDeleteView(InternshipStaffMixin, DeleteView):
 class DashboardInternSendCertificateView(InternshipStaffMixin, View):
     def post(self, request, pk):
         intern = get_object_or_404(Intern, pk=pk)
+        if intern.status != 'completed':
+            messages.error(request, "Le stage doit être terminé avant de générer un certificat.")
+            return redirect('internships:dashboard_intern_detail', pk=intern.pk)
         certificate, created = Certificate.objects.get_or_create(
             intern=intern,
             defaults={
@@ -686,6 +723,9 @@ class DashboardInternSendCertificateView(InternshipStaffMixin, View):
                 'updated_by': request.user,
             },
         )
+        if certificate.status != 'issued':
+            messages.error(request, "Ce certificat n'est pas émis et ne peut pas être transmis.")
+            return redirect('internships:dashboard_intern_detail', pk=intern.pk)
         if not certificate.pdf:
             from .pdf import attach_certificate_pdf
             attach_certificate_pdf(certificate)
@@ -699,5 +739,8 @@ class DashboardInternSendCertificateView(InternshipStaffMixin, View):
                 link=reverse('internships:certificate_verify_result', kwargs={'uuid': certificate.uuid}),
             )
 
-        messages.success(request, f'Certificat {certificate.certificate_number} généré et envoyé à {intern.full_name}.')
+        if intern.user:
+            messages.success(request, f'Certificat {certificate.certificate_number} disponible. Le stagiaire a été notifié.')
+        else:
+            messages.success(request, f'Certificat {certificate.certificate_number} disponible. Aucun compte stagiaire à notifier.')
         return redirect('internships:dashboard_intern_detail', pk=intern.pk)

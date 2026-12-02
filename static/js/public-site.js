@@ -21,7 +21,9 @@
             const setOpen = (nextOpen) => {
                 open = nextOpen;
                 mobileBtn.setAttribute('aria-expanded', String(open));
+                mobileBtn.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
                 mobileMenu.setAttribute('aria-hidden', String(!open));
+                mobileMenu.inert = !open;
                 mobileMenu.style.maxHeight = open ? `${mobileMenu.scrollHeight}px` : '0px';
             };
 
@@ -40,6 +42,9 @@
                     setOpen(false);
                     mobileBtn.focus();
                 }
+            });
+            window.matchMedia('(min-width: 1024px)').addEventListener('change', (event) => {
+                if (event.matches && open) setOpen(false);
             });
         }
 
@@ -68,11 +73,13 @@
 
     function setupReveal() {
         const elements = document.querySelectorAll('.reveal');
-        if (!elements.length || !('IntersectionObserver' in window)) {
+        if (!elements.length || !('IntersectionObserver' in window) ||
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             elements.forEach((element) => element.classList.add('in-view'));
             return;
         }
 
+        document.documentElement.classList.add('js-reveal');
         const observer = new IntersectionObserver((entries) => {
             entries.forEach((entry) => {
                 if (entry.isIntersecting) {

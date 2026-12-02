@@ -24,6 +24,7 @@
                 <i class="fas fa-trash mr-1"></i>Supprimer la sélection
             </button>
         </div>
+        <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Liste des stages">
         <table class="w-full">
             <thead>
                 <tr class="border-b">
@@ -59,6 +60,7 @@
             {% empty %}<tr><td colspan="6" class="p-8 text-center text-slate-500">Aucun stage.</td></tr>{% endfor %}
             </tbody>
         </table>
+        </div>
     </form>
 </div>
 {% endblock %}

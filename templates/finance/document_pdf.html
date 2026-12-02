@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>{% if is_proforma %}Proforma {{ document.proforma_number }}{% else %}Facture {{ document.invoice_number }}{% endif %}</title>
+    <style>
+        @page { size: A4; margin: 16mm 15mm 18mm; }
+        @media print { .pdf-warning { display: none; } }
+        * { box-sizing: border-box; }
+        body { margin: 0; color: #183036; font-family: "DejaVu Sans", Arial, sans-serif; font-size: 9pt; line-height: 1.5; }
+        table { width: 100%; border-collapse: collapse; }
+        .hero { background: #103c40; color: #fff; border-bottom: 4px solid #d5aa4a; }
+        .hero td { padding: 22px 22px; vertical-align: top; }
+        .wordmark { color: #fff; font-size: 14pt; font-weight: bold; letter-spacing: 0.6px; }
+        .brand-subtitle { color: #b7d1cb; font-size: 7pt; letter-spacing: 1px; }
+        .company { margin-top: 16px; color: #e5efec; font-size: 8pt; line-height: 1.6; }
+        .hero-meta { text-align: right; }
+        .document-type { color: #f0d48d; font-size: 9pt; font-weight: bold; letter-spacing: 1px; }
+        .document-number { margin-top: 7px; color: #fff; font-size: 17pt; font-weight: bold; overflow-wrap: anywhere; word-wrap: break-word; }
+        .hero-caption { margin-top: 12px; color: #d3e2df; font-size: 8pt; }
+        .identity { margin-top: 22px; border: 1px solid #dce7e4; }
+        .identity td { padding: 15px; vertical-align: top; }
+        .identity .recipient { background: #f2f7f5; }
+        .label { color: #607875; font-size: 7pt; font-weight: bold; letter-spacing: 0.7px; text-transform: uppercase; }
+        .client-name { margin-top: 5px; color: #103c40; font-size: 13pt; font-weight: bold; }
+        .client-details { margin-top: 5px; color: #536765; font-size: 8pt; line-height: 1.6; overflow-wrap: anywhere; }
+        .date-value { margin-top: 4px; color: #172a37; font-size: 9pt; font-weight: bold; }
+        .date-gap { margin-top: 12px; }
+        .summary { margin-top: 18px; padding: 12px 14px; border-left: 3px solid #d5aa4a; background: #f8faf9; }
+        .summary-text { margin-top: 5px; }
+        .section-title { margin: 25px 0 10px; color: #103c40; font-size: 11pt; font-weight: bold; }
+        .section-kicker { color: #a67d2b; font-size: 7pt; font-weight: bold; letter-spacing: 1px; }
+        .items { table-layout: fixed; }
+        .items th { padding: 10px 7px; color: #fff; background: #245c5b; font-size: 7.5pt; text-align: left; }
+        .items td { padding: 12px 7px; border-bottom: 1px solid #e1e9e7; vertical-align: top; }
+        .items tbody tr:nth-child(even) { background: #f7faf8; }
+        .items th.right, .items td.right { text-align: right; }
+        .items thead { display: table-header-group; }
+        .items tr { page-break-inside: avoid; }
+        .description { overflow-wrap: anywhere; word-wrap: break-word; }
+        .totals-wrap { margin-top: 16px; page-break-inside: avoid; }
+        .totals-wrap > tbody > tr > td { vertical-align: top; }
+        .totals td { padding: 6px 8px; color: #536765; }
+        .totals .right { text-align: right; white-space: nowrap; }
+        .totals .final td { padding: 13px 10px; border-top: 3px solid #d5aa4a; background: #103c40; color: #fff; font-weight: bold; }
+        .totals .final .right { font-size: 12pt; }
+        .notes { margin-top: 24px; padding: 14px 16px; border-left: 3px solid #d5aa4a; background: #f4f8f6; color: #405655; }
+        .notes-text { margin-top: 5px; overflow-wrap: anywhere; }
+        .footer { margin-top: 28px; padding-top: 12px; border-top: 1px solid #dce7e4; color: #607875; font-size: 7.5pt; text-align: center; }
+        .footer strong { color: #103c40; }
+    </style>
+</head>
+<body>
+{% if pdf_unavailable %}<div class="pdf-warning" role="alert" style="padding: 12px; background: #fef3c7;">Le PDF est indisponible. Imprimez cette page ou contactez l'administrateur.</div>{% endif %}
+<main>
+    <table class="hero" role="presentation">
+        <tr>
+            <td style="width: 57%;">
+                <div class="wordmark">CODE, GROWTH ALIVE</div>
+                <div class="brand-subtitle">SOLUTIONS NUMÉRIQUES &amp; ACCOMPAGNEMENT</div>
+                <div class="company">Bukavu, République Démocratique du Congo<br>info@codegrowthalive.com<br>+243 893 027 075</div>
+            </td>
+            <td class="hero-meta" style="width: 43%;">
+                <div class="document-type">{% if is_proforma %}PROFORMA{% else %}FACTURE{% endif %}</div>
+                <div class="document-number">{% if is_proforma %}{{ document.proforma_number }}{% else %}{{ document.invoice_number }}{% endif %}</div>
+                <div class="hero-caption">{% if is_proforma %}Devise : {{ document.currency }}{% else %}Projet : {{ document.project.name|default:"—" }}{% endif %}</div>
+            </td>
+        </tr>
+    </table>
+
+    <table class="identity" role="presentation">
+        <tr>
+            <td class="recipient" style="width: 56%;">
+                <div class="label">{% if is_proforma %}Adressé à{% else %}Facturé à{% endif %}</div>
+                <div class="client-name">{{ document.client.name }}</div>
+                <div class="client-details">
+                    {% if document.client.email %}{{ document.client.email }}<br>{% endif %}
+                    {% if document.client.phone %}{{ document.client.phone }}<br>{% endif %}
+                    {% if document.client.address %}{{ document.client.address|linebreaksbr }}{% endif %}
+                </div>
+            </td>
+            <td style="width: 22%;">
+                <div class="label">Émission</div>
+                <div class="date-value">{{ document.issue_date|date:"d/m/Y" }}</div>
+            </td>
+            <td style="width: 22%;">
+                <div class="label">{% if is_proforma %}Expiration{% else %}Échéance{% endif %}</div>
+                <div class="date-value">{% if is_proforma %}{{ document.expiry_date|date:"d/m/Y" }}{% else %}{{ document.due_date|date:"d/m/Y" }}{% endif %}</div>
+            </td>
+        </tr>
+    </table>
+
+    {% if is_proforma and document.description %}
+    <div class="summary"><div class="label">Objet</div><div class="summary-text">{{ document.description|linebreaksbr }}</div></div>
+    {% endif %}
+
+    <div class="section-title"><span class="section-kicker">01 &nbsp; / &nbsp; PRESTATIONS</span><br>Détail des prestations</div>
+    <table class="items" repeat="1">
+        <thead><tr>
+            <th style="width: 40%;">Désignation</th>
+            <th class="right" style="width: 10%;">Qté</th>
+            <th class="right" style="width: 18%;">Prix unitaire</th>
+            <th class="right" style="width: 12%;">Remise</th>
+            <th class="right" style="width: 20%;">Montant HT</th>
+        </tr></thead>
+        <tbody>
+        {% for item in document.line_items.all %}
+            <tr>
+                <td class="description">{{ item.libelle }}</td>
+                <td class="right">{{ item.quantity }}</td>
+                <td class="right">{% if is_proforma %}{{ document.currency }}{% else %}USD{% endif %} {{ item.unit_price|floatformat:2 }}</td>
+                <td class="right">{{ item.discount_percent|floatformat:2 }} %</td>
+                <td class="right">{% if is_proforma %}{{ document.currency }}{% else %}USD{% endif %} {{ item.total|floatformat:2 }}</td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="5">Aucune ligne détaillée enregistrée.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <table class="totals-wrap" role="presentation"><tr><td style="width: 52%;"></td><td style="width: 48%;">
+        <table class="totals" aria-label="Récapitulatif des montants">
+            <tr><td>Sous-total HT</td><td class="right">{% if is_proforma %}{{ document.currency }}{% else %}USD{% endif %} {{ document.subtotal|floatformat:2 }}</td></tr>
+            <tr><td>TVA ({{ document.tax_rate|floatformat:2 }} %)</td><td class="right">{% if is_proforma %}{{ document.currency }}{% else %}USD{% endif %} {{ document.tax_amount|floatformat:2 }}</td></tr>
+            <tr class="final"><td>Total TTC</td><td class="right">{% if is_proforma %}{{ document.currency }}{% else %}USD{% endif %} {{ document.total_amount|floatformat:2 }}</td></tr>
+        </table>
+    </td></tr></table>
+
+    {% if document.notes %}
+    <div class="notes"><div class="label">{% if is_proforma %}Conditions{% else %}Notes{% endif %}</div><div class="notes-text">{{ document.notes|linebreaksbr }}</div></div>
+    {% endif %}
+    <div class="footer"><strong>CODE, GROWTH ALIVE</strong> · Bukavu, RD Congo<br>info@codegrowthalive.com · +243 893 027 075</div>
+</main>
+</body>
+</html>

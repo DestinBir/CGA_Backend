@@ -3,8 +3,10 @@ from django.core import mail
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
+from unittest.mock import patch
 
 from core.notifications.email import email_backend_can_send, send_due_newsletters
+from dashboard.models import Notification
 from website.models import Newsletter, NewsletterSubscription
 
 
@@ -74,3 +76,51 @@ class ScheduledEmailBackendTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertEqual(len(mail.outbox), 1)
         self.assertIn('Message interne', mail.outbox[0].subject)
+        self.assertEqual(mail.outbox[0].to, [recipient.email])
+        self.assertIn('Merci de vérifier', mail.outbox[0].body)
+        self.assertEqual(Notification.objects.filter(user=recipient, title='Message interne').count(), 1)
+
+    def test_notification_recipients_are_deduplicated_and_role_restricted(self):
+        admin = get_user_model().objects.create_user(username='director', role='direction')
+        employee = get_user_model().objects.create_user(
+            username='person', email='person@example.com', role='employee'
+        )
+        self.client.force_login(admin)
+        data = {
+            'title': 'Message', 'message': 'Bonjour', 'notification_type': 'general',
+            'users': [employee.pk], 'roles': ['employee'], 'send_email': 'on',
+        }
+        with patch('dashboard.middleware.AutoMarkOverdueMiddleware._check_overdue_invoices'):
+            response = self.client.post(reverse('dashboard:notification_create'), data)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(Notification.objects.filter(user=employee, title='Message').count(), 1)
+        self.assertEqual(sum(email.to == [employee.email] for email in mail.outbox), 1)
+        notification_count = Notification.objects.filter(title='Message').count()
+        email_count = len(mail.outbox)
+        self.client.force_login(employee)
+        with patch('dashboard.middleware.AutoMarkOverdueMiddleware._check_overdue_invoices'):
+            response = self.client.post(reverse('dashboard:notification_create'), data)
+        self.assertRedirects(response, reverse('dashboard:home'), fetch_redirect_response=False)
+        self.assertEqual(Notification.objects.filter(title='Message').count(), notification_count)
+        self.assertEqual(len(mail.outbox), email_count)
+
+    @override_settings(EMAIL_BACKEND='django.core.mail.backends.console.EmailBackend')
+    def test_console_backend_does_not_claim_to_deliver(self):
+        self.assertFalse(email_backend_can_send())
+
+    @override_settings(EMAIL_BACKEND='django.core.mail.backends.smtp.EmailBackend')
+    @patch('core.notifications.email.get_email_runtime_config')
+    def test_smtp_requires_credentials(self, config):
+        config.return_value = {'host': 'mail.example.com', 'username': 'sender', 'password': ''}
+        self.assertFalse(email_backend_can_send())
+        config.return_value['password'] = 'configured'
+        self.assertTrue(email_backend_can_send())
+
+    def test_notification_without_recipients_displays_form_error(self):
+        admin = get_user_model().objects.create_user(username='admin-empty', role='admin')
+        self.client.force_login(admin)
+        with patch('dashboard.middleware.AutoMarkOverdueMiddleware._check_overdue_invoices'):
+            response = self.client.post(reverse('dashboard:notification_create'), {
+                'title': 'Message', 'message': 'Bonjour', 'notification_type': 'general',
+            })
+        self.assertContains(response, 'Sélectionnez au moins un rôle ou un utilisateur destinataire.')

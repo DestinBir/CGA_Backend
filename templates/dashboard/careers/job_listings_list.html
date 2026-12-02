@@ -29,6 +29,7 @@
                 <option value="draft" {% if request.GET.status == 'draft' %}selected{% endif %}>Brouillon</option>
                 <option value="published" {% if request.GET.status == 'published' %}selected{% endif %}>Publié</option>
                 <option value="closed" {% if request.GET.status == 'closed' %}selected{% endif %}>Fermé</option>
+                <option value="archived" {% if request.GET.status == 'archived' %}selected{% endif %}>Archivé</option>
             </select>
         </div>
         <div>
@@ -72,7 +73,7 @@
                 <th class="px-6 py-4 text-left text-sm font-semibold text-slate-900">Titre</th>
                 <th class="px-6 py-4 text-left text-sm font-semibold text-slate-900">Type</th>
                 <th class="px-6 py-4 text-left text-sm font-semibold text-slate-900">Statut</th>
-                <th class="px-6 py-4 text-left text-sm font-semibold text-slate-900">Candidatures</th>
+                <th class="px-6 py-4 text-left text-sm font-semibold text-slate-900">Candidatures (même intitulé)</th>
                 <th class="px-6 py-4 text-left text-sm font-semibold text-slate-900">Créée</th>
                 <th class="px-6 py-4 text-right text-sm font-semibold text-slate-900">Actions</th>
             </tr>
@@ -95,7 +96,7 @@
                     </span>
                 </td>
                 <td class="px-6 py-4 text-center">
-                    <p class="font-semibold text-slate-900">{{ job.current_application_count }}</p>
+                    <p class="font-semibold text-slate-900">{{ job.matching_application_count }}</p>
                 </td>
                 <td class="px-6 py-4 text-sm text-slate-600">
                     {{ job.created_at|date:"d/m/Y" }}
@@ -108,12 +109,7 @@
                         <a href="{% url 'dashboard:job_listing_update' job.pk %}" class="inline-flex rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
                             <i class="fas fa-edit"></i>
                         </a>
-                        <form method="post" action="{% url 'dashboard:job_listing_delete' job.pk %}" class="inline">
-                            {% csrf_token %}
-                            <button type="submit" class="inline-flex rounded-lg border border-red-200 bg-white px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50">
-                                <i class="fas fa-trash"></i>
-                            </button>
-                        </form>
+                        <a href="{% url 'dashboard:job_listing_delete' job.pk %}" aria-label="Archiver" class="inline-flex rounded-lg border border-red-200 bg-white px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50"><i class="fas fa-archive"></i></a>
                     </div>
                 </td>
             </tr>

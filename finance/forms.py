@@ -189,7 +189,7 @@ class InvoiceForm(forms.ModelForm):
     class Meta:
         model = Invoice
         fields = [
-            'tax_rate', 'receivable_account_code',
+            'client', 'project', 'tax_rate', 'receivable_account_code',
             'revenue_account_code', 'tax_account_code', 'due_date', 'notes'
         ]
         widgets = {
@@ -197,7 +197,6 @@ class InvoiceForm(forms.ModelForm):
                 'class': TAILWIND_TEXT_INPUT,
                 'placeholder': 'Taux TVA %',
                 'step': '0.01',
-                'value': '0'
             }),
             'receivable_account_code': forms.TextInput(attrs={
                 'class': TAILWIND_TEXT_INPUT,
@@ -211,7 +210,7 @@ class InvoiceForm(forms.ModelForm):
                 'class': TAILWIND_TEXT_INPUT,
                 'placeholder': '443'
             }),
-            'due_date': forms.DateInput(attrs={
+            'due_date': forms.DateInput(format='%Y-%m-%d', attrs={
                 'class': TAILWIND_TEXT_INPUT,
                 'type': 'date'
             }),
@@ -306,7 +305,7 @@ class ProformaForm(forms.ModelForm):
     class Meta:
         model = Proforma
         fields = [
-            'tax_rate', 'expiry_date',
+            'client', 'project', 'tax_rate', 'expiry_date',
             'receivable_account_code', 'revenue_account_code', 'tax_account_code',
             'description', 'notes'
         ]
@@ -315,9 +314,8 @@ class ProformaForm(forms.ModelForm):
                 'class': TAILWIND_TEXT_INPUT,
                 'placeholder': 'Taux TVA %',
                 'step': '0.01',
-                'value': '0'
             }),
-            'expiry_date': forms.DateInput(attrs={
+            'expiry_date': forms.DateInput(format='%Y-%m-%d', attrs={
                 'class': TAILWIND_TEXT_INPUT,
                 'type': 'date'
             }),
@@ -388,7 +386,7 @@ class PaymentForm(forms.ModelForm):
                 'placeholder': 'Montant'
             }),
             'payment_method': forms.Select(attrs={'class': 'form-control'}),
-            'payment_date': forms.DateInput(attrs={
+            'payment_date': forms.DateInput(format='%Y-%m-%d', attrs={
                 'class': 'form-control',
                 'type': 'date'
             }),
@@ -457,15 +455,15 @@ class ExternalTransactionForm(forms.ModelForm):
                 'class': TAILWIND_TEXT_INPUT,
                 'placeholder': 'Libellé du compte OHADA',
             }),
-            'transaction_date': forms.DateInput(attrs={
+            'transaction_date': forms.DateInput(format='%Y-%m-%d', attrs={
                 'class': TAILWIND_TEXT_INPUT,
                 'type': 'date',
             }),
-            'due_date': forms.DateInput(attrs={
+            'due_date': forms.DateInput(format='%Y-%m-%d', attrs={
                 'class': TAILWIND_TEXT_INPUT,
                 'type': 'date',
             }),
-            'paid_date': forms.DateInput(attrs={
+            'paid_date': forms.DateInput(format='%Y-%m-%d', attrs={
                 'class': TAILWIND_TEXT_INPUT,
                 'type': 'date',
             }),

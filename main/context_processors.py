@@ -1,4 +1,4 @@
-from website.models import SiteSettings
+from website.models import LegalPage, SiteSettings
 from django.utils import timezone
 
 
@@ -42,6 +42,7 @@ def global_context(request):
         'LANGUAGE_CODE': 'fr',
         'current_year': timezone.now().year,
         'site_settings': site_settings,
+        'public_legal_pages': LegalPage.objects.filter(is_active=True).only('title', 'slug'),
         'DASHBOARD_URL': dashboard_url,
         'unread_notifications_count': unread_notifications_count,
         'unread_messages_count': unread_messages_count,

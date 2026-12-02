@@ -85,6 +85,24 @@ class InternshipViewTests(InternshipTestDataMixin, TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, self.internship.title)
 
+    def test_public_intern_profile_without_photo_has_a_visible_avatar(self):
+        intern = Intern.objects.create(
+            internship=self.internship, full_name='Jane Candidate',
+            start_date=timezone.localdate(), end_date=timezone.localdate() + timedelta(days=30),
+        )
+        response = self.client.get(reverse('internships:intern_profile', args=[intern.slug]))
+        self.assertContains(response, '<title>Jane Candidate | Stagiaires CGA</title>', html=True)
+        self.assertContains(response, 'aria-hidden="true">J</div>')
+        intern.photo = 'interns/jane.jpg'
+        intern.save(update_fields=['photo'])
+        response = self.client.get(reverse('internships:intern_profile', args=[intern.slug]))
+        self.assertContains(response, 'alt="Jane Candidate"')
+        self.assertNotContains(response, 'aria-hidden="true">J</div>')
+
+    def test_intern_directory_keeps_selected_department(self):
+        response = self.client.get(reverse('internships:intern_directory'), {'department': self.department.slug})
+        self.assertContains(response, f'<option value="{self.department.slug}" selected>{self.department.name}</option>', html=True)
+
     def test_public_certificate_verification_displays_validity_without_private_file_access(self):
         intern = Intern.objects.create(
             internship=self.internship,
@@ -144,3 +162,48 @@ class InternshipViewTests(InternshipTestDataMixin, TestCase):
         self.client.force_login(user)
         response = self.client.get(reverse('internships:dashboard_list'))
         self.assertEqual(response.status_code, 200)
+
+    def test_auto_completed_intern_gets_certificate(self):
+        user = get_user_model().objects.create_user(username='manager-complete', role='project_manager')
+        self.client.force_login(user)
+        intern = Intern.objects.create(
+            internship=self.internship, full_name='Finished Intern',
+            start_date=timezone.localdate() - timedelta(days=30),
+            end_date=timezone.localdate() + timedelta(days=1), status='active',
+        )
+        Intern.objects.filter(pk=intern.pk).update(end_date=timezone.localdate())
+        self.assertFalse(Certificate.objects.filter(intern=intern).exists())
+        response = self.client.get(reverse('internships:dashboard_intern_detail', args=[intern.pk]))
+        self.assertEqual(response.status_code, 200)
+        intern.refresh_from_db()
+        self.assertEqual(intern.status, 'completed')
+        self.assertTrue(Certificate.objects.filter(intern=intern, status='issued').exists())
+
+    def test_active_intern_cannot_receive_certificate(self):
+        user = get_user_model().objects.create_user(username='manager-active', role='project_manager')
+        self.client.force_login(user)
+        intern = Intern.objects.create(
+            internship=self.internship, full_name='Active Intern',
+            start_date=timezone.localdate(),
+            end_date=timezone.localdate() + timedelta(days=30), status='active',
+        )
+        response = self.client.post(reverse('internships:dashboard_intern_send_certificate', args=[intern.pk]))
+        self.assertEqual(response.status_code, 302)
+        self.assertFalse(Certificate.objects.filter(intern=intern).exists())
+
+    def test_revoked_certificate_is_not_sent(self):
+        user = get_user_model().objects.create_user(username='manager-revoked', role='project_manager')
+        self.client.force_login(user)
+        intern = Intern.objects.create(
+            internship=self.internship, full_name='Completed Intern',
+            start_date=timezone.localdate() - timedelta(days=30),
+            end_date=timezone.localdate(), status='completed',
+        )
+        certificate = Certificate.objects.get(intern=intern)
+        certificate.status = 'revoked'
+        certificate.save(update_fields=['status'])
+        response = self.client.post(reverse('internships:dashboard_intern_send_certificate', args=[intern.pk]))
+        self.assertEqual(response.status_code, 302)
+        certificate.refresh_from_db()
+        self.assertEqual(certificate.status, 'revoked')
+        self.assertFalse(certificate.pdf)

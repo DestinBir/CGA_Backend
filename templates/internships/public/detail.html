@@ -1,8 +1,13 @@
 {% extends 'website/public_base.html' %}
 
 {% block meta_title %}{{ internship.title }} - Stage CGA{% endblock %}
+{% block meta_description %}{{ internship.description|striptags|truncatewords:26 }}{% endblock %}
+{% block og_description %}{{ internship.description|striptags|truncatewords:26 }}{% endblock %}
+{% block twitter_description %}{{ internship.description|striptags|truncatewords:26 }}{% endblock %}
+{% block og_image %}{% if internship.cover_image %}{{ request.scheme }}://{{ request.get_host }}{{ internship.cover_image.url }}{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block twitter_image %}{% if internship.cover_image %}{{ request.scheme }}://{{ request.get_host }}{{ internship.cover_image.url }}{% else %}{{ block.super }}{% endif %}{% endblock %}
 {% block content %}
-<section class="bg-white py-12 sm:py-16">
+<section class="public-page-start bg-white py-12 sm:py-16">
     <div class="mx-auto grid max-w-6xl gap-8 px-4 sm:px-6 lg:grid-cols-3 lg:px-8">
         <article class="lg:col-span-2">
             <a href="{% url 'internships:list' %}" class="text-sm font-semibold text-slate-600">← Toutes les offres</a>

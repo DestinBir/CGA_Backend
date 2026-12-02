@@ -87,7 +87,7 @@ class QuoteForm(forms.ModelForm):
                 'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none transition-colors duration-300',
                 'placeholder': 'Ex: 5000 - 10000 USD'
             }),
-            'deadline': forms.DateInput(attrs={
+            'deadline': forms.DateInput(format='%Y-%m-%d', attrs={
                 'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none transition-colors duration-300',
                 'type': 'date'
             }),
@@ -167,7 +167,7 @@ class JobApplicationForm(forms.ModelForm):
             'experience_level': forms.Select(attrs={
                 'class': 'w-full px-4 py-2.5 border border-gray-200 rounded-lg bg-white text-sm focus:border-cga-gold focus:outline-none transition-colors'
             }),
-            'availability_date': forms.DateInput(attrs={
+            'availability_date': forms.DateInput(format='%Y-%m-%d', attrs={
                 'class': 'w-full px-4 py-2.5 border border-gray-200 rounded-lg bg-white text-sm focus:border-cga-gold focus:outline-none transition-colors',
                 'type': 'date'
             }),
@@ -246,20 +246,21 @@ class JobApplicationForm(forms.ModelForm):
         return cv
 
 
-class NewsletterForm(forms.ModelForm):
-    class Meta:
-        model = NewsletterSubscription
-        fields = ['email', 'name']
-        widgets = {
-            'name': forms.TextInput(attrs={
+class NewsletterForm(forms.Form):
+    name = forms.CharField(
+        required=False,
+        max_length=200,
+        widget=forms.TextInput(attrs={
                 'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none transition-colors duration-300',
                 'placeholder': 'Votre nom (optionnel)'
-            }),
-            'email': forms.EmailInput(attrs={
+        }),
+    )
+    email = forms.EmailField(
+        widget=forms.EmailInput(attrs={
                 'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-cga-gold focus:outline-none transition-colors duration-300',
                 'placeholder': 'Votre adresse email'
-            }),
-        }
+        }),
+    )
 
     def clean_email(self):
         return (self.cleaned_data['email'] or '').strip().lower()
@@ -403,7 +404,7 @@ class JobListingForm(forms.ModelForm):
                 'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg',
                 'placeholder': 'Nom de la personne de contact'
             }),
-            'deadline': forms.DateInput(attrs={
+            'deadline': forms.DateInput(format='%Y-%m-%d', attrs={
                 'class': 'w-full px-4 py-3 border-2 border-gray-200 rounded-lg',
                 'type': 'date'
             }),
@@ -468,16 +469,32 @@ class JobListingQuestionsForm(forms.Form):
             return {}
         try:
             parsed = json.loads(data)
-            # Validate structure
-            if 'questions' in parsed:
-                for q in parsed['questions']:
-                    if not all(k in q for k in ['id', 'text', 'type']):
-                        raise forms.ValidationError('Chaque question doit avoir id, text et type')
-                    if q['type'] not in ['text', 'textarea', 'choice', 'multiple_choice']:
-                        raise forms.ValidationError('Type invalide. Utilisez: text, textarea, choice ou multiple_choice')
-            return parsed
         except json.JSONDecodeError:
             raise forms.ValidationError('JSON invalide')
+        if not isinstance(parsed, dict) or not isinstance(parsed.get('questions', []), list):
+            raise forms.ValidationError('Le format attendu est un objet contenant un tableau « questions ».')
+        seen_ids = set()
+        for question in parsed.get('questions', []):
+            if not isinstance(question, dict):
+                raise forms.ValidationError('Chaque question doit être un objet.')
+            question_id = question.get('id')
+            text = question.get('text')
+            question_type = question.get('type')
+            if not isinstance(question_id, str) or not question_id.strip() or not isinstance(text, str) or not text.strip():
+                raise forms.ValidationError('Chaque question doit avoir un id et un texte non vides.')
+            if question_id in seen_ids:
+                raise forms.ValidationError('Les identifiants des questions doivent être uniques.')
+            seen_ids.add(question_id)
+            if question_type not in ('text', 'textarea', 'choice', 'multiple_choice'):
+                raise forms.ValidationError('Type invalide. Utilisez: text, textarea, choice ou multiple_choice')
+            if not isinstance(question.get('required', False), bool):
+                raise forms.ValidationError('Le champ required doit être un booléen.')
+            options = question.get('options', [])
+            if not isinstance(options, list) or not all(isinstance(option, str) and option.strip() for option in options):
+                raise forms.ValidationError('Les options doivent être une liste de textes non vides.')
+            if question_type in ('choice', 'multiple_choice') and not options:
+                raise forms.ValidationError('Les questions à choix doivent proposer au moins une option.')
+        return parsed
 
 
 def create_application_form_with_questions(job_listing, *args, **kwargs):

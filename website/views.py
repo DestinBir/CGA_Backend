@@ -627,7 +627,10 @@ class NewsletterSubscribeView(FormView):
             name=form.cleaned_data.get('name', ''),
             source='newsletter_form',
         )
-        
+        if newsletter_subscription.status == 'active':
+            messages.info(self.request, 'Votre abonnement est déjà confirmé.')
+            return super().form_valid(form)
+
         try:
             send_newsletter_confirmation(
                 newsletter_subscription,
@@ -635,13 +638,19 @@ class NewsletterSubscribeView(FormView):
                     newsletter_subscription.get_confirm_url()
                 ),
             )
+        except Exception:
+            logger.exception("Error sending newsletter confirmation")
+            messages.error(self.request, "Impossible d'envoyer l'email de confirmation. Veuillez réessayer.")
+            return super().form_valid(form)
+
+        try:
             notify_newsletter_system(
                 newsletter_subscription.email,
                 newsletter_subscription.name
             )
-        except Exception as e:
-            logger.error("Error sending newsletter email: %s", e)
-        
+        except Exception:
+            logger.exception("Error notifying newsletter system")
+
         messages.success(
             self.request,
             'Un email de confirmation vous a été envoyé. '

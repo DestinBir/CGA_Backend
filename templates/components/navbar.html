@@ -3,7 +3,7 @@
 <nav id="main-nav" class="fixed top-0 left-0 right-0 z-50 border-b border-transparent transition-all duration-300">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="flex h-20 items-center justify-between">
-            <a href="{% url 'website:home' %}" class="flex items-center gap-3" aria-label="Accueil CGA">
+            <a href="{% url 'website:home' %}" class="public-brand flex items-center gap-3" aria-label="Accueil CGA">
                 <img src="{% static 'images/logo.png' %}" alt="Logo CGA" class="h-10 w-auto md:h-11">
                 <span class="hidden xl:block text-xs tracking-wide font-semibold text-white/85" data-nav-label>
                     Empowering Innovation, Driving Growth
@@ -16,6 +16,7 @@
                 <a href="{% url 'website:job_listings' %}" class="nav-link-item px-4 py-2 rounded-full text-white/85 hover:text-cga-gold transition-colors">Carrières</a>
                 <a href="{% url 'website:about' %}" class="nav-link-item px-4 py-2 rounded-full text-white/85 hover:text-cga-gold transition-colors">À propos</a>
                 <a href="{% url 'website:contact' %}" class="nav-link-item px-4 py-2 rounded-full text-white/85 hover:text-cga-gold transition-colors">Contact</a>
+                <a href="{% url 'website:quote' %}" class="public-nav-cta">Parlons de votre projet <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
             </div>
 
             <button id="mobileMenuBtn" class="lg:hidden inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/20 text-white" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mobileMenu">
@@ -24,7 +25,7 @@
         </div>
     </div>
 
-    <div id="mobileMenu" class="lg:hidden max-h-0 overflow-hidden bg-[#0F172A]/95 backdrop-blur-xl transition-all duration-300" aria-hidden="true">
+    <div id="mobileMenu" class="lg:hidden max-h-0 overflow-hidden bg-[#0F172A]/95 backdrop-blur-xl transition-all duration-300" aria-hidden="true" inert>
         <div class="mx-auto max-w-7xl px-4 pb-6 pt-2 space-y-2 text-sm font-semibold">
             <a href="{% url 'website:home' %}" class="block rounded-lg px-4 py-3 text-white/90 hover:bg-white/10">Accueil</a>
             <a href="{% url 'website:services' %}" class="block rounded-lg px-4 py-3 text-white/90 hover:bg-white/10">Services</a>
@@ -32,6 +33,7 @@
             <a href="{% url 'website:job_listings' %}" class="block rounded-lg px-4 py-3 text-white/90 hover:bg-white/10">Carrières</a>
             <a href="{% url 'website:about' %}" class="block rounded-lg px-4 py-3 text-white/90 hover:bg-white/10">À propos</a>
             <a href="{% url 'website:contact' %}" class="block rounded-lg px-4 py-3 text-white/90 hover:bg-white/10">Contact</a>
+            <a href="{% url 'website:quote' %}" class="mobile-nav-cta block rounded-lg px-4 py-3">Parlons de votre projet <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
         </div>
     </div>
 </nav>

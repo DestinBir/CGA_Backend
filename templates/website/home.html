@@ -9,62 +9,30 @@
 {% endblock %}
 
 {% block content %}
-<section class="hero-centered min-h-screen flex items-center pt-24 text-white">
-    <video id="heroVideo" class="hero-video" autoplay muted loop playsinline preload="none">
+<section class="hero-centered home-hero flex items-center pt-24 text-white">
+    <video id="heroVideo" class="hero-video" autoplay muted loop playsinline preload="none" aria-hidden="true">
         <source src="{% static 'videos/6994780_Generative_Ai_Hacking_3840x2160.mp4' %}" type="video/mp4">
     </video>
 
-    <script>
-    document.addEventListener("DOMContentLoaded", () => {
-        const video = document.getElementById("heroVideo");
-        video.playbackRate = 0.2; // 0.5 = moitié de la vitesse
-    });
-    </script>
     <div class="hero-overlay"></div>
-    <div class="hero-grid"></div>
+    <div class="hero-grid" aria-hidden="true"></div>
 
-    <span class="orb orb-z3 bg-cga-gold/20 top-20 right-10"></span>
-    <span class="orb orb-z3 orb-delay-12 bg-blue-400/15 bottom-8 left-0"></span>
-
-    <span class="code-stream orb-z3 stream-1"></span>
-    <span class="code-stream gold orb-z3 stream-2"></span>
-    <span class="code-stream green orb-z3 stream-3"></span>
-    <span class="code-stream orb-z3 stream-4"></span>
-    <span class="code-stream gold orb-z3 stream-5"></span>
-    <span class="code-stream green orb-z3 stream-6"></span>
-    <span class="code-stream orb-z3 stream-7"></span>
-
-    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 text-center relative hero-content-z4">
-        <div class="reveal">
-            <p class="inline-flex items-center rounded-full border border-white/30 bg-white/10 px-4 py-2 text-xs font-bold tracking-[0.16em] uppercase">
-                <i class="fa-solid fa-circle-nodes mr-2 text-cga-gold"></i> Digital Execution Partner
-            </p>
-
-            <h1 class="mt-6 text-4xl sm:text-5xl lg:text-6xl font-black leading-[1.05]">
-                Code, Growth Alive
-            </h1>
-
-            <p class="mt-5 text-lg text-slate-200 max-w-2xl mx-auto">
-                Nous transformons vos objectifs business en systèmes digitaux robustes: web, mobile, IA, design, réseau et formation.
-            </p>
-
-            <div class="mt-8 flex flex-wrap gap-3 justify-center">
-                <a href="{% url 'website:services' %}" class="btn-ripple inline-flex w-full items-center justify-center gap-2 rounded-full bg-cga-gold px-6 py-3 text-sm font-bold text-cga-dark sm:w-auto">
-                    <i class="fa-solid fa-layer-group"></i>
-                    Voir nos services
-                </a>
-                <a href="{% url 'website:quote' %}" class="btn-ripple inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/35 px-6 py-3 text-sm font-bold text-white hover:bg-white/10 transition sm:w-auto">
-                    <i class="fa-solid fa-paper-plane"></i>
-                    Demander un devis
-                </a>
-            </div>
-
-            <div class="mt-10 flex flex-wrap items-center justify-center gap-2 text-left">
-                <span class="hero-code-line">const product = ship(fast, clean, scalable);</span>
-                <span class="hero-code-line">if (impact &gt; target) { grow(); }</span>
-                <span class="hero-code-line">pipeline.status = 'active';</span>
+    <div class="home-hero-layout mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative hero-content-z4">
+        <div class="home-hero-copy reveal">
+            <p class="home-hero-eyebrow"><span aria-hidden="true"></span> Code, Growth Alive · Bukavu</p>
+            <h1>Le numérique qui fait <span>grandir vos idées.</span></h1>
+            <p class="home-hero-description">Nous transformons vos ambitions en solutions numériques durables : web, mobile, IA, design, réseau et formation.</p>
+            <div class="home-hero-actions">
+                <a href="{% url 'website:quote' %}" class="home-button home-button-primary btn-ripple">Parlons de votre projet <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                <a href="{% url 'website:services' %}" class="home-button home-button-secondary btn-ripple">Découvrir nos services <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
             </div>
         </div>
+        <aside class="home-hero-panel reveal" aria-label="Nos domaines d'expertise">
+            <div class="home-panel-top"><span>LA VISION CGA</span><i class="fa-solid fa-arrow-trend-up" aria-hidden="true"></i></div>
+            <p class="home-panel-title">De l'idée<br>à l'impact<span>.</span></p>
+            <p class="home-panel-description">Des expertises complémentaires pour accompagner chaque étape de votre croissance.</p>
+            <div class="home-panel-tags"><span>Technologie</span><span>Design</span><span>Formation</span><span>Réseau</span></div>
+        </aside>
     </div>
 </section>
 

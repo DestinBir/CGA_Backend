@@ -1,10 +1,10 @@
 {% extends 'website/public_base.html' %}
 
 {% block content %}
-<section class="relative overflow-hidden bg-slate-950 py-16 text-white sm:py-20">
+<section class="public-page-start relative overflow-hidden bg-slate-950 py-16 text-white sm:py-20">
     <div class="absolute -right-24 -top-32 h-96 w-96 rounded-full border border-white/10"></div>
     <div class="absolute -right-12 -top-20 h-72 w-72 rounded-full border border-cga-gold/20"></div>
-    <div class="relative mx-auto max-w-6xl px-4 sm:px-6">
+    <div class="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <a href="{% url 'internships:certificate_verify' %}" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-300 transition hover:text-cga-gold">
             <i class="fa-solid fa-arrow-left"></i> Vérifier un autre certificat
         </a>

@@ -3,6 +3,10 @@
 
 {% block meta_title %}{{ project.title }} | Portfolio CGA{% endblock %}
 {% block meta_description %}{{ project.description|truncatewords:28 }}{% endblock %}
+{% block og_description %}{{ project.description|striptags|truncatewords:28 }}{% endblock %}
+{% block twitter_description %}{{ project.description|striptags|truncatewords:28 }}{% endblock %}
+{% block og_image %}{% if project.image %}{{ request.scheme }}://{{ request.get_host }}{{ project.image.url }}{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block twitter_image %}{% if project.image %}{{ request.scheme }}://{{ request.get_host }}{{ project.image.url }}{% else %}{{ block.super }}{% endif %}{% endblock %}
 
 {% block content %}
 <section class="hero-gradient immersive-layer text-white pt-32 pb-16 section-connector">

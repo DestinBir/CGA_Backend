@@ -3,6 +3,7 @@
 
 {% block dashboard_content %}
 {% include 'dashboard/includes/page_header.html' with title='Trafic & Visites' subtitle='Visites du site public uniquement, filtrables par période, page et pays.' %}
+<p class="mb-6 text-sm text-slate-500">Une visite est comptée une fois par page et par session toutes les 30 minutes. Les visiteurs uniques correspondent aux sessions ; le pays peut être inconnu. Les indicateurs de période ne tiennent pas compte des filtres.</p>
 
 <!-- KPI Cards -->
 <section class="mb-6 grid gap-4 md:grid-cols-2 xl:grid-cols-5">

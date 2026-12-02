@@ -1,0 +1,52 @@
+.auth-page .auth-shell {
+    background: radial-gradient(circle at 75% 15%, rgba(212, 160, 23, .16), transparent 30%),
+        linear-gradient(135deg, #0b1821, #174044);
+}
+
+.auth-page .auth-panel {
+    border: 1px solid rgba(255, 255, 255, .18);
+    border-radius: 1.5rem;
+    box-shadow: 0 30px 70px rgba(2, 15, 20, .3);
+}
+
+.auth-page .auth-panel-header {
+    background: #103c40;
+    border-bottom: 4px solid #d4a017;
+}
+
+.auth-page .auth-panel-header i { color: #e9c76b; }
+.auth-page .auth-panel-header p { color: #c4d9d4; }
+.auth-page .auth-panel button[type="submit"] { background: #d4a017; color: #142b2e; }
+.auth-page .auth-panel button[type="submit"]:hover { background: #e8bb46; }
+
+.error-page {
+    box-sizing: border-box;
+    min-height: 100vh;
+    margin: 0;
+    padding: 2rem 1rem;
+    display: grid;
+    place-items: center;
+    font-family: Inter, Arial, sans-serif;
+    color: #183036;
+    background: radial-gradient(circle at 80% 10%, rgba(212, 160, 23, .15), transparent 30%),
+        linear-gradient(135deg, #0b1821, #174044);
+}
+
+.error-page *, .error-page *::before, .error-page *::after { box-sizing: inherit; }
+.error-card {
+    width: min(100%, 34rem);
+    padding: clamp(2rem, 6vw, 3.5rem);
+    border: 1px solid rgba(255, 255, 255, .2);
+    border-top: 4px solid #d4a017;
+    border-radius: 1.5rem;
+    background: #fff;
+    box-shadow: 0 30px 70px rgba(2, 15, 20, .28);
+}
+.error-brand { margin: 0; color: #9c7415; font-size: .75rem; font-weight: 800; letter-spacing: .14em; }
+.error-code { margin: 2rem 0 .25rem; color: #d4a017; font-size: clamp(4rem, 15vw, 6.5rem); font-weight: 800; letter-spacing: -.06em; line-height: 1; }
+.error-card h1 { margin: 0; color: #103c40; font-size: 1.65rem; }
+.error-description, .error-detail { color: #526562; line-height: 1.7; }
+.error-detail { font-size: .875rem; overflow-wrap: anywhere; }
+.error-action { display: inline-flex; gap: .75rem; align-items: center; margin-top: 1rem; padding: .9rem 1.2rem; border-radius: .75rem; background: #103c40; color: #fff; font-weight: 700; text-decoration: none; }
+.error-action:hover { background: #1d5b59; }
+.error-action:focus-visible { outline: 3px solid #d4a017; outline-offset: 3px; }

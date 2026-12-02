@@ -52,7 +52,7 @@ def notify_staff_certificate_generated(sender, instance, created, **kwargs):
             title='Certificat généré',
             message=f'Certificat {instance.certificate_number} généré pour {instance.intern.full_name}.',
             notification_type='general',
-            link=reverse('internships:certificate_verify_result', kwargs={'uuid': instance.uuid}),
+            link=reverse('internships:dashboard_certificate_detail', kwargs={'uuid': instance.uuid}),
         )
         for user in recipients
     ])

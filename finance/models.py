@@ -78,6 +78,11 @@ class Invoice(HasStatusMixin):
         return self.subtotal + self.tax_amount
 
     @property
+    def outstanding_amount(self):
+        paid = sum((payment.amount for payment in self.payments.all()), Decimal('0'))
+        return max(self.total_amount - paid, Decimal('0'))
+
+    @property
     def accounting_entries(self):
         return [
             {
@@ -124,7 +129,8 @@ class Invoice(HasStatusMixin):
 
     def clean(self):
         from django.core.exceptions import ValidationError
-        if self.due_date and self.issue_date and self.due_date < self.issue_date:
+        issue_date = self._meta.get_field('issue_date').to_python(self.issue_date)
+        if self.due_date and issue_date and self.due_date < issue_date:
             raise ValidationError({'due_date': "L'échéance doit être postérieure ou égale à la date d'émission."})
 
 
@@ -358,7 +364,7 @@ class FinancialReport(models.Model):
         return f"Rapport {self.month.strftime('%B %Y')}"
 
 
-class ExternalTransaction(models.Model):
+class Transaction(models.Model):
     """
     Transactions financières externes (non liées à une facture ou proforma).
     Apports en capital, emprunts, autres revenus/dépenses.
@@ -420,8 +426,8 @@ class ExternalTransaction(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        verbose_name = 'Transaction externe'
-        verbose_name_plural = 'Transactions externes'
+        verbose_name = 'Transaction'
+        verbose_name_plural = 'Transactions'
         ordering = ['-transaction_date']
         constraints = [
             _check_constraint(models.Q(amount__gt=0), 'external_amount_positive'),
@@ -504,6 +510,10 @@ class ExternalTransaction(models.Model):
         elif self.paid_amount > 0:
             self.status = 'partial'
         super().save(*args, **kwargs)
+
+
+# Temporary import compatibility while legacy expense workflows are consolidated.
+ExternalTransaction = Transaction
 
 
 class InvoiceLineItem(models.Model):
@@ -613,7 +623,8 @@ class Proforma(HasStatusMixin):
 
     def clean(self):
         from django.core.exceptions import ValidationError
-        if self.expiry_date and self.issue_date and self.expiry_date < self.issue_date:
+        issue_date = self._meta.get_field('issue_date').to_python(self.issue_date)
+        if self.expiry_date and issue_date and self.expiry_date < issue_date:
             raise ValidationError({'expiry_date': "La date d'expiration doit être postérieure ou égale à la date d'émission."})
     
     @property

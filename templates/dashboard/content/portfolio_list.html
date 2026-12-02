@@ -26,7 +26,7 @@
                             <p class="mt-1 text-sm text-slate-500">{{ project.get_category_display }} • {{ project.year }}</p>
                         </div>
                         <div class="flex gap-3">
-                            <a href="{% url 'dashboard:portfolio_detail' project.pk %}" class="text-sm font-semibold text-blue-600">Voir</a>
+                            {% if project.is_active %}<a href="{% url 'website:portfolio_detail' project.slug %}" class="text-sm font-semibold text-blue-600">Voir sur le site</a>{% else %}<span class="text-sm text-slate-500">Brouillon</span>{% endif %}
                             <a href="{% url 'dashboard:portfolio_update' project.pk %}" class="text-sm font-semibold text-blue-600">Modifier</a>
                             <form method="post" action="{% url 'dashboard:portfolio_delete' project.pk %}" class="inline">
                                 {% csrf_token %}

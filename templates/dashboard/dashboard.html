@@ -1,17 +1,29 @@
 {% extends 'dashboard_base.html' %}
 
 {% block page_title %}Tableau de Bord{% endblock %}
-{% block page_subtitle %}Pilotage quotidien des clients, projets, revenus et alertes{% endblock %}
+{% block page_subtitle %}Pilotage quotidien de votre activité{% endblock %}
 
 {% block dashboard_content %}
+{% if request.user.can_manage_finance %}
 {{ revenue_chart_labels|json_script:"revenue-chart-labels" }}
 {{ revenue_chart_data|json_script:"revenue-chart-data" }}
-{{ project_status_counts|json_script:"project-status-data" }}
+{% endif %}
+{% if request.user.can_manage_content %}
 {{ visit_chart_labels|json_script:"visit-chart-labels" }}
 {{ visit_chart_data|json_script:"visit-chart-data" }}
+{% endif %}
+
+<section class="dashboard-welcome mb-8">
+    <div>
+        <p class="dashboard-eyebrow">Espace de pilotage CGA</p>
+        <h2>Bonjour {{ request.user.first_name|default:request.user.username }}</h2>
+        <p>Retrouvez les informations essentielles pour organiser votre journée.</p>
+    </div>
+    <div class="dashboard-welcome-date"><i class="far fa-calendar" aria-hidden="true"></i> {{ today|date:"l d F Y" }}</div>
+</section>
 
 <!-- Stats Cards Grid -->
-<section class="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+<section class="dashboard-stats mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
     <!-- Total Clients -->
     <article class="group rounded-2xl border border-slate-200 bg-gradient-to-br from-white to-slate-50 p-6 shadow-sm transition duration-300 hover:shadow-md hover:border-blue-300">
         <div class="flex items-center justify-between">
@@ -40,11 +52,12 @@
         </div>
     </article>
 
-    <!-- Revenus Mensuels -->
+    {% if request.user.can_manage_finance %}
+    <!-- Encaissements mensuels -->
     <article class="group rounded-2xl border border-slate-200 bg-gradient-to-br from-white to-slate-50 p-6 shadow-sm transition duration-300 hover:shadow-md hover:border-emerald-300">
         <div class="flex items-center justify-between">
             <div class="flex-1">
-                <p class="text-sm font-medium text-slate-500">Revenus Mensuels</p>
+                <p class="text-sm font-medium text-slate-500">Encaissements mensuels</p>
                 <p class="mt-3 font-display text-3xl font-bold text-slate-900">${{ monthly_revenue }}</p>
                 <p class="mt-2 text-xs text-slate-400">Paiements reçus</p>
             </div>
@@ -53,6 +66,7 @@
             </div>
         </div>
     </article>
+    {% endif %}
 
     <!-- Partenaires -->
     <article class="group rounded-2xl border border-slate-200 bg-gradient-to-br from-white to-slate-50 p-6 shadow-sm transition duration-300 hover:shadow-md hover:border-orange-300">
@@ -60,7 +74,7 @@
             <div class="flex-1">
                 <p class="text-sm font-medium text-slate-500">Partenaires</p>
                 <p class="mt-3 font-display text-3xl font-bold text-slate-900">{{ total_partners }}</p>
-                <p class="mt-2 text-xs text-slate-400">Actifs</p>
+                <p class="mt-2 text-xs text-slate-400">Partenaires enregistrés</p>
             </div>
             <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-100 to-orange-50 text-2xl text-orange-600 group-hover:scale-110 transition">
                 <i class="fas fa-handshake-angle"></i>
@@ -68,6 +82,7 @@
         </div>
     </article>
 
+    {% if request.user.can_manage_content %}
     <!-- Visites Aujourd'hui -->
     <article class="group rounded-2xl border border-slate-200 bg-gradient-to-br from-white to-slate-50 p-6 shadow-sm transition duration-300 hover:shadow-md hover:border-indigo-300">
         <div class="flex items-center justify-between">
@@ -81,8 +96,10 @@
             </div>
         </div>
     </article>
+    {% endif %}
 </section>
 
+{% if request.user.can_manage_content %}
 <!-- Visits Section -->
 <section class="mb-8 grid gap-6 xl:grid-cols-2">
     <article class="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
@@ -93,7 +110,7 @@
             </div>
             <a href="{% url 'dashboard:traffic' %}" class="flex-shrink-0 text-sm font-semibold text-blue-600 hover:text-blue-700">Voir plus</a>
         </div>
-        <div class="overflow-hidden rounded-xl border border-slate-100">
+        <div class="overflow-x-auto rounded-xl border border-slate-100" tabindex="0" role="region" aria-label="Pages les plus visitées">
             <table class="min-w-full divide-y divide-slate-100 text-sm">
                 <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
                     <tr>
@@ -125,7 +142,7 @@
             </div>
             <a href="{% url 'dashboard:traffic' %}" class="flex-shrink-0 text-sm font-semibold text-blue-600 hover:text-blue-700">Voir plus</a>
         </div>
-        <div class="overflow-hidden rounded-xl border border-slate-100">
+        <div class="overflow-x-auto rounded-xl border border-slate-100" tabindex="0" role="region" aria-label="Pays des visiteurs">
             <table class="min-w-full divide-y divide-slate-100 text-sm">
                 <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
                     <tr>
@@ -149,13 +166,15 @@
         </div>
     </article>
 </section>
+{% endif %}
 
 <!-- Charts Section -->
 <section class="mb-8 grid gap-6 xl:grid-cols-3">
+    {% if request.user.can_manage_finance %}
     <article class="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm xl:col-span-2">
         <div class="mb-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div>
-                <h3 class="font-display text-2xl font-bold text-slate-900">Revenus</h3>
+                <h3 class="font-display text-2xl font-bold text-slate-900">Encaissements</h3>
                 <p class="mt-1 text-sm text-slate-500">Tendance des 7 derniers jours</p>
             </div>
             <div class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-semibold text-slate-700">
@@ -164,10 +183,12 @@
             </div>
         </div>
         <div class="h-80 rounded-xl bg-slate-50 p-4">
-            <canvas id="revenueChart" aria-label="Courbe des revenus sur les 7 derniers jours" role="img"></canvas>
+            <canvas id="revenueChart" aria-label="Courbe des encaissements sur les 7 derniers jours" role="img"></canvas>
         </div>
     </article>
+    {% endif %}
 
+    {% if request.user.can_manage_content %}
     <article class="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
         <div class="mb-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div>
@@ -183,6 +204,7 @@
             <canvas id="visitChart" aria-label="Courbe des visites sur les 7 derniers jours" role="img"></canvas>
         </div>
     </article>
+    {% endif %}
 </section>
 
 <!-- Quick Actions Section -->
@@ -193,18 +215,24 @@
             <p class="mt-1 text-sm text-slate-500">Accès direct aux principaux formulaires de création</p>
         </div>
         <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-7">
-            <a href="{% url 'dashboard:client_create' %}" class="group flex items-center justify-between rounded-xl border border-slate-200 bg-gradient-to-br from-blue-50 to-white px-4 py-4 transition duration-300 hover:border-blue-300 hover:shadow-md">
+            {% if request.user.can_manage_crm %}<a href="{% url 'dashboard:client_create' %}" class="group flex items-center justify-between rounded-xl border border-slate-200 bg-gradient-to-br from-blue-50 to-white px-4 py-4 transition duration-300 hover:border-blue-300 hover:shadow-md">
                 <span class="flex items-center gap-3 font-medium text-slate-800"><i class="fas fa-user-plus text-lg text-blue-600"></i> <span class="hidden sm:inline">Nouveau Client</span><span class="sm:hidden">Client</span></span>
                 <i class="fas fa-arrow-right text-slate-300 group-hover:translate-x-1 transition"></i>
             </a>
+            {% endif %}
+            {% if request.user.can_manage_projects %}
             <a href="{% url 'dashboard:project_create' %}" class="group flex items-center justify-between rounded-xl border border-slate-200 bg-gradient-to-br from-amber-50 to-white px-4 py-4 transition duration-300 hover:border-amber-300 hover:shadow-md">
                 <span class="flex items-center gap-3 font-medium text-slate-800"><i class="fas fa-folder-plus text-lg text-amber-600"></i> <span class="hidden sm:inline">Nouveau Projet</span><span class="sm:hidden">Projet</span></span>
                 <i class="fas fa-arrow-right text-slate-300 group-hover:translate-x-1 transition"></i>
             </a>
+            {% endif %}
+            {% if request.user.can_manage_services %}
             <a href="{% url 'dashboard:service_create' %}" class="group flex items-center justify-between rounded-xl border border-slate-200 bg-gradient-to-br from-orange-50 to-white px-4 py-4 transition duration-300 hover:border-orange-300 hover:shadow-md">
                 <span class="flex items-center gap-3 font-medium text-slate-800"><i class="fas fa-briefcase text-lg text-orange-600"></i> <span class="hidden sm:inline">Nouveau Service</span><span class="sm:hidden">Service</span></span>
                 <i class="fas fa-arrow-right text-slate-300 group-hover:translate-x-1 transition"></i>
             </a>
+            {% endif %}
+            {% if request.user.can_manage_finance %}
             <a href="{% url 'dashboard:invoice_create' %}" class="group flex items-center justify-between rounded-xl border border-slate-200 bg-gradient-to-br from-emerald-50 to-white px-4 py-4 transition duration-300 hover:border-emerald-300 hover:shadow-md">
                 <span class="flex items-center gap-3 font-medium text-slate-800"><i class="fas fa-file-invoice text-lg text-emerald-600"></i> <span class="hidden sm:inline">Nouvelle Facture</span><span class="sm:hidden">Facture</span></span>
                 <i class="fas fa-arrow-right text-slate-300 group-hover:translate-x-1 transition"></i>
@@ -213,6 +241,7 @@
                 <span class="flex items-center gap-3 font-medium text-slate-800"><i class="fas fa-file-lines text-lg text-yellow-600"></i> <span class="hidden sm:inline">Proforma</span><span class="sm:hidden">Proforma</span></span>
                 <i class="fas fa-arrow-right text-slate-300 group-hover:translate-x-1 transition"></i>
             </a>
+            {% endif %}
             {% if request.user.role in STAFF_ROLES %}
             <a href="{% url 'internships:dashboard_create' %}" class="group flex items-center justify-between rounded-xl border border-slate-200 bg-gradient-to-br from-violet-50 to-white px-4 py-4 transition duration-300 hover:border-violet-300 hover:shadow-md">
                 <span class="flex items-center gap-3 font-medium text-slate-800"><i class="fas fa-graduation-cap text-lg text-violet-600"></i> <span class="hidden sm:inline">Nouveau Stage</span><span class="sm:hidden">Stage</span></span>
@@ -230,7 +259,7 @@
 <!-- Main Content Grid -->
 <section class="grid gap-6 xl:grid-cols-3">
     <!-- Recent Projects -->
-    <article class="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm xl:col-span-2">
+    {% if request.user.can_manage_projects %}<article class="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm xl:col-span-2">
         <div class="mb-6 flex items-center justify-between gap-4">
             <div>
                 <h3 class="font-display text-2xl font-bold text-slate-900">Projets Récents</h3>
@@ -255,7 +284,7 @@
                         <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold
                             {% if project.status == 'completed' %}bg-emerald-100 text-emerald-700
                             {% elif project.status == 'active' %}bg-blue-100 text-blue-700
-                            {% elif project.status == 'pending' %}bg-amber-100 text-amber-700
+                            {% elif project.status == 'on_hold' or project.status == 'review' %}bg-amber-100 text-amber-700
                             {% else %}bg-slate-100 text-slate-600{% endif %}">
                             {{ project.get_status_display|default:project.status }}
                         </span>
@@ -268,10 +297,10 @@
                 <p class="mt-4 font-medium text-slate-700">Aucun projet récent</p>
             </div>
         {% endif %}
-    </article>
+    </article>{% endif %}
 
     <!-- Messages -->
-    <article class="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+    {% if request.user.can_manage_crm %}<article class="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
         <div class="mb-6 flex items-center justify-between gap-4">
             <div>
                 <h3 class="font-display text-xl font-bold text-slate-900">Nouveaux Messages</h3>
@@ -304,26 +333,22 @@
                 <p class="mt-3 text-sm font-medium text-slate-700">Aucun message</p>
             </div>
         {% endif %}
-    </article>
+    </article>{% endif %}
 </section>
 {% endblock %}
 
 {% block extra_js %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-    const revenueLabels = JSON.parse(document.getElementById('revenue-chart-labels').textContent);
-    const revenueData = JSON.parse(document.getElementById('revenue-chart-data').textContent);
-    const projectStatusData = JSON.parse(document.getElementById('project-status-data').textContent);
-
     const revenueCtx = document.getElementById('revenueChart');
     if (revenueCtx) {
         new Chart(revenueCtx, {
             type: 'line',
             data: {
-                labels: revenueLabels,
+                labels: JSON.parse(document.getElementById('revenue-chart-labels').textContent),
                 datasets: [{
-                    label: 'Revenus',
-                    data: revenueData,
+                    label: 'Encaissements',
+                    data: JSON.parse(document.getElementById('revenue-chart-data').textContent),
                     borderColor: '#2563eb',
                     backgroundColor: 'rgba(37, 99, 235, 0.14)',
                     fill: true,
@@ -409,35 +434,5 @@
         });
     }
 
-    const projectStatusCtx = document.getElementById('projectStatusChart');
-    if (projectStatusCtx) {
-        new Chart(projectStatusCtx, {
-            type: 'doughnut',
-            data: {
-                labels: ['En cours', 'Complétés', 'En attente'],
-                datasets: [{
-                    data: [
-                        projectStatusData.active || 0,
-                        projectStatusData.completed || 0,
-                        projectStatusData.pending || 0,
-                    ],
-                    backgroundColor: ['#3b82f6', '#10b981', '#f59e0b'],
-                    borderColor: ['#ffffff', '#ffffff', '#ffffff'],
-                    borderWidth: 6,
-                    hoverOffset: 8,
-                }],
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                cutout: '68%',
-                plugins: {
-                    legend: {
-                        position: 'bottom',
-                    },
-                },
-            },
-        });
-    }
 </script>
 {% endblock %}

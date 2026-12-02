@@ -1,4 +1,4 @@
-{% load static %}
+{% load static dashboard_suggestions %}
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -159,12 +159,13 @@
     <a href="#dashboardMain" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-slate-950 focus:shadow-panel">Aller au contenu</a>
     <div class="min-h-screen">
         <aside id="dashboardSidebar" class="fixed inset-y-0 left-0 z-40 w-72 -translate-x-full overflow-y-auto border-r border-slate-800/50 bg-cga-darker px-5 py-6 transition-transform duration-300 lg:translate-x-0">
-            <div class="mb-8 flex items-center gap-3">
+            <div class="dashboard-brand mb-8 flex items-center gap-3">
                 <img src="{% static 'images/logo.png' %}" alt="Logo CGA" class="h-10 p-1 brightness-0 invert">
                 <div>
                     <p class="font-display text-lg font-bold text-white">Dashboard</p>
                     <p class="text-xs text-cga-gold/80">Code, Growth Alive</p>
                 </div>
+                <button id="sidebarClose" type="button" class="ml-auto inline-flex h-10 w-10 items-center justify-center rounded-xl text-slate-300 hover:bg-white/10 hover:text-white lg:hidden" aria-label="Fermer le menu"><i class="fas fa-xmark" aria-hidden="true"></i></button>
             </div>
 
             <nav class="space-y-6 text-sm">
@@ -210,9 +211,8 @@
                             <a href="{% url 'dashboard:invoice_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-file-invoice-dollar w-5 text-center"></i> Factures</a>
                             <a href="{% url 'dashboard:proforma_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-file-invoice w-5 text-center"></i> Proformas</a>
                             <a href="{% url 'dashboard:payment_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-money-bill-wave w-5 text-center"></i> Paiements</a>
-                            <a href="{% url 'dashboard:expense_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-receipt w-5 text-center"></i> Dépenses</a>
-                            <a href="{% url 'dashboard:external_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-exchange-alt w-5 text-center"></i> Transactions ext.</a>
-                            <a href="{% url 'dashboard:balance_sheet' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-scale-balanced w-5 text-center"></i> Bilan comptable</a>
+                            <a href="{% url 'dashboard:transaction_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-exchange-alt w-5 text-center"></i> Transactions</a>
+                            <a href="{% url 'dashboard:balance_sheet' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-chart-column w-5 text-center"></i> Rapport financier</a>
                             <a href="{% url 'dashboard:award_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-trophy w-5 text-center"></i> Prix & Récompenses</a>
                         {% endif %}
                     </div>
@@ -293,13 +293,13 @@
         <div id="sidebarBackdrop" class="fixed inset-0 z-30 hidden bg-slate-950/40 backdrop-blur-sm lg:hidden"></div>
 
         <div class="min-w-0 lg:ml-72">
-            <header class="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur-xl">
+            <header class="dashboard-header sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur-xl">
                 <div class="flex items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-                    <div class="flex items-center gap-3">
+                    <div class="flex min-w-0 items-center gap-3">
                         <button id="sidebarToggle" type="button" class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-cga-gold/50 lg:hidden" aria-controls="dashboardSidebar" aria-expanded="false" aria-label="Ouvrir le menu">
                             <i class="fas fa-bars"></i>
                         </button>
-                        <div>
+                        <div class="min-w-0">
                             <h1 class="font-display text-xl font-bold text-slate-950">{% block page_title %}Dashboard{% endblock %}</h1>
                             <p class="hidden text-sm text-slate-500 sm:block">{% block page_subtitle %}Espace de pilotage CGA{% endblock %}</p>
                         </div>
@@ -325,7 +325,7 @@
                                 </span>
                             {% endif %}
                         </a>
-                        <form method="post" action="{% url 'accounts:logout' %}" class="hidden sm:block">
+                        <form method="post" action="{% url 'accounts:logout' %}">
                             {% csrf_token %}
                             <button type="submit" class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 hover:text-red-500" aria-label="Déconnexion">
                                 <i class="fas fa-right-from-bracket"></i>
@@ -342,7 +342,8 @@
                 </div>
             </header>
 
-            <main id="dashboardMain" class="dashboard-content-shell px-4 py-6 sm:px-6 lg:px-8" tabindex="-1">
+            <main id="dashboardMain" class="dashboard-content-shell px-4 py-6 sm:px-6 lg:px-8" tabindex="-1" data-suggestion-url="{% url 'dashboard:field_suggestions' %}">
+                {% prepare_dashboard_suggestions %}
                 {% block dashboard_content %}{% endblock %}
             </main>
         </div>
@@ -350,10 +351,14 @@
 
     {% include 'components/cookie_consent.html' %}
 
+    <script defer src="{% static 'js/dashboard-suggestions.js' %}"></script>
     <script>
         const sidebar = document.getElementById('dashboardSidebar');
         const sidebarBackdrop = document.getElementById('sidebarBackdrop');
         const sidebarToggle = document.getElementById('sidebarToggle');
+        const sidebarClose = document.getElementById('sidebarClose');
+        const desktopSidebar = window.matchMedia('(min-width: 1024px)');
+        sidebar.inert = !desktopSidebar.matches;
 
         function setSidebarExpanded(isExpanded) {
             if (!sidebarToggle) return;
@@ -362,17 +367,22 @@
         }
 
         function openSidebar() {
+            sidebar.inert = false;
             sidebar.classList.remove('-translate-x-full');
             sidebarBackdrop.classList.remove('hidden');
             document.body.classList.add('overflow-hidden');
             setSidebarExpanded(true);
+            sidebarClose.focus();
         }
 
-        function closeSidebar() {
+        function closeSidebar(restoreFocus = false) {
+            const wasOpen = sidebarToggle.getAttribute('aria-expanded') === 'true';
+            sidebar.inert = !desktopSidebar.matches;
             sidebar.classList.add('-translate-x-full');
             sidebarBackdrop.classList.add('hidden');
             document.body.classList.remove('overflow-hidden');
             setSidebarExpanded(false);
+            if (restoreFocus && wasOpen) sidebarToggle.focus();
         }
 
         if (sidebarToggle) {
@@ -380,19 +390,23 @@
                 if (sidebar.classList.contains('-translate-x-full')) {
                     openSidebar();
                 } else {
-                    closeSidebar();
+                    closeSidebar(true);
                 }
             });
         }
 
         if (sidebarBackdrop) {
-            sidebarBackdrop.addEventListener('click', closeSidebar);
+            sidebarBackdrop.addEventListener('click', () => closeSidebar(true));
         }
 
+        sidebarClose.addEventListener('click', () => closeSidebar(true));
         document.addEventListener('keydown', (event) => {
             if (event.key === 'Escape') {
-                closeSidebar();
+                closeSidebar(true);
             }
+        });
+        desktopSidebar.addEventListener('change', () => {
+            closeSidebar();
         });
 
         const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';

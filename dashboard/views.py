@@ -1,42 +1,53 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
-from django.views.generic import TemplateView, ListView, DetailView, CreateView, UpdateView, DeleteView, View
+from django.views.generic import TemplateView, ListView, DetailView, CreateView, UpdateView, DeleteView, FormView, View
 from django.urls import reverse_lazy
 from django.contrib import messages
 from django import forms
-from django.db.models import Sum, Count, Q, Avg, F
+from django.db.models import Sum, Count, Q, Avg, F, Value, CharField, OuterRef, Subquery, IntegerField
+from django.db.models.functions import TruncDate, Coalesce
 from django.db import transaction
+from django.core.exceptions import SuspiciousOperation
+from django.core.paginator import Paginator
 from django.utils import timezone
+from django.utils.functional import cached_property
+from django.utils.html import format_html
+from django.utils.dateparse import parse_date
 from django.http import HttpResponse
 from django.template.loader import render_to_string
 from datetime import timedelta
 from decimal import Decimal
 import logging
+import csv
+import json
 
 from clients.models import Client
 from projects.models import Project
 from finance.models import Invoice, Payment, Expense, FinancialReport
-from finance.services import InvoiceService
+from finance.services import EXPENSE_TRANSACTION_CATEGORIES, InvoiceService
+from finance.reporting import build_management_report
 from finance.models import Proforma
 from services.models import Service, ServiceCarousel
-from dashboard.models import Notification, TeamReportHistory, Conversation, Message
+from dashboard.models import Notification, TeamReportHistory, Conversation, Message, Visite
+from dashboard.tracking import filter_public_visits
 from website.models import (
     Contact, Quote, SiteSettings, Partner, Feedback, NewsletterSubscription,
     HomePage, Testimonial, TeamMember, Technology, PortfolioProject, LegalPage,
     Newsletter, NewsletterLog, JobListing, JobApplication,
 )
+from website.forms import JobListingForm, JobListingQuestionsForm
 from accounts.models import User
 from finance.models import ExternalTransaction, Award
 from .forms import (ClientForm, ProjectForm, InvoiceForm, PaymentForm, ExpenseForm, ProformaForm,
                     ServiceForm, ServiceCarouselForm, PartnerForm, UserCreateForm, UserUpdateForm,
                     HomePageForm, TestimonialForm, TeamMemberForm, TechnologyForm,
                     PortfolioProjectForm, LegalPageForm, NewsletterForm, ConversationForm, MessageForm,
-                    AwardForm)
+                    AwardForm, ManualNotificationForm)
 from .bulk_views import (
     NotificationBulkDeleteView as BaseNotificationBulkDeleteView,
     NotificationBulkMarkReadView as BaseNotificationBulkMarkReadView,
 )
-from core.notifications.email import email_delivery_is_configured
+from core.notifications.email import email_backend_can_send
 from finance.forms import (
     InvoiceForm as FinanceInvoiceForm,
     ProformaForm as FinanceProformaForm,
@@ -113,17 +124,73 @@ class ConversationBulkDeleteView(LoginRequiredMixin, View):
         return redirect('dashboard:inbox')
 
 
-class BalanceSheetPDFView(LoginRequiredMixin, View):
-    def get(self, request):
-        return HttpResponse(
-            build_simple_pdf(['Bilan comptable', f'Généré le {timezone.localdate():%d/%m/%Y}'], 'Bilan'),
-            content_type='application/pdf',
-        )
-
-
 class ExternalTransactionAccessMixin(LoginRequiredMixin, UserPassesTestMixin):
     def test_func(self):
         return self.request.user.is_authenticated and self.request.user.role in ('admin', 'direction', 'finance')
+
+
+class TransactionListView(ExternalTransactionAccessMixin, ListView):
+    template_name = 'dashboard/finance/transactions.html'
+    context_object_name = 'transactions'
+    paginate_by = 20
+
+    def get_queryset(self):
+        source = self.request.GET.get('source', '')
+        if source not in ('', 'expense', 'external'):
+            raise SuspiciousOperation('Source de transaction invalide')
+        search = self.request.GET.get('search', '').strip()
+        expenses = Expense.objects.all()
+        external = ExternalTransaction.objects.all()
+        if search:
+            expenses = expenses.filter(description__icontains=search)
+            external = external.filter(
+                Q(description__icontains=search) | Q(reference__icontains=search)
+                | Q(counterparty_name__icontains=search)
+            )
+        expenses = expenses.order_by().values(
+            row_id=F('pk'), row_date=F('expense_date'), row_description=F('description'),
+            row_amount=F('amount'), row_category=F('category'),
+            row_type=Value('expense', output_field=CharField()),
+            row_source=Value('expense', output_field=CharField()),
+            row_status=Value('recorded', output_field=CharField()),
+        )
+        external = external.order_by().values(
+            row_id=F('pk'), row_date=F('transaction_date'), row_description=F('description'),
+            row_amount=F('amount'), row_category=F('category'), row_type=F('transaction_type'),
+            row_source=Value('external', output_field=CharField()), row_status=F('status'),
+        )
+        if source == 'expense':
+            return expenses.order_by('-row_date', '-row_id')
+        if source == 'external':
+            return external.order_by('-row_date', '-row_id')
+        return expenses.union(external, all=True).order_by('-row_date', 'row_source', '-row_id')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        expense_labels = dict(Expense.EXPENSE_CATEGORY)
+        external_labels = dict(ExternalTransaction.CATEGORY_CHOICES)
+        status_labels = dict(ExternalTransaction.STATUS_CHOICES)
+        for row in context['transactions']:
+            labels = expense_labels if row['row_source'] == 'expense' else external_labels
+            row['category_label'] = labels.get(row['row_category'], row['row_category'])
+            row['status_label'] = (
+                'Enregistrée' if row['row_source'] == 'expense'
+                else status_labels.get(row['row_status'], row['row_status'])
+            )
+        params = self.request.GET.copy()
+        params.pop('page', None)
+        context['filter_query'] = params.urlencode()
+        return context
+
+
+class BalanceSheetPDFView(ExternalTransactionAccessMixin, View):
+    def get(self, request):
+        return HttpResponse(
+            "Le bilan SYSCOHADA n'est pas disponible : les données comptables "
+            "nécessaires à son établissement et à sa validation sont incomplètes.",
+            content_type='text/plain; charset=utf-8',
+            status=503,
+        )
 
 
 class ExternalTransactionListView(ExternalTransactionAccessMixin, ListView):
@@ -228,30 +295,333 @@ class ExternalTransactionDeleteView(ExternalTransactionAccessMixin, DeleteView):
     template_name = 'dashboard/finance/confirm_delete.html'
     success_url = reverse_lazy('dashboard:external_list')
 
-class BalanceSheetView(TemplateView):
+class FinanceReportFilterForm(forms.Form):
+    start_date = forms.DateField(label='Du', widget=forms.DateInput(format='%Y-%m-%d', attrs={'type': 'date'}))
+    end_date = forms.DateField(label='Au', widget=forms.DateInput(format='%Y-%m-%d', attrs={'type': 'date'}))
+
+    def clean(self):
+        data = super().clean()
+        start, end = data.get('start_date'), data.get('end_date')
+        if start and end:
+            if end < start:
+                raise forms.ValidationError('La date de fin doit suivre la date de début.')
+            if (end.year - start.year) * 12 + end.month - start.month >= 120:
+                raise forms.ValidationError('La période ne peut pas dépasser 120 mois calendaires.')
+        return data
+
+
+class BalanceSheetView(ExternalTransactionAccessMixin, TemplateView):
     template_name = 'dashboard/finance/balance_sheet.html'
 
+    def get(self, request, *args, **kwargs):
+        today = timezone.localdate()
+        defaults = {'start_date': today.replace(month=1, day=1), 'end_date': today.replace(month=12, day=31)}
+        form = FinanceReportFilterForm(request.GET if request.GET else None, initial=defaults)
+        context = self.get_context_data(form=form)
+        if request.GET and not form.is_valid():
+            return self.render_to_response(context, status=400)
+        dates = form.cleaned_data if request.GET else defaults
+        context['report'] = build_management_report(dates['start_date'], dates['end_date'])
+        context['page_title'] = 'Rapport financier'
+        return self.render_to_response(context)
 
-class AwardListView(ListView):
+
+class AwardListView(ExternalTransactionAccessMixin, ListView):
     model = Award
     template_name = 'dashboard/finance/awards_list.html'
     context_object_name = 'awards'
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['count'] = Award.objects.count()
+        context['total_amount'] = Award.objects.aggregate(total=Sum('amount'))['total'] or Decimal('0')
+        return context
 
-class JobApplicationListView(ListView):
+
+class AwardCreateView(ExternalTransactionAccessMixin, CreateView):
+    model = Award
+    form_class = AwardForm
+    template_name = 'dashboard/finance/award_form.html'
+    success_url = reverse_lazy('dashboard:award_list')
+    extra_context = {'page_title': 'Ajouter une récompense'}
+
+    def form_valid(self, form):
+        form.instance.created_by = self.request.user
+        return super().form_valid(form)
+
+
+class AwardDetailView(ExternalTransactionAccessMixin, DetailView):
+    model = Award
+    template_name = 'dashboard/finance/award_detail.html'
+    context_object_name = 'award'
+
+
+class AwardUpdateView(ExternalTransactionAccessMixin, UpdateView):
+    model = Award
+    form_class = AwardForm
+    template_name = 'dashboard/finance/award_form.html'
+    success_url = reverse_lazy('dashboard:award_list')
+    extra_context = {'page_title': 'Modifier la récompense'}
+
+
+class AwardDeleteView(ExternalTransactionAccessMixin, DeleteView):
+    model = Award
+    template_name = 'dashboard/finance/confirm_delete.html'
+    success_url = reverse_lazy('dashboard:award_list')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['cancel_url'] = reverse_lazy('dashboard:award_detail', kwargs={'pk': self.object.pk})
+        return context
+
+
+class CareerAccessMixin(LoginRequiredMixin, UserPassesTestMixin):
+    def test_func(self):
+        return self.request.user.role in ('admin', 'direction', 'project_manager', 'marketing')
+
+
+class JobApplicationListView(CareerAccessMixin, ListView):
     model = JobApplication
     template_name = 'dashboard/careers/job_applications_list.html'
     context_object_name = 'applications'
+    paginate_by = 25
+
+    def get_queryset(self):
+        queryset = super().get_queryset().select_related('internship', 'assigned_to')
+        search = self.request.GET.get('search', '').strip()
+        if search:
+            queryset = queryset.filter(Q(full_name__icontains=search) | Q(email__icontains=search))
+        for param, field, choices in (
+            ('status', 'status', JobApplication.STATUS_CHOICES),
+            ('type', 'application_type', JobApplication.APPLICATION_TYPE_CHOICES),
+        ):
+            value = self.request.GET.get(param)
+            if value in dict(choices):
+                queryset = queryset.filter(**{field: value})
+        position = self.request.GET.get('position')
+        if position:
+            if not position.isdigit():
+                raise SuspiciousOperation('Identifiant de poste invalide.')
+            job = get_object_or_404(JobListing, pk=position)
+            queryset = queryset.filter(desired_position=job.title)
+        return queryset
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['total_applications'] = JobApplication.objects.count()
+        for status, key in [('new', 'new_applications'), ('interview', 'interview'), ('accepted', 'accepted')]:
+            context[key] = JobApplication.objects.filter(status=status).count()
+        return context
 
 
-class JobListingListView(ListView):
+class JobApplicationDetailView(CareerAccessMixin, DetailView):
+    model = JobApplication
+    template_name = 'dashboard/careers/job_application_detail.html'
+    context_object_name = 'application'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['staff_users'] = User.objects.filter(is_active=True, role__in=('admin', 'direction', 'project_manager', 'marketing'))
+        return context
+
+    def post(self, request, *args, **kwargs):
+        application = self.get_object()
+        action = request.POST.get('action')
+        if action == 'update_status' and request.POST.get('status') in dict(JobApplication.STATUS_CHOICES):
+            application.status = request.POST['status']
+            application.save(update_fields=['status', 'updated_at'])
+        elif action == 'update_notes':
+            application.notes = request.POST.get('notes', '')
+            application.save(update_fields=['notes', 'updated_at'])
+        elif action == 'update_assigned':
+            user_id = request.POST.get('assigned_to')
+            if user_id and not user_id.isdigit():
+                return HttpResponse('Identifiant de responsable invalide.', status=400)
+            application.assigned_to = get_object_or_404(
+                User, pk=user_id, is_active=True, role__in=('admin', 'direction', 'project_manager', 'marketing')
+            ) if user_id else None
+            application.save(update_fields=['assigned_to', 'updated_at'])
+        else:
+            return HttpResponse('Action ou statut invalide.', status=400)
+        messages.success(request, 'Candidature mise à jour.')
+        return redirect('dashboard:job_application_detail', pk=application.pk)
+
+
+class JobApplicationArchiveView(CareerAccessMixin, View):
+    def post(self, request, pk):
+        application = get_object_or_404(JobApplication, pk=pk)
+        application.status = 'archived'
+        application.save(update_fields=['status', 'updated_at'])
+        messages.success(request, 'Candidature archivée.')
+        return redirect('dashboard:job_applications')
+
+
+class JobListingListView(CareerAccessMixin, ListView):
     model = JobListing
     template_name = 'dashboard/careers/job_listings_list.html'
     context_object_name = 'jobs'
+    paginate_by = 25
+
+    def get_queryset(self):
+        matching_applications = JobApplication.objects.filter(
+            desired_position=OuterRef('title')
+        ).order_by().values('desired_position').annotate(total=Count('pk')).values('total')
+        queryset = super().get_queryset().annotate(
+            matching_application_count=Coalesce(Subquery(matching_applications, output_field=IntegerField()), Value(0))
+        )
+        search = self.request.GET.get('search', '').strip()
+        if search:
+            queryset = queryset.filter(title__icontains=search)
+        for field, choices in [('status', JobListing.STATUS_CHOICES), ('job_type', JobListing.JOB_TYPE_CHOICES)]:
+            value = self.request.GET.get(field)
+            if value in dict(choices):
+                queryset = queryset.filter(**{field: value})
+        return queryset
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        for status, key in [('published', 'published_jobs'), ('draft', 'draft_jobs'), ('closed', 'closed_jobs')]:
+            context[key] = JobListing.objects.filter(status=status).count()
+        return context
 
 
-class TrafficView(TemplateView):
+class JobListingCreateView(CareerAccessMixin, CreateView):
+    model = JobListing
+    form_class = JobListingForm
+    template_name = 'dashboard/careers/job_listing_form.html'
+    success_url = reverse_lazy('dashboard:job_listings')
+
+
+class JobListingDetailView(CareerAccessMixin, DetailView):
+    model = JobListing
+    template_name = 'dashboard/careers/job_listing_detail.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['application_count'] = JobApplication.objects.filter(desired_position=self.object.title).count()
+        return context
+
+    def post(self, request, *args, **kwargs):
+        job = self.get_object()
+        status = request.POST.get('status')
+        if status not in ('published', 'draft'):
+            return HttpResponse('Statut invalide.', status=400)
+        job.status = status
+        job.save(update_fields=['status', 'published_at', 'updated_at'])
+        messages.success(request, 'Statut de l’offre mis à jour.')
+        return redirect('dashboard:job_listing_detail', pk=job.pk)
+
+
+class JobListingUpdateView(CareerAccessMixin, UpdateView):
+    model = JobListing
+    form_class = JobListingForm
+    template_name = 'dashboard/careers/job_listing_form.html'
+    success_url = reverse_lazy('dashboard:job_listings')
+
+
+class JobListingDeleteView(CareerAccessMixin, DetailView):
+    model = JobListing
+    template_name = 'dashboard/careers/job_listing_confirm_delete.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['application_count'] = JobApplication.objects.filter(desired_position=self.object.title).count()
+        return context
+
+    def post(self, request, *args, **kwargs):
+        job = self.get_object()
+        job.status = 'archived'
+        job.save(update_fields=['status', 'updated_at'])
+        messages.success(request, 'Offre archivée.')
+        return redirect('dashboard:job_listings')
+
+
+class JobListingQuestionsView(CareerAccessMixin, FormView):
+    form_class = JobListingQuestionsForm
+    template_name = 'dashboard/careers/job_listing_questions.html'
+
+    @cached_property
+    def job(self):
+        return get_object_or_404(JobListing, pk=self.kwargs['pk'])
+
+    def get_initial(self):
+        return {'questions_json': json.dumps(self.job.questions, ensure_ascii=False, indent=2)}
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['job'] = self.job
+        return context
+
+    def form_valid(self, form):
+        self.job.questions = form.cleaned_data['questions_json']
+        self.job.save(update_fields=['questions', 'updated_at'])
+        return redirect('dashboard:job_listing_detail', pk=self.job.pk)
+
+
+class TrafficView(LoginRequiredMixin, UserPassesTestMixin, TemplateView):
     template_name = 'dashboard/traffic.html'
+
+    def test_func(self):
+        return self.request.user.role in ('admin', 'direction', 'marketing')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        params = self.request.GET
+        date_from = params.get('date_from', '').strip()
+        date_to = params.get('date_to', '').strip()
+        path = params.get('path', '').strip()
+        country = params.get('country', '').strip()
+        try:
+            start = parse_date(date_from) if date_from else None
+            end = parse_date(date_to) if date_to else None
+        except ValueError as exc:
+            raise SuspiciousOperation('Dates de filtre invalides') from exc
+        if (date_from and not start) or (date_to and not end) or (start and end and start > end):
+            raise SuspiciousOperation('Dates de filtre invalides')
+
+        all_visits = filter_public_visits(Visite.objects.all())
+        visits = all_visits
+        if start:
+            visits = visits.filter(date_visite__date__gte=start)
+        if end:
+            visits = visits.filter(date_visite__date__lte=end)
+        if path:
+            visits = visits.filter(page_url__icontains=path)
+        if country:
+            visits = visits.filter(country=country)
+
+        today = timezone.localdate()
+        recent_30 = all_visits.filter(date_visite__date__range=(today - timedelta(days=29), today))
+        countries = visits.values('country', 'country_code').annotate(
+            count=Count('pk'), visitors=Count('session_key', distinct=True)
+        ).order_by('-count', 'country')
+        daily = visits.annotate(day=TruncDate('date_visite')).values('day').annotate(
+            count=Count('pk')
+        ).order_by('day')
+        chart = list(daily)
+        query = params.copy()
+        query.pop('page', None)
+        page = Paginator(visits.order_by('-date_visite', '-pk'), 50).get_page(params.get('page'))
+        context.update({
+            'visits_today': all_visits.filter(date_visite__date=today).count(),
+            'visits_7d': all_visits.filter(date_visite__date__range=(today - timedelta(days=6), today)).count(),
+            'visits_30d': recent_30.count(),
+            'unique_visitors_30d': recent_30.values('session_key').distinct().count(),
+            'countries_count': visits.exclude(country='').values('country').distinct().count(),
+            'unknown_country_count': visits.filter(country='').count(),
+            'country_options': all_visits.exclude(country='').order_by('country').values_list('country', flat=True).distinct(),
+            'active_date_from': date_from, 'active_date_to': date_to,
+            'active_path': path, 'active_country': country,
+            'has_filters': bool(date_from or date_to or path or country),
+            'filtered_count': visits.count(),
+            'filtered_unique': visits.values('session_key').distinct().count(),
+            'visits_by_country': countries,
+            'top_pages': visits.values('page_url').annotate(count=Count('pk')).order_by('-count', 'page_url')[:10],
+            'chart_labels': [row['day'].isoformat() for row in chart],
+            'chart_data': [row['count'] for row in chart],
+            'visits': page.object_list, 'page_obj': page, 'filter_query': query.urlencode(),
+        })
+        return context
 
 
 class UserBulkDeleteView(LoginRequiredMixin, UserPassesTestMixin, View):
@@ -415,10 +785,9 @@ class DashboardHomeView(DashboardAccessMixin, TemplateView):
         context = super().get_context_data(**kwargs)
         context['page_title'] = 'Tableau de Bord'
         
-        now = timezone.now()
-        current_month = now.month
-        current_year = now.year
-        today = now.date()
+        today = timezone.localdate()
+        current_month = today.month
+        current_year = today.year
         
         # Statistiques générales
         context['total_clients'] = Client.objects.filter(status='active').count()
@@ -455,13 +824,6 @@ class DashboardHomeView(DashboardAccessMixin, TemplateView):
         # Partenaires récents
         context['recent_partners'] = Partner.objects.all().order_by('-created_at')[:3]
 
-        # Répartition des statuts projets
-        context['project_status_counts'] = {
-            'active': Project.objects.filter(status='active').count(),
-            'completed': Project.objects.filter(status='completed').count(),
-            'pending': Project.objects.filter(status='pending').count(),
-        }
-
         # Série de revenus sur 7 jours
         revenue_labels = []
         revenue_data = []
@@ -473,9 +835,24 @@ class DashboardHomeView(DashboardAccessMixin, TemplateView):
         context['revenue_chart_labels'] = revenue_labels
         context['revenue_chart_data'] = revenue_data
 
-        context['critical_alerts_count'] = 0
-        context['system_status'] = 'Opérationnel'
-        context['system_status_tone'] = 'success'
+        if self.request.user.can_manage_content:
+            visits = filter_public_visits(Visite.objects.all())
+            today_visits = visits.filter(date_visite__date=today)
+            month_visits = visits.filter(date_visite__date__gte=today.replace(day=1), date_visite__date__lte=today)
+            context['visits_today'] = today_visits.count()
+            context['unique_visitors_today'] = today_visits.values('session_key').distinct().count()
+            context['visits_month'] = month_visits.count()
+            context['top_pages'] = month_visits.values('page_url').annotate(count=Count('pk')).order_by('-count', 'page_url')[:5]
+            context['top_countries'] = month_visits.exclude(country='').values('country', 'country_code').annotate(count=Count('pk')).order_by('-count', 'country')[:5]
+            counts = dict(
+                visits.filter(date_visite__date__range=(today - timedelta(days=6), today))
+                .annotate(day=TruncDate('date_visite')).values('day')
+                .annotate(count=Count('pk')).values_list('day', 'count')
+            )
+            days = [today - timedelta(days=offset) for offset in range(6, -1, -1)]
+            context['visit_chart_labels'] = [day.strftime('%d/%m') for day in days]
+            context['visit_chart_data'] = [counts.get(day, 0) for day in days]
+
         context['today'] = today
         
         return context
@@ -593,6 +970,10 @@ class ProjectDetailView(ProjectAccessMixin, DashboardAccessMixin, DetailView):
         context['page_title'] = self.object.name
         context['milestones'] = self.object.milestones.all()
         context['documents'] = self.object.documents.all()
+        if self.request.user.can_manage_finance:
+            context['project_invoices'] = self.object.invoices.all()
+            context['project_payments'] = Payment.objects.filter(invoice__project=self.object).select_related('invoice')
+            context['project_expenses'] = self.object.expenses.all()
         return context
 
 
@@ -639,6 +1020,164 @@ class ProjectDeleteView(ProjectAccessMixin, DashboardAccessMixin, DeleteView):
         return super().post(request, *args, **kwargs)
 
 
+class ProjectPortfolioLinkView(ProjectAccessMixin, DashboardAccessMixin, View):
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated and not request.user.can_manage_content:
+            messages.error(request, "L'accès au contenu est requis pour lier un projet au portfolio.")
+            return redirect('dashboard:home')
+        return super().dispatch(request, *args, **kwargs)
+
+    def get(self, request, pk):
+        project = get_object_or_404(Project, pk=pk)
+        if hasattr(project, 'portfolio_entry'):
+            return redirect('dashboard:portfolio_update', pk=project.portfolio_entry.pk)
+        return render(request, 'dashboard/content/link_existing.html', {
+            'page_title': 'Lier un projet au portfolio',
+            'source': project,
+            'entries': PortfolioProject.objects.filter(project__isnull=True),
+            'create_url': reverse_lazy('dashboard:project_portfolio_create', kwargs={'pk': pk}),
+        })
+
+    def post(self, request, pk):
+        project = get_object_or_404(Project, pk=pk)
+        if hasattr(project, 'portfolio_entry'):
+            return redirect('dashboard:portfolio_update', pk=project.portfolio_entry.pk)
+        entry_id = request.POST.get('entry', '')
+        if not entry_id.isdecimal():
+            messages.error(request, "Sélectionnez une réalisation valide.")
+            return redirect('dashboard:project_portfolio_link', pk=pk)
+        entry = get_object_or_404(PortfolioProject, pk=entry_id, project__isnull=True)
+        with transaction.atomic():
+            Project.objects.select_for_update().get(pk=pk)
+            if PortfolioProject.objects.filter(project=project).exists():
+                messages.error(request, "Ce projet possède déjà une réalisation liée.")
+                return redirect('dashboard:project_detail', pk=pk)
+            if not PortfolioProject.objects.filter(pk=entry.pk, project__isnull=True).update(project=project):
+                messages.error(request, "Cette réalisation a déjà été liée à un autre projet.")
+                return redirect('dashboard:project_portfolio_link', pk=pk)
+        messages.success(request, "Réalisation existante liée au projet, sans modifier sa publication.")
+        return redirect('dashboard:portfolio_update', pk=entry.pk)
+
+
+class ProjectPortfolioCreateView(ProjectAccessMixin, DashboardAccessMixin, CreateView):
+    model = PortfolioProject
+    form_class = PortfolioProjectForm
+    template_name = 'dashboard/content/portfolio_form.html'
+
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated and not request.user.can_manage_content:
+            messages.error(request, "L'accès au contenu est requis pour créer une réalisation.")
+            return redirect('dashboard:home')
+        self.project = get_object_or_404(Project, pk=kwargs['pk'])
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_initial(self):
+        return {
+            'title': self.project.name, 'description': self.project.description,
+            'client_name': self.project.client.name, 'service': self.project.service,
+            'year': (self.project.completion_date or self.project.start_date).year,
+            'category': 'other',
+        }
+
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+        form.fields.pop('is_active')
+        return form
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Créer un brouillon portfolio'
+        return context
+
+    def form_valid(self, form):
+        with transaction.atomic():
+            Project.objects.select_for_update().get(pk=self.project.pk)
+            if PortfolioProject.objects.filter(project=self.project).exists():
+                form.add_error(None, "Ce projet possède déjà une réalisation liée.")
+                return self.form_invalid(form)
+            form.instance.project = self.project
+            form.instance.is_active = False
+            self.object = form.save()
+        messages.success(self.request, "Brouillon créé. Vérifiez le contenu avant de l'activer.")
+        return redirect('dashboard:portfolio_update', pk=self.object.pk)
+
+
+class ClientPartnerLinkView(CRMAccessMixin, DashboardAccessMixin, View):
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated and not request.user.can_manage_content:
+            messages.error(request, "L'accès au contenu est requis pour lier un partenaire.")
+            return redirect('dashboard:home')
+        return super().dispatch(request, *args, **kwargs)
+
+    def get(self, request, pk):
+        client = get_object_or_404(Client, pk=pk)
+        if hasattr(client, 'partner_record'):
+            return redirect('dashboard:partner_update', pk=client.partner_record.pk)
+        return render(request, 'dashboard/content/link_existing.html', {
+            'page_title': 'Lier un client à un partenaire',
+            'source': client, 'entries': Partner.objects.filter(client__isnull=True),
+            'create_url': reverse_lazy('dashboard:client_partner_create', kwargs={'pk': pk}),
+        })
+
+    def post(self, request, pk):
+        client = get_object_or_404(Client, pk=pk)
+        if hasattr(client, 'partner_record'):
+            return redirect('dashboard:partner_update', pk=client.partner_record.pk)
+        entry_id = request.POST.get('entry', '')
+        if not entry_id.isdecimal():
+            messages.error(request, "Sélectionnez un partenaire valide.")
+            return redirect('dashboard:client_partner_link', pk=pk)
+        partner = get_object_or_404(Partner, pk=entry_id, client__isnull=True)
+        with transaction.atomic():
+            Client.objects.select_for_update().get(pk=pk)
+            if Partner.objects.filter(client=client).exists():
+                messages.error(request, "Ce client possède déjà un partenaire lié.")
+                return redirect('dashboard:client_detail', pk=pk)
+            if not Partner.objects.filter(pk=partner.pk, client__isnull=True).update(client=client):
+                messages.error(request, "Ce partenaire est déjà lié à un autre client.")
+                return redirect('dashboard:client_partner_link', pk=pk)
+        messages.success(request, "Partenaire existant lié au client.")
+        return redirect('dashboard:partner_update', pk=partner.pk)
+
+
+class ClientPartnerCreateView(CRMAccessMixin, DashboardAccessMixin, CreateView):
+    model = Partner
+    form_class = PartnerForm
+    template_name = 'dashboard/partners/form.html'
+
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated and not request.user.can_manage_content:
+            messages.error(request, "L'accès au contenu est requis pour créer un partenaire.")
+            return redirect('dashboard:home')
+        self.client_record = get_object_or_404(Client, pk=kwargs['pk'])
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_initial(self):
+        return {'name': self.client_record.name, 'website_url': self.client_record.website}
+
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+        form.fields.pop('is_featured')
+        return form
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Créer un partenaire lié'
+        return context
+
+    def form_valid(self, form):
+        with transaction.atomic():
+            Client.objects.select_for_update().get(pk=self.client_record.pk)
+            if Partner.objects.filter(client=self.client_record).exists():
+                form.add_error(None, "Ce client possède déjà un partenaire lié.")
+                return self.form_invalid(form)
+            form.instance.client = self.client_record
+            form.instance.is_featured = False
+            self.object = form.save()
+        messages.success(self.request, "Partenaire créé et lié au client ; il n'est pas encore affiché sur le site.")
+        return redirect('dashboard:partner_update', pk=self.object.pk)
+
+
 # ========== FINANCE ==========
 
 class FinanceOverviewView(FinanceAccessMixin, DashboardAccessMixin, TemplateView):
@@ -657,13 +1196,15 @@ class FinanceOverviewView(FinanceAccessMixin, DashboardAccessMixin, TemplateView
         context['profit_margin'] = (totals['net_profit'] / revenue * 100) if revenue else Decimal('0')
 
         # Factures en attente
-        context['pending_invoices'] = Invoice.objects.filter(status__in=['sent', 'overdue'])
-        context['pending_amount'] = sum((invoice.total_amount for invoice in context['pending_invoices']), Decimal('0'))
+        context['pending_invoices'] = Invoice.objects.filter(
+            status__in=[InvoiceStatus.SENT, InvoiceStatus.PARTIALLY_PAID, InvoiceStatus.OVERDUE]
+        ).prefetch_related('line_items', 'payments')
+        context['pending_amount'] = sum((invoice.outstanding_amount for invoice in context['pending_invoices']), Decimal('0'))
         context['overdue_invoices'] = Invoice.objects.filter(
             due_date__lt=timezone.localdate(),
             status__in=[InvoiceStatus.SENT, InvoiceStatus.PARTIALLY_PAID, InvoiceStatus.OVERDUE],
-        ).prefetch_related('line_items')
-        context['overdue_amount'] = sum((invoice.total_amount for invoice in context['overdue_invoices']), Decimal('0'))
+        ).prefetch_related('line_items', 'payments')
+        context['overdue_amount'] = sum((invoice.outstanding_amount for invoice in context['overdue_invoices']), Decimal('0'))
         context['invoice_stats'] = {}
         for key, statuses in {
             'draft': [InvoiceStatus.DRAFT],
@@ -710,6 +1251,14 @@ class FinanceOverviewView(FinanceAccessMixin, DashboardAccessMixin, TemplateView
             {'label': label, 'total': Expense.objects.filter(category=value).aggregate(total=Sum('amount'))['total'] or 0}
             for value, label in Expense.EXPENSE_CATEGORY
         ]
+        external_expenses = external.filter(
+            transaction_type='expense', category__in=EXPENSE_TRANSACTION_CATEGORIES
+        ).values('category').annotate(total=Sum('amount')).order_by('category')
+        category_labels = dict(ExternalTransaction.CATEGORY_CHOICES)
+        context['expense_by_category'].extend(
+            {'label': f"{category_labels[row['category']]} (transaction)", 'total': row['total']}
+            for row in external_expenses
+        )
         context['monthly_data'] = []
         current_month = timezone.localdate().replace(day=1)
         for month_offset in range(5, -1, -1):
@@ -719,12 +1268,11 @@ class FinanceOverviewView(FinanceAccessMixin, DashboardAccessMixin, TemplateView
             next_month_index = month_index + 1
             next_month_year, next_month_number = divmod(next_month_index, 12)
             next_month = month.replace(year=next_month_year, month=next_month_number + 1)
-            month_expenses = Expense.objects.filter(expense_date__gte=month, expense_date__lt=next_month).aggregate(total=Sum('amount'))['total'] or 0
-            month_invoices = Invoice.objects.filter(issue_date__gte=month, issue_date__lt=next_month).prefetch_related('line_items')
+            month_totals = InvoiceService.financial_totals(month, next_month - timedelta(days=1))
             context['monthly_data'].append({
                 'label': month.strftime('%b %Y'),
-                'revenue': sum((invoice.subtotal for invoice in month_invoices), Decimal('0')),
-                'expense': month_expenses,
+                'revenue': month_totals['revenue'],
+                'expense': month_totals['expenses'],
             })
         
         # Derniers paiements
@@ -767,17 +1315,7 @@ class InvoiceListView(FinanceAccessMixin, DashboardAccessMixin, ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['page_title'] = 'Factures'
-        invoices = Invoice.objects.all()
-        context['stats'] = {
-            'total': invoices.count(),
-            'paid': invoices.filter(status=InvoiceStatus.PAID).count(),
-            'pending': invoices.filter(status__in=[InvoiceStatus.SENT, InvoiceStatus.PARTIALLY_PAID, InvoiceStatus.OVERDUE]).count(),
-            'overdue': invoices.filter(status=InvoiceStatus.OVERDUE).count(),
-        }
-        context['revenue'] = {
-            'total': invoices.filter(status=InvoiceStatus.PAID).aggregate(total=Sum('amount'))['total'] or Decimal('0'),
-            'pending': invoices.filter(status__in=[InvoiceStatus.SENT, InvoiceStatus.PARTIALLY_PAID, InvoiceStatus.OVERDUE]).aggregate(total=Sum('amount'))['total'] or Decimal('0'),
-        }
+        context['stats'], context['revenue'] = InvoiceService.invoice_list_statistics()
         return context
 
 
@@ -1260,20 +1798,6 @@ class PaymentCreateView(FinanceAccessMixin, DashboardAccessMixin, CreateView):
     success_url = reverse_lazy('dashboard:payment_list')
     
     def form_valid(self, form):
-        invoice = form.cleaned_data.get('invoice')
-        if invoice:
-            try:
-                self.object = InvoiceService.mark_invoice_as_paid(
-                    invoice,
-                    payment_amount=form.cleaned_data['amount'],
-                    payment_method=form.cleaned_data['payment_method'],
-                    user=self.request.user,
-                )
-            except ValueError as exc:
-                form.add_error('amount', str(exc))
-                return self.form_invalid(form)
-            messages.success(self.request, 'Paiement enregistré avec succès.')
-            return redirect(self.get_success_url())
         form.instance.recorded_by = self.request.user
         messages.success(self.request, 'Paiement enregistré avec succès.')
         return super().form_valid(form)
@@ -1709,10 +2233,8 @@ class NewsletterSubscriberListView(ContentAccessMixin, DashboardAccessMixin, Lis
         status = self.request.GET.get('status')
         search = self.request.GET.get('search')
 
-        if status == 'active':
-            queryset = queryset.filter(is_active=True)
-        elif status == 'inactive':
-            queryset = queryset.filter(is_active=False)
+        if status in dict(NewsletterSubscription.STATUS_CHOICES):
+            queryset = queryset.filter(status=status)
 
         if search:
             queryset = queryset.filter(
@@ -1729,6 +2251,29 @@ class NewsletterSubscriberListView(ContentAccessMixin, DashboardAccessMixin, Lis
         context['total_subscribers'] = NewsletterSubscription.objects.count()
         context['active_subscribers'] = NewsletterSubscription.objects.filter(status='active').count()
         return context
+
+
+class NewsletterSubscriberExportView(ContentAccessMixin, DashboardAccessMixin, View):
+    def get(self, request):
+        response = HttpResponse(content_type='text/csv; charset=utf-8')
+        response['Content-Disposition'] = 'attachment; filename="newsletter-subscribers.csv"'
+        writer = csv.writer(response)
+        writer.writerow(['Email', 'Nom', 'Téléphone', 'Source', 'Statut', 'Date'])
+        for subscriber in NewsletterSubscription.objects.order_by('-subscribed_at').iterator():
+            values = [subscriber.email, subscriber.name, subscriber.phone,
+                      subscriber.get_source_display(), subscriber.get_status_display(),
+                      subscriber.subscribed_at.isoformat()]
+            writer.writerow([
+                "'" + value if value.startswith(('\t', '\r', '\n')) or value.lstrip().startswith(('=', '+', '-', '@')) else value
+                for value in values
+            ])
+        return response
+
+
+class NewsletterSubscriberDeleteView(ContentAccessMixin, DashboardAccessMixin, DeleteView):
+    model = NewsletterSubscription
+    success_url = reverse_lazy('dashboard:newsletter_subscribers')
+    http_method_names = ['post']
 
 
 # ==================== NEWSLETTER MANAGEMENT ====================
@@ -1755,7 +2300,7 @@ class NewsletterListView(ContentAccessMixin, DashboardAccessMixin, ListView):
         context['draft_newsletters'] = Newsletter.objects.filter(status='draft').count()
         context['scheduled_newsletters'] = Newsletter.objects.filter(status='scheduled').count()
         context['active_subscribers'] = NewsletterSubscription.objects.filter(status='active').count()
-        context['uses_console_email_backend'] = not email_delivery_is_configured()
+        context['uses_console_email_backend'] = not email_backend_can_send()
         return context
 
 
@@ -1778,7 +2323,7 @@ class NewsletterCreateView(ContentAccessMixin, DashboardAccessMixin, CreateView)
         context = super().get_context_data(**kwargs)
         context['page_title'] = 'Créer une Newsletter'
         context['active_subscribers'] = NewsletterSubscription.objects.filter(status='active').count()
-        context['uses_console_email_backend'] = not email_delivery_is_configured()
+        context['uses_console_email_backend'] = not email_backend_can_send()
         return context
     
     def get_success_url(self):
@@ -1793,13 +2338,24 @@ class NewsletterEditView(ContentAccessMixin, DashboardAccessMixin, UpdateView):
     
     def get_queryset(self):
         # Empêcher la modification des newsletters envoyées
-        return Newsletter.objects.filter(status__in=['draft', 'failed'])
+        return Newsletter.objects.filter(status__in=['draft', 'failed', 'scheduled']).exclude(logs__status='success')
     
     def form_valid(self, form):
-        self.object = form.save(commit=False)
-        self.object.recipient_count = NewsletterSubscription.objects.filter(status='active').count()
-        self.object.status = 'scheduled' if self.object.scheduled_at else 'draft'
-        self.object.save()
+        scheduled_at = form.cleaned_data['scheduled_at']
+        updated = Newsletter.objects.filter(pk=self.object.pk, status=self.object.status).exclude(
+            logs__status='success'
+        ).update(
+            title=form.cleaned_data['title'],
+            subject=form.cleaned_data['subject'],
+            content_html=form.cleaned_data['content_html'],
+            scheduled_at=scheduled_at,
+            status='scheduled' if scheduled_at else 'draft',
+            recipient_count=NewsletterSubscription.objects.filter(status='active').count(),
+            updated_at=timezone.now(),
+        )
+        if not updated:
+            messages.error(self.request, "La newsletter a changé pendant la modification. Veuillez réessayer.")
+            return redirect('dashboard:newsletter_detail', pk=self.object.pk)
         messages.success(self.request, '✅ Newsletter mise à jour!')
         return redirect(self.get_success_url())
     
@@ -1807,7 +2363,7 @@ class NewsletterEditView(ContentAccessMixin, DashboardAccessMixin, UpdateView):
         context = super().get_context_data(**kwargs)
         context['page_title'] = f'Éditer: {self.object.title}'
         context['active_subscribers'] = NewsletterSubscription.objects.filter(status='active').count()
-        context['uses_console_email_backend'] = not email_delivery_is_configured()
+        context['uses_console_email_backend'] = not email_backend_can_send()
         return context
     
     def get_success_url(self):
@@ -1826,7 +2382,8 @@ class NewsletterDetailView(ContentAccessMixin, DashboardAccessMixin, DetailView)
         context['logs'] = NewsletterLog.objects.filter(newsletter=self.object).order_by('-sent_at')
         context['success_logs'] = context['logs'].filter(status='success').count()
         context['failed_logs'] = context['logs'].filter(status='failed').count()
-        context['uses_console_email_backend'] = not email_delivery_is_configured()
+        context['can_edit'] = self.object.status in ('draft', 'failed', 'scheduled') and not context['success_logs']
+        context['uses_console_email_backend'] = not email_backend_can_send()
         return context
 
 
@@ -1851,11 +2408,10 @@ class NewsletterSendView(ContentAccessMixin, DashboardAccessMixin, View):
         
         try:
             sent_count = send_newsletter_to_subscribers(newsletter)
-            messages.success(
-                request,
-                f'✅ Newsletter envoyée avec succès!\n'
-                f'📧 {sent_count} emails envoyés sur {active_subs} abonnés'
-            )
+            if newsletter.status == 'sent':
+                messages.success(request, f'✅ Newsletter envoyée : {sent_count} email(s) livré(s) au backend.')
+            else:
+                messages.error(request, f"❌ Envoi incomplet : {sent_count} réussi(s), {newsletter.failed_count} échec(s).")
         except Exception as e:
             messages.error(request, f'❌ Erreur lors de l\'envoi: {str(e)}')
         
@@ -1869,7 +2425,7 @@ class NewsletterDeleteView(ContentAccessMixin, DashboardAccessMixin, DeleteView)
     
     def get_queryset(self):
         # Empêcher la suppression des newsletters envoyées
-        return Newsletter.objects.filter(status__in=['draft', 'failed'])
+        return Newsletter.objects.filter(status__in=['draft', 'failed', 'scheduled'])
     
     def delete(self, request, *args, **kwargs):
         messages.success(request, '✅ Newsletter supprimée!')
@@ -1972,6 +2528,55 @@ class NotificationListView(DashboardAccessMixin, ListView):
         context['active_status'] = self.request.GET.get('status', 'all')
         context['unread_count'] = Notification.objects.filter(user=self.request.user, is_read=False).count()
         return context
+
+
+class NotificationCreateView(UserManagementMixin, DashboardAccessMixin, FormView):
+    template_name = 'dashboard/notification_form.html'
+    form_class = ManualNotificationForm
+    success_url = reverse_lazy('dashboard:notifications')
+
+    def form_valid(self, form):
+        data = form.cleaned_data
+        recipients = User.objects.filter(is_active=True).filter(
+            Q(role__in=data['roles']) | Q(pk__in=data['users'].values_list('pk', flat=True))
+        ).distinct()
+        recipients = list(recipients)
+        if not recipients:
+            form.add_error(None, 'Aucun destinataire actif ne correspond à la sélection.')
+            return self.form_invalid(form)
+        with transaction.atomic():
+            Notification.objects.bulk_create([
+                Notification(
+                    user=user, title=data['title'], message=data['message'],
+                    notification_type=data['notification_type'], link=data['link'],
+                )
+                for user in recipients
+            ])
+        messages.success(self.request, f'{len(recipients)} notification(s) créée(s).')
+        if data['send_email']:
+            from core.notifications.email import email_backend_can_send, send_email_with_template
+            from smtplib import SMTPException
+
+            addresses = list(dict.fromkeys(user.email for user in recipients if user.email))
+            if not addresses:
+                messages.warning(self.request, "Aucun destinataire n'a d'adresse email.")
+            elif not email_backend_can_send():
+                messages.warning(self.request, "Notifications enregistrées, mais l'envoi email n'est pas configuré.")
+            else:
+                try:
+                    for address in addresses:
+                        sent = send_email_with_template(
+                            data['title'], [address],
+                            html_message=format_html('<p>{}</p>', data['message']),
+                            fail_silently=False,
+                        )
+                        if sent != 1:
+                            logger.warning('La notification email à %s n’a pas été envoyée', address)
+                            messages.warning(self.request, "Notifications enregistrées, mais certains emails n'ont pas été envoyés.")
+                except (SMTPException, OSError):
+                    logger.exception('Échec de l’envoi des notifications par email')
+                    messages.warning(self.request, "Notifications enregistrées, mais l'envoi email a échoué.")
+        return super().form_valid(form)
 
 
 class MarkAllNotificationsReadView(DashboardAccessMixin, View):
@@ -2181,6 +2786,12 @@ class TechnologyCreateView(ContentAccessMixin, DashboardAccessMixin, CreateView)
         return super().form_valid(form)
 
 
+class TechnologyDetailView(ContentAccessMixin, DashboardAccessMixin, DetailView):
+    model = Technology
+    template_name = 'dashboard/content/technology_detail.html'
+    context_object_name = 'technology'
+
+
 class TechnologyUpdateView(ContentAccessMixin, DashboardAccessMixin, UpdateView):
     model = Technology
     form_class = TechnologyForm
@@ -2206,11 +2817,19 @@ class PortfolioProjectListView(ContentAccessMixin, DashboardAccessMixin, ListVie
     paginate_by = 20
 
     def get_queryset(self):
-        return PortfolioProject.objects.select_related('service').prefetch_related('technologies', 'team_members')
+        queryset = PortfolioProject.objects.select_related('service').prefetch_related('technologies', 'team_members')
+        search = self.request.GET.get('search', '').strip()
+        category = self.request.GET.get('category', '')
+        if search:
+            queryset = queryset.filter(Q(title__icontains=search) | Q(description__icontains=search))
+        if category:
+            queryset = queryset.filter(category=category)
+        return queryset
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['page_title'] = 'Portfolio'
+        context['categories'] = PortfolioProject.CATEGORY_CHOICES
         return context
 
 
@@ -2241,6 +2860,11 @@ class PortfolioProjectUpdateView(ContentAccessMixin, DashboardAccessMixin, Updat
         context['page_title'] = 'Modifier Projet Portfolio'
         return context
 
+    def form_valid(self, form):
+        if self.request.POST.get('publish') == '1':
+            form.instance.is_active = True
+        return super().form_valid(form)
+
 
 class PortfolioProjectDeleteView(ContentAccessMixin, DashboardAccessMixin, DeleteView):
     model = PortfolioProject
@@ -2254,10 +2878,27 @@ class LegalPageListView(ContentAccessMixin, DashboardAccessMixin, ListView):
     context_object_name = 'legal_pages'
     paginate_by = 20
 
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        search = self.request.GET.get('search', '').strip()
+        page_type = self.request.GET.get('page_type', '')
+        if search:
+            queryset = queryset.filter(Q(title__icontains=search) | Q(content__icontains=search))
+        if page_type:
+            queryset = queryset.filter(page_type=page_type)
+        return queryset
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['page_title'] = 'Pages Légales'
+        context['page_types'] = LegalPage.PAGE_TYPE_CHOICES
         return context
+
+
+class LegalPageDetailView(ContentAccessMixin, DashboardAccessMixin, DetailView):
+    model = LegalPage
+    template_name = 'dashboard/content/legal_detail.html'
+    context_object_name = 'legal_page'
 
 
 class LegalPageCreateView(ContentAccessMixin, DashboardAccessMixin, CreateView):

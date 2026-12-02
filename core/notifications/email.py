@@ -11,7 +11,7 @@ from django.template.loader import render_to_string
 from django.utils.html import strip_tags
 from django.conf import settings
 from django.utils import timezone
-from django.db import transaction
+from django.utils.module_loading import import_string
 
 
 logger = logging.getLogger(__name__)
@@ -304,6 +304,19 @@ def email_delivery_is_configured():
     return bool(config['host'] and config['username'] and config['password'])
 
 
+def email_backend_can_send():
+    backend = import_string(settings.EMAIL_BACKEND)
+    from django.core.mail.backends.console import EmailBackend as ConsoleBackend
+    from django.core.mail.backends.dummy import EmailBackend as DummyBackend
+    from django.core.mail.backends.smtp import EmailBackend as SMTPBackend
+
+    if issubclass(backend, (ConsoleBackend, DummyBackend)):
+        return False
+    if issubclass(backend, SMTPBackend):
+        return email_delivery_is_configured()
+    return True
+
+
 def send_email_with_template(
     subject,
     recipient_list,
@@ -457,13 +470,7 @@ def _send_job_closed_notifications(job_id):
 
 
 def _send_newsletter_sync(newsletter):
-    from website.models import NewsletterSubscription
-    recipients = list(NewsletterSubscription.objects.filter(status='active').values_list('email', flat=True))
-    if recipients:
-        send_email_async(newsletter.subject, recipients, html_message=newsletter.content_html)
-    newsletter.status = 'sent'
-    newsletter.sent_at = timezone.now()
-    newsletter.save(update_fields=['status', 'sent_at'])
+    return send_newsletter_to_subscribers(newsletter)
 
 
 def send_new_client_notification(client):
@@ -513,14 +520,18 @@ def send_new_invoice_notification(invoice):
     )
 
 
-def send_newsletter_confirmation(email):
+def send_newsletter_confirmation(subscription, confirm_url):
     """Send confirmation email to newsletter subscriber"""
-    send_email_with_template(
+    if not email_backend_can_send():
+        raise ValueError("L'envoi est désactivé : configurez un backend email valide.")
+    sent = send_email_with_template(
         subject='Bienvenue à la CGA Newsletter / Welcome to CGA Newsletter',
-        recipient_list=[email],
+        recipient_list=[subscription.email],
         template_name='newsletter_confirmation.html',
-        context={'email': email},
+        context={'email': subscription.email, 'name': subscription.name, 'confirm_url': confirm_url},
     )
+    if sent != 1:
+        raise RuntimeError("Le backend email n'a pas confirmé l'envoi.")
 
 
 def notify_newsletter_system(email, name=''):
@@ -571,28 +582,31 @@ def send_newsletter_to_subscribers(newsletter):
     Args:
         newsletter: Instance Newsletter à envoyer
     """
-    from website.models import NewsletterLog
+    from website.models import Newsletter, NewsletterLog
 
-    subscribers = newsletter.get_active_subscribers()
-    recipient_count = subscribers.count()
+    if not email_backend_can_send():
+        raise ValueError("L'envoi est désactivé : configurez un backend email valide.")
+    if newsletter.status not in ('draft', 'scheduled', 'failed'):
+        raise ValueError("Cette newsletter est déjà envoyée ou en cours d'envoi.")
+    claimed = Newsletter.objects.filter(pk=newsletter.pk, status=newsletter.status).update(
+        status='sending', updated_at=timezone.now()
+    )
+    if not claimed:
+        raise ValueError("Cette newsletter est déjà envoyée ou en cours d'envoi.")
+    newsletter.refresh_from_db()
+    successful_emails = set(newsletter.logs.filter(status='success').values_list('email', flat=True))
+    subscribers = newsletter.get_active_subscribers().exclude(email__in=successful_emails)
+    recipient_count = len(successful_emails) + subscribers.count()
     newsletter.recipient_count = recipient_count
-
-    if not subscribers.exists():
+    newsletter.sent_count = len(successful_emails)
+    newsletter.failed_count = 0
+    newsletter.save(update_fields=['recipient_count', 'sent_count', 'failed_count', 'updated_at'])
+    if not recipient_count:
         newsletter.status = 'failed'
-        newsletter.recipient_count = 0
-        newsletter.sent_count = 0
-        newsletter.failed_count = 0
-        newsletter.save(update_fields=['status', 'recipient_count', 'sent_count', 'failed_count', 'updated_at'])
+        newsletter.save(update_fields=['status', 'updated_at'])
         raise ValueError("Aucun abonné actif trouvé")
 
-    newsletter.logs.all().delete()
-    newsletter.status = 'sending'
-    newsletter.sent_count = 0
-    newsletter.failed_count = 0
-    newsletter.sent_at = None
-    newsletter.save(update_fields=['status', 'recipient_count', 'sent_count', 'failed_count', 'sent_at', 'updated_at'])
-
-    sent_count = 0
+    sent_count = len(successful_emails)
     failed_count = 0
 
     try:
@@ -615,6 +629,8 @@ def send_newsletter_to_subscribers(newsletter):
                         'subscriber_name': subscriber.name or subscriber.email.split('@')[0],
                         'subscriber_email': subscriber.email,
                         'content_html': newsletter.content_html,
+                        'newsletter_title': newsletter.title,
+                        'unsubscribe_url': settings.SITE_URL.rstrip('/') + subscriber.get_unsubscribe_url(),
                     }
                     html_message = render_to_string('emails/newsletter_send.html', context)
                     text_message = strip_tags(html_message)
@@ -627,11 +643,13 @@ def send_newsletter_to_subscribers(newsletter):
                         connection=connection,
                     )
                     msg.attach_alternative(html_message, 'text/html')
-                    msg.send(fail_silently=False)
+                    if msg.send(fail_silently=False) != 1:
+                        raise RuntimeError("Le backend email n'a pas confirmé l'envoi.")
 
                     sent_count += 1
                     NewsletterLog.objects.create(
                         newsletter=newsletter,
+                        subscriber=subscriber,
                         email=subscriber.email,
                         status='success',
                     )
@@ -639,6 +657,7 @@ def send_newsletter_to_subscribers(newsletter):
                     failed_count += 1
                     NewsletterLog.objects.create(
                         newsletter=newsletter,
+                        subscriber=subscriber,
                         email=subscriber.email,
                         status='failed',
                         error_message=str(exc),
@@ -676,17 +695,13 @@ def send_due_newsletters(now=None):
 
     processed = []
     for newsletter in due_newsletters:
-        with transaction.atomic():
-            locked_newsletter = Newsletter.objects.select_for_update().get(pk=newsletter.pk)
-            if locked_newsletter.status != 'scheduled':
-                continue
-            try:
-                sent_count = send_newsletter_to_subscribers(locked_newsletter)
-            except Exception:
-                locked_newsletter.refresh_from_db()
-                processed.append((locked_newsletter, locked_newsletter.sent_count))
-                continue
-
-            processed.append((locked_newsletter, sent_count))
+        try:
+            sent_count = send_newsletter_to_subscribers(newsletter)
+        except Exception:
+            logger.exception('Could not send scheduled newsletter %s', newsletter.pk)
+            newsletter.refresh_from_db()
+            processed.append((newsletter, newsletter.sent_count))
+            continue
+        processed.append((newsletter, sent_count))
 
     return processed

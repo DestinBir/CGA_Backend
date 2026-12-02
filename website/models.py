@@ -219,14 +219,18 @@ class NewsletterSubscription(models.Model):
 
         if not created:
             changed = False
-            if subscription.status in ('unsubscribed',):
+            if subscription.status == 'unsubscribed' and (source == 'newsletter_form' or auto_confirm):
                 subscription.status = 'active' if auto_confirm else 'pending'
                 subscription.unsubscribed_at = None
-                if auto_confirm:
-                    subscription.confirmed_at = timezone.now()
+                subscription.confirmed_at = timezone.now() if auto_confirm else None
+                changed = True
+            elif subscription.status == 'pending' and auto_confirm:
+                subscription.status = 'active'
+                subscription.confirmed_at = timezone.now()
                 changed = True
 
-            for field, value in defaults.items():
+            for field in ('name', 'phone', 'source'):
+                value = defaults.get(field)
                 if value and getattr(subscription, field) != value:
                     setattr(subscription, field, value)
                     changed = True
@@ -692,6 +696,8 @@ class Partner(models.Model):
     """
     Partenaires et clients qui font confiance à CGA
     """
+    client = models.OneToOneField('clients.Client', on_delete=models.SET_NULL, null=True, blank=True,
+                                  related_name='partner_record', verbose_name='Client lié')
     name = models.CharField(max_length=200, verbose_name='Nom du partenaire')
     logo = models.ImageField(upload_to='partners/', verbose_name='Logo')
     website_url = models.URLField(blank=True, verbose_name='Site web')
@@ -752,6 +758,8 @@ class PortfolioProject(models.Model):
     """
     Projets réalisés par CGA – visibles sur le site public (page Portfolio)
     """
+    project = models.OneToOneField('projects.Project', on_delete=models.SET_NULL, null=True, blank=True,
+                                   related_name='portfolio_entry', verbose_name='Projet lié')
     CATEGORY_CHOICES = [
         ('web', 'Web'),
         ('mobile', 'Mobile'),

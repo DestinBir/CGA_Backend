@@ -2,9 +2,13 @@
 
 {% block dashboard_content %}
 {% include 'dashboard/includes/page_header.html' with title=page_title subtitle='Ajoutez ou modifiez un partenaire visible dans l’écosystème CGA.'  action_url='' %}
+{% if object.client and request.user.can_manage_crm %}
+<p class="mb-4 text-sm"><a class="font-semibold text-blue-600" href="{% url 'dashboard:client_detail' object.client.pk %}">Voir le client lié : {{ object.client.name }}</a></p>
+{% endif %}
 
 <form method="post" enctype="multipart/form-data" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
     {% csrf_token %}
+    {{ form.non_field_errors }}
     <div class="grid gap-5 md:grid-cols-2">
         {% include 'dashboard/includes/form_fields.html' %}
     </div>

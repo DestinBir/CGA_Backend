@@ -1,23 +1,26 @@
 {% extends 'website/public_base.html' %}
 
+{% block meta_title %}Stagiaires | Code, Growth Alive{% endblock %}
 {% block content %}
-<section class="bg-slate-50 py-12">
+<section class="public-page-start bg-slate-50 py-12">
     <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <p class="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-amber-800">Notre communauté</p>
         <h1 class="text-4xl font-black text-slate-950">Stagiaires CGA</h1>
-        <form method="get" class="my-6 grid gap-3 rounded-lg border bg-white p-4 md:grid-cols-4">
-            <input name="search" value="{{ request.GET.search }}" placeholder="Recherche" class="rounded-lg border px-4 py-2 text-sm md:col-span-2">
-            <select name="department" class="rounded-lg border px-4 py-2 text-sm"><option value="">Département</option>{% for department in departments %}<option value="{{ department.slug }}">{{ department.name }}</option>{% endfor %}</select>
-            <button class="rounded-lg bg-slate-950 px-4 py-2 text-sm font-semibold text-white">Filtrer</button>
+        <p class="mt-3 max-w-2xl text-slate-600">Découvrez les talents qui contribuent aux projets de CGA.</p>
+        <form method="get" class="my-8 grid gap-3 rounded-2xl border border-slate-200 bg-white p-5 md:grid-cols-4">
+            <input name="search" aria-label="Rechercher un stagiaire" value="{{ request.GET.search }}" placeholder="Recherche" class="rounded-xl border px-4 py-2 text-sm md:col-span-2">
+            <select name="department" aria-label="Département" class="rounded-xl border px-4 py-2 text-sm"><option value="">Département</option>{% for department in departments %}<option value="{{ department.slug }}" {% if request.GET.department == department.slug %}selected{% endif %}>{{ department.name }}</option>{% endfor %}</select>
+            <button class="rounded-xl bg-slate-950 px-4 py-2 text-sm font-semibold text-white">Filtrer</button>
         </form>
         <div class="grid gap-6 md:grid-cols-3">
             {% for intern in interns %}
-            <a href="{{ intern.get_absolute_url }}" class="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+            <a href="{{ intern.get_absolute_url }}" class="hover-rise rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
                 {% if intern.photo %}<img src="{{ intern.photo.url }}" alt="{{ intern.full_name }}" class="h-28 w-28 rounded-full object-cover">{% endif %}
                 <h2 class="mt-4 text-xl font-bold text-slate-950">{{ intern.full_name }}</h2>
                 <p class="text-sm text-slate-600">{{ intern.university }} · {{ intern.country }}</p>
                 <p class="mt-2 text-sm text-slate-600">{{ intern.internship.department.name }} · {{ intern.internship.title }}</p>
             </a>
-            {% empty %}<p>Aucun stagiaire public.</p>{% endfor %}
+            {% empty %}<p class="col-span-full rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-slate-600">Aucun stagiaire public.</p>{% endfor %}
         </div>
     </div>
 </section>

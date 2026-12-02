@@ -4,6 +4,7 @@ import logging
 
 from django.core.files.base import ContentFile
 from django.template.loader import render_to_string
+from django.conf import settings
 
 logger = logging.getLogger(__name__)
 
@@ -13,7 +14,7 @@ def _escape_pdf_text(value):
 
 
 def _simple_pdf(lines, title='Certificat'):
-    content_lines = ['BT', '/F1 18 Tf', '50 780 Td', f'({_escape_pdf_text(title)}) Tj', '/F1 12 Tf']
+    content_lines = ['BT', '/F1 18 Tf', '18 TL', '50 545 Td', f'({_escape_pdf_text(title)}) Tj', '/F1 12 Tf']
     for line in lines:
         content_lines.append('T*')
         content_lines.append(f'({_escape_pdf_text(line)}) Tj')
@@ -50,7 +51,10 @@ def render_certificate_pdf(certificate, request=None):
     base_url = None
     if request:
         base_url = request.build_absolute_uri('/')
-    html_string = render_to_string('internships/certificate_pdf.html', {'certificate': certificate})
+    verify_url = settings.SITE_URL.rstrip('/') + certificate.get_verify_url()
+    html_string = render_to_string('internships/certificate_pdf.html', {
+        'certificate': certificate, 'verify_url': verify_url,
+    })
 
     # Try xhtml2pdf
     try:
@@ -84,6 +88,7 @@ def render_certificate_pdf(certificate, request=None):
         f'Stagiaire: {certificate.intern.full_name}',
         f'Stage: {certificate.intern.internship.title}',
         f'Departement: {certificate.intern.internship.department.name}',
+        f'Du {certificate.intern.start_date:%d/%m/%Y} au {certificate.intern.end_date:%d/%m/%Y}',
         f'Emis le: {certificate.issue_date:%d/%m/%Y}',
         f'UUID: {certificate.uuid}',
     ])

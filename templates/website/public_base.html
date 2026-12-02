@@ -21,12 +21,12 @@
     <meta property="og:title" content="{% block og_title %}{{ page_title|default:'CGA - Code, Growth Alive' }}{% endblock %}">
     <meta property="og:description" content="{% block og_description %}{{ site_settings.meta_description|default:'Startup technologique résiliente à Bukavu : web, mobile, IA, design, réseau et formation.' }}{% endblock %}">
     <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
-    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'images/cga_home.png' %}">
+    <meta property="og:image" content="{% block og_image %}{{ request.scheme }}://{{ request.get_host }}{% static 'images/cga_home.png' %}{% endblock %}">
 
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{% block twitter_title %}{{ page_title|default:'CGA - Code, Growth Alive' }}{% endblock %}">
     <meta name="twitter:description" content="{% block twitter_description %}{{ site_settings.meta_description|default:'Des solutions numériques pragmatiques qui font grandir votre activité.' }}{% endblock %}">
-    <meta name="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'images/cga_home.png' %}">
+    <meta name="twitter:image" content="{% block twitter_image %}{{ request.scheme }}://{{ request.get_host }}{% static 'images/cga_home.png' %}{% endblock %}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -43,13 +43,14 @@
     {% block extra_head %}{% endblock %}
 </head>
 <body class="font-sans text-cga-text bg-white antialiased flex flex-col min-h-screen">
+    <a class="public-skip-link" href="#public-main">Aller au contenu</a>
     <div id="scrollProgress" class="fixed top-0 left-0 h-1 bg-cga-gold z-[60]"></div>
 
     {% include 'components/navbar.html' %}
 
     {% include 'components/messages_toast.html' %}
 
-    <main class="flex-1">
+    <main id="public-main" class="flex-1" tabindex="-1">
     {% block content %}{% endblock %}
     </main>
     
@@ -62,9 +63,11 @@
     <script>
     const video = document.getElementById("heroVideo");
         
-    video.addEventListener("loadedmetadata", () => {
-        video.playbackRate = 0.2;
-    });
+    if (video) {
+        video.addEventListener("loadedmetadata", () => {
+            video.playbackRate = 0.2;
+        });
+    }
     </script>
     <script>
     if ('serviceWorker' in navigator) {

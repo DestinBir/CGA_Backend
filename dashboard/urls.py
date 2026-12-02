@@ -1,16 +1,19 @@
 from django.urls import path
 from . import views
 from .security_views import SecurityMonitoringView
+from .suggestion_views import field_suggestions
 
 app_name = 'dashboard'
 
 urlpatterns = [
+    path('field-suggestions/', field_suggestions, name='field_suggestions'),
     path('security/', SecurityMonitoringView.as_view(), name='security_monitoring'),
     path('inbox/', views.ConversationListView.as_view(), name='inbox'),
     path('inbox/create/', views.ConversationCreateView.as_view(), name='conversation_create'),
     path('inbox/<int:pk>/', views.ConversationDetailView.as_view(), name='conversation_detail'),
     path('inbox/<int:pk>/delete/', views.ConversationDeleteView.as_view(), name='conversation_delete'),
     path('inbox/bulk-delete/', views.ConversationBulkDeleteView.as_view(), name='conversation_bulk_delete'),
+    path('finance/transactions/', views.TransactionListView.as_view(), name='transaction_list'),
     path('finance/external/', views.ExternalTransactionListView.as_view(), name='external_list'),
     path('finance/external/create/', views.ExternalTransactionCreateView.as_view(), name='external_create'),
     path('finance/external/<int:pk>/', views.ExternalTransactionDetailView.as_view(), name='external_detail'),
@@ -19,9 +22,21 @@ urlpatterns = [
     path('finance/balance-sheet/', views.BalanceSheetView.as_view(), name='balance_sheet'),
     path('finance/balance-sheet/pdf/', views.BalanceSheetPDFView.as_view(), name='balance_sheet_pdf'),
     path('finance/awards/', views.AwardListView.as_view(), name='award_list'),
+    path('finance/awards/create/', views.AwardCreateView.as_view(), name='award_create'),
+    path('finance/awards/<int:pk>/', views.AwardDetailView.as_view(), name='award_detail'),
+    path('finance/awards/<int:pk>/edit/', views.AwardUpdateView.as_view(), name='award_update'),
+    path('finance/awards/<int:pk>/delete/', views.AwardDeleteView.as_view(), name='award_delete'),
     path('careers/applications/', views.JobApplicationListView.as_view(), name='job_applications'),
+    path('careers/applications/<int:pk>/', views.JobApplicationDetailView.as_view(), name='job_application_detail'),
+    path('careers/applications/<int:pk>/archive/', views.JobApplicationArchiveView.as_view(), name='job_application_delete'),
     path('careers/listings/', views.JobListingListView.as_view(), name='job_listings'),
+    path('careers/listings/create/', views.JobListingCreateView.as_view(), name='job_listing_create'),
+    path('careers/listings/<int:pk>/', views.JobListingDetailView.as_view(), name='job_listing_detail'),
+    path('careers/listings/<int:pk>/edit/', views.JobListingUpdateView.as_view(), name='job_listing_update'),
+    path('careers/listings/<int:pk>/delete/', views.JobListingDeleteView.as_view(), name='job_listing_delete'),
+    path('careers/listings/<int:pk>/questions/', views.JobListingQuestionsView.as_view(), name='job_listing_questions'),
     path('traffic/', views.TrafficView.as_view(), name='traffic'),
+    path('notifications/create/', views.NotificationCreateView.as_view(), name='notification_create'),
     # Dashboard principal
     path('', views.DashboardHomeView.as_view(), name='home'),
     
@@ -31,6 +46,8 @@ urlpatterns = [
     path('clients/<int:pk>/', views.ClientDetailView.as_view(), name='client_detail'),
     path('clients/<int:pk>/edit/', views.ClientUpdateView.as_view(), name='client_update'),
     path('clients/<int:pk>/delete/', views.ClientDeleteView.as_view(), name='client_delete'),
+    path('clients/<int:pk>/partner/', views.ClientPartnerLinkView.as_view(), name='client_partner_link'),
+    path('clients/<int:pk>/partner/create/', views.ClientPartnerCreateView.as_view(), name='client_partner_create'),
     
     # Projets
     path('projects/', views.ProjectListView.as_view(), name='project_list'),
@@ -38,6 +55,8 @@ urlpatterns = [
     path('projects/<int:pk>/', views.ProjectDetailView.as_view(), name='project_detail'),
     path('projects/<int:pk>/edit/', views.ProjectUpdateView.as_view(), name='project_update'),
     path('projects/<int:pk>/delete/', views.ProjectDeleteView.as_view(), name='project_delete'),
+    path('projects/<int:pk>/portfolio/', views.ProjectPortfolioLinkView.as_view(), name='project_portfolio_link'),
+    path('projects/<int:pk>/portfolio/create/', views.ProjectPortfolioCreateView.as_view(), name='project_portfolio_create'),
     
     # Finance
     path('finance/', views.FinanceOverviewView.as_view(), name='finance_overview'),
@@ -93,6 +112,8 @@ urlpatterns = [
     
     # Newsletter - Abonnés
     path('newsletter/subscribers/', views.NewsletterSubscriberListView.as_view(), name='newsletter_subscribers'),
+    path('newsletter/subscribers/export/', views.NewsletterSubscriberExportView.as_view(), name='newsletter_subscribers_export'),
+    path('newsletter/subscribers/<int:pk>/delete/', views.NewsletterSubscriberDeleteView.as_view(), name='newsletter_subscriber_delete'),
     
     # Newsletter - Gestion des newsletters
     path('newsletter/', views.NewsletterListView.as_view(), name='newsletter_list'),
@@ -146,6 +167,7 @@ urlpatterns = [
     path('content/team/<int:pk>/delete/', views.TeamMemberDeleteView.as_view(), name='team_delete'),
     path('content/technologies/', views.TechnologyListView.as_view(), name='technology_list'),
     path('content/technologies/create/', views.TechnologyCreateView.as_view(), name='technology_create'),
+    path('content/technologies/<int:pk>/', views.TechnologyDetailView.as_view(), name='technology_detail'),
     path('content/technologies/<int:pk>/edit/', views.TechnologyUpdateView.as_view(), name='technology_update'),
     path('content/technologies/<int:pk>/delete/', views.TechnologyDeleteView.as_view(), name='technology_delete'),
     path('content/portfolio/', views.PortfolioProjectListView.as_view(), name='portfolio_list'),
@@ -154,6 +176,7 @@ urlpatterns = [
     path('content/portfolio/<int:pk>/delete/', views.PortfolioProjectDeleteView.as_view(), name='portfolio_delete'),
     path('content/legal-pages/', views.LegalPageListView.as_view(), name='legal_page_list'),
     path('content/legal-pages/create/', views.LegalPageCreateView.as_view(), name='legal_page_create'),
+    path('content/legal-pages/<int:pk>/', views.LegalPageDetailView.as_view(), name='legal_page_detail'),
     path('content/legal-pages/<int:pk>/edit/', views.LegalPageUpdateView.as_view(), name='legal_page_update'),
     path('content/legal-pages/<int:pk>/delete/', views.LegalPageDeleteView.as_view(), name='legal_page_delete'),
     

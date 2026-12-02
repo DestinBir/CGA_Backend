@@ -29,7 +29,7 @@
 </section>
 
 <section class="py-16 bg-white section-connector">
-    <div class="container mx-auto px-4 sm:px-6">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <!-- Alternating two-column layout for pole image and overview -->
         <div class="grid lg:grid-cols-2 gap-10 items-center">
             <!-- Image section (alternates between left/right based on pole order) -->
@@ -87,7 +87,7 @@
 
 <!-- Pole Details Sections -->
 <section class="py-16 bg-gray-50 section-connector">
-    <div class="container mx-auto px-4 sm:px-6">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="grid lg:grid-cols-2 gap-6">
             {% for section in pole_data.sections %}
                 <article class="reveal hover-rise rounded-2xl border border-gray-200 p-7 card-soft" data-delay="{{ forloop.counter0|add:1 }}0ms">
@@ -109,7 +109,7 @@
 </section>
 
 <section class="py-16 bg-cga-light section-connector">
-    <div class="container mx-auto px-4 sm:px-6">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="reveal flex flex-wrap items-center justify-between gap-4">
             <h3 class="text-2xl font-black">Notre process</h3>
         </div>
@@ -130,7 +130,7 @@
 </section>
 
 <section class="py-16 bg-white section-connector">
-    <div class="container mx-auto px-4 sm:px-6">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="reveal flex items-center justify-between gap-4 mb-8">
             <h3 class="text-2xl font-black">Projets de référence</h3>
             <div class="flex flex-wrap gap-2">{% for reference in pole_data.references %}<span class="px-3 py-1.5 rounded-full bg-cga-gold/10 text-cga-dark text-sm font-semibold">{{ reference }}</span>{% endfor %}</div>
@@ -151,7 +151,7 @@
 </section>
 
 <section id="contact" class="py-16 bg-cga-dark text-white">
-    <div class="container mx-auto px-4 sm:px-6">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="reveal rounded-3xl border border-white/15 p-8 md:p-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
             <div>
                 <h3 class="text-3xl font-black">Prêt à démarrer votre projet ?</h3>

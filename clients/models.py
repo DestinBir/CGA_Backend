@@ -1,5 +1,7 @@
 from django.db import models
 from django.core.validators import FileExtensionValidator
+from decimal import Decimal
+from core.status import InvoiceStatus
 from core.notifications import emit_new_client_event
 from core.utils.validators import validate_document_size
 from website.models import NewsletterSubscription
@@ -92,10 +94,11 @@ class Client(models.Model):
     
     @property
     def outstanding_balance(self):
-        """Solde impayé"""
-        total_invoiced = sum(invoice.total_amount for invoice in self.invoices.all())
-        total_paid = sum(payment.amount for payment in self.payments.all())
-        return total_invoiced - total_paid
+        """Solde des factures émises, après leurs paiements affectés."""
+        invoices = self.invoices.filter(
+            status__in=[InvoiceStatus.SENT, InvoiceStatus.PARTIALLY_PAID, InvoiceStatus.OVERDUE]
+        ).prefetch_related('line_items', 'payments')
+        return sum((invoice.outstanding_amount for invoice in invoices), Decimal('0'))
     
     def save(self, *args, **kwargs):
         """Emit event when client is created"""

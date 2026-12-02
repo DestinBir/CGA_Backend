@@ -16,6 +16,7 @@ urlpatterns = [
     path('certificates/<int:pk>/preview/', views.CertificatePreviewView.as_view(), name='certificate_preview'),
     path('my/internships/', views.ApplicantDashboardView.as_view(), name='applicant_dashboard'),
     path('my/internships/chat/', views.InternMentorChatView.as_view(), name='intern_mentor_chat'),
+    path('dashboard/internships/certificates/<uuid:uuid>/', views.DashboardCertificateDetailView.as_view(), name='dashboard_certificate_detail'),
 
     path('dashboard/internships/', views.DashboardInternshipListView.as_view(), name='dashboard_list'),
     path('dashboard/internships/create/', views.DashboardInternshipCreateView.as_view(), name='dashboard_create'),
