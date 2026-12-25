@@ -12,7 +12,9 @@ from django.utils.decorators import method_decorator
 from django.views.generic import CreateView, DeleteView, DetailView, FormView, ListView, TemplateView, UpdateView, View
 import logging
 
+from apps.core.utils.ip import client_ip
 from apps.core.utils.ratelimit import rate_limit
+from apps.training.services import masked
 
 from apps.accounts.models import User
 from apps.dashboard.models import Conversation, Notification
@@ -315,18 +317,19 @@ class InternProfileView(DetailView):
         return context
 
 
+@method_decorator(rate_limit('certificate-check', max_requests=20, period=300), name='post')
 class CertificateVerifyView(FormView):
     template_name = 'internships/public/certificate_verify.html'
     form_class = CertificateVerificationForm
 
     def form_valid(self, form):
         query = form.cleaned_data['query'].strip()
-        certificate = Certificate.objects.filter(Q(certificate_number__iexact=query) | Q(uuid__iexact=query)).first()
+        certificate = Certificate.objects.exclude(status='draft').filter(Q(certificate_number__iexact=query) | Q(uuid__iexact=query)).first()
         CertificateVerification.objects.create(
             certificate=certificate,
             query=query,
             is_valid=bool(certificate and certificate.status == 'issued'),
-            ip_address=self.request.META.get('REMOTE_ADDR'),
+            ip_address=client_ip(self.request),
             user_agent=self.request.META.get('HTTP_USER_AGENT', '')[:300],
         )
         if certificate:
@@ -343,7 +346,7 @@ class CertificateVerifyResultView(DetailView):
     slug_url_kwarg = 'uuid'
 
     def get_queryset(self):
-        return Certificate.objects.select_related('intern', 'intern__internship', 'intern__internship__department')
+        return Certificate.objects.exclude(status='draft').select_related('intern', 'intern__internship', 'intern__internship__department')
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -354,6 +357,8 @@ class CertificateVerifyResultView(DetailView):
             or intern.user_id == user.pk
             or (intern.mentor_id and intern.mentor.user_id == user.pk)
         )
+        # Numbers follow each other: without this, anyone could list every former intern.
+        context['holder'] = intern.full_name if context['can_view_certificate_file'] or intern.is_public else masked(intern.full_name)
         return context
 
 
