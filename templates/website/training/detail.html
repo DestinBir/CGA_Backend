@@ -1,0 +1,22 @@
+{% extends 'website/public_base.html' %}
+{% block meta_title %}{{ program.title }} | Formations CGA{% endblock %}
+{% block meta_description %}{{ program.summary }}{% endblock %}
+{% block content %}
+{% url 'training:list' as training_url %}
+{% include 'components/page_head.html' with title=program.title lead=program.summary parent_label='Formations' parent_url=training_url %}
+<section class="band"><div class="wrap grid gap-14 lg:grid-cols-[1.4fr_1fr]">
+    <div>
+        {% if program.description %}<div class="reveal space-y-4 rich">{{ program.description|linebreaks }}</div>{% endif %}
+        {% if objectives %}<h2 class="reveal mt-10 text-2xl font-semibold">À la fin, vous saurez</h2><ul class="ticks mt-5">{% for item in objectives %}<li class="reveal">{{ item }}</li>{% endfor %}</ul>{% endif %}
+        {% if program.courses.all %}<h2 class="reveal mt-10 text-2xl font-semibold">Contenu</h2><ol class="mt-5 divide-y divide-line border-y border-line">{% for course in program.courses.all %}<li class="reveal py-4"><p class="flex justify-between gap-4 font-semibold"><span>{{ course.title }}</span><span class="text-faint">{{ course.hours }} h</span></p>{% if course.description %}<p class="mt-1 text-soft">{{ course.description }}</p>{% endif %}</li>{% endfor %}</ol>{% endif %}
+    </div>
+    <aside class="h-fit panel lg:sticky lg:top-28" id="inscription">
+        <h2 class="text-xl font-semibold">Demander une place</h2>
+        {% if cohorts %}<form method="post" class="mt-5 grid gap-4">{% csrf_token %}{{ form.non_field_errors }}
+            <fieldset class="grid gap-2"><legend class="mb-1 text-sm font-semibold">Session</legend>{% for cohort in cohorts %}<label class="flex gap-3 rounded-xl border border-line p-3 has-[:checked]:border-gold"><input type="radio" name="cohort" value="{{ cohort.pk }}" required {% if forloop.first %}checked{% endif %}><span><span class="block font-semibold">{{ cohort.name }}</span><span class="text-sm text-soft">{{ cohort.start_date|date:'j F Y' }} · {{ cohort.get_mode_display }} · {% if cohort.price %}{{ cohort.price }} USD{% else %}Gratuit{% endif %} · {{ cohort.seats_left }} place{{ cohort.seats_left|pluralize }}</span></span></label>{% endfor %}</fieldset>
+            {% for field in form %}{% if field.is_hidden %}{{ field }}{% else %}{% include 'components/field.html' %}{% endif %}{% endfor %}
+            <button class="btn-gold">Envoyer ma demande</button></form>
+        {% else %}<p class="mt-3 text-soft">Aucune session n'est ouverte. <a href="{% url 'website:contact' %}" class="font-semibold underline">Laissez-nous un message</a> pour connaître la prochaine.</p>{% endif %}
+    </aside>
+</div></section>
+{% endblock %}

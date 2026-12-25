@@ -1,0 +1,9 @@
+{% extends 'dashboard_base.html' %}
+{% block dashboard_content %}
+{% include 'erp/_head.html' with crumb='Calendrier' %}
+<div class="page-head"><h2 class="capitalize">{{ first|date:'F Y' }}</h2>
+    <div class="flex gap-2">{% include 'erp/_view_switch.html' with view='calendar' %}
+    <a href="?month={{ previous }}" class="btn btn-ghost" aria-label="Mois précédent"><i class="fas fa-chevron-left"></i></a><a href="?" class="btn btn-ghost">Aujourd'hui</a><a href="?month={{ following }}" class="btn btn-ghost" aria-label="Mois suivant"><i class="fas fa-chevron-right"></i></a></div></div>
+<section class="card overflow-x-auto"><table class="calendar"><thead><tr><th scope="col">Lun</th><th scope="col">Mar</th><th scope="col">Mer</th><th scope="col">Jeu</th><th scope="col">Ven</th><th scope="col">Sam</th><th scope="col">Dim</th></tr></thead>
+<tbody>{% for week in weeks %}<tr>{% for day in week %}<td class="{% if not day.in_month %}is-out{% endif %} {% if day.date == today %}is-today{% endif %}"><span class="day">{{ day.date.day }}</span>{% for event in day.events|slice:':4' %}<a href="{{ event.url }}" class="event badge-{{ event.tone }}" title="{{ event.object }}">{{ event.object }}</a>{% endfor %}{% if day.events|length > 4 %}<span class="text-xs text-slate-400">+{{ day.events|length|add:'-4' }}</span>{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody></table></section>
+{% endblock %}

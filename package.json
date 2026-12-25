@@ -1,0 +1,22 @@
+{
+  "name": "cga-enterprise-assets",
+  "private": true,
+  "description": "Build-only toolchain: compiles Tailwind and vendors browser libraries. Django serves every page.",
+  "scripts": {
+    "vendor": "node scripts/vendor.js",
+    "build:app": "tailwindcss -c tailwind.config.js -i static/src/app.css -o static/dist/app.css --minify",
+    "build:public": "tailwindcss -c tailwind.public.config.js -i static/src/public.css -o static/dist/public.css --minify",
+    "build": "npm run vendor && npm run build:app && npm run build:public",
+    "watch": "tailwindcss -c tailwind.config.js -i static/src/app.css -o static/dist/app.css --watch"
+  },
+  "devDependencies": {
+    "@fontsource-variable/outfit": "^5.3.1",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
+    "@fortawesome/fontawesome-free": "^6.7.2",
+    "@tailwindcss/forms": "^0.5.11",
+    "alpinejs": "^3.17.6",
+    "chart.js": "^4.6.4",
+    "htmx.org": "^2.0.11",
+    "tailwindcss": "^3.4.19"
+  }
+}

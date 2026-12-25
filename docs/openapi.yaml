@@ -1,0 +1,1075 @@
+openapi: 3.0.3
+info:
+  title: CGA Enterprise API
+  version: 1.0.0
+  description: 'Accès des produits et partenaires de Code, Growth Alive. En-tête requis
+    : `Authorization: Api-Key <clé>`.'
+paths:
+  /api/v1/bounces/:
+    post:
+      operationId: bounces_create
+      description: 'Called by the e-mail provider: the address stops receiving campaigns.'
+      tags:
+      - bounces
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BounceRequest'
+        required: true
+      security:
+      - ApiKey: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/certificates/{number}/:
+    get:
+      operationId: certificates_retrieve
+      description: Rate headers and one metadata line per call.
+      parameters:
+      - in: path
+        name: number
+        schema:
+          type: string
+        required: true
+      tags:
+      - certificates
+      security:
+      - ApiKey: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Certificate'
+          description: ''
+  /api/v1/customers/:
+    get:
+      operationId: customers_list
+      description: Rate headers and one metadata line per call.
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      tags:
+      - customers
+      security:
+      - ApiKey: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCustomerList'
+          description: ''
+    post:
+      operationId: customers_create
+      description: Rate headers and one metadata line per call.
+      tags:
+      - customers
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomerRequest'
+        required: true
+      security:
+      - ApiKey: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+          description: ''
+  /api/v1/customers/{id}/:
+    get:
+      operationId: customers_retrieve
+      description: Rate headers and one metadata line per call.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - customers
+      security:
+      - ApiKey: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+          description: ''
+    put:
+      operationId: customers_update
+      description: Rate headers and one metadata line per call.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - customers
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomerRequest'
+        required: true
+      security:
+      - ApiKey: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+          description: ''
+    patch:
+      operationId: customers_partial_update
+      description: Rate headers and one metadata line per call.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - customers
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCustomerRequest'
+      security:
+      - ApiKey: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+          description: ''
+  /api/v1/invoices/:
+    get:
+      operationId: invoices_list
+      description: Rate headers and one metadata line per call.
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      tags:
+      - invoices
+      security:
+      - ApiKey: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedInvoiceList'
+          description: ''
+  /api/v1/leads/:
+    post:
+      operationId: leads_create
+      description: Rate headers and one metadata line per call.
+      tags:
+      - leads
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeadRequest'
+        required: true
+      security:
+      - ApiKey: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Lead'
+          description: ''
+  /api/v1/products/:
+    get:
+      operationId: products_list
+      description: Rate headers and one metadata line per call.
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      tags:
+      - products
+      security:
+      - ApiKey: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedProductList'
+          description: ''
+  /api/v1/projects/:
+    get:
+      operationId: projects_list
+      description: Rate headers and one metadata line per call.
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      tags:
+      - projects
+      security:
+      - ApiKey: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedProjectList'
+          description: ''
+  /api/v1/releases/:
+    get:
+      operationId: releases_list
+      description: Rate headers and one metadata line per call.
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      tags:
+      - releases
+      security:
+      - ApiKey: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedReleaseList'
+          description: ''
+  /api/v1/subscriptions/:
+    get:
+      operationId: subscriptions_list
+      description: Rate headers and one metadata line per call.
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      tags:
+      - subscriptions
+      security:
+      - ApiKey: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSubscriptionList'
+          description: ''
+  /api/v1/subscriptions/{id}/:
+    get:
+      operationId: subscriptions_retrieve
+      description: Rate headers and one metadata line per call.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - subscriptions
+      security:
+      - ApiKey: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Subscription'
+          description: ''
+  /api/v1/usage/:
+    post:
+      operationId: usage_create
+      description: Rate headers and one metadata line per call.
+      tags:
+      - usage
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UsageRequest'
+        required: true
+      security:
+      - ApiKey: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Usage'
+          description: ''
+components:
+  schemas:
+    BounceRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+        reason:
+          allOf:
+          - $ref: '#/components/schemas/ReasonEnum'
+          default: bounce
+        detail:
+          type: string
+          minLength: 1
+          default: ''
+          maxLength: 255
+      required:
+      - email
+    Certificate:
+      type: object
+      properties:
+        number:
+          type: string
+        valid:
+          type: boolean
+        status:
+          type: string
+        title:
+          type: string
+          nullable: true
+        issued_on:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - issued_on
+      - number
+      - status
+      - title
+      - valid
+    CurrencyEnum:
+      enum:
+      - USD
+      - CDF
+      type: string
+      description: |-
+        * `USD` - USD
+        * `CDF` - CDF
+    Customer:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        product:
+          type: integer
+          title: Produit
+        name:
+          type: string
+          title: Nom
+          maxLength: 200
+        email:
+          title: E-mail
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        phone:
+          type: string
+          title: Téléphone
+          maxLength: 50
+        external_reference:
+          type: string
+          title: Référence dans le produit
+          maxLength: 100
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Créé le
+      required:
+      - created_at
+      - id
+      - name
+      - product
+    CustomerRequest:
+      type: object
+      properties:
+        product:
+          type: integer
+          title: Produit
+        name:
+          type: string
+          minLength: 1
+          title: Nom
+          maxLength: 200
+        email:
+          title: E-mail
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        phone:
+          type: string
+          title: Téléphone
+          maxLength: 50
+        external_reference:
+          type: string
+          title: Référence dans le produit
+          maxLength: 100
+      required:
+      - name
+      - product
+    Invoice:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        number:
+          type: string
+          readOnly: true
+          title: Numéro
+        subscription:
+          type: integer
+          title: Abonnement
+        period_start:
+          type: string
+          format: date
+          title: Période du
+        period_end:
+          type: string
+          format: date
+          title: Période au
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          title: Montant
+        currency:
+          allOf:
+          - $ref: '#/components/schemas/CurrencyEnum'
+          title: Devise
+        outstanding:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          readOnly: true
+        due_date:
+          type: string
+          format: date
+          title: Échéance
+        status:
+          allOf:
+          - $ref: '#/components/schemas/InvoiceStatusEnum'
+          default: open
+          title: Statut
+      required:
+      - amount
+      - currency
+      - due_date
+      - id
+      - number
+      - outstanding
+      - period_end
+      - period_start
+      - subscription
+    InvoiceStatusEnum:
+      enum:
+      - open
+      - partial
+      - paid
+      - cancelled
+      type: string
+      description: |-
+        * `open` - À payer
+        * `partial` - Partiellement payée
+        * `paid` - Payée
+        * `cancelled` - Annulée
+    Lead:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Nom
+          maxLength: 200
+        company:
+          type: string
+          title: Entreprise
+          maxLength: 200
+        email:
+          title: E-mail
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        phone:
+          type: string
+          title: Téléphone
+          maxLength: 50
+        interest:
+          type: string
+          title: Besoin
+          maxLength: 300
+        message:
+          type: string
+      required:
+      - id
+      - name
+    LeadRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          title: Nom
+          maxLength: 200
+        company:
+          type: string
+          title: Entreprise
+          maxLength: 200
+        email:
+          title: E-mail
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        phone:
+          type: string
+          title: Téléphone
+          maxLength: 50
+        interest:
+          type: string
+          title: Besoin
+          maxLength: 300
+        message:
+          type: string
+      required:
+      - name
+    LifecycleEnum:
+      enum:
+      - idea
+      - research
+      - development
+      - testing
+      - production
+      - maintenance
+      - discontinued
+      type: string
+      description: |-
+        * `idea` - Idée
+        * `research` - Recherche
+        * `development` - Développement
+        * `testing` - Test
+        * `production` - Production
+        * `maintenance` - Maintenance
+        * `discontinued` - Arrêté
+    PaginatedCustomerList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Customer'
+    PaginatedInvoiceList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Invoice'
+    PaginatedProductList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Product'
+    PaginatedProjectList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Project'
+    PaginatedReleaseList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Release'
+    PaginatedSubscriptionList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Subscription'
+    PatchedCustomerRequest:
+      type: object
+      properties:
+        product:
+          type: integer
+          title: Produit
+        name:
+          type: string
+          minLength: 1
+          title: Nom
+          maxLength: 200
+        email:
+          title: E-mail
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        phone:
+          type: string
+          title: Téléphone
+          maxLength: 50
+        external_reference:
+          type: string
+          title: Référence dans le produit
+          maxLength: 100
+    PriorityEnum:
+      enum:
+      - low
+      - medium
+      - high
+      - critical
+      type: string
+      description: |-
+        * `low` - Basse
+        * `medium` - Moyenne
+        * `high` - Haute
+        * `critical` - Critique
+    Product:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        slug:
+          type: string
+          title: Identifiant
+          maxLength: 80
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          title: Nom
+          maxLength: 150
+        tagline:
+          type: string
+          title: Accroche
+          maxLength: 200
+        description:
+          type: string
+        lifecycle:
+          allOf:
+          - $ref: '#/components/schemas/LifecycleEnum'
+          title: Étape
+        website:
+          title: Site web
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        current_version:
+          type: string
+          readOnly: true
+      required:
+      - current_version
+      - id
+      - name
+      - slug
+    Project:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        project_code:
+          type: string
+          maxLength: 30
+        name:
+          type: string
+          title: Nom du projet
+          maxLength: 200
+        client:
+          type: string
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/ProjectStatusEnum'
+        priority:
+          $ref: '#/components/schemas/PriorityEnum'
+        progress_percent:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          title: Progression (%)
+        start_date:
+          type: string
+          format: date
+          title: Date de début
+        deadline:
+          type: string
+          format: date
+          title: Date limite
+      required:
+      - client
+      - deadline
+      - id
+      - name
+      - start_date
+    ProjectStatusEnum:
+      enum:
+      - draft
+      - review
+      - active
+      - on_hold
+      - completed
+      - archived
+      - cancelled
+      type: string
+      description: |-
+        * `draft` - Brouillon
+        * `review` - En revue
+        * `active` - Actif
+        * `on_hold` - En pause
+        * `completed` - Terminé
+        * `archived` - Archivé
+        * `cancelled` - Annulé
+    ReasonEnum:
+      enum:
+      - bounce
+      - complaint
+      type: string
+      description: |-
+        * `bounce` - bounce
+        * `complaint` - complaint
+    Release:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        product:
+          type: integer
+          title: Produit
+        version:
+          type: string
+          maxLength: 50
+        title:
+          type: string
+          title: Titre
+          maxLength: 200
+        notes:
+          type: string
+          title: Notes de version
+        released_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Publiée le
+      required:
+      - id
+      - product
+      - released_at
+      - version
+    Subscription:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        customer:
+          type: integer
+          title: Abonné
+        customer_reference:
+          type: string
+          readOnly: true
+        plan:
+          type: integer
+          title: Formule
+        plan_name:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/SubscriptionStatusEnum'
+          readOnly: true
+          title: Statut
+        quantity:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 1
+          format: int64
+          title: Nombre d'unités
+        period_start:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+          title: Période du
+        period_end:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+          title: Période au
+        auto_renew:
+          type: boolean
+          title: Renouvellement automatique
+      required:
+      - customer
+      - customer_reference
+      - id
+      - period_end
+      - period_start
+      - plan
+      - plan_name
+      - status
+    SubscriptionStatusEnum:
+      enum:
+      - draft
+      - trial
+      - active
+      - past_due
+      - suspended
+      - cancelled
+      - expired
+      type: string
+      description: |-
+        * `draft` - Brouillon
+        * `trial` - Essai
+        * `active` - Actif
+        * `past_due` - Impayé
+        * `suspended` - Suspendu
+        * `cancelled` - Résilié
+        * `expired` - Expiré
+    Usage:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        subscription:
+          type: integer
+          title: Abonnement
+        date:
+          type: string
+          format: date
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          title: Quantité
+        note:
+          type: string
+          title: Commentaire
+          maxLength: 200
+      required:
+      - id
+      - quantity
+      - subscription
+    UsageRequest:
+      type: object
+      properties:
+        subscription:
+          type: integer
+          title: Abonnement
+        date:
+          type: string
+          format: date
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          title: Quantité
+        note:
+          type: string
+          title: Commentaire
+          maxLength: 200
+      required:
+      - quantity
+      - subscription
+  securitySchemes:
+    ApiKey:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: 'Valeur : `Api-Key <votre clé>`'

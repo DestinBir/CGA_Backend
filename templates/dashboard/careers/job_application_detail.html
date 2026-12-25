@@ -41,7 +41,7 @@
             {% if application.cv %}
             <div class="mb-6 rounded-lg bg-slate-50 p-4 border border-slate-200">
                 <p class="text-sm text-slate-600 mb-2">CV du candidat</p>
-                <a href="{{ application.cv.url }}" target="_blank" class="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700">
+                <a href="{{ application.cv.url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700">
                     <i class="fas fa-file-pdf"></i>
                     Télécharger le CV
                 </a>
@@ -65,15 +65,7 @@
                     <div class="rounded-lg bg-purple-50 p-4 border-l-4 border-purple-400">
                         <p class="text-sm font-semibold text-purple-900">Question: {{ question_id }}</p>
                         <div class="mt-2 text-slate-700 whitespace-pre-wrap">
-                            {% if answer is list %}
-                                <ul class="list-disc list-inside">
-                                    {% for item in answer %}
-                                        <li>{{ item }}</li>
-                                    {% endfor %}
-                                </ul>
-                            {% else %}
-                                {{ answer }}
-                            {% endif %}
+                            {{ answer }}
                         </div>
                     </div>
                     {% endfor %}
@@ -108,6 +100,7 @@
                         <option value="interview" {% if application.status == 'interview' %}selected{% endif %}>Entretien</option>
                         <option value="accepted" {% if application.status == 'accepted' %}selected{% endif %}>Accepté</option>
                         <option value="rejected" {% if application.status == 'rejected' %}selected{% endif %}>Rejeté</option>
+                        <option value="archived" {% if application.status == 'archived' %}selected{% endif %}>Archivé</option>
                     </select>
                     <button type="submit" name="action" value="update_status" class="w-full rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700">
                         Mettre à jour

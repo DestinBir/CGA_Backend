@@ -364,43 +364,7 @@ pre {
     }
 }
 
-/* 19. DARK MODE SUPPORT */
-@media (prefers-color-scheme: dark) {
-    .errorlist,
-    .form-error,
-    [role="alert"] {
-        background-color: #7f1d1d;
-        border-color: #991b1b;
-        color: #fee2e2;
-    }
-
-    .success-message,
-    .alert-success,
-    [role="status"] {
-        background-color: #064e3b;
-        border-color: #059669;
-        color: #dcfce7;
-    }
-
-    label {
-        color: #e5e7eb;
-    }
-
-    table {
-        background-color: #1f2937;
-    }
-
-    th {
-        background-color: #111827;
-        color: #f3f4f6;
-    }
-
-    tr:hover {
-        background-color: #111827;
-    }
-
-    code {
-        background-color: #1f2937;
-        color: #fca5a5;
-    }
-}
+/* Public pages use light surfaces regardless of the system colour scheme. */
+#public-main label { color: #1f2937; }
+#public-main section:hover { box-shadow: none; }
+.public-footer ul { margin-left: 0; padding-left: 0; list-style: none; }

@@ -1,52 +1,27 @@
 {% extends 'website/public_base.html' %}
-{% load static %}
-
 {% block meta_title %}Contact | Code, Growth Alive{% endblock %}
 {% block meta_description %}Contactez Code, Growth Alive pour cadrer votre projet et obtenir une orientation claire.{% endblock %}
-
 {% block content %}
-<section class="hero-gradient immersive-layer text-white pt-32 pb-20 section-connector">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="max-w-4xl reveal">
-            <p class="text-cga-gold text-xs uppercase tracking-[0.2em] font-bold">Contact</p>
-            <h1 class="mt-4 text-4xl sm:text-5xl font-black">Parlons de votre challenge</h1>
-            <p class="mt-4 text-slate-200">Décrivez votre besoin: nous revenons avec une direction claire et les prochaines étapes.</p>
-        </div>
-    </div>
-</section>
-
-<section class="py-16 bg-white section-connector">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid lg:grid-cols-5 gap-8">
-        <aside class="reveal lg:col-span-2 card-soft p-6 network-grid">
-            <h2 class="text-xl font-black"><i class="fa-solid fa-address-card text-cga-gold mr-2"></i>Coordonnées</h2>
-            <div class="mt-4 space-y-3 text-sm text-gray-700">
-                <p><i class="fa-solid fa-location-dot text-cga-gold mr-2"></i>{{ site_settings.address|default:'257, Avenue P.E. Lumumba, Bukavu, Sud-Kivu, RDC' }}</p>
-                <p><i class="fa-solid fa-envelope text-cga-gold mr-2"></i><a href="mailto:{{ site_settings.email_address|default:'info@codegrowthalive.com' }}" class="text-cga-gold font-semibold link-line">{{ site_settings.email_address|default:'info@codegrowthalive.com' }}</a></p>
-                <p><i class="fa-solid fa-phone text-cga-gold mr-2"></i><a href="tel:{{ site_settings.phone_number|default:'+243983728624' }}" class="text-cga-gold font-semibold link-line">{{ site_settings.phone_number|default:'+243 893 027 075' }}</a></p>
-            </div>
-
-            <div class="mt-6 grid gap-3">
-                <div class="rounded-xl bg-cga-light p-4 text-sm"><i class="fa-regular fa-clock text-cga-gold mr-2"></i>{{ site_settings.working_hours|default:'Lundi - Vendredi: 8h00 - 17h00' }}</div>
-                <div class="rounded-xl bg-cga-light p-4 text-sm"><i class="fa-solid fa-handshake text-cga-gold mr-2"></i>Réponse rapide sous 24h ouvrées</div>
-            </div>
-        </aside>
-
-        <div class="reveal lg:col-span-3 card-soft p-6">
-            <form method="post" class="space-y-4" aria-label="Formulaire de contact">
-                {% csrf_token %}
-                <div>
-                    <label for="id_name" class="block text-sm font-semibold text-cga-dark mb-1">Nom complet</label>
-                    {{ form.name }}
-                </div>
-                <div class="grid sm:grid-cols-2 gap-4">
-                    <div><label for="id_email" class="block text-sm font-semibold text-cga-dark mb-1">Email</label>{{ form.email }}</div>
-                    <div><label for="id_phone" class="block text-sm font-semibold text-cga-dark mb-1">Téléphone</label>{{ form.phone }}</div>
-                </div>
-                <div><label for="id_subject" class="block text-sm font-semibold text-cga-dark mb-1">Sujet</label>{{ form.subject }}</div>
-                <div><label for="id_message" class="block text-sm font-semibold text-cga-dark mb-1">Message</label>{{ form.message }}</div>
-                <button type="submit" class="btn-ripple inline-flex w-full items-center justify-center rounded-full bg-cga-gold px-6 py-3 text-sm font-bold text-cga-dark sm:w-auto">Envoyer le message</button>
-            </form>
-        </div>
-    </div>
-</section>
+{% include 'components/page_head.html' with title='Racontez-nous votre besoin' lead='Quelques lignes suffisent. Nous revenons vers vous avec une direction claire et les prochaines étapes.' %}
+<section class="band"><div class="wrap grid gap-14 lg:grid-cols-[1.4fr_1fr] lg:gap-20">
+    <form method="post" class="grid gap-6 sm:grid-cols-2" aria-label="Formulaire de contact">{% csrf_token %}
+        {% if form.non_field_errors %}<div class="form-alert sm:col-span-2" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+        {% include 'components/field.html' with field=form.name label='Nom complet' wide=True %}
+        {% include 'components/field.html' with field=form.email label='Email' %}
+        {% include 'components/field.html' with field=form.phone label='Téléphone' %}
+        {% include 'components/field.html' with field=form.subject label='Sujet' wide=True %}
+        {% include 'components/field.html' with field=form.message label='Message' wide=True %}
+        <div class="sm:col-span-2"><button type="submit" class="btn-gold w-full sm:w-auto">Envoyer le message</button></div>
+    </form>
+    <aside class="reveal h-fit border-l-4 border-gold pl-7">
+        <h2 class="title-sm">Nous joindre directement</h2>
+        <dl class="facts facts-one mt-7">
+            <div><dt>Email</dt><dd><a class="more" href="mailto:{{ site_settings.email_address|default:'info@codegrowthalive.com' }}">{{ site_settings.email_address|default:'info@codegrowthalive.com' }}</a></dd></div>
+            <div><dt>Téléphone</dt><dd>{{ site_settings.phone_number|default:'+243 893 027 075' }}</dd></div>
+            <div><dt>Adresse</dt><dd>{{ site_settings.address|default:'257, Avenue P.E. Lumumba, Bukavu, Sud-Kivu, RDC' }}</dd></div>
+            <div><dt>Horaires</dt><dd>{{ site_settings.working_hours|default:'Lundi - Vendredi: 8h00 - 17h00' }}</dd></div>
+        </dl>
+        <p class="mt-8">Vous avez déjà un cahier des charges ? <a class="more" href="{% url 'website:quote' %}">Demandez un devis</a></p>
+    </aside>
+</div></section>
 {% endblock %}

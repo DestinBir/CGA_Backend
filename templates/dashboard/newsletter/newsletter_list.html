@@ -31,7 +31,7 @@
 {% if uses_console_email_backend %}
     <section class="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900 shadow-sm">
         <p class="font-semibold">L'envoi réel n'est pas encore activé.</p>
-        <p class="mt-1">Le projet utilise actuellement la console email. Ajoutez `EMAIL_HOST_PASSWORD` sur le serveur pour basculer automatiquement sur le SMTP réel.</p>
+        <p class="mt-1">Configurez un backend email capable d'envoyer des messages avant de lancer une campagne.</p>
     </section>
 {% endif %}
 
@@ -129,7 +129,7 @@
                                     <a href="{% url 'dashboard:newsletter_detail' newsletter.pk %}" class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-blue-600 hover:bg-blue-50 hover:text-blue-700">
                                         <i class="fas fa-eye"></i>
                                     </a>
-                                    {% if newsletter.status == 'draft' or newsletter.status == 'failed' or newsletter.status == 'scheduled' %}
+                                    {% if newsletter.status == 'draft' or newsletter.status == 'scheduled' or newsletter.status == 'failed' and newsletter.sent_count == 0 %}
                                         <a href="{% url 'dashboard:newsletter_edit' newsletter.pk %}" class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-700">
                                             <i class="fas fa-edit"></i>
                                         </a>

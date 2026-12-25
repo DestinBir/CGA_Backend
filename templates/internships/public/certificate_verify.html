@@ -1,44 +1,14 @@
 {% extends 'website/public_base.html' %}
-
+{% block meta_title %}Vérifier un certificat de stage | Code, Growth Alive{% endblock %}
 {% block content %}
-<section class="relative overflow-hidden bg-slate-950 py-16 text-white sm:py-24">
-    <div class="absolute -right-20 -top-32 h-96 w-96 rounded-full border border-white/10"></div>
-    <div class="absolute -right-8 -top-20 h-72 w-72 rounded-full border border-cga-gold/20"></div>
-    <div class="relative mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2">
-        <div>
-            <p class="inline-flex items-center gap-2 rounded-full border border-cga-gold/30 bg-cga-gold/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-cga-gold">
-                <i class="fa-solid fa-shield-halved"></i> Service de vérification
-            </p>
-            <h1 class="mt-6 text-4xl font-black leading-tight sm:text-5xl">Un certificat.<br><span class="text-cga-gold">Une preuve vérifiable.</span></h1>
-            <p class="mt-5 max-w-xl text-lg leading-8 text-slate-300">Vérifiez l'authenticité d'un certificat de stage Code Growth Alive grâce à son numéro officiel ou à son identifiant unique.</p>
-            <div class="mt-8 flex flex-wrap gap-5 text-sm text-slate-300">
-                <span class="inline-flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-400"></i> Vérification officielle</span>
-                <span class="inline-flex items-center gap-2"><i class="fa-solid fa-lock text-cga-gold"></i> Résultat sécurisé</span>
-            </div>
-        </div>
-
-        <div class="rounded-3xl border border-white/10 bg-white p-6 text-slate-900 shadow-2xl shadow-black/30 sm:p-8">
-            <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-cga-gold/15 text-xl text-cga-dark">
-                <i class="fa-solid fa-award"></i>
-            </div>
-            <h2 class="mt-5 text-2xl font-black">Vérifier un certificat</h2>
-            <p class="mt-2 text-sm leading-6 text-slate-600">Saisissez la référence figurant sur le certificat. Vous pouvez aussi utiliser son UUID de vérification.</p>
-
-            <form method="post" class="mt-7">
-                {% csrf_token %}
-                <label for="{{ form.query.id_for_label }}" class="mb-2 block text-sm font-bold text-slate-800">{{ form.query.label }}</label>
-                {{ form.query }}
-                {% if form.query.errors %}<p class="mt-2 text-sm text-red-600">{{ form.query.errors|join:", " }}</p>{% endif %}
-                {% if form.non_field_errors %}<p class="mt-2 text-sm text-red-600">{{ form.non_field_errors|join:", " }}</p>{% endif %}
-                <button type="submit" class="mt-5 inline-flex w-full items-center justify-center gap-3 rounded-xl bg-slate-950 px-5 py-3.5 font-bold text-white transition hover:bg-cga-dark hover:text-cga-gold">
-                    Vérifier maintenant <i class="fa-solid fa-arrow-right"></i>
-                </button>
-            </form>
-
-            <p class="mt-5 border-t border-slate-100 pt-4 text-xs leading-5 text-slate-500">
-                Exemple de référence : <span class="font-mono font-semibold text-slate-700">CGA-INT-2026-0001</span>
-            </p>
-        </div>
-    </div>
-</section>
+{% url 'internships:list' as internships_url %}
+{% include 'components/page_head.html' with title='Vérifier un certificat de stage' lead="Saisissez la référence imprimée sur le certificat, ou son identifiant unique." parent_label='Stages' parent_url=internships_url %}
+<section class="band"><div class="wrap-text">
+    <form method="post" class="grid gap-5">{% csrf_token %}
+        {% if form.non_field_errors %}<div class="form-alert" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+        {% include 'components/field.html' with field=form.query label=form.query.label help='Exemple : CGA-INT-2026-0001' %}
+        <div><button type="submit" class="btn-gold w-full sm:w-auto">Vérifier</button></div>
+    </form>
+    <p class="mt-10">Pour une formation, utilisez la <a class="font-semibold text-ink underline underline-offset-4" href="{% url 'training:verify' %}">vérification des formations</a>.</p>
+</div></section>
 {% endblock %}

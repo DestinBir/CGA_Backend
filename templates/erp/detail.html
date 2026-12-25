@@ -1,0 +1,47 @@
+{% extends 'dashboard_base.html' %}
+{% load erp %}
+{% block dashboard_content %}
+{% include 'erp/_head.html' with crumb=object %}
+<div class="page-head">
+    <div class="min-w-0"><h2 class="break-words">{{ object }}</h2><p>{{ resource.label|capfirst }}{% if locked %} · <i class="fas fa-lock" aria-hidden="true"></i> verrouillé{% endif %}</p></div>
+    <div class="flex flex-wrap items-center gap-2">
+        {% for item in actions %}
+            {% if item.action.fields or item.action.confirm %}
+            <a href="{{ item.url }}" class="btn {% if item.action.style == 'primary' %}btn-gold{% elif item.action.style == 'danger' %}btn-danger{% else %}btn-ghost{% endif %}"><i class="fas {{ item.action.icon }}" aria-hidden="true"></i>{{ item.action.label }}</a>
+            {% else %}
+            <form method="post" action="{{ item.url }}">{% csrf_token %}<button class="btn {% if item.action.style == 'primary' %}btn-gold{% elif item.action.style == 'danger' %}btn-danger{% else %}btn-ghost{% endif %}"><i class="fas {{ item.action.icon }}" aria-hidden="true"></i>{{ item.action.label }}</button></form>
+            {% endif %}
+        {% endfor %}
+        {% if update_url %}<a href="{{ update_url }}" class="btn btn-dark"><i class="fas fa-pen" aria-hidden="true"></i>Modifier</a>{% endif %}
+        {% if delete_url %}<a href="{{ delete_url }}" class="btn btn-ghost text-red-600" aria-label="Supprimer"><i class="fas fa-trash" aria-hidden="true"></i></a>{% endif %}
+    </div>
+</div>
+<div class="grid gap-6 {% if history %}xl:grid-cols-3{% endif %}">
+    <div class="space-y-6 {% if history %}xl:col-span-2{% endif %}">
+        <section class="card p-6">
+            <dl class="grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
+                {% for item in cells %}<div class="min-w-0"><dt class="text-xs font-medium text-slate-400">{{ item.label }}</dt><dd class="mt-1 break-words text-sm font-medium text-slate-800">{% render_cell item resource object %}</dd></div>{% endfor %}
+            </dl>
+            {% for item in long_cells %}<div class="mt-6 border-t border-slate-100 pt-5"><h3 class="text-xs font-medium text-slate-400">{{ item.label }}</h3><div class="prose-text mt-2">{{ item.value|linebreaks }}</div></div>{% endfor %}
+        </section>
+        {% block after_details %}{% endblock %}
+        {% for child in children %}
+        <section class="card overflow-hidden">
+            <header class="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
+                <h3 class="font-display text-sm font-semibold text-slate-900"><i class="fas {{ child.icon }} mr-1.5 text-slate-400" aria-hidden="true"></i>{{ child.label|capfirst }} <span class="ml-1 text-slate-400">{{ child.count }}</span></h3>
+                {% if child.add_url %}<a href="{{ child.add_url }}" class="btn btn-ghost h-9"><i class="fas fa-plus" aria-hidden="true"></i>Ajouter</a>{% endif %}
+            </header>
+            {% if child.rows %}<div class="overflow-x-auto"><table class="table-modern min-w-full divide-y divide-slate-100">
+                <thead class="bg-slate-50"><tr>{% for h in child.headers %}<th scope="col" class="px-4 py-2.5 text-left">{{ h }}</th>{% endfor %}</tr></thead>
+                <tbody class="divide-y divide-slate-100">{% for row in child.rows %}<tr>{% for item in row.cells %}<td class="px-4 py-3 text-sm text-slate-600">{% if forloop.first %}<a href="{{ row.url }}" class="font-semibold text-slate-900 hover:text-cga-gold-dark">{{ item.value|default_if_none:'—' }}</a>{% else %}{% render_cell item %}{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody>
+            </table></div>{% else %}<p class="px-5 py-6 text-sm text-slate-400">Aucun élément.</p>{% endif %}
+        </section>
+        {% endfor %}
+    </div>
+    {% if history %}
+    <aside class="card h-fit p-6"><h3 class="font-display text-sm font-semibold text-slate-900">Historique</h3>
+        <ol class="timeline mt-4">{% for entry in history %}<li><p class="text-sm font-medium text-slate-700">{{ entry.action }}</p><p class="text-xs text-slate-400">{{ entry.actor_label }} · {{ entry.created_at|date:'d/m/Y H:i' }}</p></li>{% endfor %}</ol>
+    </aside>
+    {% endif %}
+</div>
+{% endblock %}

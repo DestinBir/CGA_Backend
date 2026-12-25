@@ -60,27 +60,27 @@
                 </h4>
                 <div class="flex flex-wrap gap-2">
                     {% if user.linkedin %}
-                    <a href="{{ user.linkedin }}" target="_blank" class="inline-flex items-center gap-2 px-4 py-2 bg-[#0A66C2] text-white rounded-xl text-sm font-medium hover:bg-[#004182] transition-colors">
+                    <a href="{{ user.linkedin }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 bg-[#0A66C2] text-white rounded-xl text-sm font-medium hover:bg-[#004182] transition-colors">
                         <i class="fab fa-linkedin"></i> LinkedIn
                     </a>
                     {% endif %}
                     {% if user.instagram %}
-                    <a href="{{ user.instagram }}" target="_blank" class="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-xl text-sm font-medium hover:saturate-150 transition-colors">
+                    <a href="{{ user.instagram }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-xl text-sm font-medium hover:saturate-150 transition-colors">
                         <i class="fab fa-instagram"></i> Instagram
                     </a>
                     {% endif %}
                     {% if user.facebook %}
-                    <a href="{{ user.facebook }}" target="_blank" class="inline-flex items-center gap-2 px-4 py-2 bg-[#1877F2] text-white rounded-xl text-sm font-medium hover:bg-[#0d65d9] transition-colors">
+                    <a href="{{ user.facebook }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 bg-[#1877F2] text-white rounded-xl text-sm font-medium hover:bg-[#0d65d9] transition-colors">
                         <i class="fab fa-facebook-f"></i> Facebook
                     </a>
                     {% endif %}
                     {% if user.twitter %}
-                    <a href="{{ user.twitter }}" target="_blank" class="inline-flex items-center gap-2 px-4 py-2 bg-[#1DA1F2] text-white rounded-xl text-sm font-medium hover:bg-[#0d8bdb] transition-colors">
+                    <a href="{{ user.twitter }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 bg-[#1DA1F2] text-white rounded-xl text-sm font-medium hover:bg-[#0d8bdb] transition-colors">
                         <i class="fab fa-twitter"></i> Twitter
                     </a>
                     {% endif %}
                     {% if user.github %}
-                    <a href="{{ user.github }}" target="_blank" class="inline-flex items-center gap-2 px-4 py-2 bg-slate-800 text-white rounded-xl text-sm font-medium hover:bg-slate-950 transition-colors">
+                    <a href="{{ user.github }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 bg-slate-800 text-white rounded-xl text-sm font-medium hover:bg-slate-950 transition-colors">
                         <i class="fab fa-github"></i> GitHub
                     </a>
                     {% endif %}

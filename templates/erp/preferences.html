@@ -1,0 +1,11 @@
+{% extends 'dashboard_base.html' %}
+{% block dashboard_content %}
+<div class="page-head"><div><h2>Préférences de notification</h2><p>Choisissez où vous voulez être prévenu·e{% if not request.user.email %}. Ajoutez une adresse à votre profil pour recevoir les e-mails{% endif %}.</p></div><a href="{% url 'dashboard:notifications' %}" class="btn btn-ghost">Mes notifications</a></div>
+<form method="post" class="card max-w-3xl overflow-hidden">{% csrf_token %}
+    <table class="min-w-full"><thead class="bg-slate-50 text-xs text-slate-500"><tr><th scope="col" class="px-5 py-3 text-left">Sujet</th><th scope="col" class="px-4 py-3">Application</th><th scope="col" class="px-4 py-3">E-mail</th></tr></thead>
+    <tbody class="divide-y divide-slate-100">{% for row in rows %}<tr><th scope="row" class="px-5 py-3.5 text-left"><span class="block text-sm font-semibold text-slate-800">{{ row.label }}</span><span class="block text-xs font-normal text-slate-500">{{ row.help }}</span></th>
+        <td class="px-4 text-center"><input type="checkbox" name="{{ row.value }}-in_app" aria-label="{{ row.label }} dans l’application" {% if row.in_app %}checked{% endif %}></td>
+        <td class="px-4 text-center"><input type="checkbox" name="{{ row.value }}-email" aria-label="{{ row.label }} par e-mail" {% if row.email %}checked{% endif %}></td></tr>{% endfor %}</tbody></table>
+    <div class="flex justify-end border-t border-slate-100 p-5"><button class="btn btn-dark">Enregistrer</button></div>
+</form>
+{% endblock %}

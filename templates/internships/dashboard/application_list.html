@@ -7,7 +7,7 @@
     <select name="status" class="form-control"><option value="">Tous les statuts</option>{% for value,label in view.model.STATUS_CHOICES %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select>
     <button class="rounded-lg bg-slate-900 px-4 py-2 font-semibold text-white">Filtrer</button>
 </form>
-<div class="rounded-2xl border bg-white shadow-sm">
+<div class="overflow-x-auto rounded-2xl border bg-white shadow-sm" tabindex="0" role="region" aria-label="Liste des candidatures">
     <table class="w-full">
         <thead><tr class="border-b"><th class="p-4 text-left">Candidat</th><th class="p-4 text-left">Stage</th><th class="p-4 text-left">Statut</th><th class="p-4 text-left">Date</th><th class="p-4"></th></tr></thead>
         <tbody>
@@ -22,5 +22,6 @@
         {% empty %}<tr><td colspan="5" class="p-8 text-center text-slate-500">Aucune candidature.</td></tr>{% endfor %}
         </tbody>
     </table>
+    {% include 'dashboard/includes/pagination.html' %}
 </div>
 {% endblock %}

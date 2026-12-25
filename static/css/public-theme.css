@@ -1,0 +1,83 @@
+/* ==========================================================================
+   CGA public site — modern refresh layer (loaded last).
+   Keeps the brand (gold #D4A017 on deep navy) and polishes shared pieces.
+   ========================================================================== */
+
+html { scroll-behavior: smooth; scroll-padding-top: 6rem; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+::selection { background: rgba(212, 160, 23, .28); color: #0f172a; }
+body { text-rendering: optimizeLegibility; }
+
+/* Headings: tighter, more editorial */
+#public-main h1, #public-main h2 { letter-spacing: -.03em; text-wrap: balance; }
+#public-main h3 { letter-spacing: -.015em; }
+#public-main p { text-wrap: pretty; }
+
+/* Accessible, consistent focus ring */
+#public-main a:focus-visible, #public-main button:focus-visible,
+#main-nav a:focus-visible, #main-nav button:focus-visible, footer a:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px #fff, 0 0 0 5px rgba(212, 160, 23, .85);
+    border-radius: .6rem;
+}
+
+/* The decorative vertical connector between sections felt like a glitch */
+.section-connector::after { display: none; }
+
+/* Cards: one consistent hover behaviour */
+#public-main a.rounded-2xl.border, #public-main article.rounded-2xl.border {
+    transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+#public-main a.rounded-2xl.border:hover {
+    border-color: rgba(212, 160, 23, .35);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 20px 40px -20px rgba(15, 23, 42, .22);
+}
+
+/* Navbar: active page + glass when scrolled */
+#main-nav .nav-link-item[aria-current="page"],
+#main-nav .nav-link-item.text-cga-gold { color: #d4a017; background: rgba(212, 160, 23, .10); }
+#main-nav.nav-scrolled { backdrop-filter: saturate(160%) blur(16px); }
+
+/* Call-to-action band */
+.public-cta {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    padding: 2.5rem;
+    border-radius: 1.75rem;
+    background:
+        radial-gradient(60% 120% at 100% 0%, rgba(212, 160, 23, .30), transparent 60%),
+        radial-gradient(50% 100% at 0% 100%, rgba(59, 130, 246, .14), transparent 60%),
+        linear-gradient(120deg, #0b1120, #15203a);
+    box-shadow: 0 30px 60px -30px rgba(11, 17, 32, .6);
+}
+.public-cta::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(rgba(255, 255, 255, .04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, .04) 1px, transparent 1px);
+    background-size: 32px 32px;
+    mask-image: linear-gradient(to left, #000, transparent 70%);
+    pointer-events: none;
+}
+@media (min-width: 768px) {
+    .public-cta { flex-direction: row; align-items: center; justify-content: space-between; padding: 3.5rem; }
+}
+
+/* Forms (contact, quote, applications) */
+#public-main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+#public-main select, #public-main textarea {
+    border-radius: .8rem;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+#public-main input:focus, #public-main select:focus, #public-main textarea:focus {
+    border-color: #d4a017 !important;
+    box-shadow: 0 0 0 4px rgba(212, 160, 23, .15) !important;
+    outline: none;
+}
+
+/* Images load in softly */
+#public-main img { transition: opacity .3s ease; }

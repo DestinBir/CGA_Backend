@@ -1,0 +1,29 @@
+{% load erp %}
+{% if totals and rows %}
+<div class="flex flex-wrap gap-6 border-b border-slate-100 px-5 py-3">
+    {% for total in totals %}<p class="text-sm text-slate-500">{{ total.label }} : <strong class="tabular-nums text-slate-900">{{ total.value|money }}</strong></p>{% endfor %}
+</div>
+{% endif %}
+{% if rows %}
+<div class="overflow-x-auto">
+    <table class="table-modern min-w-full divide-y divide-slate-100">
+        <thead class="bg-slate-50"><tr>
+            {% for h in headers %}<th scope="col" class="px-4 py-3 text-left"{% if h.direction %} aria-sort="{% if h.direction == 'up' %}ascending{% else %}descending{% endif %}"{% endif %}>
+                {% if h.sort %}<a href="{{ h.sort }}" class="inline-flex items-center gap-1 hover:text-slate-900">{{ h.label }}{% if h.direction %}<i class="fas fa-caret-{{ h.direction }}" aria-hidden="true"></i>{% endif %}</a>{% else %}{{ h.label }}{% endif %}
+            </th>{% endfor %}
+        </tr></thead>
+        <tbody class="divide-y divide-slate-100">
+            {% for row in rows %}
+            <tr>{% for item in row.cells %}<td class="px-4 py-3.5 text-sm text-slate-600">{% if forloop.first %}<a href="{{ row.url }}" class="font-semibold text-slate-900 hover:text-cga-gold-dark">{% if item.kind == 'link' %}{{ item.value }}{% else %}{% render_cell item resource row.object %}{% endif %}</a>{% else %}{% render_cell item resource row.object %}{% endif %}</td>{% endfor %}</tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% include 'dashboard/includes/pagination.html' %}
+{% elif is_filtered %}
+    {% include 'dashboard/includes/empty_state.html' with icon='fas fa-filter' title='Aucun résultat' text='Aucun enregistrement ne correspond à ces filtres.' %}
+{% elif can_create %}
+    {% include 'dashboard/includes/empty_state.html' with icon='fas fa-folder-open' title='Rien à afficher pour le moment' text='Ajoutez un premier enregistrement pour commencer.' action_url=create_url action_label='Ajouter' %}
+{% else %}
+    {% include 'dashboard/includes/empty_state.html' with icon='fas fa-folder-open' title='Rien à afficher pour le moment' %}
+{% endif %}

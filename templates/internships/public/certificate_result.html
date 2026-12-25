@@ -1,79 +1,19 @@
 {% extends 'website/public_base.html' %}
-
+{% block meta_title %}Certificat {{ certificate.certificate_number }} | Code, Growth Alive{% endblock %}
 {% block content %}
-<section class="relative overflow-hidden bg-slate-950 py-16 text-white sm:py-20">
-    <div class="absolute -right-24 -top-32 h-96 w-96 rounded-full border border-white/10"></div>
-    <div class="absolute -right-12 -top-20 h-72 w-72 rounded-full border border-cga-gold/20"></div>
-    <div class="relative mx-auto max-w-6xl px-4 sm:px-6">
-        <a href="{% url 'internships:certificate_verify' %}" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-300 transition hover:text-cga-gold">
-            <i class="fa-solid fa-arrow-left"></i> Vérifier un autre certificat
-        </a>
-        <div class="mt-10 grid items-center gap-10 lg:grid-cols-[0.8fr_1.2fr]">
-            <div>
-                <div class="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold {% if certificate.status == 'issued' %}border-emerald-400/30 bg-emerald-400/10 text-emerald-300{% else %}border-red-400/30 bg-red-400/10 text-red-300{% endif %}">
-                    {% if certificate.status == 'issued' %}
-                    <i class="fa-solid fa-circle-check"></i>
-                    {% else %}
-                    <i class="fa-solid fa-circle-xmark"></i>
-                    {% endif %}
-                    Certificat {{ certificate.get_status_display }}
-                </div>
-                <p class="mt-8 text-xs font-bold uppercase tracking-[0.24em] text-cga-gold">Vérification officielle</p>
-                <h1 class="mt-3 text-4xl font-black leading-tight sm:text-5xl">{{ certificate.intern.full_name }}</h1>
-                <p class="mt-4 text-lg text-slate-300">{{ certificate.intern.internship.title }}</p>
-                <p class="mt-1 text-slate-400">{{ certificate.intern.internship.department.name }}</p>
-
-                <dl class="mt-8 grid grid-cols-2 gap-4">
-                    <div class="rounded-2xl border border-white/10 bg-white/5 p-4">
-                        <dt class="text-xs font-semibold uppercase tracking-wider text-slate-400">Référence</dt>
-                        <dd class="mt-2 break-all font-mono text-sm font-bold text-white">{{ certificate.certificate_number }}</dd>
-                    </div>
-                    <div class="rounded-2xl border border-white/10 bg-white/5 p-4">
-                        <dt class="text-xs font-semibold uppercase tracking-wider text-slate-400">Date d'émission</dt>
-                        <dd class="mt-2 text-sm font-bold text-white">{{ certificate.issue_date|date:"d/m/Y" }}</dd>
-                    </div>
-                    <div class="col-span-2 rounded-2xl border border-white/10 bg-white/5 p-4">
-                        <dt class="text-xs font-semibold uppercase tracking-wider text-slate-400">Période de stage</dt>
-                        <dd class="mt-2 text-sm font-bold text-white">{{ certificate.intern.start_date|date:"d/m/Y" }} — {{ certificate.intern.end_date|date:"d/m/Y" }}</dd>
-                    </div>
-                </dl>
-
-                {% if certificate.status == 'issued' %}
-                {% if can_view_certificate_file %}
-                <a href="{% url 'internships:certificate_download' certificate.pk %}" class="mt-7 inline-flex items-center justify-center gap-3 rounded-xl bg-cga-gold px-6 py-3.5 font-bold text-slate-950 shadow-lg shadow-cga-gold/20 transition hover:-translate-y-0.5 hover:bg-amber-300">
-                    <i class="fa-solid fa-download"></i> Télécharger le certificat
-                </a>
-                {% elif request.user.is_authenticated %}
-                <p class="mt-7 text-sm text-slate-400">Le téléchargement est réservé au bénéficiaire, à son mentor et à l'équipe CGA.</p>
-                {% else %}
-                <a href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}" class="mt-7 inline-flex items-center justify-center gap-3 rounded-xl bg-cga-gold px-6 py-3.5 font-bold text-slate-950 shadow-lg shadow-cga-gold/20 transition hover:-translate-y-0.5 hover:bg-amber-300">
-                    <i class="fa-solid fa-right-to-bracket"></i> Se connecter pour télécharger
-                </a>
-                {% endif %}
-                {% endif %}
-            </div>
-
-            <div class="rounded-3xl border border-white/10 bg-white p-3 shadow-2xl shadow-black/30 sm:p-5">
-                {% if certificate.status == 'issued' %}
-                    {% if can_view_certificate_file %}
-                    <img src="{% url 'internships:certificate_preview' certificate.pk %}" alt="Certificat {{ certificate.certificate_number }}" class="block w-full rounded-xl">
-                    {% else %}
-                    <div class="flex min-h-64 flex-col items-center justify-center rounded-xl bg-slate-50 px-8 py-12 text-center">
-                        <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-100 text-2xl text-emerald-700"><i class="fa-solid fa-award"></i></div>
-                        <h2 class="mt-5 text-xl font-black text-slate-900">Certificat authentique</h2>
-                        <p class="mt-2 max-w-sm text-sm leading-6 text-slate-600">Ce certificat est bien enregistré et son statut est valide. Sa référence et les informations du bénéficiaire sont affichées pour vérification.</p>
-                        <p class="mt-5 rounded-lg bg-white px-4 py-2 font-mono text-xs text-slate-500">{{ certificate.uuid }}</p>
-                    </div>
-                    {% endif %}
-                {% else %}
-                <div class="flex min-h-64 flex-col items-center justify-center rounded-xl bg-red-50 px-8 py-12 text-center">
-                    <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-red-100 text-2xl text-red-700"><i class="fa-solid fa-shield-halved"></i></div>
-                    <h2 class="mt-5 text-xl font-black text-slate-900">Certificat non valide</h2>
-                    <p class="mt-2 max-w-sm text-sm leading-6 text-slate-600">Ce certificat n'est pas actuellement reconnu comme valide. Contactez Code Growth Alive pour obtenir de l'aide.</p>
-                </div>
-                {% endif %}
-            </div>
-        </div>
+{% url 'internships:certificate_verify' as verify_url %}
+{% include 'components/page_head.html' with title=certificate.intern.internship.title parent_label='Vérifier un certificat' parent_url=verify_url current=certificate.certificate_number %}
+<section class="band"><div class="wrap grid gap-14 lg:grid-cols-[1fr_1.2fr] lg:gap-20">
+    <div>
+        {% if certificate.status == 'issued' %}<p class="flex items-center gap-3 text-2xl font-semibold text-emerald-800 dark:text-emerald-300"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>Certificat authentique</p><p class="mt-3">CGA a bien délivré ce certificat et il est toujours valide.</p>
+        {% else %}<p class="flex items-center gap-3 text-2xl font-semibold text-red-800 dark:text-red-300"><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i>Certificat non valide</p><p class="mt-3">Statut : {{ certificate.get_status_display }}. <a class="underline" href="{% url 'website:contact' %}">Contactez-nous</a> pour en savoir plus.</p>{% endif %}
+        <dl class="facts mt-9">
+            <div><dt>Titulaire</dt><dd>{{ holder }}</dd></div><div><dt>Référence</dt><dd>{{ certificate.certificate_number }}</dd></div>
+            <div><dt>Délivré le</dt><dd>{{ certificate.issue_date|date:"d/m/Y" }}</dd></div><div><dt>Département</dt><dd>{{ certificate.intern.internship.department.name }}</dd></div>
+            <div><dt>Période de stage</dt><dd>{{ certificate.intern.start_date|date:"d/m/Y" }} au {{ certificate.intern.end_date|date:"d/m/Y" }}</dd></div></dl>
+        {% if certificate.status == 'issued' %}<div class="mt-9">{% if can_view_certificate_file %}<a href="{% url 'internships:certificate_download' certificate.pk %}" class="btn-gold">Télécharger le certificat</a>{% elif request.user.is_authenticated %}<p class="field-help">Le téléchargement est réservé au bénéficiaire, à son mentor et à l'équipe CGA.</p>{% else %}<a href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}" class="btn-outline">Se connecter pour télécharger</a>{% endif %}</div>{% endif %}
     </div>
-</section>
+    {% if certificate.status == 'issued' and can_view_certificate_file %}<img src="{% url 'internships:certificate_preview' certificate.pk %}" alt="Certificat {{ certificate.certificate_number }}" class="reveal w-full rounded-2xl border border-line">
+    {% else %}<div class="panel h-fit"><h2 class="title-sm">Comment lire ce résultat</h2><ul class="ticks mt-6"><li>Comparez le nom et la référence avec le document qu'on vous présente.</li><li>Vérifiez que l'adresse de cette page est bien celle du site de CGA.</li><li>En cas de doute, écrivez-nous : nous répondons à partir du registre des certificats.</li></ul></div>{% endif %}
+</div></section>
 {% endblock %}

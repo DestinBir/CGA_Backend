@@ -1,0 +1,7 @@
+{% if resource.board_field or resource.calendar_field %}
+<div class="segmented" role="group" aria-label="Affichage">
+    <a href="{{ resource.url }}" {% if view == 'list' %}aria-current="page"{% endif %}><i class="fas fa-list" aria-hidden="true"></i><span class="hidden sm:inline">Liste</span></a>
+    {% if resource.board_field %}<a href="{% url 'erp:board' resource.module resource.slug %}" {% if view == 'board' %}aria-current="page"{% endif %}><i class="fas fa-table-columns" aria-hidden="true"></i><span class="hidden sm:inline">Tableau</span></a>{% endif %}
+    {% if resource.calendar_field %}<a href="{% url 'erp:calendar' resource.module resource.slug %}" {% if view == 'calendar' %}aria-current="page"{% endif %}><i class="fas fa-calendar" aria-hidden="true"></i><span class="hidden sm:inline">Calendrier</span></a>{% endif %}
+</div>
+{% endif %}

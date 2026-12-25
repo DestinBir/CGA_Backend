@@ -1,0 +1,9 @@
+{% comment %}Header of an inner page. title, lead; optional parent_label + parent_url, current.{% endcomment %}
+<section class="page-head on-dark public-page-start">
+    <canvas data-growth aria-hidden="true"></canvas>
+    <div class="wrap">
+        {% if parent_url %}<nav class="crumbs" aria-label="Fil d'Ariane"><a href="{% url 'website:home' %}">Accueil</a><a href="{{ parent_url }}">{{ parent_label }}</a><span aria-current="page">{{ current|default:title|truncatechars:60 }}</span></nav>{% endif %}
+        <h1 class="hero-line" style="--i:0"><span>{{ title }}</span></h1>
+        {% if lead %}<p class="lead hero-late">{{ lead }}</p>{% endif %}
+    </div>
+</section>

@@ -1,0 +1,10 @@
+{% extends 'dashboard_base.html' %}
+{% block dashboard_content %}
+{% include 'erp/_head.html' with crumb='Suppression' %}
+<form method="post" class="card mx-auto max-w-xl p-6 text-center">{% csrf_token %}
+    <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50 text-xl text-red-600"><i class="fas fa-trash" aria-hidden="true"></i></span>
+    <h2 class="mt-4 font-display text-lg font-semibold text-slate-900">Supprimer « {{ object }} » ?</h2>
+    <p class="mt-2 text-sm text-slate-500">Cette action est définitive. Elle sera inscrite au journal d'audit.</p>
+    <div class="mt-6 flex justify-center gap-2"><a href="{{ cancel_url }}" class="btn btn-ghost">Annuler</a><button class="btn btn-danger">Supprimer</button></div>
+</form>
+{% endblock %}

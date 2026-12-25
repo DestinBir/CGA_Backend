@@ -1,2 +1,5 @@
-RewriteEngine On
-RewriteRule ^media/(.*)$ /media/$1 [L]
+# Never publish the media folder here: Django checks who may open each file (main/media.py).
+# Configuration, databases, logs and sources are never sent, wherever this folder is published.
+<FilesMatch "(^\.|\.(sqlite3?|db|log|py|pyc|sh|ya?ml|toml|ini|cfg|md|sql|tgz|gz|bak)$)">
+    Require all denied
+</FilesMatch>

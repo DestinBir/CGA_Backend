@@ -1,55 +1,22 @@
 {% extends 'website/public_base.html' %}
 {% load static %}
-
 {% block meta_title %}{{ service.name_fr }} | Service CGA{% endblock %}
 {% block meta_description %}{{ service.description_fr|truncatewords:26 }}{% endblock %}
-
+{% block og_description %}{{ service.description|striptags|truncatewords:26 }}{% endblock %}
+{% block twitter_description %}{{ service.description|striptags|truncatewords:26 }}{% endblock %}
+{% block og_image %}{% if service.image %}{{ request.scheme }}://{{ request.get_host }}{{ service.image.url }}{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block twitter_image %}{% if service.image %}{{ request.scheme }}://{{ request.get_host }}{{ service.image.url }}{% else %}{{ block.super }}{% endif %}{% endblock %}
 {% block content %}
-<section class="hero-gradient hero-image-overlay immersive-layer text-white pt-32 pb-16 section-connector">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <nav class="text-sm text-gray-300 mb-8 reveal" aria-label="Breadcrumb">
-            <a href="{% url 'website:home' %}" class="hover:text-cga-gold">Accueil</a>
-            <span class="mx-2">&gt;</span>
-            <a href="{% url 'website:services' %}" class="hover:text-cga-gold">Services</a>
-            <span class="mx-2">&gt;</span>
-            <span class="text-cga-gold">{{ service.name_fr }}</span>
-        </nav>
-
-        <h1 class="text-4xl sm:text-5xl font-black leading-tight reveal">{{ service.name_fr }}</h1>
-        <p class="mt-4 text-gray-200 max-w-3xl reveal">{{ service.description_fr }}</p>
+{% url 'website:services' as services_url %}
+{% include 'components/page_head.html' with title=service.name_fr lead=service.description_fr|truncatewords:40 parent_label='Services' parent_url=services_url %}
+<section class="band"><div class="wrap grid gap-12 lg:grid-cols-[1.5fr_1fr] lg:gap-20">
+    <div>
+        {% if service.image %}<div class="tile-media reveal-clip mb-10 aspect-[16/9]"><img src="{{ service.image.url }}" alt=""></div>{% endif %}
+        <div class="rich reveal">{{ service.description_fr|linebreaks }}</div>
+        {% if service.features.all %}<h2 class="title-sm reveal mt-10">Ce que ce service couvre</h2><ul class="ticks reveal mt-6">{% for feature in service.features.all %}<li>{{ feature.feature_fr }}</li>{% endfor %}</ul>{% endif %}
     </div>
-</section>
-
-<section class="py-16 bg-white section-connector">
-    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-        {% if service.features.all %}
-            <div class="card-soft p-7 reveal">
-                <h2 class="text-2xl font-black"><i class="fa-solid fa-screwdriver-wrench text-cga-gold mr-2"></i>Ce que ce service couvre</h2>
-                <ul class="mt-5 space-y-2 text-gray-700">
-                    {% for feature in service.features.all %}
-                        <li class="service-item">{{ feature.feature_fr }}</li>
-                    {% endfor %}
-                </ul>
-            </div>
-        {% endif %}
-
-        {% if related_services %}
-            <div class="mt-10 reveal">
-                <h2 class="text-xl font-black">Services liés</h2>
-                <div class="mt-4 grid md:grid-cols-3 gap-4">
-                    {% for item in related_services %}
-                        <a href="{% url 'website:service_detail' slug=item.slug %}" class="card-soft p-4 hover-rise block">
-                            <p class="text-xs text-cga-gold font-bold uppercase">{{ item.get_category_display }}</p>
-                            <p class="mt-2 font-black">{{ item.name_fr }}</p>
-                        </a>
-                    {% endfor %}
-                </div>
-            </div>
-        {% endif %}
-
-        <div class="mt-10 reveal">
-            <a href="{% url 'website:services' %}" class="text-cga-gold font-bold link-line"><i class="fa-solid fa-arrow-left mr-2"></i>Retour aux services</a>
-        </div>
-    </div>
-</section>
+    <aside class="panel reveal h-fit lg:sticky lg:top-28"><h2 class="text-2xl">Intéressé ?</h2>{% if service.base_price %}<p class="mt-3">À partir de <strong class="text-ink">{{ service.base_price }}</strong>, à préciser selon votre besoin.</p>{% else %}<p class="mt-3">Le prix dépend du périmètre. Décrivez votre besoin, nous revenons avec un chiffrage.</p>{% endif %}<a href="{% url 'website:quote' %}" class="btn-gold mt-6 w-full">Demander un devis</a><a href="{% url 'website:contact' %}" class="btn-outline mt-3 w-full">Poser une question</a></aside>
+</div></section>
+{% if related_projects %}<section class="band band-mist"><div class="wrap"><h2 class="title-sm reveal">Projets réalisés</h2><div class="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-4" data-stagger>{% for project in related_projects %}{% include 'website/includes/project_tile.html' %}{% endfor %}</div></div></section>{% endif %}
+{% if related_services %}<section class="band"><div class="wrap"><h2 class="title-sm reveal">Services liés</h2><div class="rows mt-8">{% for item in related_services %}<a href="{% url 'website:service_detail' slug=item.slug %}" class="row reveal grid-cols-[1fr_auto]"><h3>{{ item.name_fr }}</h3><span class="row-go" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span></a>{% endfor %}</div></div></section>{% endif %}
 {% endblock %}

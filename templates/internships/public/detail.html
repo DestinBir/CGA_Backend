@@ -1,48 +1,20 @@
 {% extends 'website/public_base.html' %}
-
 {% block meta_title %}{{ internship.title }} - Stage CGA{% endblock %}
+{% block meta_description %}{{ internship.description|striptags|truncatewords:26 }}{% endblock %}
+{% block og_description %}{{ internship.description|striptags|truncatewords:26 }}{% endblock %}
+{% block twitter_description %}{{ internship.description|striptags|truncatewords:26 }}{% endblock %}
+{% block og_image %}{% if internship.cover_image %}{{ request.scheme }}://{{ request.get_host }}{{ internship.cover_image.url }}{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block twitter_image %}{% if internship.cover_image %}{{ request.scheme }}://{{ request.get_host }}{{ internship.cover_image.url }}{% else %}{{ block.super }}{% endif %}{% endblock %}
 {% block content %}
-<section class="bg-white py-12 sm:py-16">
-    <div class="mx-auto grid max-w-6xl gap-8 px-4 sm:px-6 lg:grid-cols-3 lg:px-8">
-        <article class="lg:col-span-2">
-            <a href="{% url 'internships:list' %}" class="text-sm font-semibold text-slate-600">← Toutes les offres</a>
-            <h1 class="mt-4 text-4xl font-black text-slate-950">{{ internship.title }}</h1>
-            <p class="mt-3 text-slate-600">{{ internship.department.name }} · {{ internship.category.name }} · {{ internship.duration }}</p>
-            {% if internship.cover_image %}<img src="{{ internship.cover_image.url }}" alt="{{ internship.title }}" class="mt-6 h-72 w-full rounded-lg object-cover">{% endif %}
-            <div class="prose prose-slate mt-8 max-w-none">
-                <h2>Description</h2><p>{{ internship.description|linebreaks }}</p>
-                <h2>Responsabilités</h2><p>{{ internship.responsibilities|linebreaks }}</p>
-                <h2>Prérequis</h2><p>{{ internship.requirements|linebreaks }}</p>
-                {% if internship.benefits %}<h2>Avantages</h2><p>{{ internship.benefits|linebreaks }}</p>{% endif %}
-            </div>
-        </article>
-        <aside class="lg:col-span-1">
-            <div class="sticky top-24 rounded-lg border border-slate-200 bg-slate-50 p-6">
-                <dl class="space-y-4 text-sm">
-                    <div>
-                        <dt class="font-semibold text-slate-900">Mode</dt>
-                        <dd class="mt-1">
-                            {% if internship.work_mode == 'remote' %}
-                            <span class="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700"><i class="fas fa-globe"></i> REMOTE</span>
-                            {% elif internship.work_mode == 'on_site' %}
-                            <span class="inline-flex items-center gap-1 rounded-full bg-violet-100 px-3 py-1 text-xs font-bold text-violet-700"><i class="fas fa-building"></i> ON-SITE</span>
-                            {% elif internship.work_mode == 'hybrid' %}
-                            <span class="inline-flex items-center gap-1 rounded-full bg-blue-100 px-3 py-1 text-xs font-bold text-blue-700"><i class="fas fa-house-laptop"></i> HYBRID</span>
-                            {% else %}
-                            <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">{{ internship.get_work_mode_display }}</span>
-                            {% endif %}
-                        </dd>
-                    </div>
-                    <div><dt class="font-semibold text-slate-900">Lieu</dt><dd>{{ internship.location }}</dd></div>
-                    <div><dt class="font-semibold text-slate-900">Places</dt><dd>{{ internship.available_positions }}</dd></div>
-                    <div><dt class="font-semibold text-slate-900">Date limite</dt><dd>{{ internship.deadline|date:"d/m/Y" }}</dd></div>
-                </dl>
-                <div class="mt-5 flex flex-wrap gap-2">
-                    {% for skill in internship.skills_list %}<span class="rounded-full bg-white px-3 py-1 text-xs font-semibold text-slate-700">{{ skill }}</span>{% endfor %}
-                </div>
-                <a href="{% url 'internships:apply' internship.slug %}" class="mt-6 block rounded-lg bg-cga-gold px-4 py-3 text-center font-bold text-slate-950">Postuler maintenant</a>
-            </div>
-        </aside>
-    </div>
-</section>
+{% url 'internships:list' as internships_url %}
+{% include 'components/page_head.html' with title=internship.title lead=internship.department.name parent_label='Stages' parent_url=internships_url %}
+<section class="band"><div class="wrap grid gap-14 lg:grid-cols-[1.6fr_1fr] lg:gap-20">
+    <article>{% if internship.cover_image %}<div class="tile-media reveal-clip mb-10 aspect-[16/9]"><img src="{{ internship.cover_image.url }}" alt=""></div>{% endif %}
+        <div class="rich"><h2>Le stage</h2>{{ internship.description|linebreaks }}<h2>Vos missions</h2>{{ internship.responsibilities|linebreaks }}<h2>Ce qu'il faut savoir faire</h2>{{ internship.requirements|linebreaks }}{% if internship.benefits %}<h2>Ce que vous y gagnez</h2>{{ internship.benefits|linebreaks }}{% endif %}</div></article>
+    <aside class="panel h-fit lg:sticky lg:top-28"><dl class="facts facts-one">
+        <div><dt>Durée</dt><dd>{{ internship.duration }}</dd></div><div><dt>Mode</dt><dd>{{ internship.get_work_mode_display }}</dd></div><div><dt>Lieu</dt><dd>{{ internship.location }}</dd></div>
+        <div><dt>Places</dt><dd>{{ internship.available_positions }}</dd></div><div><dt>Date limite</dt><dd>{{ internship.deadline|date:"d/m/Y" }}</dd></div></dl>
+        {% if internship.skills_list %}<div class="mt-6 flex flex-wrap gap-2">{% for skill in internship.skills_list %}<span class="chip">{{ skill }}</span>{% endfor %}</div>{% endif %}
+        {% if internship.is_open %}<a href="{% url 'internships:apply' internship.slug %}" class="btn-gold mt-8 w-full">Postuler</a>{% else %}<p class="notice mt-8">Les candidatures sont closes. <a class="underline" href="{% url 'internships:list' %}">Voir les autres stages</a></p>{% endif %}</aside>
+</div></section>
 {% endblock %}

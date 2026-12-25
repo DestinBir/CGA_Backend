@@ -36,7 +36,7 @@
                 {% if feedback.is_featured %}Retirer de la sélection{% else %}Mettre en avant{% endif %}
             </button>
         </form>
-        <form method="post" action="{% url 'dashboard:feedback_delete' feedback.pk %}" class="rounded-2xl border border-red-200 bg-white p-6 shadow-sm">
+        <form method="post" action="{% url 'dashboard:feedback_delete' feedback.pk %}" data-confirm-message="Supprimer définitivement cet avis ?" class="rounded-2xl border border-red-200 bg-white p-6 shadow-sm">
             {% csrf_token %}
             <p class="text-sm text-red-600 font-semibold mb-3">Zone dangereuse</p>
             <button type="submit" class="w-full rounded-2xl border border-red-300 px-5 py-3 text-sm font-semibold text-red-600 hover:bg-red-50 transition-colors">

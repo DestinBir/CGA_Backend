@@ -4,100 +4,57 @@
     <meta charset="utf-8">
     <title>Certificat {{ certificate.certificate_number }}</title>
     <style>
-        @page { size: A4 landscape; margin: 0; }
+        @page { size: A4 landscape; margin: 12mm 15mm; }
         * { box-sizing: border-box; }
-        body {
-            margin: 0;
-            padding: 10mm;
-            color: #173a3b;
-            background: #f3f6f5;
-            font-family: "DejaVu Sans", Arial, sans-serif;
-        }
-        .certificate {
-            height: 190mm;
-            padding: 10mm 14mm;
-            position: relative;
-            background: #fff;
-            border: 1px solid #dbe4e2;
-        }
-        .top-accent { height: 3mm; margin: -10mm -14mm 9mm; background: #075052; }
-        .gold-line { height: 1mm; margin: -9mm -14mm 8mm; background: #d6aa48; }
-        .header { display: table; width: 100%; }
-        .brand, .number { display: table-cell; width: 50%; vertical-align: middle; }
-        .brand img { width: 27mm; height: auto; vertical-align: middle; }
-        .brand-name { display: inline-block; margin-left: 5mm; color: #075052; font-size: 10pt; font-weight: bold; }
-        .brand-place { display: block; margin-top: 2mm; color: #718181; font-size: 7pt; font-weight: normal; }
-        .number { text-align: right; color: #718181; font-size: 8pt; }
-        .number strong { display: block; margin-top: 2mm; color: #075052; font-size: 10pt; }
-        .heading { margin-top: 13mm; text-align: center; }
-        h1 { margin: 0; color: #075052; font-family: "DejaVu Serif", Georgia, serif; font-size: 25pt; }
-        .subtitle { margin: 2mm 0 0; color: #458080; font-size: 9pt; font-weight: bold; letter-spacing: 2pt; }
-        .divider { width: 28mm; height: 1mm; margin: 5mm auto 6mm; background: #d6aa48; }
-        .recipient-label { margin: 0; color: #718181; font-size: 8pt; text-align: center; }
-        .recipient { margin: 2mm 0 1mm; color: #1b6869; font-family: "DejaVu Serif", Georgia, serif; font-size: 24pt; font-weight: bold; text-align: center; }
-        .intro { margin: 2mm 0 5mm; color: #718181; font-size: 8pt; text-align: center; }
-        .internship { margin: 0 auto; padding: 3mm 8mm; color: #fff; background: #075052; font-size: 11pt; font-weight: bold; text-align: center; }
-        .description { max-width: 175mm; margin: 5mm auto 7mm; color: #46595a; font-size: 9pt; line-height: 1.6; text-align: center; }
-        .details { display: table; width: 100%; padding: 4mm 0; background: #f3f6f5; }
-        .detail { display: table-cell; width: 33.333%; padding: 0 4mm; text-align: center; }
-        .detail + .detail { border-left: 1px solid #dbe4e2; }
-        .label { color: #718181; font-size: 7pt; font-weight: bold; letter-spacing: 1pt; }
-        .value { margin-top: 2mm; color: #075052; font-size: 9pt; font-weight: bold; }
-        .footer { display: table; width: 100%; margin-top: 9mm; }
-        .signature { display: table-cell; width: 65%; vertical-align: bottom; color: #718181; font-size: 7pt; }
-        .signature strong { display: block; width: 65mm; margin-bottom: 2mm; padding-bottom: 2mm; border-bottom: 1px solid #9aabaa; color: #075052; font-family: "DejaVu Serif", Georgia, serif; font-size: 11pt; font-style: italic; font-weight: normal; }
-        .verify { display: table-cell; width: 35%; text-align: right; vertical-align: bottom; color: #718181; font-size: 7pt; }
+        body { margin: 0; color: #173a3b; font-family: "DejaVu Sans", Arial, sans-serif; font-size: 9pt; }
+        table { width: 100%; border-collapse: collapse; }
+        .header { border-top: 7px solid #075052; border-bottom: 2px solid #d6aa48; }
+        .header td { padding: 12px; vertical-align: middle; }
+        .brand { color: #075052; font-size: 13pt; font-weight: bold; }
+        .place { margin-top: 3px; color: #718181; font-size: 7pt; }
+        .number { text-align: right; color: #718181; font-size: 7pt; }
+        .number strong { color: #075052; font-size: 10pt; }
+        .heading { margin-top: 20px; text-align: center; }
+        h1 { margin: 0; color: #075052; font-family: "DejaVu Serif", Georgia, serif; font-size: 28pt; }
+        .subtitle { margin: 4px 0 0; color: #458080; font-size: 8pt; font-weight: bold; letter-spacing: 1px; }
+        .divider { width: 35mm; height: 3px; margin: 10px auto; background: #d6aa48; }
+        .recipient-label { margin: 12px 0 5px; color: #718181; font-size: 8pt; text-align: center; }
+        .recipient { margin: 5px 0; color: #1b6869; font-family: "DejaVu Serif", Georgia, serif; font-size: 26pt; font-weight: bold; text-align: center; overflow-wrap: anywhere; }
+        .intro { margin: 9px 0 17px; color: #718181; font-size: 8pt; text-align: center; }
+        .internship { padding: 12px 14px; color: #fff; background: #075052; border-bottom: 3px solid #d6aa48; font-size: 11pt; font-weight: bold; text-align: center; }
+        .description { margin: 12px 0; color: #46595a; font-size: 9pt; line-height: 1.5; text-align: center; }
+        .details { background: #f2f7f5; border: 1px solid #dce8e4; }
+        .details td { width: 33%; padding: 12px 6px; text-align: center; vertical-align: top; }
+        .label { color: #718181; font-size: 7pt; font-weight: bold; }
+        .value { margin-top: 4px; color: #075052; font-size: 9pt; font-weight: bold; }
+        .footer { margin-top: 18px; }
+        .footer td { width: 50%; padding: 5px 10px; vertical-align: bottom; color: #718181; font-size: 7pt; }
+        .signature-name { color: #075052; font-family: "DejaVu Serif", Georgia, serif; font-size: 11pt; font-style: italic; }
+        .verify { text-align: right; }
         .verify strong { color: #075052; }
+        .verify a { color: #075052; font-size: 7pt; }
     </style>
 </head>
 <body>
-    <main class="certificate">
-        <div class="top-accent"></div>
-        <div class="gold-line"></div>
-        <header class="header">
-            <div class="brand">
-                <img src="/static/images/logo.svg" alt="Code Growth Alive">
-                <span class="brand-name">CODE, GROWTH ALIVE<span class="brand-place">BUKAVU · RÉPUBLIQUE DÉMOCRATIQUE DU CONGO</span></span>
-            </div>
-            <div class="number">CERTIFICAT OFFICIEL<strong>{{ certificate.certificate_number }}</strong></div>
-        </header>
-
-        <section class="heading">
-            <h1>Certificat de stage</h1>
-            <p class="subtitle">RECONNAISSANCE DE PARCOURS PROFESSIONNEL</p>
-        </section>
-        <div class="divider"></div>
-        <p class="recipient-label">Ce certificat est décerné à</p>
-        <p class="recipient">{{ certificate.intern.full_name }}</p>
-        <p class="intro">pour la réussite de son parcours professionnel au sein de Code Growth Alive</p>
-        <div class="internship">{{ certificate.intern.internship.title }}</div>
-        <p class="description">
-            Stage réalisé au département <strong>{{ certificate.intern.internship.department.name }}</strong>,
-            du {{ certificate.intern.start_date|date:"d/m/Y" }} au {{ certificate.intern.end_date|date:"d/m/Y" }}.
-        </p>
-
-        <section class="details">
-            <div class="detail">
-                <div class="label">PÉRIODE DU STAGE</div>
-                <div class="value">{{ certificate.intern.start_date|date:"d/m/Y" }} — {{ certificate.intern.end_date|date:"d/m/Y" }}</div>
-            </div>
-            <div class="detail">
-                <div class="label">DATE D'ÉMISSION</div>
-                <div class="value">{{ certificate.issue_date|date:"d/m/Y" }}</div>
-            </div>
-            <div class="detail">
-                <div class="label">DÉPARTEMENT</div>
-                <div class="value">{{ certificate.intern.internship.department.name }}</div>
-            </div>
-        </section>
-
-        <footer class="footer">
-            <div class="signature">
-                {% if certificate.authorized_signature %}<strong>{{ certificate.authorized_signature }}</strong>{% endif %}
-                Signature autorisée · Direction
-            </div>
-            <div class="verify">Référence de vérification<br><strong>{{ certificate.uuid }}</strong></div>
-        </footer>
-    </main>
+    <table class="header" role="presentation"><tr>
+        <td style="width: 65%;"><div class="brand">CODE, GROWTH ALIVE</div><div class="place">BUKAVU · RÉPUBLIQUE DÉMOCRATIQUE DU CONGO</div></td>
+        <td class="number" style="width: 35%;">CERTIFICAT OFFICIEL<br><strong>{{ certificate.certificate_number }}</strong></td>
+    </tr></table>
+    <div class="heading"><h1>Certificat de stage</h1><p class="subtitle">RECONNAISSANCE DE PARCOURS PROFESSIONNEL</p></div>
+    <div class="divider"></div>
+    <p class="recipient-label">Ce certificat est décerné à</p>
+    <p class="recipient">{{ certificate.intern.full_name }}</p>
+    <p class="intro">pour son parcours de stage au sein de Code, Growth Alive</p>
+    <div class="internship">{{ certificate.intern.internship.title }}</div>
+    <p class="description">Nous attestons que cette personne a effectué le stage présenté ci-dessus au sein de notre organisation.</p>
+    <table class="details" role="presentation"><tr>
+        <td><div class="label">PÉRIODE DU STAGE</div><div class="value">{{ certificate.intern.start_date|date:"d/m/Y" }} — {{ certificate.intern.end_date|date:"d/m/Y" }}</div></td>
+        <td><div class="label">DÉPARTEMENT</div><div class="value">{{ certificate.intern.internship.department.name }}</div></td>
+        <td><div class="label">DATE D'ÉMISSION</div><div class="value">{{ certificate.issue_date|date:"d/m/Y" }}</div></td>
+    </tr></table>
+    <table class="footer" role="presentation"><tr>
+        <td>{% if certificate.authorized_signature %}<div class="signature-name">{{ certificate.authorized_signature }}</div>{% endif %}Signature autorisée · Direction</td>
+        <td class="verify">Référence de vérification<br><strong>{{ certificate.uuid }}</strong>{% if verify_url %}<br><a href="{{ verify_url }}">Vérifier l'authenticité</a>{% endif %}</td>
+    </tr></table>
 </body>
 </html>

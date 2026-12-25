@@ -16,7 +16,8 @@
                 <button type="submit" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Tout marquer lu</button>
             </form>
         {% endif %}
-        {% if can_create_notifications %}
+        <a href="{% url 'erp:notification_preferences' %}" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Préférences</a>
+        {% if request.user.can_manage_users %}
             <a href="{% url 'dashboard:notification_create' %}" class="rounded-lg bg-slate-950 px-4 py-2 text-sm font-semibold text-white">Nouvelle notification</a>
         {% endif %}
     </div>
@@ -50,14 +51,11 @@
                                     <p class="mt-1 text-sm text-slate-600">{{ notification.message }}</p>
                                     <p class="mt-2 text-xs text-slate-400">{{ notification.created_at|date:"d/m/Y H:i" }}</p>
                                     {% if notification.link %}
-                                        <a href="{{ notification.link }}" class="mt-3 inline-flex text-sm font-semibold text-blue-700 hover:text-blue-900">Ouvrir</a>
+                                        <a href="{{ notification.dashboard_link }}" class="mt-3 inline-flex text-sm font-semibold text-blue-700 hover:text-blue-900">Ouvrir</a>
                                     {% endif %}
                                 </div>
                             </div>
                             <div class="flex items-center gap-2">
-                                {% if can_create_notifications %}
-                                    <a href="{% url 'dashboard:notification_update' notification.pk %}" class="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50">Modifier</a>
-                                {% endif %}
                                 {% if not notification.is_read %}
                                     <button type="submit" formaction="{% url 'dashboard:mark_notification_read' notification.pk %}" class="rounded-xl bg-slate-950 px-4 py-2 text-sm font-semibold text-white">Marquer comme lu</button>
                                 {% endif %}
@@ -73,7 +71,7 @@
     {% endif %}
 </section>
 
-<script>
+<script nonce="{{ csp_nonce }}">
 document.getElementById('select-all')?.addEventListener('change', function() {
     document.querySelectorAll('input[name="selected_ids"]').forEach(cb => cb.checked = this.checked);
 });

@@ -38,7 +38,7 @@
                     <td class="px-4 py-4 text-slate-700">{{ expense.expense_date }}</td>
                     <td class="px-4 py-4"><span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">{{ expense.get_category_display }}</span></td>
                     <td class="px-4 py-4 text-slate-900">{{ expense.description }}</td>
-                    <td class="px-4 py-4 text-slate-900 font-semibold">{{ expense.amount }} USD</td>
+                    <td class="px-4 py-4 text-slate-900 font-semibold">{{ expense.amount }} USD{% if expense.original_currency != 'USD' %} <span class="block text-xs font-normal text-slate-500">{{ expense.original_amount }} {{ expense.original_currency }}</span>{% endif %}</td>
                     <td class="px-4 py-4 text-slate-700">{{ expense.project.name|default:"—" }}</td>
                     <td class="px-4 py-4 text-right">
                         <a href="{% url 'dashboard:expense_update' expense.pk %}" class="text-sm font-medium text-blue-600 hover:text-blue-700">Modifier</a>

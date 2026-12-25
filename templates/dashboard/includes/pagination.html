@@ -1,15 +1,19 @@
+{% load dashboard_ui %}
 {% if is_paginated %}
-    <div class="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white px-4 py-3">
+    <nav class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-4 py-3" aria-label="Pagination">
         <p class="text-sm text-slate-500">
-            Page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}
+            {{ page_obj.start_index }}–{{ page_obj.end_index }} sur <span class="font-semibold text-slate-700">{{ page_obj.paginator.count }}</span>
         </p>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1">
             {% if page_obj.has_previous %}
-                <a href="?page={{ page_obj.previous_page_number }}" class="rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Précédent</a>
+                <a href="{% page_url 1 %}" class="btn btn-ghost h-9 px-3" aria-label="Première page"><i class="fas fa-angles-left text-xs"></i></a>
+                <a href="{% page_url page_obj.previous_page_number %}" class="btn btn-ghost h-9 px-3"><i class="fas fa-chevron-left text-xs"></i><span class="hidden sm:inline">Précédent</span></a>
             {% endif %}
+            <span class="px-3 text-sm font-medium text-slate-600">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
             {% if page_obj.has_next %}
-                <a href="?page={{ page_obj.next_page_number }}" class="rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Suivant</a>
+                <a href="{% page_url page_obj.next_page_number %}" class="btn btn-ghost h-9 px-3"><span class="hidden sm:inline">Suivant</span><i class="fas fa-chevron-right text-xs"></i></a>
+                <a href="{% page_url page_obj.paginator.num_pages %}" class="btn btn-ghost h-9 px-3" aria-label="Dernière page"><i class="fas fa-angles-right text-xs"></i></a>
             {% endif %}
         </div>
-    </div>
+    </nav>
 {% endif %}

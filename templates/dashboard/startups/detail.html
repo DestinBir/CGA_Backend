@@ -1,0 +1,132 @@
+{% extends 'dashboard_base.html' %}
+{% load humanize %}
+
+{% block dashboard_content %}
+{% url 'startups:update' startup.pk as edit_url %}
+{% url 'startups:list' as list_url %}
+{% include 'dashboard/includes/page_header.html' with title=startup.name subtitle=startup.tagline|default:'Fiche de suivi de la startup' action_url=edit_url action_label='Modifier' action_icon='fas fa-pen' back_url=list_url %}
+
+<div class="grid gap-6 xl:grid-cols-3">
+    <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm xl:col-span-2">
+        <div class="flex items-start gap-4">
+            {% if startup.logo %}<img src="{{ startup.logo.url }}" alt="" class="h-16 w-16 rounded-xl object-cover">{% endif %}
+            <div class="flex flex-wrap gap-2">
+                <span class="badge badge-blue">{{ startup.get_status_display }}</span>
+                <span class="badge badge-slate">{{ startup.get_stage_display }}</span>
+                <span class="badge badge-slate">{{ startup.get_relationship_display }}</span>
+                {% include 'dashboard/startups/_health_badge.html' %}
+            </div>
+        </div>
+        <div class="mt-6 grid gap-4 md:grid-cols-3">
+            <div><p class="text-xs uppercase tracking-wide text-slate-400">Secteur</p><p class="mt-1 font-semibold text-slate-900">{{ startup.sector|default:'—' }}</p></div>
+            <div><p class="text-xs uppercase tracking-wide text-slate-400">Programme</p><p class="mt-1 font-semibold text-slate-900">{{ startup.cohort.name|default:'—' }}</p></div>
+            <div><p class="text-xs uppercase tracking-wide text-slate-400">Chargé de suivi</p><p class="mt-1 font-semibold text-slate-900">{% if startup.manager %}{{ startup.manager.get_full_name|default:startup.manager.username }}{% else %}—{% endif %}</p></div>
+            <div><p class="text-xs uppercase tracking-wide text-slate-400">Entrée</p><p class="mt-1 font-semibold text-slate-900">{{ startup.joined_date|date:"d/m/Y"|default:'—' }}</p></div>
+            <div><p class="text-xs uppercase tracking-wide text-slate-400">Équipe</p><p class="mt-1 font-semibold text-slate-900">{{ startup.team_size }}</p></div>
+            <div><p class="text-xs uppercase tracking-wide text-slate-400">Localisation</p><p class="mt-1 font-semibold text-slate-900">{{ startup.city }}{% if startup.country %}, {{ startup.country }}{% endif %}</p></div>
+            <div><p class="text-xs uppercase tracking-wide text-slate-400">Contact</p><p class="mt-1 text-sm text-slate-700">{{ startup.email|default:'' }} {{ startup.phone|default:'' }}</p></div>
+            <div><p class="text-xs uppercase tracking-wide text-slate-400">Site web</p>{% if startup.website %}<a href="{{ startup.website }}" target="_blank" rel="noopener" class="mt-1 block text-sm text-blue-600">{{ startup.website }}</a>{% else %}<p class="mt-1">—</p>{% endif %}</div>
+            <div><p class="text-xs uppercase tracking-wide text-slate-400">Fiche client</p>{% if startup.client and request.user.can_manage_crm %}<a href="{% url 'dashboard:client_detail' startup.client.pk %}" class="mt-1 block text-sm text-blue-600">{{ startup.client.name }}</a>{% else %}<p class="mt-1">{{ startup.client.name|default:'—' }}</p>{% endif %}</div>
+            <div class="md:col-span-3"><p class="text-xs uppercase tracking-wide text-slate-400">Description</p><p class="mt-1 whitespace-pre-line text-slate-700">{{ startup.description|default:'—' }}</p></div>
+            {% if startup.notes %}<div class="md:col-span-3"><p class="text-xs uppercase tracking-wide text-slate-400">Notes internes</p><p class="mt-1 whitespace-pre-line text-slate-700">{{ startup.notes }}</p></div>{% endif %}
+        </div>
+    </section>
+
+    <aside class="space-y-4">
+        <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h3 class="font-display text-lg font-bold text-slate-900">Participation CGA</h3>
+            <dl class="mt-4 space-y-3 text-sm">
+                <div class="flex justify-between"><dt class="text-slate-500">Part détenue</dt><dd class="font-semibold">{{ startup.equity_percent|floatformat:2 }} %</dd></div>
+                <div class="flex justify-between"><dt class="text-slate-500">Montant investi</dt><dd class="font-semibold">{{ startup.cga_investment|floatformat:2|intcomma }} {{ startup.currency }}</dd></div>
+                <div class="flex justify-between"><dt class="text-slate-500">Valeur estimée</dt><dd class="font-semibold">{% if startup.stake_value is not None %}{{ startup.stake_value|floatformat:2|intcomma }} {{ startup.currency }}{% else %}—{% endif %}</dd></div>
+                <div class="flex justify-between"><dt class="text-slate-500">Total levé (conclu)</dt><dd class="font-semibold">{{ startup.total_raised|floatformat:2|intcomma }}</dd></div>
+                <div class="flex justify-between"><dt class="text-slate-500">Jalons atteints</dt><dd class="font-semibold">{{ startup.milestone_progress }} %</dd></div>
+            </dl>
+        </section>
+        {% if latest_kpi %}
+        <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h3 class="font-display text-lg font-bold text-slate-900">Dernier mois ({{ latest_kpi.period|date:"m/Y" }})</h3>
+            <dl class="mt-4 space-y-3 text-sm">
+                <div class="flex justify-between"><dt class="text-slate-500">Chiffre d'affaires</dt><dd class="font-semibold">{{ latest_kpi.revenue|floatformat:0|intcomma }}{% if previous_kpi and previous_kpi.revenue %} <span class="text-xs {% if latest_kpi.revenue >= previous_kpi.revenue %}text-emerald-600{% else %}text-red-600{% endif %}">(préc. {{ previous_kpi.revenue|floatformat:0|intcomma }})</span>{% endif %}</dd></div>
+                <div class="flex justify-between"><dt class="text-slate-500">Burn net</dt><dd class="font-semibold">{{ latest_kpi.net_burn|floatformat:0|intcomma }}</dd></div>
+                <div class="flex justify-between"><dt class="text-slate-500">Trésorerie</dt><dd class="font-semibold">{{ latest_kpi.cash_balance|floatformat:0|intcomma }}</dd></div>
+                <div class="flex justify-between"><dt class="text-slate-500">Runway</dt><dd class="font-semibold {% if latest_kpi.runway_months is not None and latest_kpi.runway_months < 6 %}text-red-600{% endif %}">{% if latest_kpi.runway_months is None %}Rentable{% else %}{{ latest_kpi.runway_months }} mois{% endif %}</dd></div>
+                <div class="flex justify-between"><dt class="text-slate-500">Clients</dt><dd class="font-semibold">{{ latest_kpi.customers|intcomma }}</dd></div>
+            </dl>
+        </section>
+        {% endif %}
+        <a href="{% url 'startups:delete' startup.pk %}" class="block text-center text-sm text-red-600">Supprimer la startup</a>
+    </aside>
+</div>
+
+<div class="mt-6 grid gap-6 xl:grid-cols-2">
+    <section id="founder" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div class="flex items-center justify-between"><h3 class="font-display text-lg font-bold text-slate-900">Fondateurs</h3><a href="{% url 'startups:child_create' startup.pk 'founder' %}" class="text-sm font-semibold text-blue-600"><i class="fas fa-plus"></i> Ajouter</a></div>
+        <ul class="mt-4 divide-y divide-slate-100">
+            {% for f in founders %}
+            <li class="flex items-center justify-between py-3">
+                <div><p class="font-semibold text-slate-900">{{ f.full_name }}{% if f.is_primary %} <span class="badge badge-blue">principal</span>{% endif %}</p><p class="text-xs text-slate-500">{{ f.role }} {{ f.email }} {{ f.phone }}{% if f.equity_percent is not None %} · {{ f.equity_percent|floatformat:2 }} %{% endif %}</p></div>
+                {% include 'dashboard/startups/_row_actions.html' with kind='founder' obj=f %}
+            </li>
+            {% empty %}<li class="py-3 text-sm text-slate-500">Aucun fondateur enregistré.</li>{% endfor %}
+        </ul>
+    </section>
+
+    <section id="milestone" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div class="flex items-center justify-between"><h3 class="font-display text-lg font-bold text-slate-900">Jalons</h3><a href="{% url 'startups:child_create' startup.pk 'milestone' %}" class="text-sm font-semibold text-blue-600"><i class="fas fa-plus"></i> Ajouter</a></div>
+        <ul class="mt-4 divide-y divide-slate-100">
+            {% for m in milestones %}
+            <li class="flex items-center justify-between py-3">
+                <div><p class="font-semibold text-slate-900">{{ m.title }}</p>
+                    <p class="text-xs {% if m.is_overdue %}text-red-600{% else %}text-slate-500{% endif %}">{{ m.get_status_display }}{% if m.due_date %} · échéance {{ m.due_date|date:"d/m/Y" }}{% endif %}{% if m.completed_date %} · atteint le {{ m.completed_date|date:"d/m/Y" }}{% endif %}{% if m.is_overdue %} · en retard{% endif %}</p></div>
+                {% include 'dashboard/startups/_row_actions.html' with kind='milestone' obj=m %}
+            </li>
+            {% empty %}<li class="py-3 text-sm text-slate-500">Aucun jalon défini.</li>{% endfor %}
+        </ul>
+    </section>
+</div>
+
+<section id="kpi" class="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div class="flex items-center justify-between"><h3 class="font-display text-lg font-bold text-slate-900">Indicateurs mensuels <span class="text-sm font-normal text-slate-400">(12 derniers mois)</span></h3><a href="{% url 'startups:child_create' startup.pk 'kpi' %}" class="text-sm font-semibold text-blue-600"><i class="fas fa-plus"></i> Saisir un mois</a></div>
+    {% if kpis %}
+    <div class="mt-4 overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-100 text-sm">
+            <thead><tr class="text-left text-xs uppercase text-slate-500"><th class="py-2 pr-4">Mois</th><th class="pr-4">CA</th><th class="pr-4">Dépenses</th><th class="pr-4">Burn net</th><th class="pr-4">Trésorerie</th><th class="pr-4">Runway</th><th class="pr-4">Clients</th><th class="pr-4">Utilisateurs</th><th class="pr-4">Effectif</th><th></th></tr></thead>
+            <tbody class="divide-y divide-slate-100">
+            {% for k in kpis %}
+                <tr><td class="py-2 pr-4 font-semibold">{{ k.period|date:"m/Y" }}</td><td class="pr-4">{{ k.revenue|floatformat:0|intcomma }}</td><td class="pr-4">{{ k.expenses|floatformat:0|intcomma }}</td><td class="pr-4">{{ k.net_burn|floatformat:0|intcomma }}</td><td class="pr-4">{{ k.cash_balance|floatformat:0|intcomma }}</td><td class="pr-4">{% if k.runway_months is None %}—{% else %}{{ k.runway_months }} m{% endif %}</td><td class="pr-4">{{ k.customers }}</td><td class="pr-4">{{ k.active_users }}</td><td class="pr-4">{{ k.headcount }}</td>
+                <td>{% include 'dashboard/startups/_row_actions.html' with kind='kpi' obj=k %}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}<p class="mt-4 text-sm text-slate-500">Aucun indicateur saisi. Demandez à la startup son rapport mensuel (CA, dépenses, trésorerie, clients).</p>{% endif %}
+</section>
+
+<div class="mt-6 grid gap-6 xl:grid-cols-2">
+    <section id="funding" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div class="flex items-center justify-between"><h3 class="font-display text-lg font-bold text-slate-900">Financements</h3><a href="{% url 'startups:child_create' startup.pk 'funding' %}" class="text-sm font-semibold text-blue-600"><i class="fas fa-plus"></i> Ajouter</a></div>
+        <ul class="mt-4 divide-y divide-slate-100">
+            {% for r in funding_rounds %}
+            <li class="flex items-center justify-between py-3">
+                <div><p class="font-semibold text-slate-900">{{ r.get_round_type_display }} — {{ r.amount|floatformat:0|intcomma }} {{ r.currency }}</p><p class="text-xs text-slate-500">{{ r.investor|default:'Investisseur non précisé' }} · {{ r.get_status_display }} · {{ r.date|date:"d/m/Y" }}</p></div>
+                {% include 'dashboard/startups/_row_actions.html' with kind='funding' obj=r %}
+            </li>
+            {% empty %}<li class="py-3 text-sm text-slate-500">Aucun financement enregistré.</li>{% endfor %}
+        </ul>
+    </section>
+
+    <section id="session" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div class="flex items-center justify-between"><h3 class="font-display text-lg font-bold text-slate-900">Mentorat</h3><a href="{% url 'startups:child_create' startup.pk 'session' %}" class="text-sm font-semibold text-blue-600"><i class="fas fa-plus"></i> Nouvelle séance</a></div>
+        <ul class="mt-4 divide-y divide-slate-100">
+            {% for s in sessions %}
+            <li class="flex items-start justify-between gap-3 py-3">
+                <div><p class="font-semibold text-slate-900">{{ s.topic }}</p><p class="text-xs text-slate-500">{{ s.date|date:"d/m/Y" }} · {{ s.mentor_name }} · {{ s.duration_minutes }} min{% if s.next_session %} · prochaine : {{ s.next_session|date:"d/m/Y" }}{% endif %}</p>
+                    {% if s.action_items %}<p class="mt-1 whitespace-pre-line text-xs text-slate-600"><strong>Actions :</strong> {{ s.action_items }}</p>{% endif %}</div>
+                {% include 'dashboard/startups/_row_actions.html' with kind='session' obj=s %}
+            </li>
+            {% empty %}<li class="py-3 text-sm text-slate-500">Aucune séance enregistrée.</li>{% endfor %}
+        </ul>
+    </section>
+</div>
+{% endblock %}

@@ -1,4 +1,5 @@
 {% extends 'dashboard_base.html' %}
+{% load cga_filters %}
 {% load static %}
 
 {% block dashboard_content %}
@@ -48,9 +49,7 @@
             <div>
                 <h3 class="text-sm font-semibold text-slate-900 mb-3">Aperçu du contenu</h3>
                 <div class="bg-slate-50 rounded-lg p-4 border border-slate-200 text-sm text-slate-600 max-h-96 overflow-auto">
-                    {% autoescape off %}
-                        {{ object.content_html }}
-                    {% endautoescape %}
+                    {{ object.content_html|email_html }}
                 </div>
             </div>
 
@@ -95,9 +94,9 @@
                 </form>
 
                 <!-- Éditer -->
-                <a href="{% url 'dashboard:newsletter_edit' object.pk %}" class="block w-full rounded-lg border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 text-center">
+                {% if can_edit %}<a href="{% url 'dashboard:newsletter_edit' object.pk %}" class="block w-full rounded-lg border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 text-center">
                     <i class="fas fa-edit"></i> Éditer
-                </a>
+                </a>{% endif %}
 
                 <!-- Supprimer -->
                 <form method="post" action="{% url 'dashboard:newsletter_delete' object.pk %}" class="w-full">
@@ -114,7 +113,7 @@
         </div>
 
         <!-- Info -->
-        {% if object.status == 'sent' or object.status == 'failed' %}
+        {% if object.status == 'sent' or object.status == 'failed' and not can_edit %}
             <div class="rounded-2xl border border-slate-200 bg-blue-50 p-6 shadow-sm">
                 <p class="text-xs text-slate-700">
                     <i class="fas fa-lock mr-2 text-blue-600"></i>
@@ -136,7 +135,7 @@
             <div class="rounded-2xl border border-amber-200 bg-amber-50 p-6 shadow-sm">
                 <p class="text-xs text-amber-900">
                     <i class="fas fa-triangle-exclamation mr-2 text-amber-600"></i>
-                    Le backend email actif est la console Django. Configurez `EMAIL_HOST_PASSWORD` sur le serveur pour un envoi réel.
+                    L'envoi email n'est pas configuré. Configurez un backend email capable d'envoyer des messages.
                 </p>
             </div>
         {% endif %}

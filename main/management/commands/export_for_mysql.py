@@ -13,6 +13,7 @@ from django.core import serializers
 from django.apps import apps
 
 
+# Preferred route to MySQL: `copy_to_mysql`, which keeps identifiers and checks totals.
 # Apps to export, in dependency order (no Django internals like sessions/auth groups)
 APPS_TO_EXPORT = [
     'accounts',
@@ -25,6 +26,9 @@ APPS_TO_EXPORT = [
     'dashboard',
     'core',
     'axes',
+    'startups',
+    'access', 'organization', 'notifications', 'hr', 'recruitment', 'accounting', 'work', 'products', 'subscriptions',
+    'crm', 'intern_ops', 'training', 'communications', 'documents', 'api_management', 'reporting',
 ]
 
 

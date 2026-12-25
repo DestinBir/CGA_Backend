@@ -1,0 +1,18 @@
+[Unit]
+Description=CGA Enterprise (beat)
+After=network-online.target redis-server.service mariadb.service
+
+[Service]
+User=cga
+WorkingDirectory=/srv/cga
+Environment=DJANGO_SETTINGS_MODULE=main.settings.production
+ExecStart=/srv/cga/env/bin/celery -A main beat --loglevel=INFO --schedule=/var/lib/cga/celerybeat
+StateDirectory=cga
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

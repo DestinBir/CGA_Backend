@@ -1,4 +1,4 @@
-from website.models import SiteSettings
+from apps.website.models import LegalPage, SiteSettings
 from django.utils import timezone
 
 
@@ -19,7 +19,7 @@ def global_context(request):
 
     if request.user.is_authenticated:
         try:
-            from dashboard.models import Notification, Message
+            from apps.dashboard.models import Notification, Message
 
             unread_notifications_count = Notification.objects.filter(
                 user=request.user,
@@ -42,6 +42,7 @@ def global_context(request):
         'LANGUAGE_CODE': 'fr',
         'current_year': timezone.now().year,
         'site_settings': site_settings,
+        'public_legal_pages': LegalPage.objects.filter(is_active=True).only('title', 'slug'),
         'DASHBOARD_URL': dashboard_url,
         'unread_notifications_count': unread_notifications_count,
         'unread_messages_count': unread_messages_count,

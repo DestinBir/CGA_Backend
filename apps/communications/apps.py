@@ -1,0 +1,10 @@
+from django.apps import AppConfig
+
+
+class CommunicationsConfig(AppConfig):
+    name = 'apps.communications'
+    label = 'communications'
+    verbose_name = 'Communication'
+
+    def ready(self):
+        from . import signals  # noqa: F401

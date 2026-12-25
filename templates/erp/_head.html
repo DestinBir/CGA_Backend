@@ -1,0 +1,7 @@
+{% load erp %}
+<nav class="mb-3 flex flex-wrap items-center gap-2 text-xs font-medium text-slate-400" aria-label="Fil d'Ariane">
+    <a href="{% url 'dashboard:home' %}" class="hover:text-slate-700">Accueil</a><i class="fas fa-chevron-right text-[0.55rem]" aria-hidden="true"></i>
+    <a href="{% url 'erp:hub' %}#{{ module_info.slug }}" class="hover:text-slate-700">{{ module_info.label|default:'Modules' }}</a>
+    {% if resource %}<i class="fas fa-chevron-right text-[0.55rem]" aria-hidden="true"></i><a href="{{ resource.url }}" class="hover:text-slate-700">{{ resource.label_plural|capfirst }}</a>{% endif %}
+    {% if crumb %}<i class="fas fa-chevron-right text-[0.55rem]" aria-hidden="true"></i><span class="text-slate-600" aria-current="page">{{ crumb|truncatechars:60 }}</span>{% endif %}
+</nav>

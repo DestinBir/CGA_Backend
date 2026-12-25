@@ -1,4 +1,4 @@
-const CACHE = 'cga-v1';
+const CACHE = 'cga-v4';
 const PRECACHE_URLS = [
   '/',
   '/static/css/public-site.css',

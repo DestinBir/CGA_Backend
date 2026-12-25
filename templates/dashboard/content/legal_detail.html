@@ -1,4 +1,5 @@
 {% extends 'dashboard_base.html' %}
+{% load cga_filters %}
 {% block dashboard_content %}
 <div class="mb-6 flex items-center justify-between">
     <div>
@@ -25,7 +26,7 @@
     </dl>
     <div class="mt-6 border-t border-slate-200 pt-6">
         <h3 class="text-sm font-semibold text-slate-500 mb-3">Contenu</h3>
-        <div class="prose max-w-none text-slate-900">{{ legal_page.content|safe }}</div>
+        <div class="prose max-w-none text-slate-900">{{ legal_page.content|page_html }}</div>
     </div>
 </section>
 {% endblock %}

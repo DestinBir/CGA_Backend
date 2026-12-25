@@ -1,0 +1,15 @@
+{% extends 'dashboard_base.html' %}
+{% block dashboard_content %}
+{% include 'erp/_head.html' with crumb=page_title %}
+<div class="page-head"><div><h2>{{ page_title }}</h2>{% if resource.help_text %}<p>{{ resource.help_text }}</p>{% endif %}</div></div>
+<form method="post" enctype="multipart/form-data" class="card max-w-5xl p-6" x-data="{busy:false}" @submit="busy=true" novalidate>
+    {% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+    {% if form.non_field_errors %}<div class="alert-error mb-5" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="grid gap-5 md:grid-cols-2">{% for field in form %}{% include 'erp/_field.html' %}{% endfor %}</div>
+    {% if formset %}{% include 'erp/_rows.html' %}{% endif %}
+    <div class="mt-7 flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-5">
+        <a href="{{ cancel_url }}" class="btn btn-ghost">Annuler</a>
+        <button class="btn btn-dark" :disabled="busy"><i class="fas" :class="busy ? 'fa-circle-notch fa-spin' : 'fa-check'" aria-hidden="true"></i>Enregistrer</button>
+    </div>
+</form>
+{% endblock %}

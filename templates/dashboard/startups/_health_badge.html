@@ -1,0 +1,1 @@
+<span class="badge {% if startup.health == 'on_track' %}badge-green{% elif startup.health == 'at_risk' %}badge-amber{% else %}badge-red{% endif %}">{{ startup.get_health_display }}</span>

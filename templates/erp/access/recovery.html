@@ -1,0 +1,6 @@
+{% extends 'dashboard_base.html' %}
+{% block dashboard_content %}
+<div class="page-head"><div><h2>Codes de secours</h2><p>Notez-les maintenant : ils ne seront plus affichés. Chacun sert une seule fois.</p></div></div>
+<section class="card max-w-xl p-6"><ul class="grid gap-3 font-mono text-sm sm:grid-cols-2">{% for code in codes %}<li class="rounded-xl bg-slate-50 px-3 py-2 text-slate-800">{{ code }}</li>{% endfor %}</ul>
+    <div class="mt-6 flex gap-2"><button type="button" class="btn btn-ghost" data-print><i class="fas fa-print" aria-hidden="true"></i>Imprimer</button><a href="{% url 'access:me' %}" class="btn btn-dark">Je les ai notés</a></div></section>
+{% endblock %}

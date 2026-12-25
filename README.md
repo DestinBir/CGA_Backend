@@ -9,11 +9,13 @@ clients, projects, finance and the internship programme — in one Django projec
 
 ## Modules
 
+The applications live in [`apps/`](apps/). The table lists the first ones; [docs/MODULES.md](docs/MODULES.md) describes the ERP modules added since.
+
 | App | Responsibility |
 | --- | --- |
 | `website` | Public site: services, portfolio, company pages |
 | `services` | Service catalogue |
-| `accounts` | Authentication and staff accounts (brute-force protection with django-axes) |
+| `accounts` | Authentication and staff accounts (two-factor login, limited sign-in attempts) |
 | `dashboard` | Internal dashboard |
 | `clients` | Client records |
 | `projects` | Client projects |
@@ -42,9 +44,10 @@ Served through Phusion Passenger (`passenger_wsgi.py`, `.htaccess`) or any Procf
 
 ## Audits
 
-- [Security status](AUDIT_SECURITE.md)
-- [Finance module audit](RAPPORT_AUDIT_FINANCE.md)
-- [Users, jobs & internships audit](RAPPORT_AUDIT_UTILISATEURS_EMPLOIS_STAGES.md)
+- [Current security status](docs/SECURITY.md)
+- [Earlier security audit](docs/audits/AUDIT_SECURITE.md)
+- [Finance module audit](docs/audits/RAPPORT_AUDIT_FINANCE.md)
+- [Users, jobs & internships audit](docs/audits/RAPPORT_AUDIT_UTILISATEURS_EMPLOIS_STAGES.md)
 
 ---
 

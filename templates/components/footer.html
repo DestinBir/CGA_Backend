@@ -1,74 +1,53 @@
 {% load static %}
-
-<footer class="bg-[#0B1020] text-white border-t border-white/10 shrink-0">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16">
-        <div class="grid gap-10 lg:grid-cols-4 md:grid-cols-2">
-            <div>
-                <img src="{% static 'images/logo.png' %}" alt="Logo CGA" class="h-10 w-auto">
-                <p class="mt-4 text-sm text-slate-300 leading-relaxed">
-                    Nous construisons des solutions numériques robustes, adaptées aux réalités terrain et pensées pour la croissance long terme.
-                </p>
-                <div class="mt-5 flex gap-3 text-sm">
-                    {% if site_settings.linkedin_url %}
-                        <a href="{{ site_settings.linkedin_url }}" target="_blank" rel="noopener" aria-label="LinkedIn" class="rounded-lg border border-white/15 px-3 py-2 text-slate-300 hover:border-cga-gold hover:text-cga-gold transition"><i class="fa-brands fa-linkedin-in"></i></a>
-                    {% endif %}
-                    {% if site_settings.facebook_url %}
-                        <a href="{{ site_settings.facebook_url }}" target="_blank" rel="noopener" aria-label="Facebook" class="rounded-lg border border-white/15 px-3 py-2 text-slate-300 hover:border-cga-gold hover:text-cga-gold transition"><i class="fa-brands fa-facebook-f"></i></a>
-                    {% endif %}
-                    {% if site_settings.instagram_url %}
-                        <a href="{{ site_settings.instagram_url }}" target="_blank" rel="noopener" aria-label="Instagram" class="rounded-lg border border-white/15 px-3 py-2 text-slate-300 hover:border-cga-gold hover:text-cga-gold transition"><i class="fa-brands fa-instagram"></i></a>
-                    {% endif %}
-                    {% if site_settings.twitter_url %}
-                        <a href="{{ site_settings.twitter_url }}" target="_blank" rel="noopener" aria-label="Twitter" class="rounded-lg border border-white/15 px-3 py-2 text-slate-300 hover:border-cga-gold hover:text-cga-gold transition"><i class="fa-brands fa-x-twitter"></i></a>
-                    {% endif %}
-                    {% if site_settings.github_url %}
-                        <a href="{{ site_settings.github_url }}" target="_blank" rel="noopener" aria-label="GitHub" class="rounded-lg border border-white/15 px-3 py-2 text-slate-300 hover:border-cga-gold hover:text-cga-gold transition"><i class="fa-brands fa-github"></i></a>
-                    {% endif %}
-                    {% if site_settings.youtube_url %}
-                        <a href="{{ site_settings.youtube_url }}" target="_blank" rel="noopener" aria-label="YouTube" class="rounded-lg border border-white/15 px-3 py-2 text-slate-300 hover:border-cga-gold hover:text-cga-gold transition"><i class="fa-brands fa-youtube"></i></a>
-                    {% endif %}
+<footer class="band-night shrink-0">
+    <div class="wrap pb-10 pt-16">
+        <div class="grid gap-12 lg:grid-cols-[1.5fr_1fr_1fr_1.3fr]">
+            <div class="min-w-0">
+                <img src="{% static 'images/logo.png' %}" alt="CGA" width="116" height="52" class="h-12 w-auto" loading="lazy">
+                <p class="mt-5 max-w-sm leading-7">Code, Growth Alive conçoit des outils numériques à Bukavu, pour des équipes qui doivent travailler même quand la connexion ne suit pas.</p>
+                <form method="post" action="{% url 'website:newsletter_subscribe' %}" class="mt-7 max-w-sm">{% csrf_token %}
+                    <label for="footer-email" class="mb-2 block text-sm font-semibold text-white">Recevoir nos nouvelles</label>
+                    <div class="flex gap-2"><input id="footer-email" type="email" name="email" required autocomplete="email" placeholder="vous@exemple.com" class="w-full min-w-0 flex-1 rounded-full border border-white/25 bg-white/5 px-4 text-white placeholder:text-white/60 focus:border-gold focus:ring-gold"><button class="btn-gold shrink-0 px-4">S'abonner</button></div>
+                </form>
+            </div>
+            <nav aria-label="Services"><h2 class="text-base">Services</h2>
+                <ul class="mt-4 space-y-3 text-[.95rem]">
+                    <li><a class="hover:text-white" href="{% url 'website:service_codega' %}">CODEGA</a></li>
+                    <li><a class="hover:text-white" href="{% url 'website:service_cga_design' %}">CGA DESIGN</a></li>
+                    <li><a class="hover:text-white" href="{% url 'website:service_cga_network' %}">CGA NETWORK</a></li>
+                    <li><a class="hover:text-white" href="{% url 'website:service_formation' %}">Formation</a></li>
+                    <li><a class="hover:text-white" href="{% url 'website:portfolio' %}">Réalisations</a></li>
+                    <li><a class="hover:text-white" href="{% url 'website:feedback_list' %}">Avis clients</a></li>
+                </ul></nav>
+            <nav aria-label="Rejoindre CGA"><h2 class="text-base">Avec nous</h2>
+                <ul class="mt-4 space-y-3 text-[.95rem]">
+                    <li><a class="hover:text-white" href="{% url 'website:about' %}">À propos</a></li>
+                    <li><a class="hover:text-white" href="{% url 'website:job_listings' %}">Emplois</a></li>
+                    <li><a class="hover:text-white" href="{% url 'internships:list' %}">Stages</a></li>
+                    <li><a class="hover:text-white" href="{% url 'training:list' %}">Formations</a></li>
+                    <li><a class="hover:text-white" href="{% url 'training:verify' %}">Vérifier un certificat</a></li>
+                    <li><a class="hover:text-white" href="{% url 'accounts:login' %}">Espace équipe</a></li>
+                </ul></nav>
+            <div><h2 class="text-base">Coordonnées</h2>
+                <ul class="mt-4 space-y-3 text-[.95rem]">
+                    <li>{{ site_settings.address|default:'257, Avenue P.E. Lumumba, Bukavu, Sud-Kivu, RDC' }}</li>
+                    <li><a class="hover:text-white" href="mailto:{{ site_settings.email_address|default:'info@codegrowthalive.com' }}">{{ site_settings.email_address|default:'info@codegrowthalive.com' }}</a></li>
+                    <li>{{ site_settings.phone_number|default:'+243 893 027 075' }}</li>
+                    <li>{{ site_settings.working_hours|default:'Lundi - Vendredi: 8h00 - 17h00' }}</li>
+                </ul>
+                <div class="-ml-3 mt-4 flex flex-wrap">
+                    {% if site_settings.linkedin_url %}<a class="nav-icon" href="{{ site_settings.linkedin_url }}" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>{% endif %}
+                    {% if site_settings.facebook_url %}<a class="nav-icon" href="{{ site_settings.facebook_url }}" target="_blank" rel="noopener" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>{% endif %}
+                    {% if site_settings.instagram_url %}<a class="nav-icon" href="{{ site_settings.instagram_url }}" target="_blank" rel="noopener" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>{% endif %}
+                    {% if site_settings.twitter_url %}<a class="nav-icon" href="{{ site_settings.twitter_url }}" target="_blank" rel="noopener" aria-label="X"><i class="fa-brands fa-x-twitter"></i></a>{% endif %}
+                    {% if site_settings.github_url %}<a class="nav-icon" href="{{ site_settings.github_url }}" target="_blank" rel="noopener" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>{% endif %}
+                    {% if site_settings.youtube_url %}<a class="nav-icon" href="{{ site_settings.youtube_url }}" target="_blank" rel="noopener" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>{% endif %}
                 </div>
             </div>
-
-            <div>
-                <h3 class="text-xs font-bold uppercase tracking-[0.2em] text-cga-gold">Services</h3>
-                <ul class="mt-5 space-y-3 text-sm text-slate-300">
-                    <li><a href="{% url 'website:service_codega' %}" class="hover:text-cga-gold">CODEGA</a></li>
-                    <li><a href="{% url 'website:service_cga_design' %}" class="hover:text-cga-gold">CGA DESIGN</a></li>
-                    <li><a href="{% url 'website:service_formation' %}" class="hover:text-cga-gold">Formation</a></li>
-                    <li><a href="{% url 'website:service_cga_network' %}" class="hover:text-cga-gold">CGA NETWORK</a></li>
-                </ul>
-            </div>
-
-            <div>
-                <h3 class="text-xs font-bold uppercase tracking-[0.2em] text-cga-gold">Entreprise</h3>
-                <ul class="mt-5 space-y-3 text-sm text-slate-300">
-                    <li><a href="{% url 'website:about' %}" class="hover:text-cga-gold">À propos</a></li>
-                    <li><a href="{% url 'website:portfolio' %}" class="hover:text-cga-gold">Réalisations</a></li>
-                    <li><a href="{% url 'website:contact' %}" class="hover:text-cga-gold">Contact</a></li>
-                    <li><a href="{% url 'website:newsletter' %}" class="hover:text-cga-gold">Newsletter</a></li>
-                    <li><a href="{% url 'website:quote' %}" class="hover:text-cga-gold">Demander un devis</a></li>
-                </ul>
-            </div>
-
-            <div>
-                <h3 class="text-xs font-bold uppercase tracking-[0.2em] text-cga-gold">Coordonnées</h3>
-                <ul class="mt-5 space-y-3 text-sm text-slate-300">
-                    <li>{{ site_settings.address|default:'257, Avenue P.E. Lumumba, Bukavu, Sud-Kivu, RDC' }}</li>
-                    <li><a href="mailto:{{ site_settings.email_address|default:'info@codegrowthalive.com' }}" class="hover:text-cga-gold">{{ site_settings.email_address|default:'info@codegrowthalive.com' }}</a></li>
-                    <li><a href="mailto:direction@codegrowthalive.com" class="hover:text-cga-gold">direction@codegrowthalive.com</a></li>
-                    <li><a href="tel:{{ site_settings.phone_number|default:'+243983728624' }}" class="hover:text-cga-gold">{{ site_settings.phone_number|default:'+243 893 027 075' }}</a></li>
-                </ul>
-            </div>
         </div>
-
-        <div class="mt-12 border-t border-white/10 pt-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-            <p>© {{ current_year|default:'2026' }} Code, Growth Alive. Tous droits réservés.</p>
-            <div class="flex gap-5">
-                <a href="{% url 'website:legal_page' slug='mentions-legales' %}" class="hover:text-cga-gold">Mentions légales</a>
-                <a href="{% url 'website:legal_page' slug='politique-confidentialite' %}" class="hover:text-cga-gold">Confidentialité</a>
-                <a href="{% url 'website:legal_page' slug='conditions-utilisation' %}" class="hover:text-cga-gold">Conditions</a>
-            </div>
+        <div class="mt-14 flex flex-col gap-4 border-t border-white/15 pt-6 text-sm md:flex-row md:items-center md:justify-between">
+            <p>© {{ current_year }} Code, Growth Alive</p>
+            <div class="flex flex-wrap gap-x-6 gap-y-2">{% for legal_page in public_legal_pages %}<a class="hover:text-white" href="{% url 'website:legal_page' slug=legal_page.slug %}">{{ legal_page.title }}</a>{% endfor %}</div>
         </div>
     </div>
 </footer>

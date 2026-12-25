@@ -1,4 +1,5 @@
 {% extends 'emails/base_email.html' %}
+{% load cga_filters %}
 
 {% block header_title %}Code, Growth Alive{% endblock %}
 {% block header_subtitle %}{% if newsletter_title %}<p>{{ newsletter_title }}</p>{% endif %}{% endblock %}
@@ -6,7 +7,7 @@
 {% block content %}
 <p>Bonjour {{ subscriber_name }},</p>
 
-{{ content_html|safe }}
+{{ content_html|email_html }}
 
 <div class="divider"></div>
 

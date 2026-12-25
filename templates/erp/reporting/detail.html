@@ -1,0 +1,25 @@
+{% extends 'dashboard_base.html' %}
+{% load static erp %}
+{% block dashboard_content %}
+<nav class="mb-3 flex flex-wrap items-center gap-2 text-xs font-medium text-slate-400" aria-label="Fil d'Ariane"><a href="{% url 'dashboard:home' %}" class="hover:text-slate-700">Accueil</a><i class="fas fa-chevron-right text-[0.55rem]" aria-hidden="true"></i><a href="{% url 'reporting:index' %}" class="hover:text-slate-700">Rapports</a><i class="fas fa-chevron-right text-[0.55rem]" aria-hidden="true"></i><span class="text-slate-600" aria-current="page">{{ report.title }}</span></nav>
+<div class="page-head"><div><h2>{{ report.title }}</h2><p>{% if report.dated == 'on' %}Situation au {{ end|date:'d/m/Y' }}{% else %}Du {{ start|date:'d/m/Y' }} au {{ end|date:'d/m/Y' }}{% endif %} · {{ domain }}</p></div>
+    {% if formats %}<div class="flex gap-2">{% for fmt in formats %}<a class="btn btn-ghost" href="{% url 'reporting:export' report.slug fmt %}?{{ query }}"><i class="fas fa-download" aria-hidden="true"></i>{{ fmt|upper }}</a>{% endfor %}</div>{% endif %}
+</div>
+<form method="get" class="card mb-6 flex flex-wrap items-end gap-3 p-4" x-data="{period: '{{ form.period.value|escapejs }}'}" x-init="$el.querySelector('[name=period]').addEventListener('change', e => period = e.target.value)">
+    {% for field in form %}<div class="min-w-[10rem] flex-1 sm:flex-none" {% if field.name == 'start' or field.name == 'end' %}x-show="period === 'custom'"{% endif %}><label for="{{ field.id_for_label }}" class="mb-1.5 text-xs font-semibold text-slate-500">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endfor %}
+    <button class="btn btn-dark">Afficher</button>{{ form.non_field_errors }}
+</form>
+{% for warning in result.warnings %}<div class="alert-error mb-4" role="alert"><i class="fas fa-triangle-exclamation mr-2" aria-hidden="true"></i>{{ warning }}</div>{% endfor %}
+{% if result.figures %}<dl class="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{% for label, value, hint in result.figures %}<div class="card p-5"><dt class="text-sm text-slate-500">{{ label }}</dt><dd class="mt-2 text-2xl font-semibold text-slate-900">{{ value|report_value }}</dd><dd class="mt-1 text-xs text-slate-400">{{ hint }}</dd></div>{% endfor %}</dl>{% endif %}
+{% if charts %}<div class="mb-6 grid gap-6 {% if charts|length > 1 %}xl:grid-cols-2{% endif %}">{% for chart in charts %}<section class="card p-5"><h3 class="mb-4 font-display text-sm font-semibold text-slate-900">{{ chart.title }}{% if chart.unit %} <span class="font-normal text-slate-400">({{ chart.unit }})</span>{% endif %}</h3>
+    {{ chart|chart_data:forloop.counter }}<div class="h-72"><canvas data-chart="chart-{{ forloop.counter }}" role="img" aria-label="{{ chart.title }}, valeurs détaillées dans le tableau"></canvas></div></section>{% endfor %}</div>{% endif %}
+{% for table in result.tables %}
+<section class="card mb-6 overflow-hidden"><h3 class="border-b border-slate-100 px-5 py-4 font-display text-sm font-semibold text-slate-900">{{ table.title }}</h3>
+    {% if table.rows %}<div class="overflow-x-auto"><table class="table-modern min-w-full divide-y divide-slate-100"><thead class="bg-slate-50"><tr>{% for h in table.headers %}<th scope="col" class="px-4 py-2.5 text-left">{{ h }}</th>{% endfor %}</tr></thead>
+        <tbody class="divide-y divide-slate-100">{% for row in table.rows %}<tr>{% for value in row %}<td class="px-4 py-3 text-sm tabular-nums text-slate-700 {% if value|is_number %}text-right{% endif %}">{{ value|report_value }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+        {% if table.total %}<tfoot><tr class="border-t-2 border-slate-200 font-semibold">{% for value in table.total %}<td class="px-4 py-3 text-sm tabular-nums text-slate-900 {% if value|is_number %}text-right{% endif %}">{{ value|report_value }}</td>{% endfor %}</tr></tfoot>{% endif %}</table></div>
+    {% else %}<p class="px-5 py-6 text-sm text-slate-400">Aucune donnée sur cette période.</p>{% endif %}
+</section>{% endfor %}
+{% for note in result.notes %}<p class="mb-2 text-sm text-slate-500">{{ note }}</p>{% endfor %}
+{% endblock %}
+{% block extra_js %}{{ block.super }}<script src="{% static 'vendor/chart.umd.js' %}"></script><script src="{% static 'js/charts.js' %}"></script>{% endblock %}

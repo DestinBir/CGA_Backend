@@ -36,7 +36,7 @@
                         <tr class="hover:bg-slate-50">
                             <td class="px-4 py-4 font-medium text-slate-900">{{ payment.client.name }}</td>
                             <td class="px-4 py-4 text-slate-700">{{ payment.invoice.invoice_number|default:'-' }}</td>
-                            <td class="px-4 py-4 text-slate-700">${{ payment.amount }}</td>
+                            <td class="px-4 py-4 text-slate-700">${{ payment.amount }}{% if payment.original_currency != 'USD' %} <span class="block text-xs font-normal text-slate-500">{{ payment.original_amount }} {{ payment.original_currency }}</span>{% endif %}</td>
                             <td class="px-4 py-4 text-slate-700">{{ payment.get_payment_method_display }}</td>
                             <td class="px-4 py-4 text-slate-500">{{ payment.payment_date|date:"d/m/Y" }}</td>
                             <td class="px-4 py-4 text-right">

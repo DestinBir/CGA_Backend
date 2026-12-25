@@ -1,0 +1,22 @@
+{% extends 'website/public_base.html' %}
+{% load erp %}
+{% block meta_title %}Offre d'embauche | Code, Growth Alive{% endblock %}
+{% block content %}
+{% with 'Bonjour '|add:offer.candidacy.application.full_name|add:", voici les conditions que nous vous proposons." as intro %}{% include 'components/page_head.html' with title=offer.position.title lead=intro %}{% endwith %}
+<section class="band"><div class="wrap-text">
+    <dl class="facts">
+        <div><dt>Département</dt><dd>{{ offer.position.department }}</dd></div>
+        <div><dt>Contrat</dt><dd>{{ offer.get_contract_type_display }}{% if offer.end_date %} jusqu'au {{ offer.end_date|date:'d/m/Y' }}{% endif %}</dd></div>
+        <div><dt>Salaire mensuel</dt><dd>{{ offer.salary|money }} {{ offer.currency }}</dd></div>
+        <div><dt>Prise de fonction</dt><dd>{{ offer.start_date|date:'d/m/Y' }}</dd></div>
+        {% if offer.terms %}<div class="sm:col-span-2"><dt>Conditions</dt><dd class="font-normal">{{ offer.terms|linebreaks }}</dd></div>{% endif %}
+    </dl>
+    {% if error %}<p class="form-alert mt-8" role="alert">{{ error }}</p>{% endif %}
+    {% if offer.is_answerable %}
+    <form method="post" class="mt-10 grid gap-5 border-t border-line pt-8">{% csrf_token %}
+        <div class="field"><label for="note">Message (facultatif)</label><textarea id="note" name="note" maxlength="500" rows="3"></textarea><p class="field-help">Réponse attendue avant le {{ offer.expires_on|date:'d/m/Y' }}.</p></div>
+        <div class="flex flex-wrap gap-3"><button name="answer" value="accept" class="btn-gold">Accepter l'offre</button><button name="answer" value="decline" class="btn-outline">Décliner</button></div>
+    </form>
+    {% else %}<p class="notice mt-10">{% if offer.status == 'accepted' %}Vous avez accepté cette offre. Notre équipe vous contactera pour la suite.{% elif offer.status == 'rejected' %}Vous avez décliné cette offre. Merci de votre réponse.{% else %}Cette offre a expiré. Contactez-nous si elle vous intéresse toujours.{% endif %}</p>{% endif %}
+</div></section>
+{% endblock %}

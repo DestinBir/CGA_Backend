@@ -27,7 +27,6 @@
                             <p class="mt-2 line-clamp-2 text-sm text-slate-600">{{ item.testimonial }}</p>
                         </div>
                         <div class="flex gap-3">
-                            <a href="{% url 'dashboard:testimonial_detail' item.pk %}" class="text-sm font-semibold text-blue-600">Voir</a>
                             <a href="{% url 'dashboard:testimonial_update' item.pk %}" class="text-sm font-semibold text-blue-600">Modifier</a>
                             <form method="post" action="{% url 'dashboard:testimonial_delete' item.pk %}" class="inline">
                                 {% csrf_token %}

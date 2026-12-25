@@ -1,0 +1,8 @@
+{% extends 'dashboard_base.html' %}
+{% block dashboard_content %}
+<div class="page-head"><div><h2>Tous les modules</h2><p>Les espaces auxquels votre profil donne accès.</p></div></div>
+<div class="space-y-8">{% for module in menu %}
+<section id="{{ module.info.slug }}" class="scroll-mt-24"><h3 class="mb-3 flex items-center gap-2 font-display text-sm font-semibold text-slate-900"><i class="fas {{ module.info.icon }} text-cga-gold" aria-hidden="true"></i>{{ module.info.label }}</h3>
+<div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">{% for entry in module.entries %}<a href="{{ entry.url }}" class="card card-hover flex items-start gap-3 p-4"><span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-500"><i class="fas {{ entry.icon }}" aria-hidden="true"></i></span><span class="min-w-0"><span class="block text-sm font-semibold text-slate-900">{{ entry.label|capfirst }}</span>{% if entry.description %}<span class="mt-0.5 block text-xs text-slate-500">{{ entry.description }}</span>{% endif %}</span></a>{% endfor %}</div></section>
+{% empty %}{% include 'dashboard/includes/empty_state.html' with icon='fas fa-lock' title='Aucun module disponible' text="Demandez un accès à un administrateur." %}{% endfor %}</div>
+{% endblock %}

@@ -1,6 +1,7 @@
 # Environment
 .env
 .env.*
+!.env.example
 
 # Python
 __pycache__/
@@ -19,3 +20,10 @@ media/
 # OS
 .DS_Store
 Thumbs.db
+
+# Frontend build tooling
+node_modules/
+.playwright-mcp/
+
+# Old databases: personal data
+archive/*.sqlite3

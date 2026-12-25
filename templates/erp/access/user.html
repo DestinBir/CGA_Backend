@@ -1,0 +1,52 @@
+{% extends 'dashboard_base.html' %}
+{% block dashboard_content %}
+{% include 'erp/_head.html' with crumb=person.get_full_name|default:person.username %}
+<div class="page-head">
+    <div class="min-w-0"><h2>{{ person.get_full_name|default:person.username }}</h2>
+        <p>{{ person.get_role_display }} · {{ person.email|default:'sans e-mail' }} · <span class="badge {% if person.is_active %}badge-green{% else %}badge-red{% endif %}">{{ person.is_active|yesno:'Actif,Suspendu' }}</span>
+        <span class="badge {% if two_factor %}badge-green{% else %}badge-slate{% endif %}">Double authentification {{ two_factor|yesno:'active,inactive' }}</span></p></div>
+    <div class="flex flex-wrap gap-2">
+        {% if may.account %}
+        <a href="{% url 'dashboard:user_update' person.pk %}" class="btn btn-ghost"><i class="fas fa-pen" aria-hidden="true"></i>Modifier le compte</a>
+        <form method="post" action="{% url 'access:user_action' person.pk 'reset-password' %}">{% csrf_token %}<button class="btn btn-ghost"><i class="fas fa-envelope" aria-hidden="true"></i>Envoyer un lien de mot de passe</button></form>
+        {% if two_factor %}<form method="post" action="{% url 'access:user_action' person.pk 'reset-two-factor' %}" data-confirm-message="Réinitialiser la double authentification et fermer les sessions ?">{% csrf_token %}<button class="btn btn-ghost"><i class="fas fa-mobile-screen" aria-hidden="true"></i>Réinitialiser la double auth.</button></form>{% endif %}
+        {% if person.is_active %}<details class="menu"><summary class="btn btn-danger"><i class="fas fa-ban" aria-hidden="true"></i>Suspendre</summary>
+            <form method="post" action="{% url 'access:user_action' person.pk 'suspend' %}" class="menu-panel !w-72 space-y-3 !p-4">{% csrf_token %}<label for="reason" class="text-sm font-semibold">Motif</label><input id="reason" name="reason" class="form-control" maxlength="200" required><button class="btn btn-danger w-full">Suspendre et fermer les sessions</button></form></details>
+        {% else %}<form method="post" action="{% url 'access:user_action' person.pk 'activate' %}">{% csrf_token %}<button class="btn btn-gold"><i class="fas fa-check" aria-hidden="true"></i>Réactiver</button></form>{% endif %}
+        {% endif %}
+    </div>
+</div>
+<div class="grid gap-6 xl:grid-cols-3">
+<div class="space-y-6 xl:col-span-2">
+    <section class="card overflow-hidden"><header class="border-b border-slate-100 px-5 py-4"><h3 class="font-display text-sm font-semibold text-slate-900">Rôles</h3><p class="mt-1 text-xs text-slate-500">Rôle principal : <strong>{{ person.get_role_display }}</strong>. Les rôles ajoutés se cumulent.</p></header>
+        {% for item in roles %}<div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-3 text-sm"><span><a class="font-semibold text-slate-900" href="{% url 'access:role' item.role_id %}">{{ item.role }}</a> <span class="text-xs text-slate-400">par {{ item.assigned_by.username|default:'—' }}{% if item.expires_at %} · {% if item.expires_at <= now %}expiré{% else %}expire{% endif %} le {{ item.expires_at|date:'d/m/Y H:i' }}{% endif %}</span></span>
+            {% if may.roles %}<form method="post" action="{% url 'access:user_action' person.pk 'role-remove' %}">{% csrf_token %}<input type="hidden" name="id" value="{{ item.pk }}"><button class="btn btn-ghost h-9 text-red-600">Retirer</button></form>{% endif %}</div>
+        {% empty %}<p class="px-5 py-4 text-sm text-slate-400">Aucun rôle ajouté.</p>{% endfor %}
+        {% if may.roles %}<form method="post" action="{% url 'access:user_action' person.pk 'role-add' %}" class="grid items-end gap-4 p-5 md:grid-cols-3">{% csrf_token %}{% for field in role_form %}{% include 'erp/_field.html' %}{% endfor %}<button class="btn btn-dark">Attribuer</button></form>{% endif %}
+    </section>
+    <section class="card overflow-hidden"><header class="border-b border-slate-100 px-5 py-4"><h3 class="font-display text-sm font-semibold text-slate-900">Exceptions individuelles</h3><p class="mt-1 text-xs text-slate-500">Un refus l’emporte sur tous les rôles.</p></header>
+        {% for item in overrides %}<div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-3 text-sm"><span class="min-w-0"><span class="badge {% if item.effect == 'deny' %}badge-red{% else %}badge-green{% endif %}">{{ item.get_effect_display }}</span> <span class="font-semibold text-slate-900">{{ item.permission.name }}</span><span class="block text-xs text-slate-400">{{ item.reason }} · par {{ item.created_by.username|default:'—' }}{% if item.expires_at %} · {% if item.expires_at <= now %}expirée{% else %}expire{% endif %} le {{ item.expires_at|date:'d/m/Y H:i' }}{% endif %}</span></span>
+            {% if may.permissions %}<form method="post" action="{% url 'access:user_action' person.pk 'override-remove' %}">{% csrf_token %}<input type="hidden" name="id" value="{{ item.pk }}"><button class="btn btn-ghost h-9 text-red-600">Supprimer</button></form>{% endif %}</div>
+        {% empty %}<p class="px-5 py-4 text-sm text-slate-400">Aucune exception.</p>{% endfor %}
+        {% if may.permissions %}<form method="post" action="{% url 'access:user_action' person.pk 'override-add' %}" class="grid items-end gap-4 p-5 md:grid-cols-2">{% csrf_token %}{% for field in override_form %}{% include 'erp/_field.html' %}{% endfor %}<div class="md:col-span-2"><button class="btn btn-dark">Enregistrer l’exception</button></div></form>{% endif %}
+    </section>
+    <section class="card overflow-hidden"><header class="border-b border-slate-100 px-5 py-4"><h3 class="font-display text-sm font-semibold text-slate-900">Règles sur un enregistrement</h3><p class="mt-1 text-xs text-slate-500">Ouvre ou ferme un seul projet, client, document…</p></header>
+        {% for item in rules %}<div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-3 text-sm"><span class="min-w-0"><span class="badge {% if item.rule.effect == 'deny' %}badge-red{% else %}badge-green{% endif %}">{{ item.rule.get_effect_display }}</span> <span class="font-semibold text-slate-900">{{ item.rule.target|default:'Enregistrement supprimé' }}</span><span class="block text-xs text-slate-400">{{ item.rule.permission.name }}{% if item.rule.expires_at %} · {% if item.expired %}expirée{% else %}expire{% endif %} le {{ item.rule.expires_at|date:'d/m/Y H:i' }}{% endif %}</span></span>
+            {% if may.permissions %}<form method="post" action="{% url 'access:user_action' person.pk 'rule-remove' %}">{% csrf_token %}<input type="hidden" name="id" value="{{ item.rule.pk }}"><button class="btn btn-ghost h-9 text-red-600">Supprimer</button></form>{% endif %}</div>
+        {% empty %}<p class="px-5 py-4 text-sm text-slate-400">Aucune règle.</p>{% endfor %}
+        {% if may.permissions %}<form method="post" action="{% url 'access:user_action' person.pk 'rule-add' %}" class="grid items-end gap-4 p-5 md:grid-cols-2"
+              hx-get="{% url 'access:rule_records' person.pk %}" hx-trigger="change from:#id_r-permission" hx-target="#id_r-record" hx-include="#id_r-permission">{% csrf_token %}{% for field in rule_form %}{% include 'erp/_field.html' %}{% endfor %}<div class="md:col-span-2"><button class="btn btn-dark">Enregistrer la règle</button></div></form>{% endif %}
+    </section>
+    <section class="card overflow-hidden" x-data="{q:'', only:'granted'}"><header class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4"><div><h3 class="font-display text-sm font-semibold text-slate-900">Permissions effectives</h3><p class="mt-1 text-xs text-slate-500">{{ granted_total }} permission(s) en vigueur, avec leur origine.</p></div>
+        <div class="flex flex-wrap gap-2"><input type="search" x-model="q" placeholder="Filtrer…" aria-label="Filtrer les permissions" class="form-control !w-44 !py-2"><select x-model="only" aria-label="Afficher" class="form-control !w-40 !py-2"><option value="granted">Accordées</option><option value="denied">Refusées</option><option value="">Toutes</option></select></div></header>
+        {% for group in groups %}<details class="border-b border-slate-100 px-5 py-3" :open="q.length > 1"><summary class="flex cursor-pointer items-center justify-between text-sm font-semibold text-slate-800"><span>{{ group.label }}</span><span class="badge badge-slate">{{ group.granted }} / {{ group.rows|length }}</span></summary>
+            <ul class="mt-2 divide-y divide-slate-100">{% for row in group.rows %}<li class="flex flex-wrap items-center justify-between gap-2 py-2 text-sm" data-text="{{ row.permission.name|lower }} {{ row.permission.codename }}" x-show="(!only || only === '{{ row.state }}') && $el.dataset.text.includes(q.toLowerCase())"><span class="text-slate-700">{{ row.permission.name }}{% if row.permission.is_sensitive %} <i class="fas fa-lock text-xs text-amber-600" title="Sensible"></i>{% endif %}</span><span class="text-xs text-slate-400">{{ row.sources|join:', ' }} <span class="badge {% if row.state == 'granted' %}badge-green{% elif row.state == 'denied' %}badge-red{% else %}badge-slate{% endif %}">{% if row.state == 'granted' %}Accordée{% elif row.state == 'denied' %}Refusée{% else %}Non accordée{% endif %}</span></span></li>{% endfor %}</ul></details>{% endfor %}
+    </section>
+</div>
+<aside class="space-y-6">
+    {% if own or may.sessions %}<section class="card p-5"><div class="flex items-center justify-between gap-2"><h3 class="font-display text-sm font-semibold text-slate-900">Sessions ouvertes</h3>{% if sessions %}<form method="post" action="{% url 'access:user_action' person.pk 'sessions-end' %}">{% csrf_token %}<button class="btn btn-ghost h-9">Tout fermer</button></form>{% endif %}</div>{% include 'erp/access/_sessions.html' %}</section>{% endif %}
+    <section class="card p-5"><h3 class="font-display text-sm font-semibold text-slate-900">Historique des droits</h3>{% include 'erp/access/_changes.html' %}</section>
+    {% if logs %}<section class="card p-5"><h3 class="font-display text-sm font-semibold text-slate-900">Accès récents</h3>{% include 'erp/access/_logs.html' %}</section>{% endif %}
+</aside>
+</div>
+{% endblock %}

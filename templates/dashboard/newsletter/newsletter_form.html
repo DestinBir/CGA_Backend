@@ -10,7 +10,7 @@
         {% if uses_console_email_backend %}
             <div class="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
                 <p class="font-semibold">Mode test actif</p>
-                <p class="mt-1">Tant que `EMAIL_HOST_PASSWORD` n'est pas configuré sur le serveur, les newsletters restent envoyées dans la console Django et non vers de vrais destinataires.</p>
+                <p class="mt-1">Configurez un backend email capable d'envoyer des messages avant de lancer une campagne.</p>
             </div>
         {% endif %}
 
@@ -143,7 +143,7 @@
     </aside>
 </div>
 
-<script>
+<script nonce="{{ csp_nonce }}">
     // Apply visual classes to generated Django form fields
     document.querySelectorAll('input[type="text"], input[type="datetime-local"], textarea, select').forEach(el => {
         el.classList.add('w-full', 'px-4', 'py-2', 'rounded-lg', 'border', 'border-slate-200', 'bg-white', 'text-slate-900', 'placeholder-slate-400', 'focus:border-slate-400', 'focus:outline-none', 'focus:ring-2', 'focus:ring-slate-200');

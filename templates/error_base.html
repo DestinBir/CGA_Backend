@@ -1,0 +1,25 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>{% block error_title %}{% endblock %} - CGA</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'images/logo.svg' %}">
+    <link rel="stylesheet" href="{% static 'dist/public.css' %}">
+</head>
+<body class="font-sans antialiased">
+    <main class="hero on-dark" style="min-height:100svh">
+        <canvas data-growth="hero" aria-hidden="true"></canvas>
+        <div class="wrap my-auto py-16">
+            <a href="/"><img src="{% static 'images/logo.png' %}" alt="Code, Growth Alive" class="h-12 w-auto"></a>
+            <p class="mt-14 font-display text-2xl font-semibold text-gold">{% block error_code %}{% endblock %}</p>
+            <h1 class="mt-2">{% block error_heading %}{% endblock %}</h1>
+            <p class="lead mt-7 max-w-xl">{% block error_description %}{% endblock %}</p>
+            {% block error_details %}{% endblock %}
+            <a class="btn-gold mt-9" href="/">Retour à l'accueil</a>
+        </div>
+    </main>
+    <script src="{% static 'js/public-site.js' %}"></script>
+</body>
+</html>

@@ -1,5 +1,10 @@
-<div class="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-10 text-center">
-    {% if icon %}<i class="{{ icon }} text-3xl text-slate-300"></i>{% endif %}
-    <p class="mt-4 font-semibold text-slate-800">{{ title }}</p>
-    {% if text %}<p class="mt-2 text-sm text-slate-500">{{ text }}</p>{% endif %}
+<div class="flex flex-col items-center justify-center px-6 py-14 text-center">
+    {% if icon %}
+        <span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-xl text-slate-400 ring-8 ring-slate-50"><i class="{{ icon }}" aria-hidden="true"></i></span>
+    {% endif %}
+    <p class="mt-5 font-display text-base font-semibold text-slate-900">{{ title }}</p>
+    {% if text %}<p class="mt-1.5 max-w-sm text-sm text-slate-500">{{ text }}</p>{% endif %}
+    {% if action_url and action_label %}
+        <a href="{{ action_url }}" class="btn btn-dark mt-5"><i class="fas fa-plus" aria-hidden="true"></i>{{ action_label }}</a>
+    {% endif %}
 </div>
