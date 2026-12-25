@@ -1,0 +1,11 @@
+{% extends 'website/public_base.html' %}
+{% block meta_title %}Formations | Code, Growth Alive{% endblock %}
+{% block meta_description %}Programmes de formation de Code, Growth Alive : sessions ouvertes, durée et certificats vérifiables en ligne.{% endblock %}
+{% block content %}
+{% include 'components/page_head.html' with title='Apprendre en construisant' lead="Des programmes pratiques, encadrés par l'équipe qui livre nos projets. Chaque réussite donne un certificat vérifiable en ligne." %}
+<section class="band"><div class="wrap">
+    {% if programs %}<div class="rows">{% for program, cohorts in programs %}<a href="{% url 'training:program' program.slug %}" class="row reveal grid-cols-[1fr_auto] md:grid-cols-[1.5fr_1fr_auto]"><span><h2>{{ program.title }}</h2><span class="mt-2 block max-w-2xl">{{ program.summary }}</span></span><span class="order-last col-span-2 flex flex-wrap items-center gap-2 md:order-none md:col-span-1"><span class="chip">{{ program.get_level_display }}{% if program.hours %}, {{ program.hours }} h{% endif %}</span>{% if cohorts %}<span class="chip chip-ok">{{ cohorts|length }} session{{ cohorts|length|pluralize }} ouverte{{ cohorts|length|pluralize }}</span>{% else %}<span class="chip">Prochaine session à venir</span>{% endif %}</span><span class="row-go" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span></a>{% endfor %}</div>
+    {% else %}<div class="empty"><h2>Les prochains programmes sont en préparation</h2><p>Dites-nous ce que vous voulez apprendre, nous vous prévenons à l'ouverture.</p><div class="mt-2 flex flex-wrap gap-3"><a class="btn-dark" href="{% url 'website:contact' %}">Nous écrire</a><a class="btn-outline" href="{% url 'website:service_formation' %}">Les sujets que nous enseignons</a></div></div>{% endif %}
+</div></section>
+<section class="band band-mist"><div class="wrap grid items-center gap-8 lg:grid-cols-[1.3fr_auto]"><div class="reveal"><h2 class="title-sm">Vous avez reçu un certificat CGA ?</h2><p class="lead mt-3">Employeur ou école, vérifiez en quelques secondes qu'il est authentique.</p></div><a href="{% url 'training:verify' %}" class="btn-dark reveal">Vérifier un certificat</a></div></section>
+{% endblock %}
