@@ -6,13 +6,13 @@ from django.core.management.base import CommandError
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
-from clients.models import Client
-from core.status import InvoiceStatus
-from finance.models import Invoice, Payment
-from internships.models import Intern
-from projects.models import Project
-from services.models import Service
-from website.models import Feedback, JobApplication, PortfolioProject
+from apps.clients.models import Client
+from apps.core.status import InvoiceStatus
+from apps.finance.models import Invoice, Payment
+from apps.internships.models import Intern
+from apps.projects.models import Project
+from apps.services.models import Service
+from apps.website.models import Feedback, JobApplication, PortfolioProject
 
 
 @override_settings(DEBUG=True)
@@ -22,10 +22,10 @@ class SeedDemoDataTests(TestCase):
             Client(customer_code='EXISTING', name='Client existant', email='existing@example.invalid',
                    phone='', contact_person='Contact')
         ])[0]
-        with patch('clients.models.emit_new_client_event') as client_event, \
-             patch('projects.models.emit_new_project_event') as project_event, \
-             patch('finance.models.emit_new_invoice_event') as invoice_event, \
-             patch('website.models.NewsletterSubscription.subscribe') as subscribe:
+        with patch('apps.clients.models.emit_new_client_event') as client_event, \
+             patch('apps.projects.models.emit_new_project_event') as project_event, \
+             patch('apps.finance.models.emit_new_invoice_event') as invoice_event, \
+             patch('apps.website.models.NewsletterSubscription.subscribe') as subscribe:
             call_command('seed_demo_data', stdout=StringIO())
             counts = (
                 Client.objects.count(), Project.objects.count(), Invoice.objects.count(), Payment.objects.count(),
@@ -55,7 +55,7 @@ class SeedDemoDataTests(TestCase):
             if paid:
                 self.assertEqual(invoice.status, InvoiceStatus.PAID if paid == invoice.total_amount else InvoiceStatus.PARTIALLY_PAID)
 
-    @patch('dashboard.middleware.AutoMarkOverdueMiddleware._check_overdue_invoices')
+    @patch('apps.dashboard.middleware.AutoMarkOverdueMiddleware._check_overdue_invoices')
     def test_seeded_public_entries_render_and_feedback_links_to_its_service(self, _overdue):
         call_command('seed_demo_data', stdout=StringIO())
         feedback = Feedback.objects.get(email='demo-avis-01@example.invalid')
