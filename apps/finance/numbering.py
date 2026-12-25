@@ -10,7 +10,7 @@ from datetime import datetime
 
 def generate_invoice_number():
     """Generate unique invoice number: INV-YYYY-MM-XXXXX"""
-    from finance.models import Invoice
+    from apps.finance.models import Invoice
     
     today = timezone.now().date()
     year = today.year
@@ -34,7 +34,7 @@ def generate_invoice_number():
 
 def generate_proforma_number():
     """Generate unique proforma number: PF-YYYY-MM-XXXXX"""
-    from finance.models import Proforma
+    from apps.finance.models import Proforma
     
     today = timezone.now().date()
     year = today.year

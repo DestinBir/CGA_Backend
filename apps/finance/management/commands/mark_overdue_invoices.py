@@ -7,8 +7,8 @@ and transitions them to OVERDUE status.
 
 from django.core.management.base import BaseCommand
 from django.utils import timezone
-from core.status import InvoiceStatus
-from finance.models import Invoice
+from apps.core.status import InvoiceStatus
+from apps.finance.models import Invoice
 
 
 class Command(BaseCommand):

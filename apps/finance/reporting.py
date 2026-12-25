@@ -5,9 +5,9 @@ from decimal import Decimal
 from django.db.models import Sum
 from django.db.models.functions import TruncMonth
 
-from core.status import InvoiceStatus
-from finance.models import Expense, Invoice, Transaction
-from finance.services import EXPENSE_TRANSACTION_CATEGORIES, REVENUE_TRANSACTION_CATEGORIES
+from apps.core.status import InvoiceStatus
+from apps.finance.models import Expense, Invoice, Transaction
+from apps.finance.services import EXPENSE_TRANSACTION_CATEGORIES, REVENUE_TRANSACTION_CATEGORIES
 
 
 def build_management_report(start_date, end_date):

@@ -11,7 +11,7 @@ from django.conf import settings
 from django.template.loader import render_to_string
 from decimal import Decimal
 import logging
-from core.status import InvoiceStatus
+from apps.core.status import InvoiceStatus
 
 logger = logging.getLogger(__name__)
 
@@ -57,7 +57,7 @@ class InvoiceService:
     def get_overdue_invoices():
         """Get all overdue invoices (past due date and not paid)"""
         from .models import Invoice
-        from core.status import InvoiceStatus
+        from apps.core.status import InvoiceStatus
         
         today = timezone.localdate()
         return Invoice.objects.filter(
@@ -90,7 +90,7 @@ class InvoiceService:
     def calculate_client_total_revenue(client):
         """Calculate total revenue from a client"""
         from .models import Invoice
-        from core.status import InvoiceStatus
+        from apps.core.status import InvoiceStatus
         
         invoices = Invoice.objects.filter(
             client=client,
@@ -103,7 +103,7 @@ class InvoiceService:
     def get_client_invoice_statistics(client):
         """Get comprehensive invoice statistics for a client"""
         from .models import Invoice
-        from core.status import InvoiceStatus
+        from apps.core.status import InvoiceStatus
         
         invoices = Invoice.objects.filter(client=client)
         
@@ -146,7 +146,7 @@ class InvoiceService:
             Payment instance created
         """
         from .models import Invoice, Payment
-        from core.status import InvoiceStatus
+        from apps.core.status import InvoiceStatus
         
         paid = invoice.payments.aggregate(total=Sum('amount'))['total'] or Decimal('0')
         remaining = invoice.total_amount - paid
@@ -208,7 +208,7 @@ class InvoiceService:
             Dictionary with revenue statistics
         """
         from .models import Invoice
-        from core.status import InvoiceStatus
+        from apps.core.status import InvoiceStatus
         
         query = Invoice.objects.filter(
             issue_date__range=[start_date, end_date],
@@ -307,7 +307,7 @@ class InvoiceService:
             invoice: Invoice instance
         """
         invoice.sent_date = timezone.now()
-        from core.status import InvoiceStatus
+        from apps.core.status import InvoiceStatus
         invoice.status = InvoiceStatus.SENT
         invoice.save(update_fields=['sent_date', 'status', 'updated_at'])
 
@@ -321,7 +321,7 @@ class ProformaService:
         Generate a unique proforma number with format: PF-YYYY-MM-XXXXX
         Example: PF-2026-03-00001
         """
-        from finance.models import Proforma
+        from apps.finance.models import Proforma
         
         current_date = timezone.now()
         year = current_date.year
@@ -345,7 +345,7 @@ class ProformaService:
     @staticmethod
     def get_expired_proformas():
         """Get all expired proformas that haven't been converted to invoices"""
-        from finance.models import Proforma
+        from apps.finance.models import Proforma
         
         today = timezone.now().date()
         return Proforma.objects.filter(
@@ -356,8 +356,8 @@ class ProformaService:
     @staticmethod
     def get_pending_proformas(client=None):
         """Get pending (not yet converted) proformas"""
-        from finance.models import Proforma
-        from core.status import InvoiceStatus
+        from apps.finance.models import Proforma
+        from apps.core.status import InvoiceStatus
         
         query = Proforma.objects.filter(
             converted_to_invoice__isnull=True,
@@ -386,8 +386,8 @@ class ProformaService:
     @staticmethod
     def get_client_proforma_statistics(client):
         """Get proforma statistics for a client"""
-        from finance.models import Proforma
-        from core.status import InvoiceStatus
+        from apps.finance.models import Proforma
+        from apps.core.status import InvoiceStatus
         
         proformas = Proforma.objects.filter(client=client)
         
@@ -485,7 +485,7 @@ class FinanceReportService:
     def get_dashboard_summary():
         """Get financial summary for dashboard"""
         from .models import Invoice, Payment
-        from core.status import InvoiceStatus
+        from apps.core.status import InvoiceStatus
         
         today = timezone.now().date()
         
@@ -519,7 +519,7 @@ class FinanceReportService:
     def get_monthly_revenue():
         """Get revenue by month for last 12 months"""
         from .models import Invoice
-        from core.status import InvoiceStatus
+        from apps.core.status import InvoiceStatus
         invoices = Invoice.objects.filter(
             status=InvoiceStatus.PAID,
             issue_date__gte=timezone.now() - timedelta(days=365)
@@ -542,7 +542,7 @@ class FinanceReportService:
     def get_top_clients(limit=10):
         """Get top clients by revenue"""
         from .models import Invoice
-        from core.status import InvoiceStatus
+        from apps.core.status import InvoiceStatus
         invoices = Invoice.objects.filter(
             status=InvoiceStatus.PAID
         ).select_related('client').prefetch_related('line_items')

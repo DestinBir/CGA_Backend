@@ -5,9 +5,9 @@ Management command to generate invoices in bulk
 from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
 from datetime import timedelta
-from finance.models import Invoice
-from finance.pdf_generator import BulkPDFGenerator
-from finance.services import InvoiceService
+from apps.finance.models import Invoice
+from apps.finance.pdf_generator import BulkPDFGenerator
+from apps.finance.services import InvoiceService
 from django.conf import settings
 import os
 
