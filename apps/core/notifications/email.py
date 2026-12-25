@@ -8,7 +8,7 @@ from datetime import datetime, timedelta
 
 from django.core.mail import send_mail, EmailMultiAlternatives, get_connection
 from django.template.loader import render_to_string
-from django.utils.html import strip_tags
+from django.utils.html import escape, strip_tags
 from django.conf import settings
 from django.utils import timezone
 from django.utils.module_loading import import_string
@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 
 def get_core_team_recipients():
     """Return active core-team users that have a usable email address."""
-    from accounts.models import User
+    from apps.accounts.models import User
 
     return User.objects.filter(is_active=True, is_core_team=True).exclude(email='').order_by('display_order', 'first_name', 'last_name')
 
@@ -41,11 +41,11 @@ def _get_report_window(report_type='daily', now=None):
 
 def collect_team_report_data(report_type='daily', now=None):
     """Collect a compact summary for the daily or weekly team report."""
-    from clients.models import Client
-    from dashboard.models import Notification
-    from finance.models import Expense, Invoice, Payment, Proforma
-    from projects.models import Project
-    from website.models import Contact, Feedback, NewsletterSubscription, Quote
+    from apps.clients.models import Client
+    from apps.dashboard.models import Notification
+    from apps.finance.models import Expense, Invoice, Payment, Proforma
+    from apps.projects.models import Project
+    from apps.website.models import Contact, Feedback, NewsletterSubscription, Quote
 
     now = now or timezone.now()
     period_start, period_end, period_label = _get_report_window(report_type=report_type, now=now)
@@ -143,7 +143,7 @@ def collect_team_report_data(report_type='daily', now=None):
 
 
 def _build_member_payload(member, report_data):
-    from dashboard.models import Notification
+    from apps.dashboard.models import Notification
 
     unread_notifications = Notification.objects.filter(
         user=member,
@@ -169,7 +169,7 @@ def _build_member_payload(member, report_data):
 
 
 def record_team_report_history(report_type, report_data, recipient_payloads, sent_count, failed_count, reviewed=False):
-    from dashboard.models import TeamReportHistory
+    from apps.dashboard.models import TeamReportHistory
 
     title = f"Rapport {report_type == 'weekly' and 'hebdomadaire' or 'quotidien'} - {report_data['period_label']}"
     history = TeamReportHistory.objects.create(
@@ -198,7 +198,7 @@ def record_team_report_history(report_type, report_data, recipient_payloads, sen
 
 def send_team_report(report_type='daily', now=None):
     """Send a daily or weekly report email to each core-team member and store history."""
-    from dashboard.models import Notification
+    from apps.dashboard.models import Notification
 
     now = now or timezone.now()
     report_data = collect_team_report_data(report_type=report_type, now=now)
@@ -276,7 +276,7 @@ def get_email_runtime_config():
     }
 
     try:
-        from website.models import SiteSettings
+        from apps.website.models import SiteSettings
 
         site_settings = SiteSettings.get_settings()
         if site_settings.smtp_host:
@@ -392,7 +392,7 @@ def send_email_with_template(
 
 def send_email_async(subject, recipient_list, **kwargs):
     """Queue an email without passing Django model instances to Celery."""
-    from core.tasks import send_email_task
+    from apps.core.tasks import send_email_task
 
     template_name = kwargs.pop('template_name', None)
     context = kwargs.pop('context', None)
@@ -430,8 +430,8 @@ def send_job_application_confirmation(application, job=None):
         f'CGA - Confirmation de votre candidature',
         [application.email],
         html_message=(
-            f'<p>Bonjour {application.full_name},</p>'
-            f'<p>Nous avons bien reçu votre candidature pour <strong>{title}</strong>.</p>'
+            f'<p>Bonjour {escape(application.full_name)},</p>'
+            f'<p>Nous avons bien reçu votre candidature pour <strong>{escape(title)}</strong>.</p>'
             '<p>Notre équipe reviendra vers vous après étude de votre dossier.</p>'
         ),
     )
@@ -442,17 +442,17 @@ def send_application_decision(application, decision, feedback=None):
 
 
 def _send_decision_email(application_id, decision, feedback=None):
-    from website.models import JobApplication
+    from apps.website.models import JobApplication
     application = JobApplication.objects.get(pk=application_id)
     label = 'acceptée' if decision == 'accepted' else 'rejetée'
     message = f'<p>Votre candidature a été <strong>{label}</strong>.</p>'
     if feedback:
-        message += f'<p>{feedback}</p>'
+        message += f'<p>{escape(feedback)}</p>'
     return send_email_async(f'CGA - Décision sur votre candidature', [application.email], html_message=message)
 
 
 def notify_applicants_on_job_closed(job):
-    from website.models import JobApplication
+    from apps.website.models import JobApplication
     applications = JobApplication.objects.filter(
         desired_position__iexact=job.title,
     ).exclude(email='')
@@ -465,7 +465,7 @@ def notify_applicants_on_job_closed(job):
 
 
 def _send_job_closed_notifications(job_id):
-    from website.models import JobListing
+    from apps.website.models import JobListing
     notify_applicants_on_job_closed(JobListing.objects.get(pk=job_id))
 
 
@@ -582,7 +582,7 @@ def send_newsletter_to_subscribers(newsletter):
     Args:
         newsletter: Instance Newsletter à envoyer
     """
-    from website.models import Newsletter, NewsletterLog
+    from apps.website.models import Newsletter, NewsletterLog
 
     if not email_backend_can_send():
         raise ValueError("L'envoi est désactivé : configurez un backend email valide.")
@@ -684,7 +684,7 @@ def send_due_newsletters(now=None):
     """
     Envoie toutes les newsletters programmées arrivées à échéance.
     """
-    from website.models import Newsletter
+    from apps.website.models import Newsletter
 
     now = now or timezone.now()
     due_newsletters = Newsletter.objects.filter(
