@@ -6,8 +6,8 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from core.notifications.email import send_newsletter_to_subscribers
-from website.models import Newsletter, NewsletterSubscription
+from apps.core.notifications.email import send_newsletter_to_subscribers
+from apps.website.models import Newsletter, NewsletterSubscription
 
 
 @override_settings(
@@ -71,7 +71,7 @@ class NewsletterWorkflowTests(TestCase):
     def test_partial_failure_is_not_reported_as_success(self):
         NewsletterSubscription.subscribe('one@example.com', auto_confirm=True)
         self.client.force_login(self.user)
-        with patch('core.notifications.email.EmailMultiAlternatives.send', side_effect=RuntimeError('delivery failed')):
+        with patch('apps.core.notifications.email.EmailMultiAlternatives.send', side_effect=RuntimeError('delivery failed')):
             response = self.client.post(reverse('dashboard:newsletter_send', args=[self.newsletter.pk]), follow=True)
         self.newsletter.refresh_from_db()
         self.assertEqual(self.newsletter.status, 'failed')
@@ -80,7 +80,7 @@ class NewsletterWorkflowTests(TestCase):
     def test_partial_send_retry_preserves_success_and_sends_only_failed_recipient(self):
         NewsletterSubscription.subscribe('first@example.com', auto_confirm=True)
         NewsletterSubscription.subscribe('second@example.com', auto_confirm=True)
-        with patch('core.notifications.email.EmailMultiAlternatives.send', side_effect=[1, RuntimeError('failed')]):
+        with patch('apps.core.notifications.email.EmailMultiAlternatives.send', side_effect=[1, RuntimeError('failed')]):
             send_newsletter_to_subscribers(self.newsletter)
         self.assertEqual(self.newsletter.status, 'failed')
         success = self.newsletter.logs.get(status='success').email

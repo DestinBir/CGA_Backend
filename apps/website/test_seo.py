@@ -6,8 +6,8 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from services.models import Service
-from website.models import JobListing
+from apps.services.models import Service
+from apps.website.models import JobListing
 
 
 class SitemapTests(TestCase):
