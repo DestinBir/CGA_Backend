@@ -1,27 +1,18 @@
 {% extends 'website/public_base.html' %}
-
+{% load cga_filters %}
 {% block meta_title %}Stagiaires | Code, Growth Alive{% endblock %}
 {% block content %}
-<section class="public-page-start bg-slate-50 py-12">
-    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <p class="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-amber-800">Notre communauté</p>
-        <h1 class="text-4xl font-black text-slate-950">Stagiaires CGA</h1>
-        <p class="mt-3 max-w-2xl text-slate-600">Découvrez les talents qui contribuent aux projets de CGA.</p>
-        <form method="get" class="my-8 grid gap-3 rounded-2xl border border-slate-200 bg-white p-5 md:grid-cols-4">
-            <input name="search" aria-label="Rechercher un stagiaire" value="{{ request.GET.search }}" placeholder="Recherche" class="rounded-xl border px-4 py-2 text-sm md:col-span-2">
-            <select name="department" aria-label="Département" class="rounded-xl border px-4 py-2 text-sm"><option value="">Département</option>{% for department in departments %}<option value="{{ department.slug }}" {% if request.GET.department == department.slug %}selected{% endif %}>{{ department.name }}</option>{% endfor %}</select>
-            <button class="rounded-xl bg-slate-950 px-4 py-2 text-sm font-semibold text-white">Filtrer</button>
-        </form>
-        <div class="grid gap-6 md:grid-cols-3">
-            {% for intern in interns %}
-            <a href="{{ intern.get_absolute_url }}" class="hover-rise rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                {% if intern.photo %}<img src="{{ intern.photo.url }}" alt="{{ intern.full_name }}" class="h-28 w-28 rounded-full object-cover">{% endif %}
-                <h2 class="mt-4 text-xl font-bold text-slate-950">{{ intern.full_name }}</h2>
-                <p class="text-sm text-slate-600">{{ intern.university }} · {{ intern.country }}</p>
-                <p class="mt-2 text-sm text-slate-600">{{ intern.internship.department.name }} · {{ intern.internship.title }}</p>
-            </a>
-            {% empty %}<p class="col-span-full rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-slate-600">Aucun stagiaire public.</p>{% endfor %}
-        </div>
-    </div>
-</section>
+{% url 'internships:list' as internships_url %}
+{% include 'components/page_head.html' with title='Stagiaires CGA' lead='Celles et ceux qui contribuent ou ont contribué à nos projets.' parent_label='Stages' parent_url=internships_url %}
+<section class="band pt-12 sm:pt-14"><div class="wrap">
+    <form method="get" class="grid gap-3 sm:grid-cols-[1.6fr_1fr_auto]" role="search">
+        <input name="search" type="search" aria-label="Rechercher un stagiaire" value="{{ request.GET.search }}" placeholder="Nom, école, domaine">
+        <select name="department" aria-label="Département" data-submit><option value="">Tous les départements</option>{% for department in departments %}<option value="{{ department.slug }}" {% if request.GET.department == department.slug %}selected{% endif %}>{{ department.name }}</option>{% endfor %}</select>
+        <button class="btn-dark">Filtrer</button>
+    </form>
+    {% if interns %}<div class="rows mt-12">{% for intern in interns %}<a href="{{ intern.get_absolute_url }}" class="row reveal grid-cols-[auto_1fr_auto] md:grid-cols-[auto_1fr_1fr_auto]">
+        {% if intern.photo %}<img src="{{ intern.photo.url }}" alt="" class="h-16 w-16 rounded-full object-cover" loading="lazy">{% else %}<span class="flex h-16 w-16 items-center justify-center rounded-full bg-ink font-display text-lg font-semibold text-surface" aria-hidden="true">{{ intern.full_name|initials }}</span>{% endif %}
+        <span><h2>{{ intern.full_name }}</h2><span class="block text-sm">{{ intern.internship.title }}</span></span><span class="hidden text-sm md:block">{{ intern.university }}{% if intern.country %}, {{ intern.country }}{% endif %}</span><span class="row-go" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span></a>{% endfor %}</div>
+    {% include 'website/includes/pagination.html' %}{% else %}<div class="empty mt-10"><h2>Aucun profil à afficher</h2><p>Seuls les stagiaires qui l'ont accepté apparaissent ici.</p></div>{% endif %}
+</div></section>
 {% endblock %}

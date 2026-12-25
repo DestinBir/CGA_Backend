@@ -4,30 +4,16 @@
 {% block meta_title %}{{ intern.full_name }} | Stagiaires CGA{% endblock %}
 
 {% block content %}
-<section class="bg-white">
-    <div class="hero-gradient h-56">{% if intern.banner %}<img src="{{ intern.banner.url }}" alt="" class="h-full w-full object-cover">{% endif %}</div>
-    <div class="mx-auto max-w-5xl px-4 pb-12 sm:px-6 lg:px-8">
-        <div class="-mt-16 flex flex-col gap-6 sm:flex-row sm:items-end">
-            {% if intern.photo %}
-            <img src="{{ intern.photo.url }}" alt="{{ intern.full_name }}" class="relative h-32 w-32 rounded-full border-4 border-white object-cover shadow-lg">
-            {% else %}
-            <div class="relative flex h-32 w-32 items-center justify-center rounded-full border-4 border-white bg-[#173237] text-4xl font-black text-white shadow-lg" aria-hidden="true">{{ intern.full_name|slice:":1"|upper }}</div>
-            {% endif %}
-            <div><h1 class="text-4xl font-black text-slate-950">{{ intern.full_name }}</h1><p class="text-slate-600">{{ intern.internship.title }} · {{ intern.internship.department.name }}</p></div>
-        </div>
-        <div class="mt-8 grid gap-8 lg:grid-cols-3">
-            <article class="lg:col-span-2 space-y-6 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-                <section><h2 class="text-xl font-bold">Biographie</h2><div class="mt-2 text-slate-600">{{ intern.bio|linebreaks }}</div></section>
-                <section><h2 class="text-xl font-bold">Projets</h2><div class="mt-2 text-slate-600">{{ intern.projects|linebreaks }}</div></section>
-                <section><h2 class="text-xl font-bold">Réalisations</h2><div class="mt-2 text-slate-600">{{ intern.achievements|linebreaks }}</div></section>
-            </article>
-            <aside class="rounded-2xl border border-slate-200 bg-slate-50 p-6">
-                <p class="font-semibold">Mentor</p><p>{{ intern.mentor|default:"Non assigné" }}</p>
-                <p class="mt-4 font-semibold">Durée</p><p>{{ intern.start_date|date:"d/m/Y" }} - {{ intern.end_date|date:"d/m/Y" }}</p>
-                <div class="mt-4 flex flex-wrap gap-2">{% for skill in intern.skills_list %}<span class="rounded-full bg-white px-3 py-1 text-xs font-semibold">{{ skill }}</span>{% endfor %}</div>
-                {% with certificate=interns_certificates|get_item:intern.pk %}{% if certificate %}<a href="{% url 'internships:certificate_verify_result' certificate.uuid %}" class="mt-5 block rounded-lg bg-cga-gold px-4 py-2 text-center font-bold text-slate-950">Voir le certificat</a>{% endif %}{% endwith %}
-            </aside>
-        </div>
-    </div>
-</section>
+{% url 'internships:intern_directory' as directory_url %}
+{% include 'components/page_head.html' with title=intern.full_name lead=intern.internship.title parent_label='Stagiaires' parent_url=directory_url %}
+<section class="band"><div class="wrap grid gap-14 lg:grid-cols-[1fr_1.7fr] lg:gap-20">
+    <aside class="h-fit lg:sticky lg:top-28">
+        <div class="tile-media reveal-clip aspect-square" style="background:rgb(var(--night))">{% if intern.photo %}<img src="{{ intern.photo.url }}" alt="{{ intern.full_name }}">{% else %}<span class="flex h-full items-end p-7 font-display text-8xl font-semibold leading-none text-gold" aria-hidden="true">{{ intern.full_name|initials }}</span>{% endif %}</div>
+        <dl class="facts facts-one mt-7"><div><dt>Département</dt><dd>{{ intern.internship.department.name }}</dd></div><div><dt>Mentor</dt><dd>{{ intern.mentor|default:"Non assigné" }}</dd></div><div><dt>Période</dt><dd>{{ intern.start_date|date:"d/m/Y" }} au {{ intern.end_date|date:"d/m/Y" }}</dd></div></dl>
+        {% with certificate=interns_certificates|get_item:intern.pk %}{% if certificate %}<a href="{% url 'internships:certificate_verify_result' certificate.uuid %}" class="btn-gold mt-7 w-full">Voir le certificat</a>{% endif %}{% endwith %}
+    </aside>
+    <div>{% if intern.banner %}<div class="tile-media reveal-clip mb-10 aspect-[3/1]"><img src="{{ intern.banner.url }}" alt=""></div>{% endif %}
+        <div class="rich">{% if intern.bio %}<h2>Parcours</h2>{{ intern.bio|linebreaks }}{% endif %}{% if intern.projects %}<h2>Projets</h2>{{ intern.projects|linebreaks }}{% endif %}{% if intern.achievements %}<h2>Réalisations</h2>{{ intern.achievements|linebreaks }}{% endif %}</div>
+        {% if intern.skills_list %}<h2 class="title-sm mt-10">Compétences</h2><div class="mt-5 flex flex-wrap gap-2">{% for skill in intern.skills_list %}<span class="chip">{{ skill }}</span>{% endfor %}</div>{% endif %}</div>
+</div></section>
 {% endblock %}
