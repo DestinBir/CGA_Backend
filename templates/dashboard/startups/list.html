@@ -1,0 +1,63 @@
+{% extends 'dashboard_base.html' %}
+{% load humanize %}
+
+{% block dashboard_content %}
+{% url 'startups:create' as create_url %}
+{% include 'dashboard/includes/page_header.html' with title='Startups' subtitle="Portefeuille de startups : incubation, indicateurs, levées de fonds et mentorat." action_url=create_url action_label='Nouvelle startup' action_icon='fas fa-plus' %}
+
+<div class="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-6">
+    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><p class="text-xs uppercase tracking-wide text-slate-400">Startups</p><p class="mt-2 text-2xl font-bold text-slate-900">{{ stats.total }}</p></div>
+    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><p class="text-xs uppercase tracking-wide text-slate-400">Accompagnées</p><p class="mt-2 text-2xl font-bold text-slate-900">{{ stats.active }}</p></div>
+    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><p class="text-xs uppercase tracking-wide text-slate-400">À risque</p><p class="mt-2 text-2xl font-bold {% if stats.at_risk %}text-red-600{% else %}text-slate-900{% endif %}">{{ stats.at_risk }}</p></div>
+    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><p class="text-xs uppercase tracking-wide text-slate-400">Rapports manquants</p><p class="mt-2 text-2xl font-bold {% if stats.missing_kpis %}text-amber-600{% else %}text-slate-900{% endif %}">{{ stats.missing_kpis }}</p><p class="text-xs text-slate-400">KPIs du mois dernier</p></div>
+    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><p class="text-xs uppercase tracking-wide text-slate-400">Investi par CGA</p><p class="mt-2 text-2xl font-bold text-slate-900">${{ stats.invested|floatformat:0|intcomma }}</p></div>
+    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><p class="text-xs uppercase tracking-wide text-slate-400">Fonds levés</p><p class="mt-2 text-2xl font-bold text-slate-900">${{ stats.raised|floatformat:0|intcomma }}</p></div>
+</div>
+
+<form method="get" class="mb-4 flex flex-wrap items-end gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+    <input type="search" name="q" value="{{ filters.q }}" placeholder="Nom, secteur, fondateur…" class="form-control w-56">
+    <select name="status" class="form-control w-44"><option value="">Tous statuts</option>{% for v, l in status_choices %}<option value="{{ v }}" {% if filters.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+    <select name="stage" class="form-control w-44"><option value="">Tous stades</option>{% for v, l in stage_choices %}<option value="{{ v }}" {% if filters.stage == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+    <select name="health" class="form-control w-44"><option value="">Toute santé</option>{% for v, l in health_choices %}<option value="{{ v }}" {% if filters.health == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+    <select name="cohort" class="form-control w-44"><option value="">Tous programmes</option>{% for c in cohorts %}<option value="{{ c.pk }}" {% if filters.cohort == c.pk|stringformat:'s' %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select>
+    <button class="btn btn-dark h-10">Filtrer</button>
+    <a href="{% url 'startups:list' %}" class="btn btn-ghost h-10">Réinitialiser</a>
+</form>
+
+<section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    {% if startups %}
+        <div class="overflow-x-auto">
+            <table class="table-modern min-w-full divide-y divide-slate-100">
+                <thead class="bg-slate-50">
+                    <tr>
+                        <th class="px-4 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Startup</th>
+                        <th class="px-4 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Statut</th>
+                        <th class="px-4 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Stade</th>
+                        <th class="px-4 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Santé</th>
+                        <th class="px-4 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Programme</th>
+                        <th class="px-4 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Suivi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for startup in startups %}
+                        <tr class="transition hover:bg-slate-50/80">
+                            <td class="px-4 py-4">
+                                <a href="{{ startup.get_absolute_url }}" class="font-semibold text-slate-900 hover:text-cga-gold">{{ startup.name }}</a>
+                                <p class="mt-0.5 text-xs text-slate-500">{{ startup.sector|default:'' }}{% if startup.founder_count %} · {{ startup.founder_count }} fondateur{{ startup.founder_count|pluralize }}{% endif %}</p>
+                            </td>
+                            <td class="px-4 py-4 text-sm text-slate-600">{{ startup.get_status_display }}</td>
+                            <td class="px-4 py-4 text-sm text-slate-600">{{ startup.get_stage_display }}</td>
+                            <td class="px-4 py-4">{% include 'dashboard/startups/_health_badge.html' %}</td>
+                            <td class="px-4 py-4 text-sm text-slate-600">{{ startup.cohort.name|default:'—' }}</td>
+                            <td class="px-4 py-4 text-sm text-slate-600">{% if startup.manager %}{{ startup.manager.get_full_name|default:startup.manager.username }}{% else %}—{% endif %}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include 'dashboard/includes/pagination.html' %}
+    {% else %}
+        {% include 'dashboard/includes/empty_state.html' with icon='fas fa-rocket' title='Aucune startup.' text='Ajoutez une startup pour suivre son incubation, ses indicateurs et ses levées de fonds.' action_url=create_url action_label='Ajouter une startup' %}
+    {% endif %}
+</section>
+{% endblock %}
