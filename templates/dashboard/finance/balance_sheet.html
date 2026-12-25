@@ -1,4 +1,5 @@
 {% extends 'dashboard_base.html' %}
+{% load static %}
 
 {% block page_title %}Rapport financier{% endblock %}
 {% block page_subtitle %}Analyse de l'activité enregistrée{% endblock %}
@@ -91,7 +92,7 @@
 
 {% block extra_js %}
 {% if report %}
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{% static 'vendor/chart.umd.js' %}"></script>
 <script>
     const data = JSON.parse(document.getElementById('finance-report-data').textContent);
     if (typeof Chart === 'undefined') {
