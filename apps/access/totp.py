@@ -90,6 +90,8 @@ def verify(user, code, *, at=None):
     if device is None or len(code) != 6 or not code.isdigit():
         return False
     secret = decrypt_secret(bytes(device.encrypted_secret))
+    if not secret:        # an empty key would make the codes predictable
+        return False
     now = int((at or time.time()) // STEP)
     for counter in (now - 1, now, now + 1):
         if counter > device.last_counter and hmac.compare_digest(_code(secret, counter), code):

@@ -32,6 +32,7 @@ from django.conf import settings
 logger = logging.getLogger(__name__)
 
 _fernet = None
+FERNET_PREFIX = b'gAAAA'
 
 
 def _get_fernet():
@@ -40,15 +41,7 @@ def _get_fernet():
     if _fernet is not None:
         return _fernet
 
-    try:
-        from cryptography.fernet import Fernet
-    except ImportError:
-        logger.warning(
-            'cryptography package is not installed. '
-            'Sensitive field encryption is DISABLED. '
-            'Install it with: pip install cryptography'
-        )
-        return None
+    from cryptography.fernet import Fernet  # required: without it nothing sensitive is stored
 
     secret_key = getattr(settings, 'SECRET_KEY', '')
     # Derive a 32-byte base64 key from the Django secret
@@ -62,23 +55,23 @@ def encrypt_secret(plaintext: str) -> Optional[bytes]:
     """Encrypt a plaintext string.  Returns ciphertext bytes (Fernet token)."""
     if not plaintext:
         return None
-    f = _get_fernet()
-    if f is None:
-        # Fallback: store as-is if cryptography is unavailable (dev only)
-        return plaintext.encode()
-    return f.encrypt(plaintext.encode())
+    return _get_fernet().encrypt(plaintext.encode())
 
 
 def decrypt_secret(ciphertext: Optional[bytes]) -> str:
-    """Decrypt ciphertext bytes back to a plaintext string."""
+    """Plaintext of a stored secret, or '' when it cannot be read.
+
+    Callers must treat '' as "no secret". A token made with another SECRET_KEY is
+    never returned as if it were the secret itself.
+    """
     if not ciphertext:
         return ''
-    f = _get_fernet()
-    if f is None:
-        # Fallback: assume it was stored as plaintext
-        return ciphertext.decode() if isinstance(ciphertext, bytes) else str(ciphertext)
+    raw = ciphertext.encode() if isinstance(ciphertext, str) else bytes(ciphertext)
+    if not raw.startswith(FERNET_PREFIX):
+        return raw.decode()      # saved before encryption existed; encrypted at the next save
+    from cryptography.fernet import InvalidToken
     try:
-        return f.decrypt(ciphertext).decode()
-    except Exception:
-        # Might be an old plaintext value — return as-is
-        return ciphertext.decode() if isinstance(ciphertext, bytes) else str(ciphertext)
+        return _get_fernet().decrypt(raw).decode()
+    except InvalidToken:
+        logger.error('A stored secret cannot be decrypted. Was DJANGO_SECRET_KEY changed? Enter it again.')
+        return ''

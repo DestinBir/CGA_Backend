@@ -101,10 +101,10 @@ def deliver(pk):
     delivery.response_status, delivery.error = None, ''
     if not endpoint.is_active:
         delivery.error = 'Webhook désactivé.'
-    elif not endpoint.encrypted_secret:
+    elif not (secret := decrypt_secret(bytes(endpoint.encrypted_secret or b''))):
         delivery.error = 'Générez d’abord le secret de signature.'
     else:
-        signature = sign(decrypt_secret(bytes(endpoint.encrypted_secret)), stamp, body)
+        signature = sign(secret, stamp, body)
         try:
             delivery.response_status, _ = http.request('POST', endpoint.url, body=body, headers={
                 'Content-Type': 'application/json', 'X-CGA-Event': delivery.event, 'X-CGA-Delivery': str(delivery.pk),
