@@ -5,9 +5,9 @@ from django.urls import reverse
 from django.utils import timezone
 from unittest.mock import patch
 
-from core.notifications.email import email_backend_can_send, send_due_newsletters
-from dashboard.models import Notification
-from website.models import Newsletter, NewsletterSubscription
+from apps.core.notifications.email import email_backend_can_send, send_due_newsletters
+from apps.dashboard.models import Notification
+from apps.website.models import Newsletter, NewsletterSubscription
 
 
 @override_settings(
@@ -90,7 +90,7 @@ class ScheduledEmailBackendTests(TestCase):
             'title': 'Message', 'message': 'Bonjour', 'notification_type': 'general',
             'users': [employee.pk], 'roles': ['employee'], 'send_email': 'on',
         }
-        with patch('dashboard.middleware.AutoMarkOverdueMiddleware._check_overdue_invoices'):
+        with patch('apps.dashboard.middleware.AutoMarkOverdueMiddleware._check_overdue_invoices'):
             response = self.client.post(reverse('dashboard:notification_create'), data)
         self.assertEqual(response.status_code, 302)
         self.assertEqual(Notification.objects.filter(user=employee, title='Message').count(), 1)
@@ -98,7 +98,7 @@ class ScheduledEmailBackendTests(TestCase):
         notification_count = Notification.objects.filter(title='Message').count()
         email_count = len(mail.outbox)
         self.client.force_login(employee)
-        with patch('dashboard.middleware.AutoMarkOverdueMiddleware._check_overdue_invoices'):
+        with patch('apps.dashboard.middleware.AutoMarkOverdueMiddleware._check_overdue_invoices'):
             response = self.client.post(reverse('dashboard:notification_create'), data)
         self.assertRedirects(response, reverse('dashboard:home'), fetch_redirect_response=False)
         self.assertEqual(Notification.objects.filter(title='Message').count(), notification_count)
@@ -109,7 +109,7 @@ class ScheduledEmailBackendTests(TestCase):
         self.assertFalse(email_backend_can_send())
 
     @override_settings(EMAIL_BACKEND='django.core.mail.backends.smtp.EmailBackend')
-    @patch('core.notifications.email.get_email_runtime_config')
+    @patch('apps.core.notifications.email.get_email_runtime_config')
     def test_smtp_requires_credentials(self, config):
         config.return_value = {'host': 'mail.example.com', 'username': 'sender', 'password': ''}
         self.assertFalse(email_backend_can_send())
@@ -119,7 +119,7 @@ class ScheduledEmailBackendTests(TestCase):
     def test_notification_without_recipients_displays_form_error(self):
         admin = get_user_model().objects.create_user(username='admin-empty', role='admin')
         self.client.force_login(admin)
-        with patch('dashboard.middleware.AutoMarkOverdueMiddleware._check_overdue_invoices'):
+        with patch('apps.dashboard.middleware.AutoMarkOverdueMiddleware._check_overdue_invoices'):
             response = self.client.post(reverse('dashboard:notification_create'), {
                 'title': 'Message', 'message': 'Bonjour', 'notification_type': 'general',
             })
