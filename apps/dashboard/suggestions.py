@@ -69,7 +69,7 @@ def allowed_queryset(user, model_label):
     if permission == 'notification':
         return queryset.filter(user=user)
     if permission == 'internship_staff':
-        return queryset if user.role in ('admin', 'direction', 'marketing', 'project_manager') else None
+        return queryset if user.can_manage_internships else None
     return queryset if getattr(user, permission, False) else None
 
 
