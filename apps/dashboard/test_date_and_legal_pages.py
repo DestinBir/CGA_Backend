@@ -6,14 +6,14 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import override
 
-from clients.models import Client
-from dashboard.forms import NewsletterForm, ProjectForm
-from finance.forms import ExternalTransactionForm
-from finance.models import Expense, Invoice, Payment
-from internships.forms import WeeklyReportForm
-from projects.models import Project
-from website.forms import JobListingForm
-from website.models import LegalPage
+from apps.clients.models import Client
+from apps.dashboard.forms import NewsletterForm, ProjectForm
+from apps.finance.forms import ExternalTransactionForm
+from apps.finance.models import Expense, Invoice, Payment
+from apps.internships.forms import WeeklyReportForm
+from apps.projects.models import Project
+from apps.website.forms import JobListingForm
+from apps.website.models import LegalPage
 
 
 class DateWidgetTests(SimpleTestCase):
@@ -106,6 +106,9 @@ class ProjectFinancialRecordsTests(TestCase):
     def test_project_manager_does_not_receive_financial_records(self):
         user = get_user_model().objects.create_user(username='manager', password='password', role='project_manager')
         self.client.force_login(user)
+        # Managers reach only the projects they lead.
+        self.assertEqual(self.client.get(reverse('dashboard:project_detail', args=[self.project.pk])).status_code, 404)
+        Project.objects.filter(pk=self.project.pk).update(project_manager=user)
         response = self.client.get(reverse('dashboard:project_detail', args=[self.project.pk]))
         self.assertNotContains(response, 'Project expense')
         self.assertNotIn('project_payments', response.context)
