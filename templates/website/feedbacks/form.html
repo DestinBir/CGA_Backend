@@ -1,105 +1,19 @@
 {% extends "website/public_base.html" %}
-
-{% block meta_title %}Partager un avis | Code, Growth Alive{% endblock %}
-
+{% block meta_title %}Donner un avis | Code, Growth Alive{% endblock %}
 {% block content %}
-<section class="public-page-start hero-gradient immersive-layer text-white pb-16">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <p class="text-cga-gold text-xs font-bold uppercase tracking-[0.2em]">Votre expérience</p>
-        <h1 class="mt-4 text-4xl sm:text-5xl font-black">Partagez votre avis</h1>
-        <p class="mt-4 max-w-2xl text-lg text-slate-200">Votre retour nous aide à améliorer nos services.</p>
-    </div>
-</section>
-<section class="bg-slate-50 py-12 md:py-16">
-    <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
-        <form method="post" class="card-soft space-y-6 p-6 sm:p-8">
-            {% csrf_token %}
-            
-            {% if form.non_field_errors %}
-            <div class="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg">
-                {{ form.non_field_errors }}
-            </div>
-            {% endif %}
-            
-            <!-- Nom -->
-            <div>
-                <label for="{{ form.name.id_for_label }}" class="block text-sm font-semibold text-gray-700 mb-2">{{ form.name.label }}</label>
-                {{ form.name }}
-                {% if form.name.errors %}
-                <p class="text-red-600 text-sm mt-1">{{ form.name.errors|first }}</p>
-                {% endif %}
-            </div>
-            
-            <!-- Email -->
-            <div>
-                <label for="{{ form.email.id_for_label }}" class="block text-sm font-semibold text-gray-700 mb-2">{{ form.email.label }}</label>
-                {{ form.email }}
-                {% if form.email.errors %}
-                <p class="text-red-600 text-sm mt-1">{{ form.email.errors|first }}</p>
-                {% endif %}
-            </div>
-            
-            <!-- Subject -->
-            <div>
-                <label for="{{ form.subject.id_for_label }}" class="block text-sm font-semibold text-gray-700 mb-2">{{ form.subject.label }}</label>
-                {{ form.subject }}
-                {% if form.subject.errors %}
-                <p class="text-red-600 text-sm mt-1">{{ form.subject.errors|first }}</p>
-                {% endif %}
-            </div>
-            
-            <!-- Service (optionnel) -->
-            <div>
-                <label for="{{ form.service.id_for_label }}" class="block text-sm font-semibold text-gray-700 mb-2">{{ form.service.label }}</label>
-                {{ form.service }}
-                <p class="text-gray-600 text-sm mt-1">Optionnel: sélectionnez le service concerné</p>
-                {% if form.service.errors %}
-                <p class="text-red-600 text-sm mt-1">{{ form.service.errors|first }}</p>
-                {% endif %}
-            </div>
-            
-            <!-- Avis -->
-            <div>
-                <label for="{{ form.message.id_for_label }}" class="block text-sm font-semibold text-gray-700 mb-2">{{ form.message.label }}</label>
-                {{ form.message }}
-                {% if form.message.errors %}
-                <p class="text-red-600 text-sm mt-1">{{ form.message.errors|first }}</p>
-                {% endif %}
-            </div>
-            
-            <!-- Rating (Étoiles) -->
-            <fieldset>
-                <legend class="block text-sm font-semibold text-gray-700 mb-4">{{ form.rating.label }}</legend>
-                <div class="space-y-3">
-                    {% for value, label in form.rating.field.choices %}
-                    <label class="flex items-center gap-3 cursor-pointer p-3 rounded-lg hover:bg-gray-50 transition-colors">
-                        <input type="radio" name="rating" value="{{ value }}" class="w-4 h-4" required>
-                        <span class="text-2xl">
-                            {% for i in "12345" %}
-                                {% if forloop.counter <= value %}★{% else %}☆{% endif %}
-                            {% endfor %}
-                        </span>
-                        <span class="text-gray-600">{{ label }}</span>
-                    </label>
-                    {% endfor %}
-                </div>
-                {% if form.rating.errors %}
-                <p class="text-red-600 text-sm mt-2">{{ form.rating.errors|first }}</p>
-                {% endif %}
-            </fieldset>
-            
-            <!-- Submit Button -->
-            <div>
-                <button type="submit" class="w-full px-8 py-3 bg-cga-gold text-gray-900 rounded-full font-bold hover:bg-yellow-500 transition-colors">
-                    Soumettre mon avis
-                </button>
-            </div>
-            
-            <!-- Info -->
-            <p class="text-center text-sm text-gray-600">
-                Votre avis sera examiné par notre équipe avant d'être publié sur le site.
-            </p>
-        </form>
-    </div>
-</section>
+{% url 'website:feedback_list' as feedback_url %}
+{% include 'components/page_head.html' with title='Votre avis' lead='Dites-nous ce qui a bien marché et ce que nous devons améliorer.' parent_label='Avis clients' parent_url=feedback_url %}
+<section class="band"><div class="wrap-text">
+    <form method="post" class="grid gap-6 sm:grid-cols-2">{% csrf_token %}
+        {% if form.non_field_errors %}<div class="form-alert sm:col-span-2" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+        {% include 'components/field.html' with field=form.name label=form.name.label %}
+        {% include 'components/field.html' with field=form.email label=form.email.label %}
+        {% include 'components/field.html' with field=form.subject label=form.subject.label wide=True %}
+        {% include 'components/field.html' with field=form.service label=form.service.label wide=True %}
+        <div class="sm:col-span-2"><fieldset><legend class="field-label">{{ form.rating.label }}</legend>
+            <div class="grid gap-2">{% for value, label in form.rating.field.choices %}<label class="flex cursor-pointer items-center gap-4 rounded-xl border border-line px-4 py-3 transition hover:border-gold has-[:checked]:border-gold has-[:checked]:bg-gold/10"><input type="radio" name="rating" value="{{ value }}" required {% if form.rating.value|stringformat:'s' == value|stringformat:'s' %}checked{% endif %}>{% include 'website/includes/stars.html' with rating=value %}<span class="text-sm">{{ value }} sur 5</span></label>{% endfor %}</div>{{ form.rating.errors }}</fieldset></div>
+        {% include 'components/field.html' with field=form.message label=form.message.label wide=True %}
+        <div class="sm:col-span-2"><button type="submit" class="btn-gold w-full sm:w-auto">Envoyer mon avis</button><p class="field-help mt-4">Notre équipe relit chaque avis avant de le publier.</p></div>
+    </form>
+</div></section>
 {% endblock %}
