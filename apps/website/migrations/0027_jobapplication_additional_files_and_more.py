@@ -2,7 +2,7 @@
 
 import django.core.validators
 import django.db.models.deletion
-import website.models
+import apps.website.models
 from django.conf import settings
 from django.db import migrations, models
 
@@ -26,7 +26,7 @@ class Migration(migrations.Migration):
                     django.core.validators.FileExtensionValidator(
                         ["pdf", "zip", "doc", "docx", "jpg", "jpeg", "png"]
                     ),
-                    website.models.validate_document_size,
+                    apps.website.models.validate_document_size,
                 ],
                 verbose_name="Fichiers additionnels",
             ),
@@ -75,7 +75,7 @@ class Migration(migrations.Migration):
                     django.core.validators.FileExtensionValidator(
                         ["pdf", "doc", "docx"]
                     ),
-                    website.models.validate_document_size,
+                    apps.website.models.validate_document_size,
                 ],
                 verbose_name="Lettre de motivation (fichier)",
             ),
@@ -151,7 +151,7 @@ class Migration(migrations.Migration):
                     django.core.validators.FileExtensionValidator(
                         ["pdf", "jpg", "jpeg", "png"]
                     ),
-                    website.models.validate_document_size,
+                    apps.website.models.validate_document_size,
                 ],
                 verbose_name="Relevé de notes",
             ),

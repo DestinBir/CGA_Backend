@@ -3,7 +3,7 @@
 import django.core.validators
 import django.db.models.deletion
 import django.utils.timezone
-import internships.models
+import apps.internships.models
 import uuid
 from django.conf import settings
 from django.db import migrations, models
@@ -94,7 +94,7 @@ class Migration(migrations.Migration):
                             django.core.validators.FileExtensionValidator(
                                 ["pdf", "doc", "docx"]
                             ),
-                            internships.models.validate_document_size,
+                            apps.internships.models.validate_document_size,
                         ],
                         verbose_name="CV",
                     ),
@@ -109,7 +109,7 @@ class Migration(migrations.Migration):
                             django.core.validators.FileExtensionValidator(
                                 ["pdf", "doc", "docx"]
                             ),
-                            internships.models.validate_document_size,
+                            apps.internships.models.validate_document_size,
                         ],
                         verbose_name="Lettre de motivation",
                     ),
@@ -124,7 +124,7 @@ class Migration(migrations.Migration):
                             django.core.validators.FileExtensionValidator(
                                 ["pdf", "jpg", "jpeg", "png"]
                             ),
-                            internships.models.validate_document_size,
+                            apps.internships.models.validate_document_size,
                         ],
                         verbose_name="Relevé de notes",
                     ),
@@ -139,7 +139,7 @@ class Migration(migrations.Migration):
                             django.core.validators.FileExtensionValidator(
                                 ["pdf", "zip", "doc", "docx", "jpg", "jpeg", "png"]
                             ),
-                            internships.models.validate_document_size,
+                            apps.internships.models.validate_document_size,
                         ],
                         verbose_name="Fichiers additionnels",
                     ),
