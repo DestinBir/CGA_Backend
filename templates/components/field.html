@@ -1,0 +1,7 @@
+{% comment %}One form field with its label, help and errors. field; optional label, help.{% endcomment %}
+<div class="field{% if wide %} sm:col-span-2{% endif %}">
+    <label for="{{ field.id_for_label }}">{{ label|default:field.label }}{% if field.field.required %} <span class="req" aria-hidden="true">*</span>{% endif %}</label>
+    {{ field }}
+    {% if help %}<p class="field-help">{{ help }}</p>{% endif %}
+    {{ field.errors }}
+</div>
