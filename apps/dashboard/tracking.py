@@ -90,6 +90,13 @@ def _cache_set(key, value, timeout):
         pass
 
 
+def network_of(ip):
+    """First address of the network (/24 or /48): enough for a country, not for a person."""
+    address = ipaddress.ip_address(ip)
+    prefix = 24 if address.version == 4 else 48
+    return str(ipaddress.ip_network(f'{address}/{prefix}', strict=False).network_address)
+
+
 def resolve_country(ip):
     """Return a ``(country_name, country_code)`` tuple for an IP address."""
     if _is_private_ip(ip):
@@ -105,7 +112,7 @@ def resolve_country(ip):
         import requests
 
         response = requests.get(
-            GEO_API_URL.format(ip=ip),
+            GEO_API_URL.format(ip=network_of(ip)),
             params={'fields': 'status,country,countryCode'},
             timeout=2,
         )
@@ -114,7 +121,7 @@ def resolve_country(ip):
             country = (payload.get('country') or '').strip()
             code = (payload.get('countryCode') or '').strip().upper()[:3]
     except Exception as exc:  # network hiccups must never break a request
-        logger.debug('Geolocation lookup failed for %s: %s', ip, exc)
+        logger.debug('Geolocation lookup failed: %s', type(exc).__name__)
 
     _cache_set(cache_key, (country, code), GEO_CACHE_TIMEOUT)
     return country, code
