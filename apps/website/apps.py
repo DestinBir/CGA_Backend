@@ -3,8 +3,9 @@ from django.apps import AppConfig
 
 class WebsiteConfig(AppConfig):
     default_auto_field = 'django.db.models.BigAutoField'
-    name = 'website'
+    name = 'apps.website'
+    label = 'website'
     
     def ready(self):
-        import website.signals  # noqa
+        import apps.website.signals  # noqa
 
