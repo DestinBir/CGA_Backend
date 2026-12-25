@@ -1,4 +1,4 @@
-{% load static dashboard_suggestions %}
+{% load static dashboard_suggestions access erp_shell %}
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -28,415 +28,243 @@
 
     <link rel="icon" type="image/svg" href="{% static 'images/logo.svg' %}">
     <link rel="manifest" href="{% static 'manifest.json' %}">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link rel="stylesheet" href="{% static 'vendor/fontawesome/css/all.min.css' %}">
+    <link rel="stylesheet" href="{% static 'dist/app.css' %}">
     <link rel="stylesheet" href="{% static 'css/dashboard-base.css' %}">
     <link rel="stylesheet" href="{% static 'css/messages-toast.css' %}">
-    <script src="https://cdn.tailwindcss.com"></script>
     <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Plus Jakarta Sans', 'sans-serif'],
-                        display: ['Outfit', 'sans-serif'],
-                    },
-                    colors: {
-                        cga: {
-                            gold: '#D4A017',
-                            'gold-light': '#F5E6BB',
-                            'gold-dark': '#B8860B',
-                            dark: '#0F172A',
-                            darker: '#0B1120',
-                        },
-                    },
-                    boxShadow: {
-                        panel: '0 20px 45px -24px rgba(15, 23, 42, 0.25)',
-                        'panel-lg': '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
-                        gold: '0 4px 14px -2px rgba(212, 160, 23, 0.3)',
-                    },
-                },
-            },
-        };
+        try { if (localStorage.getItem('cga-theme') === 'dark') document.documentElement.classList.add('dark'); } catch (e) {}
     </script>
-    <style>
-        .form-control,
-        input[type="text"],
-        input[type="email"],
-        input[type="url"],
-        input[type="number"],
-        input[type="date"],
-        input[type="datetime-local"],
-        input[type="password"],
-        input[type="file"],
-        select,
-        textarea {
-            width: 100%;
-            border: 1px solid #e2e8f0;
-            background: #fff;
-            border-radius: 0.75rem;
-            padding: 0.75rem 1rem;
-            color: #0f172a;
-            font-size: 0.875rem;
-            transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
-        }
-        .form-control:focus,
-        input:focus,
-        select:focus,
-        textarea:focus {
-            outline: none;
-            border-color: #D4A017;
-            box-shadow: 0 0 0 4px rgba(212, 160, 23, 0.1);
-        }
-        textarea {
-            min-height: 7rem;
-            resize: vertical;
-        }
-        select[multiple] {
-            min-height: 10rem;
-        }
-        .form-check-input,
-        input[type="checkbox"] {
-            height: 1.1rem;
-            width: 1.1rem;
-            border-radius: 0.35rem;
-            border: 1px solid #94a3b8;
-            accent-color: #D4A017;
-        }
-        label {
-            display: block;
-        }
-        .errorlist {
-            margin-top: 0.5rem;
-            list-style: none;
-            padding: 0;
-            color: #dc2626;
-            font-size: 0.875rem;
-        }
-        .helptext {
-            margin-top: 0.4rem;
-            display: block;
-            font-size: 0.875rem;
-            color: #64748b;
-        }
-        .line-clamp-2 {
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-        }
-        .table-modern th {
-            font-size: 0.7rem;
-            letter-spacing: 0.08em;
-        }
-        .btn-primary {
-            @apply inline-flex items-center justify-center gap-2 rounded-xl bg-cga-dark px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-cga-darker hover:shadow-panel;
-        }
-        .btn-secondary {
-            @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition-all duration-200 hover:bg-slate-50 hover:border-slate-300;
-        }
-        .btn-danger {
-            @apply inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-red-700 hover:shadow-panel;
-        }
-        .btn-gold {
-            @apply inline-flex items-center justify-center gap-2 rounded-xl bg-cga-gold px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-cga-gold-dark hover:shadow-gold;
-        }
-        .badge {
-            @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold;
-        }
-        .badge-green { @apply bg-emerald-50 text-emerald-700; }
-        .badge-blue { @apply bg-blue-50 text-blue-700; }
-        .badge-amber { @apply bg-amber-50 text-amber-700; }
-        .badge-red { @apply bg-red-50 text-red-700; }
-        .badge-slate { @apply bg-slate-100 text-slate-600; }
-    </style>
+    <link rel="stylesheet" href="{% static 'css/dashboard-theme.css' %}">
     {% block extra_head %}{% endblock %}
 </head>
-<body class="bg-slate-50 text-slate-900 antialiased">
+<body class="dash antialiased" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
     {% include 'components/messages_toast.html' %}
     <a href="#dashboardMain" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-slate-950 focus:shadow-panel">Aller au contenu</a>
     <div class="min-h-screen">
-        <aside id="dashboardSidebar" class="fixed inset-y-0 left-0 z-40 w-72 -translate-x-full overflow-y-auto border-r border-slate-800/50 bg-cga-darker px-5 py-6 transition-transform duration-300 lg:translate-x-0">
-            <div class="dashboard-brand mb-8 flex items-center gap-3">
-                <img src="{% static 'images/logo.png' %}" alt="Logo CGA" class="h-10 p-1 brightness-0 invert">
-                <div>
-                    <p class="font-display text-lg font-bold text-white">Dashboard</p>
-                    <p class="text-xs text-cga-gold/80">Code, Growth Alive</p>
-                </div>
-                <button id="sidebarClose" type="button" class="ml-auto inline-flex h-10 w-10 items-center justify-center rounded-xl text-slate-300 hover:bg-white/10 hover:text-white lg:hidden" aria-label="Fermer le menu"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+        <aside id="dashboardSidebar" class="dash-sidebar fixed inset-y-0 left-0 z-40 flex -translate-x-full flex-col overflow-y-auto px-4 pb-4 pt-5 transition-transform duration-300 lg:translate-x-0" aria-label="Navigation principale">
+            <div class="dashboard-brand mb-6 flex items-center gap-3 px-2">
+                <a href="{% url 'dashboard:home' %}" class="flex items-center gap-3">
+                    <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-white/5 ring-1 ring-white/10"><img src="{% static 'images/logo.png' %}" alt="Logo CGA" class="h-7 brightness-0 invert"></span>
+                    <span>
+                        <span class="block font-display text-base font-bold leading-tight text-white">CGA Workspace</span>
+                        <span class="block text-xs text-cga-gold/80">Code, Growth Alive</span>
+                    </span>
+                </a>
+                <button id="sidebarClose" type="button" class="ml-auto inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-white lg:hidden" aria-label="Fermer le menu"><i class="fas fa-xmark" aria-hidden="true"></i></button>
             </div>
 
-            <nav class="space-y-6 text-sm">
-                <div>
-                    <p class="mb-2 px-3 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Vue générale</p>
-                    <a href="{% url 'dashboard:home' %}" class="mb-1 flex items-center justify-between rounded-xl px-3 py-2.5 {% if request.resolver_match.url_name == 'home' %}bg-cga-gold/10 text-cga-gold shadow-sm border border-cga-gold/20{% else %}text-slate-300 hover:bg-white/[0.06] hover:text-white{% endif %}">
-                        <span class="flex items-center gap-3">
-                            <i class="fas fa-chart-pie w-5 text-center"></i>
-                            Tableau de bord
-                        </span>
-                        <i class="fas fa-chevron-right text-xs opacity-50"></i>
-                    </a>
-                    <a href="{% url 'dashboard:notifications' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white">
-                        <i class="fas fa-bell w-5 text-center"></i>
-                        Notifications
-                    </a>
-                </div>
+            <button type="button" data-cmdk-open class="mb-5 flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-left text-sm text-slate-400 transition hover:border-white/20 hover:text-slate-200">
+                <i class="fas fa-magnifying-glass text-xs" aria-hidden="true"></i> Aller à…
+                <kbd class="ml-auto rounded border border-white/10 px-1.5 text-[0.65rem] font-semibold text-slate-500">Ctrl K</kbd>
+            </button>
 
-                <div>
-                    <p class="mb-2 px-3 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Gestion</p>
-                    <div class="space-y-1">
+            <nav class="flex-1 space-y-4">
+                <details class="nav-group" data-group="overview" open>
+                    <summary><span>Vue générale</span><i class="fas fa-chevron-down chev" aria-hidden="true"></i></summary>
+                    <div class="space-y-0.5">
+                        <a href="{% url 'dashboard:home' %}" class="nav-link"><i class="fas fa-chart-pie" aria-hidden="true"></i><span>Tableau de bord</span></a>
+                        <a href="{% url 'dashboard:notifications' %}" class="nav-link"><i class="fas fa-bell" aria-hidden="true"></i><span>Notifications</span>{% if unread_notifications_count %}<span class="nav-count">{{ unread_notifications_count }}</span>{% endif %}</a>
+                        {% if not request.user.can_access_internship_portal %}
+                        <a href="{% url 'dashboard:inbox' %}" class="nav-link"><i class="fas fa-envelope" aria-hidden="true"></i><span>Messagerie</span>{% if unread_messages_count %}<span class="nav-count">{{ unread_messages_count }}</span>{% endif %}</a>
+                        {% endif %}
+                    </div>
+                </details>
+                <details class="nav-group" data-group="business" open>
+                    <summary><span>Activité</span><i class="fas fa-chevron-down chev" aria-hidden="true"></i></summary>
+                    <div class="space-y-0.5">
                         {% if request.user.can_manage_crm %}
-                            <a href="{% url 'dashboard:client_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-users w-5 text-center"></i> Clients</a>
-                            <a href="{% url 'dashboard:contact_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-envelope-open-text w-5 text-center"></i> Contacts</a>
+                        <a href="{% url 'dashboard:client_list' %}" class="nav-link"><i class="fas fa-users" aria-hidden="true"></i><span>Clients</span></a>
+                        <a href="{% url 'dashboard:contact_list' %}" class="nav-link"><i class="fas fa-envelope-open-text" aria-hidden="true"></i><span>Contacts</span></a>
+                        <a href="{% url 'dashboard:quote_list' %}" class="nav-link"><i class="fas fa-file-signature" aria-hidden="true"></i><span>Demandes de devis</span></a>
                         {% endif %}
                         {% if request.user.can_manage_projects %}
-                            <a href="{% url 'dashboard:project_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-diagram-project w-5 text-center"></i> Projets</a>
+                        <a href="{% url 'dashboard:project_list' %}" class="nav-link"><i class="fas fa-diagram-project" aria-hidden="true"></i><span>Projets</span></a>
+                        {% endif %}
+                        {% if request.user.can_manage_startups %}
+                        <a href="{% url 'startups:list' %}" class="nav-link"><i class="fas fa-rocket" aria-hidden="true"></i><span>Startups</span></a>
+                        <a href="{% url 'startups:cohort_list' %}" class="nav-link"><i class="fas fa-layer-group" aria-hidden="true"></i><span>Programmes</span></a>
                         {% endif %}
                         {% if request.user.can_manage_services %}
-                            <a href="{% url 'dashboard:service_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-briefcase w-5 text-center"></i> Services</a>
+                        <a href="{% url 'dashboard:service_list' %}" class="nav-link"><i class="fas fa-briefcase" aria-hidden="true"></i><span>Services</span></a>
                         {% endif %}
                         {% if request.user.can_manage_content %}
-                            <a href="{% url 'dashboard:partner_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-handshake w-5 text-center"></i> Partenaires</a>
+                        <a href="{% url 'dashboard:partner_list' %}" class="nav-link"><i class="fas fa-handshake" aria-hidden="true"></i><span>Partenaires</span></a>
                         {% endif %}
                     </div>
-                </div>
-
-                <div>
-                    <p class="mb-2 px-3 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Pilotage</p>
-                    <div class="space-y-1">
-                        {% if request.user.can_manage_finance %}
-                            <a href="{% url 'dashboard:finance_overview' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-wallet w-5 text-center"></i> Finance</a>
-                            <a href="{% url 'dashboard:invoice_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-file-invoice-dollar w-5 text-center"></i> Factures</a>
-                            <a href="{% url 'dashboard:proforma_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-file-invoice w-5 text-center"></i> Proformas</a>
-                            <a href="{% url 'dashboard:payment_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-money-bill-wave w-5 text-center"></i> Paiements</a>
-                            <a href="{% url 'dashboard:transaction_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-exchange-alt w-5 text-center"></i> Transactions</a>
-                            <a href="{% url 'dashboard:balance_sheet' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-chart-column w-5 text-center"></i> Rapport financier</a>
-                            <a href="{% url 'dashboard:award_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-trophy w-5 text-center"></i> Prix & Récompenses</a>
-                        {% endif %}
+                </details>
+                {% if request.user.can_manage_finance %}
+                <details class="nav-group" data-group="finance" open>
+                    <summary><span>Finance</span><i class="fas fa-chevron-down chev" aria-hidden="true"></i></summary>
+                    <div class="space-y-0.5">
+                        <a href="{% url 'dashboard:finance_overview' %}" class="nav-link"><i class="fas fa-wallet" aria-hidden="true"></i><span>Vue financière</span></a>
+                        <a href="{% url 'dashboard:invoice_list' %}" class="nav-link"><i class="fas fa-file-invoice-dollar" aria-hidden="true"></i><span>Factures</span></a>
+                        <a href="{% url 'dashboard:proforma_list' %}" class="nav-link"><i class="fas fa-file-invoice" aria-hidden="true"></i><span>Proformas</span></a>
+                        <a href="{% url 'dashboard:payment_list' %}" class="nav-link"><i class="fas fa-money-bill-wave" aria-hidden="true"></i><span>Paiements</span></a>
+                        <a href="{% url 'dashboard:transaction_list' %}" class="nav-link"><i class="fas fa-right-left" aria-hidden="true"></i><span>Transactions</span></a>
+                        <a href="{% url 'dashboard:balance_sheet' %}" class="nav-link"><i class="fas fa-chart-column" aria-hidden="true"></i><span>Rapport financier</span></a>
+                        <a href="{% url 'dashboard:award_list' %}" class="nav-link"><i class="fas fa-trophy" aria-hidden="true"></i><span>Prix & récompenses</span></a>
                     </div>
-                </div>
-
-                <div>
-                    <p class="mb-2 px-3 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Carrières</p>
-                    <div class="space-y-1">
+                </details>
+                {% endif %}
+                <details class="nav-group" data-group="careers" open>
+                    <summary><span>Talents</span><i class="fas fa-chevron-down chev" aria-hidden="true"></i></summary>
+                    <div class="space-y-0.5">
                         {% if request.user.can_manage_crm %}
-                            <a href="{% url 'dashboard:job_applications' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-file-pdf w-5 text-center"></i> Candidatures</a>
-                            <a href="{% url 'dashboard:job_listings' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-briefcase w-5 text-center"></i> Annonces d'emploi</a>
+                        <a href="{% url 'dashboard:job_applications' %}" class="nav-link"><i class="fas fa-file-lines" aria-hidden="true"></i><span>Candidatures</span></a>
+                        <a href="{% url 'dashboard:job_listings' %}" class="nav-link"><i class="fas fa-bullhorn" aria-hidden="true"></i><span>Offres d'emploi</span></a>
                         {% endif %}
-                        {% if request.user.role in STAFF_ROLES %}
-                            <a href="{% url 'internships:dashboard_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-graduation-cap w-5 text-center"></i> Stages</a>
-                            <a href="{% url 'internships:dashboard_intern_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-users w-5 text-center"></i> Stagiaires</a>
+                        {% if request.user.can_manage_internships %}
+                        <a href="{% url 'internships:dashboard_list' %}" class="nav-link"><i class="fas fa-graduation-cap" aria-hidden="true"></i><span>Stages</span></a>
+                        <a href="{% url 'internships:dashboard_intern_list' %}" class="nav-link"><i class="fas fa-user-graduate" aria-hidden="true"></i><span>Stagiaires</span></a>
                         {% endif %}
-                        {% if request.user.role in STAFF_ROLES or is_mentor %}
-                            <a href="{% url 'internships:mentor_dashboard' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-chart-simple w-5 text-center"></i> Mes stagiaires</a>
+                        {% if request.user.can_manage_internships or is_mentor %}
+                        <a href="{% url 'internships:mentor_dashboard' %}" class="nav-link"><i class="fas fa-chalkboard-user" aria-hidden="true"></i><span>Mes stagiaires</span></a>
                         {% endif %}
                         {% if request.user.can_access_internship_portal %}
-                            <a href="{% url 'internships:applicant_dashboard' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-user-graduate w-5 text-center"></i> Mon espace stage</a>
+                        <a href="{% url 'internships:applicant_dashboard' %}" class="nav-link"><i class="fas fa-id-badge" aria-hidden="true"></i><span>Mon espace stage</span></a>
                         {% endif %}
                     </div>
-                </div>
-
-                <div>
-                    <p class="mb-2 px-3 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Site Public</p>
-                    <div class="space-y-1">
-                        {% if request.user.can_manage_crm %}
-                            <a href="{% url 'dashboard:quote_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-file-signature w-5 text-center"></i> Devis</a>
-                        {% endif %}
+                </details>
+                {% if request.user.can_manage_content or request.user.can_manage_settings %}
+                <details class="nav-group" data-group="site" open>
+                    <summary><span>Site public</span><i class="fas fa-chevron-down chev" aria-hidden="true"></i></summary>
+                    <div class="space-y-0.5">
                         {% if request.user.can_manage_content %}
-                            <a href="{% url 'dashboard:traffic' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-chart-area w-5 text-center"></i> Trafic & Visites</a>
-                            <a href="{% url 'dashboard:newsletter_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-envelope-circle-check w-5 text-center"></i> Newsletter</a>
-                            <a href="{% url 'dashboard:team_report_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-chart-line w-5 text-center"></i> Rapports équipe</a>
-                            <a href="{% url 'dashboard:feedback_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-star w-5 text-center"></i> Feedbacks</a>
+                        <a href="{% url 'dashboard:traffic' %}" class="nav-link"><i class="fas fa-chart-area" aria-hidden="true"></i><span>Trafic & visites</span></a>
+                        <a href="{% url 'dashboard:newsletter_list' %}" class="nav-link"><i class="fas fa-envelope-circle-check" aria-hidden="true"></i><span>Newsletter</span></a>
+                        <a href="{% url 'dashboard:team_report_list' %}" class="nav-link"><i class="fas fa-chart-line" aria-hidden="true"></i><span>Rapports équipe</span></a>
+                        <a href="{% url 'dashboard:feedback_list' %}" class="nav-link"><i class="fas fa-star" aria-hidden="true"></i><span>Feedbacks</span></a>
+                        <a href="{% url 'dashboard:content_homepage' %}" class="nav-link"><i class="fas fa-house" aria-hidden="true"></i><span>Page d'accueil</span></a>
+                        <a href="{% url 'dashboard:testimonial_list' %}" class="nav-link"><i class="fas fa-quote-left" aria-hidden="true"></i><span>Témoignages</span></a>
+                        <a href="{% url 'dashboard:team_list' %}" class="nav-link"><i class="fas fa-people-group" aria-hidden="true"></i><span>Équipe</span></a>
+                        <a href="{% url 'dashboard:technology_list' %}" class="nav-link"><i class="fas fa-microchip" aria-hidden="true"></i><span>Technologies</span></a>
+                        <a href="{% url 'dashboard:portfolio_list' %}" class="nav-link"><i class="fas fa-images" aria-hidden="true"></i><span>Portfolio</span></a>
+                        <a href="{% url 'dashboard:legal_page_list' %}" class="nav-link"><i class="fas fa-scale-balanced" aria-hidden="true"></i><span>Pages légales</span></a>
                         {% endif %}
                         {% if request.user.can_manage_settings %}
-                            <a href="{% url 'dashboard:site_settings' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-sliders w-5 text-center"></i> Paramètres du site</a>
+                        <a href="{% url 'dashboard:site_settings' %}" class="nav-link"><i class="fas fa-sliders" aria-hidden="true"></i><span>Paramètres du site</span></a>
                         {% endif %}
                     </div>
-                </div>
-
-                {% if request.user.can_manage_content %}
-                <div>
-                    <p class="mb-2 px-3 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Contenus</p>
-                    <div class="space-y-1">
-                        <a href="{% url 'dashboard:content_homepage' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-house w-5 text-center"></i> Page d'accueil</a>
-                        <a href="{% url 'dashboard:testimonial_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-quote-left w-5 text-center"></i> Témoignages</a>
-                        <a href="{% url 'dashboard:team_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-people-group w-5 text-center"></i> Équipe</a>
-                        <a href="{% url 'dashboard:technology_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-microchip w-5 text-center"></i> Technologies</a>
-                        <a href="{% url 'dashboard:portfolio_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-images w-5 text-center"></i> Portfolio</a>
-                        <a href="{% url 'dashboard:legal_page_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-scale-balanced w-5 text-center"></i> Pages légales</a>
-                    </div>
-                </div>
+                </details>
                 {% endif %}
-
-                <div>
-                    <p class="mb-2 px-3 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Administration</p>
-                    <div class="space-y-1">
+                {% erp_menu %}
+                <details class="nav-group" data-group="admin" open>
+                    <summary><span>Administration</span><i class="fas fa-chevron-down chev" aria-hidden="true"></i></summary>
+                    <div class="space-y-0.5">
                         {% if request.user.can_manage_users %}
-                            <a href="{% url 'dashboard:user_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-user-gear w-5 text-center"></i> Utilisateurs</a>
+                        <a href="{% url 'dashboard:user_list' %}" class="nav-link"><i class="fas fa-user-gear" aria-hidden="true"></i><span>Utilisateurs</span></a>
                         {% endif %}
-                        {% if request.user.role == 'admin' %}
-                            <a href="{% url 'dashboard:security_monitoring' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-shield-halved w-5 text-center"></i> Sécurité &amp; accès</a>
+                        {% if request.user|allows:'access.view_security' %}
+                        <a href="{% url 'dashboard:security_monitoring' %}" class="nav-link"><i class="fas fa-shield-halved" aria-hidden="true"></i><span>Sécurité &amp; accès</span></a>
                         {% endif %}
-                        <a href="{% url 'dashboard:profile' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"><i class="fas fa-user-circle w-5 text-center"></i> Mon profil</a>
-                        {% if not request.user.can_access_internship_portal %}
-                        <a href="{% url 'dashboard:inbox' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/[0.06] hover:text-white">
-                            <i class="fas fa-envelope w-5 text-center"></i> Messagerie
-                        </a>
-                        {% endif %}
+                        <a href="{% url 'dashboard:profile' %}" class="nav-link"><i class="fas fa-user-circle" aria-hidden="true"></i><span>Mon profil</span></a>
+                        <a href="{% url 'access:me' %}" class="nav-link"><i class="fas fa-key" aria-hidden="true"></i><span>Ma sécurité</span></a>
                     </div>
-                </div>
+                </details>
             </nav>
+
+            <div class="mt-6 flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3">
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-cga-gold/15 text-sm font-bold text-cga-gold">
+                    {% if request.user.avatar %}<img src="{{ request.user.avatar.url }}" alt="" class="h-full w-full object-cover">{% else %}{{ request.user.get_full_name|default:request.user.username|first|upper }}{% endif %}
+                </span>
+                <span class="min-w-0">
+                    <span class="block truncate text-sm font-semibold text-white">{{ request.user.get_full_name|default:request.user.username }}</span>
+                    <span class="block truncate text-xs text-slate-500">{{ request.user.get_role_display }}</span>
+                </span>
+            </div>
         </aside>
 
-        <div id="sidebarBackdrop" class="fixed inset-0 z-30 hidden bg-slate-950/40 backdrop-blur-sm lg:hidden"></div>
+        <div id="sidebarBackdrop" class="fixed inset-0 z-30 hidden bg-slate-950/50 backdrop-blur-sm lg:hidden"></div>
 
-        <div class="min-w-0 lg:ml-72">
-            <header class="dashboard-header sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur-xl">
-                <div class="flex items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-                    <div class="flex min-w-0 items-center gap-3">
-                        <button id="sidebarToggle" type="button" class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-cga-gold/50 lg:hidden" aria-controls="dashboardSidebar" aria-expanded="false" aria-label="Ouvrir le menu">
-                            <i class="fas fa-bars"></i>
-                        </button>
-                        <div class="min-w-0">
-                            <h1 class="font-display text-xl font-bold text-slate-950">{% block page_title %}Dashboard{% endblock %}</h1>
-                            <p class="hidden text-sm text-slate-500 sm:block">{% block page_subtitle %}Espace de pilotage CGA{% endblock %}</p>
-                        </div>
+        <div class="dash-main min-w-0">
+            <header class="dashboard-header dash-header sticky top-0 z-20">
+                <div class="flex items-center gap-3 px-4 py-3 sm:px-6 lg:px-8">
+                    <button id="sidebarToggle" type="button" class="icon-btn lg:hidden" aria-controls="dashboardSidebar" aria-expanded="false" aria-label="Ouvrir le menu">
+                        <i class="fas fa-bars" aria-hidden="true"></i>
+                    </button>
+                    <div class="hidden min-w-0 xl:block">
+                        <p class="text-xs font-medium text-slate-400">{% block page_subtitle %}Espace de pilotage CGA{% endblock %}</p>
+                        <h1 class="truncate font-display text-base font-semibold text-slate-900">{% block page_title %}{{ page_title|default:"Tableau de bord" }}{% endblock %}</h1>
                     </div>
+                    <button type="button" class="search-trigger xl:ml-6" data-cmdk-open aria-label="Rechercher une page (Ctrl+K)">
+                        <i class="fas fa-magnifying-glass text-xs" aria-hidden="true"></i>
+                        <span class="truncate">Rechercher une page, un module…</span>
+                        <kbd class="kbd hidden sm:inline">Ctrl K</kbd>
+                    </button>
 
-                    <div class="flex items-center gap-2">
-                        <div class="hidden rounded-xl border border-slate-200 bg-white px-3.5 py-2 sm:block">
-                            <p class="text-sm font-semibold text-slate-900">{{ request.user.get_full_name|default:request.user.username }}</p>
-                        </div>
-                        <a href="{% url 'dashboard:inbox' %}" class="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 hover:text-slate-900" aria-label="Messages">
-                            <i class="fas fa-envelope"></i>
-                            {% if unread_messages_count %}
-                                <span class="absolute -right-1.5 -top-1.5 flex min-h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-xs font-bold leading-none text-white shadow-sm">
-                                    {{ unread_messages_count }}
-                                </span>
-                            {% endif %}
+                    <div class="ml-auto flex items-center gap-2">
+                        {% if request.user.can_manage_finance or request.user.can_manage_crm or request.user.can_manage_projects or request.user.can_manage_startups %}
+                        <details class="menu">
+                            <summary class="btn btn-dark h-10 px-3 sm:px-4" aria-label="Créer"><i class="fas fa-plus" aria-hidden="true"></i><span class="hidden sm:inline">Nouveau</span></summary>
+                            <div class="menu-panel" role="menu">
+                                {% if request.user.can_manage_finance %}
+                                <a href="{% url 'dashboard:invoice_create' %}" data-cmd="Nouvelle facture" data-cmd-section="Créer"><i class="fas fa-file-invoice-dollar"></i>Facture</a>
+                                <a href="{% url 'dashboard:proforma_create' %}" data-cmd="Nouvelle proforma" data-cmd-section="Créer"><i class="fas fa-file-invoice"></i>Proforma</a>
+                                <a href="{% url 'dashboard:payment_create' %}" data-cmd="Enregistrer un paiement" data-cmd-section="Créer"><i class="fas fa-money-bill-wave"></i>Paiement</a>
+                                <a href="{% url 'dashboard:expense_create' %}" data-cmd="Nouvelle dépense" data-cmd-section="Créer"><i class="fas fa-receipt"></i>Dépense</a>
+                                <hr>
+                                {% endif %}
+                                {% if request.user.can_manage_crm %}<a href="{% url 'dashboard:client_create' %}" data-cmd="Nouveau client" data-cmd-section="Créer"><i class="fas fa-user-plus"></i>Client</a>{% endif %}
+                                {% if request.user.can_manage_projects %}<a href="{% url 'dashboard:project_create' %}" data-cmd="Nouveau projet" data-cmd-section="Créer"><i class="fas fa-diagram-project"></i>Projet</a>{% endif %}
+                                {% if request.user.can_manage_startups %}<a href="{% url 'startups:create' %}" data-cmd="Nouvelle startup" data-cmd-section="Créer"><i class="fas fa-rocket"></i>Startup</a>{% endif %}
+                            </div>
+                        </details>
+                        {% endif %}
+                        <button type="button" class="icon-btn" data-theme-toggle aria-pressed="false" aria-label="Basculer le thème sombre" title="Thème clair / sombre"><i class="fas fa-moon" aria-hidden="true"></i></button>
+                        <a href="{% url 'dashboard:inbox' %}" class="icon-btn hidden sm:inline-flex" aria-label="Messages">
+                            <i class="fas fa-envelope" aria-hidden="true"></i>
+                            {% if unread_messages_count %}<span class="dot">{{ unread_messages_count }}</span>{% endif %}
                         </a>
-                        <a href="{% url 'dashboard:notifications' %}" class="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 hover:text-slate-900" aria-label="Notifications">
-                            <i class="fas fa-bell"></i>
-                            {% if unread_notifications_count %}
-                                <span class="absolute -right-1.5 -top-1.5 flex min-h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-xs font-bold leading-none text-white shadow-sm">
-                                    {{ unread_notifications_count }}
-                                </span>
-                            {% endif %}
+                        <a href="{% url 'dashboard:notifications' %}" class="icon-btn" aria-label="Notifications">
+                            <i class="fas fa-bell" aria-hidden="true"></i>
+                            {% if unread_notifications_count %}<span class="dot">{{ unread_notifications_count }}</span>{% endif %}
                         </a>
-                        <form method="post" action="{% url 'accounts:logout' %}">
-                            {% csrf_token %}
-                            <button type="submit" class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 hover:text-red-500" aria-label="Déconnexion">
-                                <i class="fas fa-right-from-bracket"></i>
-                            </button>
-                        </form>
-                        <a href="{% url 'dashboard:profile' %}" class="inline-flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl border-2 border-transparent bg-slate-100 transition hover:border-cga-gold/40 focus-visible:outline-2 focus-visible:outline-cga-gold/50" aria-label="Mon profil">
-                            {% if request.user.avatar %}
-                                <img src="{{ request.user.avatar.url }}" alt="" class="h-full w-full object-cover">
-                            {% else %}
-                                <span class="text-sm font-bold text-slate-600">{{ request.user.get_full_name|default:request.user.username|first|upper }}</span>
-                            {% endif %}
-                        </a>
+                        <details class="menu">
+                            <summary class="icon-btn overflow-hidden" aria-label="Mon compte">
+                                {% if request.user.avatar %}<img src="{{ request.user.avatar.url }}" alt="" class="h-full w-full object-cover">{% else %}<span class="text-sm font-bold">{{ request.user.get_full_name|default:request.user.username|first|upper }}</span>{% endif %}
+                            </summary>
+                            <div class="menu-panel" role="menu">
+                                <div class="px-3 py-2">
+                                    <p class="truncate text-sm font-semibold text-slate-900">{{ request.user.get_full_name|default:request.user.username }}</p>
+                                    <p class="truncate text-xs text-slate-500">{{ request.user.email }}</p>
+                                </div>
+                                <hr>
+                                <a href="{% url 'dashboard:profile' %}"><i class="fas fa-user-circle"></i>Mon profil</a>
+                                <a href="{% url 'access:me' %}"><i class="fas fa-shield-halved"></i>Ma sécurité</a>
+                                <a href="/" target="_blank" rel="noopener"><i class="fas fa-arrow-up-right-from-square"></i>Voir le site public</a>
+                                <hr>
+                                <form method="post" action="{% url 'accounts:logout' %}">
+                                    {% csrf_token %}
+                                    <button type="submit" aria-label="Déconnexion"><i class="fas fa-right-from-bracket"></i>Déconnexion</button>
+                                </form>
+                            </div>
+                        </details>
                     </div>
                 </div>
             </header>
 
-            <main id="dashboardMain" class="dashboard-content-shell px-4 py-6 sm:px-6 lg:px-8" tabindex="-1" data-suggestion-url="{% url 'dashboard:field_suggestions' %}">
+            <main id="dashboardMain" class="dashboard-content-shell mx-auto w-full max-w-[1600px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8" tabindex="-1" data-suggestion-url="{% url 'dashboard:field_suggestions' %}">
                 {% prepare_dashboard_suggestions %}
                 {% block dashboard_content %}{% endblock %}
             </main>
         </div>
     </div>
 
-    {% include 'components/cookie_consent.html' %}
+    <div id="cmdk" class="cmdk-backdrop" hidden>
+        <div class="cmdk" role="dialog" aria-modal="true" aria-label="Recherche rapide">
+            <input type="text" placeholder="Aller à… (factures, clients, startups, nouveau…)" aria-label="Rechercher une page" autocomplete="off" spellcheck="false">
+            <ul role="listbox"></ul>
+        </div>
+    </div>
 
+    <script defer src="{% static 'vendor/htmx.min.js' %}"></script>
+    <script defer src="{% static 'js/erp.js' %}"></script>
+    <script defer src="{% static 'vendor/alpine.min.js' %}"></script>
     <script defer src="{% static 'js/dashboard-suggestions.js' %}"></script>
-    <script>
-        const sidebar = document.getElementById('dashboardSidebar');
-        const sidebarBackdrop = document.getElementById('sidebarBackdrop');
-        const sidebarToggle = document.getElementById('sidebarToggle');
-        const sidebarClose = document.getElementById('sidebarClose');
-        const desktopSidebar = window.matchMedia('(min-width: 1024px)');
-        sidebar.inert = !desktopSidebar.matches;
-
-        function setSidebarExpanded(isExpanded) {
-            if (!sidebarToggle) return;
-            sidebarToggle.setAttribute('aria-expanded', String(isExpanded));
-            sidebarToggle.setAttribute('aria-label', isExpanded ? 'Fermer le menu' : 'Ouvrir le menu');
-        }
-
-        function openSidebar() {
-            sidebar.inert = false;
-            sidebar.classList.remove('-translate-x-full');
-            sidebarBackdrop.classList.remove('hidden');
-            document.body.classList.add('overflow-hidden');
-            setSidebarExpanded(true);
-            sidebarClose.focus();
-        }
-
-        function closeSidebar(restoreFocus = false) {
-            const wasOpen = sidebarToggle.getAttribute('aria-expanded') === 'true';
-            sidebar.inert = !desktopSidebar.matches;
-            sidebar.classList.add('-translate-x-full');
-            sidebarBackdrop.classList.add('hidden');
-            document.body.classList.remove('overflow-hidden');
-            setSidebarExpanded(false);
-            if (restoreFocus && wasOpen) sidebarToggle.focus();
-        }
-
-        if (sidebarToggle) {
-            sidebarToggle.addEventListener('click', () => {
-                if (sidebar.classList.contains('-translate-x-full')) {
-                    openSidebar();
-                } else {
-                    closeSidebar(true);
-                }
-            });
-        }
-
-        if (sidebarBackdrop) {
-            sidebarBackdrop.addEventListener('click', () => closeSidebar(true));
-        }
-
-        sidebarClose.addEventListener('click', () => closeSidebar(true));
-        document.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape') {
-                closeSidebar(true);
-            }
-        });
-        desktopSidebar.addEventListener('change', () => {
-            closeSidebar();
-        });
-
-        const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
-        let activeNavLink = null;
-        let activeScore = -1;
-
-        document.querySelectorAll('#dashboardSidebar nav a[href]').forEach((link) => {
-            const linkPath = new URL(link.href, window.location.origin).pathname.replace(/\/+$/, '') || '/';
-            const isExact = currentPath === linkPath;
-            const isSection = linkPath !== '/dashboard' && currentPath.startsWith(`${linkPath}/`);
-
-            if ((isExact || isSection) && linkPath.length > activeScore) {
-                activeNavLink = link;
-                activeScore = linkPath.length;
-            }
-        });
-
-        if (activeNavLink) {
-            activeNavLink.classList.remove('text-slate-300', 'hover:bg-white/[0.06]', 'hover:text-white');
-            activeNavLink.classList.add('bg-cga-gold/10', 'text-cga-gold', 'border', 'border-cga-gold/20');
-            activeNavLink.setAttribute('aria-current', 'page');
-            activeNavLink.scrollIntoView({ block: 'nearest' });
-        }
-    </script>
+    <script src="{% static 'js/dashboard-ui.js' %}"></script>
     <script src="{% static 'js/messages-toast.js' %}"></script>
-    <script>
-    if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register("{% static 'js/sw.js' %}", { scope: '/' });
-    }
-    </script>
+    <script src="{% static 'js/dashboard-confirm.js' %}"></script>
     {% block extra_js %}{% endblock %}
 </body>
 </html>
