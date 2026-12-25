@@ -1,18 +1,2 @@
-# Core
-Django
-Pillow
-whitenoise
-gunicorn
-requests
-cryptography
-django-axes
-
-# Background tasks
-celery[redis]
-
-# PDF generation (ordered fallbacks)
-xhtml2pdf
-pdfkit
-weasyprint
-pydyf
-reportlab
+# Kept for hosting panels that look for this name.
+-r requirements/production.txt
