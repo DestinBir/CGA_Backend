@@ -23,7 +23,8 @@ Tests send no e-mail and call no outside service: webhooks, geolocation and inte
 | `apps/dashboard`, `tests.test_dashboard`, `test_reports` | 75 | passed |
 | `apps/finance` `apps/projects` `apps/clients` `apps/startups` `apps/accounts` `apps/core` | 54 | passed |
 | `apps/website` `apps/internships` `apps/services`, `tests.test_security`, `test_modules`, `test_api`, `test_accounting` | 110 | passed |
-| **Total** | **301** | **passed** |
+| `tests.test_hardening` (security review) | 18 | passed |
+| **Total** | **319** | **passed** |
 
 On MariaDB 10.11, 66 of them (accounting, modules, API, people, reports, finance) were run and passed.
 
