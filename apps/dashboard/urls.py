@@ -39,6 +39,7 @@ urlpatterns = [
     path('notifications/create/', views.NotificationCreateView.as_view(), name='notification_create'),
     # Dashboard principal
     path('', views.DashboardHomeView.as_view(), name='home'),
+    path('layout/', views.DashboardLayoutView.as_view(), name='layout'),
     
     # Clients
     path('clients/', views.ClientListView.as_view(), name='client_list'),
@@ -108,6 +109,9 @@ urlpatterns = [
     
     # Contacts & Quotes
     path('contacts/', views.ContactListView.as_view(), name='contact_list'),
+    path('contacts/bulk-status/', views.ContactBulkStatusView.as_view(), name='contact_bulk_status'),
+    path('contacts/bulk-delete/', views.ContactBulkDeleteView.as_view(), name='contact_bulk_delete'),
+    path('contacts/<int:pk>/delete/', views.ContactDeleteView.as_view(), name='contact_delete'),
     path('contacts/<int:pk>/', views.ContactDetailView.as_view(), name='contact_detail'),
     
     # Newsletter - Abonnés
@@ -125,6 +129,7 @@ urlpatterns = [
     path('newsletter/<int:newsletter_id>/logs/', views.NewsletterLogListView.as_view(), name='newsletter_logs'),
     
     path('quotes/', views.QuoteListView.as_view(), name='quote_list'),
+    path('quotes/<int:pk>/delete/', views.QuoteDeleteView.as_view(), name='quote_delete'),
     path('quotes/<int:pk>/', views.QuoteDetailView.as_view(), name='quote_detail'),
     
     # Notifications
@@ -183,6 +188,7 @@ urlpatterns = [
     # Feedbacks (Avis & évaluations)
     path('feedbacks/', views.FeedbackListView.as_view(), name='feedback_list'),
     path('feedbacks/<int:pk>/', views.FeedbackDetailView.as_view(), name='feedback_detail'),
+    path('feedbacks/<int:pk>/delete/', views.FeedbackDeleteView.as_view(), name='feedback_delete'),
     path('feedbacks/<int:pk>/approve/', views.FeedbackApproveView.as_view(), name='feedback_approve'),
     path('feedbacks/<int:pk>/reject/', views.FeedbackRejectView.as_view(), name='feedback_reject'),
     path('feedbacks/<int:pk>/feature/', views.FeedbackFeatureView.as_view(), name='feedback_feature'),
