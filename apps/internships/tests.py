@@ -5,7 +5,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from website.models import JobApplication
+from apps.website.models import JobApplication
 
 from .forms import InternshipApplicationForm
 from .models import Certificate, Department, Intern, Internship, InternshipCategory
@@ -92,12 +92,12 @@ class InternshipViewTests(InternshipTestDataMixin, TestCase):
         )
         response = self.client.get(reverse('internships:intern_profile', args=[intern.slug]))
         self.assertContains(response, '<title>Jane Candidate | Stagiaires CGA</title>', html=True)
-        self.assertContains(response, 'aria-hidden="true">J</div>')
+        self.assertContains(response, 'aria-hidden="true">JC</span>')
         intern.photo = 'interns/jane.jpg'
         intern.save(update_fields=['photo'])
         response = self.client.get(reverse('internships:intern_profile', args=[intern.slug]))
         self.assertContains(response, 'alt="Jane Candidate"')
-        self.assertNotContains(response, 'aria-hidden="true">J</div>')
+        self.assertNotContains(response, 'aria-hidden="true">JC</span>')
 
     def test_intern_directory_keeps_selected_department(self):
         response = self.client.get(reverse('internships:intern_directory'), {'department': self.department.slug})
