@@ -1080,7 +1080,8 @@ class ProjectPortfolioCreateView(ProjectAccessMixin, DashboardAccessMixin, Creat
         if request.user.is_authenticated and not request.user.can_manage_content:
             messages.error(request, "L'accès au contenu est requis pour créer une réalisation.")
             return redirect('dashboard:home')
-        self.project = get_object_or_404(managed_projects(self.request.user), pk=kwargs['pk'])
+        if self.test_func():      # otherwise dispatch() refuses, without saying whether the record exists
+            self.project = get_object_or_404(managed_projects(self.request.user), pk=kwargs['pk'])
         return super().dispatch(request, *args, **kwargs)
 
     def get_initial(self):
@@ -1161,7 +1162,8 @@ class ClientPartnerCreateView(CRMAccessMixin, DashboardAccessMixin, CreateView):
         if request.user.is_authenticated and not request.user.can_manage_content:
             messages.error(request, "L'accès au contenu est requis pour créer un partenaire.")
             return redirect('dashboard:home')
-        self.client_record = get_object_or_404(Client, pk=kwargs['pk'])
+        if self.test_func():      # otherwise dispatch() refuses, without saying whether the record exists
+            self.client_record = get_object_or_404(Client, pk=kwargs['pk'])
         return super().dispatch(request, *args, **kwargs)
 
     def get_initial(self):
@@ -3200,10 +3202,9 @@ class UserDeleteView(AdminOnlyMixin, DashboardAccessMixin, DeleteView):
     success_url = reverse_lazy('dashboard:user_list')
 
     def dispatch(self, request, *args, **kwargs):
-        target = self.get_object()
-        if request.user.pk == target.pk:
+        if request.user.is_authenticated and request.user.pk == kwargs['pk']:
             messages.error(request, "Vous ne pouvez pas supprimer votre propre compte.")
-            return redirect('dashboard:user_detail', pk=target.pk)
+            return redirect('dashboard:user_detail', pk=kwargs['pk'])
         return super().dispatch(request, *args, **kwargs)
 
     def form_valid(self, form):
