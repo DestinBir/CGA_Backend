@@ -1,0 +1,8 @@
+{% extends 'emails/base_email.html' %}
+{% block content %}
+<p>Bonjour {{ name }},</p>
+<p>Nous avons le plaisir de vous proposer le poste de <strong>{{ position }}</strong>. Consultez les conditions et répondez avant le {{ expires_on }} :</p>
+<p><a href="{{ url }}">Consulter l'offre</a></p>
+<p>Ce lien est personnel : ne le partagez pas.</p>
+<p>L'équipe Code, Growth Alive</p>
+{% endblock %}
