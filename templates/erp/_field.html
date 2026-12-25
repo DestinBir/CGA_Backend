@@ -1,0 +1,9 @@
+{% if field.is_hidden %}{{ field }}{% elif field.field.widget.input_type == 'checkbox' and not field.field.choices %}
+<label class="flex items-start gap-3 self-end rounded-xl border border-slate-200 p-3.5" for="{{ field.id_for_label }}">{{ field }}<span><span class="block text-sm font-semibold text-slate-800">{{ field.label }}</span>{% if field.help_text %}<span class="block text-xs text-slate-500">{{ field.help_text }}</span>{% endif %}{{ field.errors }}</span></label>
+{% else %}
+<div class="{% if field.field.widget.attrs.rows %}md:col-span-2{% endif %}">
+    <label for="{{ field.id_for_label }}" class="mb-1.5 text-sm font-semibold text-slate-700">{{ field.label }}{% if field.field.required %} <span class="text-red-500" aria-hidden="true">*</span>{% endif %}</label>
+    {{ field }}
+    {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}{{ field.errors }}
+</div>
+{% endif %}
