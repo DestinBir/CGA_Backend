@@ -4,9 +4,9 @@ from django.core.validators import FileExtensionValidator, MinValueValidator, Ma
 from django.utils import timezone
 from decimal import Decimal
 from datetime import timedelta
-from core.status import InvoiceStatus, HasStatusMixin
-from core.notifications import emit_new_invoice_event
-from core.utils.validators import validate_document_size
+from apps.core.status import InvoiceStatus, HasStatusMixin
+from apps.core.notifications import emit_new_invoice_event
+from apps.core.utils.validators import validate_document_size
 from .ohada import (
     ACCOUNTING_STANDARD,
     EXPENSE_CATEGORY_ACCOUNT_CODES,
@@ -33,7 +33,7 @@ class Invoice(HasStatusMixin):
     STATUS_ENUM = InvoiceStatus
     
     invoice_number = models.CharField(max_length=50, unique=True, blank=True, null=True)
-    client = models.ForeignKey('clients.Client', on_delete=models.CASCADE, related_name='invoices')
+    client = models.ForeignKey('clients.Client', on_delete=models.PROTECT, related_name='invoices')
     project = models.ForeignKey('projects.Project', on_delete=models.SET_NULL, null=True, blank=True, related_name='invoices')
     
     # Amount will be calculated from line items - kept for backward compatibility
@@ -116,7 +116,7 @@ class Invoice(HasStatusMixin):
     
     def save(self, *args, **kwargs):
         """Auto-generate invoice number and emit event when invoice is created"""
-        from finance.numbering import generate_invoice_number
+        from apps.finance.numbering import generate_invoice_number
         
         # Auto-generate invoice number if not provided
         if not self.invoice_number:
@@ -134,7 +134,33 @@ class Invoice(HasStatusMixin):
             raise ValidationError({'due_date': "L'échéance doit être postérieure ou égale à la date d'émission."})
 
 
-class Payment(models.Model):
+class OriginalCurrency(models.Model):
+    """``amount`` stays in USD, the reference currency of every report. When the
+    money moved in another currency, what was actually exchanged is kept too."""
+
+    original_currency = models.CharField('Devise de règlement', max_length=3, default='USD',
+                                         choices=[('USD', 'USD'), ('CDF', 'CDF')])
+    original_amount = models.DecimalField(
+        "Montant dans la devise d'origine", max_digits=16, decimal_places=2, null=True, blank=True,
+        validators=[MinValueValidator(Decimal('0.01'))],
+        help_text="À remplir pour un règlement en CDF : le montant en USD est alors calculé au taux du jour.")
+    exchange_rate = models.DecimalField('Taux appliqué', max_digits=16, decimal_places=6, default=1, editable=False)
+
+    class Meta:
+        abstract = True
+
+    def convert(self, on):
+        """Set ``amount`` and the rate from the original amount."""
+        from apps.accounting.services import rate_for
+        self.exchange_rate = rate_for(self.original_currency, on)
+        if self.original_currency == 'USD':
+            self.original_amount = None
+        else:
+            self.amount = quantize_amount(self.original_amount / self.exchange_rate)
+        return self.amount
+
+
+class Payment(OriginalCurrency):
     """
     Paiements reçus
     """
@@ -146,7 +172,7 @@ class Payment(models.Model):
         ('card', 'Carte bancaire'),
     ]
     
-    client = models.ForeignKey('clients.Client', on_delete=models.CASCADE, related_name='payments')
+    client = models.ForeignKey('clients.Client', on_delete=models.PROTECT, related_name='payments')
     invoice = models.ForeignKey(Invoice, on_delete=models.SET_NULL, null=True, blank=True, related_name='payments')
     
     amount = models.DecimalField(max_digits=12, decimal_places=2, validators=[MinValueValidator(Decimal('0.01'))])
@@ -246,7 +272,7 @@ class Payment(models.Model):
         return result
 
 
-class Expense(models.Model):
+class Expense(OriginalCurrency):
     """
     Dépenses de l'entreprise
     """
@@ -572,7 +598,7 @@ class Proforma(HasStatusMixin):
     STATUS_ENUM = InvoiceStatus
     
     proforma_number = models.CharField(max_length=50, unique=True, db_index=True, blank=True, null=True)
-    client = models.ForeignKey('clients.Client', on_delete=models.CASCADE, related_name='proformas')
+    client = models.ForeignKey('clients.Client', on_delete=models.PROTECT, related_name='proformas')
     project = models.ForeignKey('projects.Project', on_delete=models.SET_NULL, null=True, blank=True, related_name='proformas')
     
     # Financial details - kept for backward compatibility
@@ -682,7 +708,7 @@ class Proforma(HasStatusMixin):
     
     def save(self, *args, **kwargs):
         """Auto-generate proforma number on creation"""
-        from finance.numbering import generate_proforma_number
+        from apps.finance.numbering import generate_proforma_number
         
         # Auto-generate proforma number if not provided
         if not self.proforma_number:
@@ -701,7 +727,7 @@ class Proforma(HasStatusMixin):
             return self.converted_to_invoice
         
         # Generate invoice number
-        from finance.numbering import generate_invoice_number
+        from apps.finance.numbering import generate_invoice_number
         invoice_number = generate_invoice_number()
         
         # Create invoice from proforma
