@@ -1,4 +1,5 @@
 from django.shortcuts import render, redirect, get_object_or_404
+from apps.core.mixins import SafeDeleteMixin
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 from django.urls import reverse_lazy
@@ -16,7 +17,7 @@ class CRMAccessMixin(LoginRequiredMixin):
     def dispatch(self, request, *args, **kwargs):
         if not request.user.is_authenticated:
             return self.handle_no_permission()
-        if request.user.role not in CRM_ROLES:
+        if not request.user.can_manage_crm:
             messages.error(request, "Accès réservé aux rôles CRM, pilotage, finance ou marketing.")
             return redirect('dashboard:home')
         return super().dispatch(request, *args, **kwargs)
@@ -120,7 +121,7 @@ class ClientUpdateView(CRMAccessMixin, UpdateView):
         return reverse_lazy('clients:detail', kwargs={'pk': self.object.pk})
 
 
-class ClientDeleteView(CRMAccessMixin, DeleteView):
+class ClientDeleteView(CRMAccessMixin, SafeDeleteMixin, DeleteView):
     """Delete a client"""
     model = Client
     template_name = 'clients/confirm_delete.html'
@@ -134,9 +135,7 @@ class ClientDeleteView(CRMAccessMixin, DeleteView):
     def get_success_url(self):
         return reverse_lazy('clients:list')
 
-    def delete(self, request, *args, **kwargs):
-        messages.success(request, 'Client supprimé avec succès.')
-        return super().delete(request, *args, **kwargs)
+    success_message = 'Client supprimé avec succès.'
 
 
 # ============================================================================
