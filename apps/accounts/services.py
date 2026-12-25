@@ -1,6 +1,7 @@
 """Password reset and the second step of the login."""
 import logging
 
+from django.conf import settings
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import escape
@@ -19,7 +20,9 @@ def send_reset(user, request):
 
     PasswordResetCode.objects.filter(user=user, is_used=False).update(is_used=True)
     reset = PasswordResetCode.objects.create(user=user)
-    link = request.build_absolute_uri(reverse('accounts:reset_password', args=[reset.code]))
+    path = reverse('accounts:reset_password', args=[reset.code])
+    # In production the link never depends on the Host header sent by the visitor.
+    link = request.build_absolute_uri(path) if settings.DEBUG else settings.SITE_URL + path
     name = escape(user.get_full_name() or user.get_username())
     message = (
         f'<p>Bonjour {name},</p>'

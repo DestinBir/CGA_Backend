@@ -2,6 +2,7 @@ from django.conf import settings
 from django.shortcuts import redirect
 from django.urls import reverse
 
+from apps.access.services import active_roles
 from apps.access.totp import is_enabled
 
 
@@ -9,38 +10,20 @@ class MustChangePasswordMiddleware:
     """
     Redirect authenticated users who must change their password
     to the password change page. Exempts the password change view
-    itself, logout, and admin to avoid redirect loops.
+    itself and logout to avoid redirect loops.
     """
 
-    EXEMPT_URL_NAMES = {
-        'accounts:password_change',
-        'accounts:logout',
-        'accounts:forgot_password',
-        'accounts:reset_password',
-        'admin:index',
-        'admin:logout',
-    }
+    EXEMPT_URL_NAMES = ('accounts:password_change', 'accounts:logout', 'accounts:forgot_password')
 
     def __init__(self, get_response):
         self.get_response = get_response
 
     def __call__(self, request):
         if request.user.is_authenticated and getattr(request.user, 'must_change_password', False):
-            password_change_path = reverse('accounts:password_change')
-            url_name = request.resolver_match.url_name if request.resolver_match else ''
-            namespace = request.resolver_match.namespace if request.resolver_match else ''
-            full_name = f'{namespace}:{url_name}' if namespace else url_name
-
-            is_password_change_request = (
-                request.path == password_change_path
-                or request.path.rstrip('/') == password_change_path.rstrip('/')
-            )
-            if (
-                not is_password_change_request
-                and full_name not in self.EXEMPT_URL_NAMES
-                and not request.path.startswith('/admin/')
-            ):
-                return redirect(password_change_path)
+            # The route is not resolved yet at this point: compare addresses, not names.
+            exempt = {reverse(name) for name in self.EXEMPT_URL_NAMES}
+            if request.path not in exempt and not request.path.startswith(('/static/', '/accounts/password/reset/')):
+                return redirect('accounts:password_change')
 
         if self._needs_two_factor(request):
             return redirect('access:me')
@@ -50,7 +33,11 @@ class MustChangePasswordMiddleware:
     @staticmethod
     def _needs_two_factor(request):
         user = request.user
-        if not user.is_authenticated or user.role not in settings.TWO_FACTOR_REQUIRED_ROLES:
+        required = set(settings.TWO_FACTOR_REQUIRED_ROLES)
+        if not required or not user.is_authenticated:
             return False
-        allowed = (reverse('access:me'), '/accounts/', '/static/', '/media/')
-        return not request.path.startswith(allowed) and not is_enabled(user)
+        if request.path.startswith((reverse('access:me'), '/accounts/', '/static/')):
+            return False
+        # Roles added next to the main one count too.
+        held = user.role in required or active_roles(user).filter(slug__in=required).exists()
+        return held and not is_enabled(user)
