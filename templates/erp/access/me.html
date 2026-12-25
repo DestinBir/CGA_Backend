@@ -1,0 +1,17 @@
+{% extends 'dashboard_base.html' %}
+{% block dashboard_content %}
+<div class="page-head"><div><h2>Ma sécurité</h2><p>Mot de passe, double authentification et appareils connectés.</p></div><a href="{% url 'accounts:password_change' %}" class="btn btn-dark"><i class="fas fa-key" aria-hidden="true"></i>Changer mon mot de passe</a></div>
+{% if required and not enabled %}<div class="alert-error mb-5" role="alert">Votre rôle exige la double authentification. Activez-la pour accéder au reste de l’application.</div>{% endif %}
+<div class="grid gap-6 lg:grid-cols-2">
+    <section class="card p-6"><div class="flex items-center justify-between"><h3 class="font-display font-semibold text-slate-900">Double authentification</h3><span class="badge {% if enabled %}badge-green{% else %}badge-slate{% endif %}">{{ enabled|yesno:'Active,Inactive' }}</span></div>
+        {% if enabled %}<p class="mt-3 text-sm text-slate-600">Un code de votre application est demandé à chaque connexion. Il vous reste {{ recovery_left }} code{{ recovery_left|pluralize }} de secours.</p>
+        <form method="post" action="{% url 'access:two_factor' 'recovery' %}" class="mt-5 space-y-3">{% csrf_token %}{% for field in form %}{% include 'erp/_field.html' %}{% endfor %}<div class="flex flex-wrap gap-2"><button class="btn btn-dark">Nouveaux codes de secours</button>{% if not required %}<button class="btn btn-danger" formaction="{% url 'access:two_factor' 'disable' %}">Désactiver</button>{% endif %}</div></form>
+        {% elif secret %}<ol class="mt-4 list-decimal space-y-3 pl-5 text-sm text-slate-600"><li>Ouvrez une application d’authentification (Aegis, Google Authenticator, Microsoft Authenticator…).</li><li>Scannez ce code, ou saisissez la clé.</li><li>Entrez le code à 6 chiffres affiché.</li></ol>
+        <div class="mt-4 flex flex-wrap items-center gap-5"><div class="h-44 w-44 overflow-hidden rounded-xl border border-slate-200">{{ qr }}</div><p class="max-w-xs break-all rounded-xl bg-slate-50 p-3 font-mono text-sm">{{ secret }}</p></div>
+        <form method="post" action="{% url 'access:two_factor' 'confirm' %}" class="mt-5 flex items-end gap-3">{% csrf_token %}{% for field in form %}{% include 'erp/_field.html' %}{% endfor %}<button class="btn btn-gold">Activer</button></form>
+        {% else %}<p class="mt-3 text-sm text-slate-600">Même si quelqu’un découvre votre mot de passe, il ne pourra pas se connecter sans votre téléphone.</p><form method="post" action="{% url 'access:two_factor' 'start' %}" class="mt-5">{% csrf_token %}<button class="btn btn-gold">Configurer</button></form>{% endif %}
+    </section>
+    <section class="card p-6"><div class="flex items-center justify-between"><h3 class="font-display font-semibold text-slate-900">Mes sessions</h3><form method="post" action="{% url 'access:user_action' request.user.pk 'sessions-end' %}">{% csrf_token %}<input type="hidden" name="from" value="me"><button class="btn btn-ghost h-9">Fermer les autres</button></form></div>{% include 'erp/access/_sessions.html' %}</section>
+    <section class="card p-6 lg:col-span-2"><h3 class="font-display font-semibold text-slate-900">Activité récente</h3>{% include 'erp/access/_logs.html' %}</section>
+</div>
+{% endblock %}
