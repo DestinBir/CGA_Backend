@@ -1,8 +1,8 @@
 from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
 
-from core.notifications import send_team_report, send_due_newsletters
-from core.notifications.email import email_delivery_is_configured
+from apps.core.notifications import send_team_report, send_due_newsletters
+from apps.core.notifications.email import email_delivery_is_configured
 
 
 class Command(BaseCommand):
@@ -40,7 +40,7 @@ class Command(BaseCommand):
         if options['dry_run']:
             self.stdout.write(self.style.WARNING(f'Prévisualisation du rapport {options["report_kind"]} pour {now:%Y-%m-%d %H:%M}.'))
             if not options['report_only']:
-                from website.models import Newsletter
+                from apps.website.models import Newsletter
 
                 due_newsletters = Newsletter.objects.filter(
                     status='scheduled',
@@ -54,7 +54,7 @@ class Command(BaseCommand):
                         f"- #{newsletter.pk} {newsletter.title} ({newsletter.scheduled_at:%Y-%m-%d %H:%M})"
                     )
             if not options['newsletters_only']:
-                from core.notifications.email import collect_team_report_data, get_core_team_recipients
+                from apps.core.notifications.email import collect_team_report_data, get_core_team_recipients
 
                 digest = collect_team_report_data(report_type=options['report_kind'], now=now)
                 recipients = get_core_team_recipients()

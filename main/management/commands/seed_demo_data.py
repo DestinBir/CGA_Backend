@@ -7,13 +7,13 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
-from clients.models import Client
-from core.status import InvoiceStatus, ProjectStatus
-from finance.models import Expense, Invoice, InvoiceLineItem, Payment, Proforma, ProformaLineItem
-from internships.models import Department, Intern, Internship, InternshipCategory, Task
-from projects.models import Project
-from services.models import Service, ServiceFeature
-from website.models import Contact, Feedback, JobApplication, JobListing, PortfolioProject, Quote
+from apps.clients.models import Client
+from apps.core.status import InvoiceStatus, ProjectStatus
+from apps.finance.models import Expense, Invoice, InvoiceLineItem, Payment, Proforma, ProformaLineItem
+from apps.internships.models import Department, Intern, Internship, InternshipCategory, Task
+from apps.projects.models import Project
+from apps.services.models import Service, ServiceFeature
+from apps.website.models import Contact, Feedback, JobApplication, JobListing, PortfolioProject, Quote
 
 
 MARKER = '[Démo]'

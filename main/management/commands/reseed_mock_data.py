@@ -69,7 +69,7 @@ class Command(BaseCommand):
     # ─── CLIENTS ──────────────────────────────────────────────
 
     def _create_clients(self):
-        from clients.models import Client
+        from apps.clients.models import Client
         data = [
             ('Ministère des Finances RDC', 'Kinshasa', 'info@finances.gouv.cd', '+243812345678', 'government'),
             ('Banque Centrale du Congo', 'Kinshasa', 'contact@bcc.cd', '+243819876543', 'government'),
@@ -96,9 +96,9 @@ class Command(BaseCommand):
     # ─── PROJECTS ─────────────────────────────────────────────
 
     def _create_projects(self):
-        from clients.models import Client
-        from projects.models import Project
-        from accounts.models import User
+        from apps.clients.models import Client
+        from apps.projects.models import Project
+        from apps.accounts.models import User
 
         clients = list(Client.objects.all())
         managers = list(User.objects.filter(role__in=['admin', 'project_manager']))
@@ -132,9 +132,9 @@ class Command(BaseCommand):
 
     def _create_invoices(self):
         from datetime import datetime
-        from finance.models import Invoice
-        from clients.models import Client
-        from core.status import InvoiceStatus
+        from apps.finance.models import Invoice
+        from apps.clients.models import Client
+        from apps.core.status import InvoiceStatus
 
         clients = list(Client.objects.all())
         statuses = [InvoiceStatus.DRAFT, InvoiceStatus.SENT, InvoiceStatus.PAID, InvoiceStatus.CANCELLED]
@@ -167,9 +167,9 @@ class Command(BaseCommand):
 
     def _create_proformas(self):
         from datetime import datetime
-        from finance.models import Proforma
-        from clients.models import Client
-        from core.status import InvoiceStatus
+        from apps.finance.models import Proforma
+        from apps.clients.models import Client
+        from apps.core.status import InvoiceStatus
 
         clients = list(Client.objects.all())
         statuses = [InvoiceStatus.DRAFT, InvoiceStatus.SENT, InvoiceStatus.CANCELLED]
@@ -199,9 +199,9 @@ class Command(BaseCommand):
     # ─── PAYMENTS ─────────────────────────────────────────────
 
     def _create_payments(self):
-        from finance.models import Invoice, Payment
-        from clients.models import Client
-        from core.status import InvoiceStatus
+        from apps.finance.models import Invoice, Payment
+        from apps.clients.models import Client
+        from apps.core.status import InvoiceStatus
 
         paid_invoices = list(Invoice.objects.filter(status=InvoiceStatus.PAID))
         clients = list(Client.objects.all())
@@ -229,7 +229,7 @@ class Command(BaseCommand):
     # ─── EXPENSES ─────────────────────────────────────────────
 
     def _create_expenses(self):
-        from finance.models import Expense
+        from apps.finance.models import Expense
 
         for _ in range(25):
             cat = choice(EXPENSE_CATEGORIES)
@@ -244,7 +244,7 @@ class Command(BaseCommand):
     # ─── INTERNSHIPS ──────────────────────────────────────────
 
     def _create_internships(self):
-        from internships.models import Internship, Department, InternshipCategory, Internship
+        from apps.internships.models import Internship, Department, InternshipCategory, Internship
 
         dept = Department.objects.first()
         if not dept:
@@ -280,8 +280,8 @@ class Command(BaseCommand):
     # ─── MENTORS ──────────────────────────────────────────────
 
     def _create_mentors(self):
-        from accounts.models import User
-        from internships.models import Mentor
+        from apps.accounts.models import User
+        from apps.internships.models import Mentor
 
         staff = User.objects.filter(role__in=['admin', 'direction', 'project_manager'], is_active=True)
         data = [
@@ -308,7 +308,7 @@ class Command(BaseCommand):
     # ─── INTERNS ──────────────────────────────────────────────
 
     def _create_interns(self):
-        from internships.models import Intern, Internship, Mentor
+        from apps.internships.models import Intern, Internship, Mentor
 
         internships = list(Internship.objects.filter(status='published'))
         mentors = list(Mentor.objects.all())
@@ -357,7 +357,7 @@ class Command(BaseCommand):
     # ─── INTERN TASKS ─────────────────────────────────────────
 
     def _create_intern_tasks(self):
-        from internships.models import Intern, Task
+        from apps.internships.models import Intern, Task
 
         interns = list(Intern.objects.all())
         task_pool = [
@@ -390,7 +390,7 @@ class Command(BaseCommand):
     # ─── WEEKLY REPORTS ───────────────────────────────────────
 
     def _create_weekly_reports(self):
-        from internships.models import Intern, WeeklyReport
+        from apps.internships.models import Intern, WeeklyReport
 
         interns = list(Intern.objects.filter(status__in=['active', 'completed']))
         count = 0
@@ -416,7 +416,7 @@ class Command(BaseCommand):
     # ─── EVALUATIONS ──────────────────────────────────────────
 
     def _create_evaluations(self):
-        from internships.models import Evaluation, Intern, Mentor
+        from apps.internships.models import Evaluation, Intern, Mentor
 
         interns = list(Intern.objects.all())
         count = 0

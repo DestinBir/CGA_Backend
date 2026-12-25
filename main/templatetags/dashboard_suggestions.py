@@ -1,6 +1,6 @@
 from django import template
 
-from dashboard.suggestions import prepare_form, prepare_formset
+from apps.dashboard.suggestions import prepare_form, prepare_formset
 
 register = template.Library()
 
