@@ -1,5 +1,8 @@
+from django.conf import settings
 from django.shortcuts import redirect
 from django.urls import reverse
+
+from apps.access.totp import is_enabled
 
 
 class MustChangePasswordMiddleware:
@@ -39,4 +42,15 @@ class MustChangePasswordMiddleware:
             ):
                 return redirect(password_change_path)
 
+        if self._needs_two_factor(request):
+            return redirect('access:me')
+
         return self.get_response(request)
+
+    @staticmethod
+    def _needs_two_factor(request):
+        user = request.user
+        if not user.is_authenticated or user.role not in settings.TWO_FACTOR_REQUIRED_ROLES:
+            return False
+        allowed = (reverse('access:me'), '/accounts/', '/static/', '/media/')
+        return not request.path.startswith(allowed) and not is_enabled(user)
