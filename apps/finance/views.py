@@ -13,15 +13,16 @@ from datetime import timedelta
 from decimal import Decimal
 
 from .models import Invoice, Payment, InvoiceLineItem, Expense
-from finance.models import Proforma
-from finance.models import ProformaLineItem
+from apps.finance.models import Proforma
+from apps.finance.models import ProformaLineItem
+from apps.dashboard.forms import ExpenseForm
 from .forms import InvoiceForm, InvoiceLineItemFormSet, ProformaForm, ProformaLineItemFormSet, PaymentForm
 from .pdf_generator import InvoicePDFGenerator, BulkPDFGenerator
 from .services import InvoiceService, ProformaService, FinanceReportService
-from core.status import InvoiceStatus
-from core.status.enums import get_allowed_transitions
-from clients.models import Client
-from dashboard.views import FinanceAccessMixin
+from apps.core.status import InvoiceStatus
+from apps.core.status.enums import get_allowed_transitions
+from apps.clients.models import Client
+from apps.dashboard.views import FinanceAccessMixin
 from functools import wraps
 
 
@@ -31,7 +32,7 @@ def finance_required(view_func):
         if not request.user.is_authenticated:
             from django.contrib.auth.views import redirect_to_login
             return redirect_to_login(request.get_full_path())
-        if request.user.role not in FinanceAccessMixin.allowed_roles:
+        if not request.user.can_manage_finance:
             messages.error(request, FinanceAccessMixin.permission_denied_message)
             return redirect('dashboard:home')
         return view_func(request, *args, **kwargs)
@@ -154,7 +155,7 @@ class InvoiceCreateView(FinanceAccessMixin, CreateView):
             self.object = form.save()
             formset.instance = self.object
             formset.save()
-            from dashboard.views import _sync_document_amount
+            from apps.dashboard.views import _sync_document_amount
             _sync_document_amount(self.object)
         
         return redirect(self.get_success_url())
@@ -180,7 +181,7 @@ class InvoiceUpdateView(FinanceAccessMixin, UpdateView):
         formset = context['formset']
         
         if formset.is_valid():
-            from dashboard.views import _create_or_select_client, _sync_document_amount
+            from apps.dashboard.views import _create_or_select_client, _sync_document_amount
             with transaction.atomic():
                 form.instance.client = _create_or_select_client(form.cleaned_data, self.request.user)
                 self.object = form.save()
@@ -396,7 +397,7 @@ class ProformaCreateView(FinanceAccessMixin, CreateView):
             self.object = form.save()
             formset.instance = self.object
             formset.save()
-            from dashboard.views import _sync_document_amount
+            from apps.dashboard.views import _sync_document_amount
             _sync_document_amount(self.object)
         
         return redirect(self.get_success_url())
@@ -422,7 +423,7 @@ class ProformaUpdateView(FinanceAccessMixin, UpdateView):
         formset = context['formset']
         
         if formset.is_valid():
-            from dashboard.views import _create_or_select_client, _sync_document_amount
+            from apps.dashboard.views import _create_or_select_client, _sync_document_amount
             with transaction.atomic():
                 form.instance.client = _create_or_select_client(form.cleaned_data, self.request.user)
                 self.object = form.save()
@@ -565,7 +566,7 @@ class ExpenseCreateView(FinanceAccessMixin, CreateView):
     """Create a new expense"""
     model = Expense
     template_name = 'dashboard/finance/expense_form.html'
-    fields = ['category', 'description', 'amount', 'expense_date', 'project', 'receipt', 'notes']
+    form_class = ExpenseForm
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -585,7 +586,7 @@ class ExpenseUpdateView(FinanceAccessMixin, UpdateView):
     """Update an expense"""
     model = Expense
     template_name = 'dashboard/finance/expense_form.html'
-    fields = ['category', 'description', 'amount', 'expense_date', 'project', 'receipt', 'notes']
+    form_class = ExpenseForm
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
