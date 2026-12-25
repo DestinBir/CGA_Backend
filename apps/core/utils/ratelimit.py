@@ -3,7 +3,7 @@ Simple per-IP rate-limiting decorator backed by Django's cache framework.
 
 Usage::
 
-    from core.utils.ratelimit import rate_limit
+    from apps.core.utils.ratelimit import rate_limit
 
     @rate_limit(key='contact', max_requests=5, period=60)
     def my_view(request):
@@ -18,16 +18,14 @@ from __future__ import annotations
 import time
 from functools import wraps
 
-from django.conf import settings
 from django.core.cache import cache
 from django.http import HttpResponse
 
+from apps.core.utils.ip import client_ip
+
 
 def _get_client_ip(request) -> str:
-    xff = request.META.get('HTTP_X_FORWARDED_FOR')
-    if xff:
-        return xff.split(',')[0].strip()
-    return request.META.get('REMOTE_ADDR', '0.0.0.0')
+    return client_ip(request) or '0.0.0.0'
 
 
 def rate_limit(key: str, max_requests: int = 10, period: int = 60):
