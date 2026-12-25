@@ -496,8 +496,9 @@ class Newsletter(models.Model):
         return f"{self.title} - {self.get_status_display()}"
     
     def get_active_subscribers(self):
-        """Retourne les abonnés actifs"""
-        return NewsletterSubscription.objects.filter(status='active')
+        """Destinataires : abonnés actifs du ciblage choisi, sans les adresses exclues."""
+        from apps.communications.services import recipients
+        return recipients(self)
     
     def update_recipient_count(self):
         """Met à jour le nombre de destinataires"""
@@ -618,7 +619,7 @@ class SiteSettings(models.Model):
 
     def set_smtp_password(self, plaintext: str):
         """Encrypt and store the SMTP password."""
-        from core.utils.crypto import encrypt_secret
+        from apps.core.utils.crypto import encrypt_secret
         encrypted = encrypt_secret(plaintext)
         if encrypted is not None:
             # Fernet tokens are URL-safe base64 — safe for CharField
@@ -626,7 +627,7 @@ class SiteSettings(models.Model):
 
     def get_smtp_password(self) -> str:
         """Return the decrypted SMTP password."""
-        from core.utils.crypto import decrypt_secret
+        from apps.core.utils.crypto import decrypt_secret
         if not self.smtp_password:
             return ''
         raw = self.smtp_password.encode() if isinstance(self.smtp_password, str) else self.smtp_password
@@ -640,12 +641,12 @@ class SiteSettings(models.Model):
 
     def sync_public_statistics(self, save=True):
         """Synchronise les compteurs publics avec les données réelles en base."""
-        from clients.models import Client
-        from services.models import Service
-        from accounts.models import User
+        from apps.clients.models import Client
+        from apps.services.models import Service
+        from apps.accounts.models import User
 
         self.clients_count = Client.objects.count()
-        from projects.models import Project
+        from apps.projects.models import Project
         self.projects_completed = Project.objects.filter(status='completed').count()
         self.team_members_count = User.objects.filter(is_core_team=True, is_active=True).count()
         self.services_count = Service.objects.filter(is_active=True).count()
