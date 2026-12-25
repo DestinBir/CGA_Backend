@@ -10,8 +10,8 @@ from pypdf import PdfReader
 from weasyprint import HTML
 from xhtml2pdf import pisa
 
-from clients.models import Client
-from finance.models import Invoice, InvoiceLineItem, Proforma, ProformaLineItem
+from apps.clients.models import Client
+from apps.finance.models import Invoice, InvoiceLineItem, Proforma, ProformaLineItem
 
 
 class FinancePDFDesignTests(TestCase):
