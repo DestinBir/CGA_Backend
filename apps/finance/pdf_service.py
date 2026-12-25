@@ -31,14 +31,6 @@ class InvoicePDFGenerator:
         except Exception:
             pass
 
-        # Try pdfkit
-        try:
-            import pdfkit
-            pdf_bytes = pdfkit.from_string(html_string, False)
-            return pdf_bytes
-        except Exception:
-            pass
-
         # Try WeasyPrint
         try:
             from weasyprint import HTML
@@ -77,14 +69,6 @@ class ProformaPDFGenerator:
             if not pisa_status.err:
                 pdf.seek(0)
                 return pdf.getvalue()
-        except Exception:
-            pass
-
-        # Try pdfkit
-        try:
-            import pdfkit
-            pdf_bytes = pdfkit.from_string(html_string, False)
-            return pdf_bytes
         except Exception:
             pass
 

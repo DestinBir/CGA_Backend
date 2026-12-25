@@ -27,7 +27,7 @@ class InvoicePDFGenerator:
         return self._generate_with_web(proforma, is_proforma=True)
     
     def _generate_with_web(self, document, is_proforma=False):
-        """Generate PDF using web-based approach (xhtml2pdf/pdfkit/WeasyPrint with fallbacks)"""
+        """Generate PDF using web-based approach (xhtml2pdf/WeasyPrint with fallbacks)"""
         context = self._prepare_context(document, is_proforma)
         template_name = 'finance/proforma_pdf.html' if is_proforma else 'finance/invoice_pdf.html'
         html_string = render_to_string(template_name, context)
@@ -41,14 +41,6 @@ class InvoicePDFGenerator:
             if not pisa_status.err:
                 pdf.seek(0)
                 return pdf
-        except Exception:
-            pass
-
-        # Try pdfkit
-        try:
-            import pdfkit
-            pdf_bytes = pdfkit.from_string(html_string, False)
-            return BytesIO(pdf_bytes)
         except Exception:
             pass
 

@@ -68,14 +68,6 @@ def render_certificate_pdf(certificate, request=None):
     except Exception as exc:
         logger.warning('xhtml2pdf failed: %s', exc)
 
-    # Try pdfkit
-    try:
-        import pdfkit
-        pdf_bytes = pdfkit.from_string(html_string, False)
-        return pdf_bytes
-    except Exception as exc:
-        logger.warning('pdfkit failed: %s', exc)
-
     # Try WeasyPrint
     try:
         from weasyprint import HTML

@@ -1,11 +1,12 @@
 # Direct dependencies, at the versions the test suite ran with (Python 3.14).
-Django==6.1.2
+Django==6.1.4
 djangorestframework==3.18.3
 drf-spectacular==0.30.0
 drf-spectacular-sidecar==2026.10.1
 pillow==13.0.0
 requests==2.34.2
 cryptography==50.0.2
+nh3==0.3.8             # cleans the HTML written by editors
 
 # MySQL/MariaDB. Pure Python, so it installs on shared hosting without a compiler.
 PyMySQL==1.2.4
@@ -21,4 +22,3 @@ reportlab==5.1.0
 xhtml2pdf==0.2.28
 weasyprint==70.0
 pydyf==0.13.0
-pdfkit==1.0.0
