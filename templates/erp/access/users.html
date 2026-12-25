@@ -1,0 +1,27 @@
+{% extends 'dashboard_base.html' %}
+{% block dashboard_content %}
+{% include 'erp/_head.html' with crumb=page_title %}
+<div class="page-head"><div><h2>Comptes et droits</h2><p>Rôles, exceptions individuelles et sessions de chaque personne.</p></div>
+    {% if request.user.can_manage_users %}<a href="{% url 'dashboard:user_create' %}" class="btn btn-dark"><i class="fas fa-plus" aria-hidden="true"></i>Nouveau compte</a>{% endif %}</div>
+<form method="get" class="filter-bar" role="search">
+    <input type="search" name="q" value="{{ q }}" placeholder="Nom, identifiant ou e-mail…" aria-label="Rechercher" class="form-control !w-64">
+    <select name="role" aria-label="Rôle" class="form-control !w-48"><option value="">Rôle : tous</option>{% for r in roles %}<option value="{{ r.slug }}" {% if r.slug == role %}selected{% endif %}>{{ r.name }}</option>{% endfor %}</select>
+    <select name="status" aria-label="Statut" class="form-control !w-44"><option value="">Statut : tous</option><option value="active" {% if status == 'active' %}selected{% endif %}>Actifs</option><option value="suspended" {% if status == 'suspended' %}selected{% endif %}>Suspendus</option></select>
+    <button class="btn btn-dark">Filtrer</button><a href="{% url 'access:users' %}" class="btn btn-ghost">Réinitialiser</a>
+</form>
+<section class="card overflow-hidden">
+    {% if page_obj.object_list %}
+    <div class="overflow-x-auto"><table class="table-modern min-w-full divide-y divide-slate-100">
+        <thead class="bg-slate-50"><tr>
+            <th scope="col" class="px-4 py-3 text-left">Personne</th><th scope="col" class="px-4 py-3 text-left">Rôle principal</th><th scope="col" class="px-4 py-3 text-left">Rôles ajoutés</th><th scope="col" class="px-4 py-3 text-left">Exceptions</th><th scope="col" class="px-4 py-3 text-left">Double auth.</th><th scope="col" class="px-4 py-3 text-left">Dernière connexion</th><th scope="col" class="px-4 py-3 text-left">Statut</th></tr></thead>
+        <tbody class="divide-y divide-slate-100">{% for u in page_obj %}<tr>
+            <td class="px-4 py-3.5 text-sm"><a href="{% url 'access:user' u.pk %}" class="font-semibold text-slate-900 hover:text-cga-gold-dark">{{ u.get_full_name|default:u.username }}</a><span class="block text-xs text-slate-400">{{ u.email }}</span></td>
+            <td class="px-4 py-3.5 text-sm text-slate-600">{{ u.get_role_display }}{% if u.is_superuser %} <span class="badge badge-red">Superutilisateur</span>{% endif %}</td>
+            <td class="px-4 py-3.5 text-sm tabular-nums text-slate-600">{{ u.extra_roles }}</td><td class="px-4 py-3.5 text-sm tabular-nums text-slate-600">{{ u.exceptions }}</td>
+            <td class="px-4 py-3.5 text-sm"><span class="badge {% if u.has_two_factor %}badge-green{% else %}badge-slate{% endif %}">{{ u.has_two_factor|yesno:'Active,Inactive' }}</span></td>
+            <td class="px-4 py-3.5 text-sm text-slate-600">{{ u.last_login|date:'d/m/Y H:i'|default:'Jamais' }}</td>
+            <td class="px-4 py-3.5 text-sm"><span class="badge {% if u.is_active %}badge-green{% else %}badge-red{% endif %}">{{ u.is_active|yesno:'Actif,Suspendu' }}</span></td></tr>{% endfor %}</tbody>
+    </table></div>{% include 'dashboard/includes/pagination.html' %}
+    {% else %}{% include 'dashboard/includes/empty_state.html' with icon='fas fa-filter' title='Aucun résultat' text='Aucun compte ne correspond à ces filtres.' %}{% endif %}
+</section>
+{% endblock %}
