@@ -1,13 +1,14 @@
 from django.shortcuts import render, redirect, get_object_or_404
+from apps.core.mixins import SafeDeleteMixin
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.views.generic import TemplateView, ListView, DetailView, CreateView, UpdateView, DeleteView, FormView, View
 from django.urls import reverse_lazy
 from django.contrib import messages
 from django import forms
-from django.db.models import Sum, Count, Q, Avg, F, Value, CharField, OuterRef, Subquery, IntegerField
+from django.db.models import ProtectedError, Sum, Count, Q, Avg, F, Value, CharField, OuterRef, Subquery, IntegerField
 from django.db.models.functions import TruncDate, Coalesce
 from django.db import transaction
-from django.core.exceptions import SuspiciousOperation
+from django.core.exceptions import PermissionDenied, SuspiciousOperation, ValidationError
 from django.core.paginator import Paginator
 from django.utils import timezone
 from django.utils.functional import cached_property
@@ -21,23 +22,25 @@ import logging
 import csv
 import json
 
-from clients.models import Client
-from projects.models import Project
-from finance.models import Invoice, Payment, Expense, FinancialReport
-from finance.services import EXPENSE_TRANSACTION_CATEGORIES, InvoiceService
-from finance.reporting import build_management_report
-from finance.models import Proforma
-from services.models import Service, ServiceCarousel
-from dashboard.models import Notification, TeamReportHistory, Conversation, Message, Visite
-from dashboard.tracking import filter_public_visits
-from website.models import (
+from apps.clients.models import Client
+from apps.projects.models import Project
+from apps.finance.models import Invoice, Payment, Expense, FinancialReport
+from apps.finance.services import EXPENSE_TRANSACTION_CATEGORIES, InvoiceService
+from apps.finance.reporting import build_management_report
+from apps.finance.models import Proforma
+from apps.services.models import Service, ServiceCarousel
+from apps.dashboard.models import Notification, TeamReportHistory, Conversation, Message, Visite
+from apps.dashboard.tracking import filter_public_visits
+from apps.website.models import (
     Contact, Quote, SiteSettings, Partner, Feedback, NewsletterSubscription,
     HomePage, Testimonial, TeamMember, Technology, PortfolioProject, LegalPage,
     Newsletter, NewsletterLog, JobListing, JobApplication,
 )
-from website.forms import JobListingForm, JobListingQuestionsForm
-from accounts.models import User
-from finance.models import ExternalTransaction, Award
+from apps.website.forms import JobListingForm, JobListingQuestionsForm
+from apps.accounts.models import User
+from apps.finance.models import ExternalTransaction, Award
+from apps.access.services import can_administer, require_administer, set_account_active
+from apps.work.services import managed_projects, visible_projects
 from .forms import (ClientForm, ProjectForm, InvoiceForm, PaymentForm, ExpenseForm, ProformaForm,
                     ServiceForm, ServiceCarouselForm, PartnerForm, UserCreateForm, UserUpdateForm,
                     HomePageForm, TestimonialForm, TeamMemberForm, TechnologyForm,
@@ -47,16 +50,16 @@ from .bulk_views import (
     NotificationBulkDeleteView as BaseNotificationBulkDeleteView,
     NotificationBulkMarkReadView as BaseNotificationBulkMarkReadView,
 )
-from core.notifications.email import email_backend_can_send
-from finance.forms import (
+from apps.core.notifications.email import email_backend_can_send
+from apps.finance.forms import (
     InvoiceForm as FinanceInvoiceForm,
     ProformaForm as FinanceProformaForm,
     ExternalTransactionForm,
     InvoiceLineItemFormSet,
     ProformaLineItemFormSet,
 )
-from core.status import InvoiceStatus
-from core.status.enums import get_allowed_transitions
+from apps.core.status import InvoiceStatus
+from apps.core.status.enums import get_allowed_transitions
 
 logger = logging.getLogger(__name__)
 
@@ -65,6 +68,7 @@ class ConversationListView(LoginRequiredMixin, ListView):
     model = Conversation
     template_name = 'dashboard/messaging/inbox.html'
     context_object_name = 'conversations'
+    paginate_by = 30
 
     def get_queryset(self):
         return super().get_queryset().filter(participants=self.request.user).prefetch_related('participants')
@@ -126,7 +130,7 @@ class ConversationBulkDeleteView(LoginRequiredMixin, View):
 
 class ExternalTransactionAccessMixin(LoginRequiredMixin, UserPassesTestMixin):
     def test_func(self):
-        return self.request.user.is_authenticated and self.request.user.role in ('admin', 'direction', 'finance')
+        return self.request.user.is_authenticated and self.request.user.can_manage_finance
 
 
 class TransactionListView(ExternalTransactionAccessMixin, ListView):
@@ -330,6 +334,7 @@ class AwardListView(ExternalTransactionAccessMixin, ListView):
     model = Award
     template_name = 'dashboard/finance/awards_list.html'
     context_object_name = 'awards'
+    paginate_by = 20
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -377,7 +382,7 @@ class AwardDeleteView(ExternalTransactionAccessMixin, DeleteView):
 
 class CareerAccessMixin(LoginRequiredMixin, UserPassesTestMixin):
     def test_func(self):
-        return self.request.user.role in ('admin', 'direction', 'project_manager', 'marketing')
+        return self.request.user.allows('recruitment.manage_recruitment')
 
 
 class JobApplicationListView(CareerAccessMixin, ListView):
@@ -562,7 +567,7 @@ class TrafficView(LoginRequiredMixin, UserPassesTestMixin, TemplateView):
     template_name = 'dashboard/traffic.html'
 
     def test_func(self):
-        return self.request.user.role in ('admin', 'direction', 'marketing')
+        return self.request.user.can_manage_content
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -626,23 +631,33 @@ class TrafficView(LoginRequiredMixin, UserPassesTestMixin, TemplateView):
 
 class UserBulkDeleteView(LoginRequiredMixin, UserPassesTestMixin, View):
     def test_func(self):
-        return self.request.user.role == 'admin'
+        return self.request.user.allows('access.delete_users')
 
     def post(self, request):
         ids = set(request.POST.getlist('user_ids')) - {str(request.user.pk)}
-        targets = User.objects.filter(pk__in=ids).exclude(role='admin')
-        targets.delete()
+        for target in User.objects.filter(pk__in=ids).exclude(role='admin'):
+            if not can_administer(request.user, target):
+                messages.error(request, f'{target} : ce compte dispose de droits que vous ne possédez pas.')
+                continue
+            try:
+                target.delete()
+            except ProtectedError:
+                messages.error(request, f'{target} est lié à un historique : suspendez le compte au lieu de le supprimer.')
         return redirect('dashboard:user_list')
 
 
 class UserBulkStatusView(LoginRequiredMixin, UserPassesTestMixin, View):
     def test_func(self):
-        return self.request.user.role == 'admin'
+        return self.request.user.allows('access.delete_users')
 
     def post(self, request):
         is_active = request.POST.get('action') == 'activate'
         ids = set(request.POST.getlist('user_ids')) - {str(request.user.pk)}
-        User.objects.filter(pk__in=ids).exclude(role='admin').update(is_active=is_active)
+        for target in User.objects.filter(pk__in=ids).exclude(role='admin').exclude(is_active=is_active):
+            try:
+                set_account_active(target, is_active, request.user, 'action groupée')
+            except (PermissionDenied, ValidationError) as exc:
+                messages.error(request, f"{target} : {' '.join(getattr(exc, 'messages', None) or [str(exc)])}")
         return redirect('dashboard:user_list')
 
 
@@ -728,7 +743,7 @@ class DashboardAccessMixin(LoginRequiredMixin, UserPassesTestMixin):
 class AdminOnlyMixin(UserPassesTestMixin):
     """Accès réservé aux administrateurs"""
     def test_func(self):
-        return self.request.user.is_authenticated and self.request.user.role == 'admin'
+        return self.request.user.is_authenticated and self.request.user.allows('access.delete_users')
 
     def handle_no_permission(self):
         messages.error(self.request, "Seuls les administrateurs peuvent effectuer cette action.")
@@ -736,12 +751,15 @@ class AdminOnlyMixin(UserPassesTestMixin):
 
 
 class RoleRequiredMixin(UserPassesTestMixin):
-    allowed_roles = ()
+    permission = None
     permission_denied_message = "Vous n'avez pas l'autorisation d'accéder à cette section."
     permission_redirect = 'dashboard:home'
 
     def test_func(self):
-        return self.request.user.is_authenticated and self.request.user.role in self.allowed_roles
+        return (
+            self.request.user.is_authenticated and self.permission is not None
+            and self.request.user.allows(self.permission)
+        )
 
     def handle_no_permission(self):
         messages.error(self.request, self.permission_denied_message)
@@ -749,113 +767,106 @@ class RoleRequiredMixin(UserPassesTestMixin):
 
 
 class CRMAccessMixin(RoleRequiredMixin):
-    allowed_roles = ('admin', 'direction', 'project_manager', 'finance', 'marketing')
+    permission = 'crm.manage_crm'
     permission_denied_message = "Accès réservé aux rôles CRM, pilotage, finance ou marketing."
 
 
 class ProjectAccessMixin(RoleRequiredMixin):
-    allowed_roles = ('admin', 'direction', 'project_manager')
+    permission = 'projects.manage_projects'
     permission_denied_message = "Accès réservé aux responsables projet, à la direction et aux administrateurs."
 
 
+class ProjectScopeMixin:
+    """A project manager only reaches the projects they lead or take part in."""
+    writes = False
+
+    def get_queryset(self):
+        return (managed_projects if self.writes else visible_projects)(self.request.user)
+
+
 class FinanceAccessMixin(RoleRequiredMixin):
-    allowed_roles = ('admin', 'direction', 'finance')
+    permission = 'finance.manage_finance'
     permission_denied_message = "Accès réservé à la finance, à la direction et aux administrateurs."
 
 
 class ServiceAccessMixin(RoleRequiredMixin):
-    allowed_roles = ('admin', 'direction', 'project_manager', 'marketing')
+    permission = 'services.manage_services'
     permission_denied_message = "Accès réservé aux rôles projet, marketing, direction ou administration."
 
 
 class ContentAccessMixin(RoleRequiredMixin):
-    allowed_roles = ('admin', 'direction', 'marketing')
+    permission = 'content.manage_content'
     permission_denied_message = "Accès réservé au marketing, à la direction et aux administrateurs."
 
 
 class UserManagementMixin(RoleRequiredMixin):
-    allowed_roles = ('admin', 'direction')
+    permission = 'access.manage_users'
     permission_denied_message = "Accès réservé à la direction et aux administrateurs."
 
 
 class DashboardHomeView(DashboardAccessMixin, TemplateView):
+    """Personal dashboard: widgets the person may see, over the period they choose."""
     template_name = 'dashboard/dashboard.html'
-    
+
     def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context['page_title'] = 'Tableau de Bord'
-        
-        today = timezone.localdate()
-        current_month = today.month
-        current_year = today.year
-        
-        # Statistiques générales
-        context['total_clients'] = Client.objects.filter(status='active').count()
-        context['total_projects'] = Project.objects.count()
-        context['active_projects'] = Project.objects.filter(status='active').count()
-        context['pending_invoices'] = Invoice.objects.filter(status='sent').count()
-        context['total_revenue'] = Invoice.objects.aggregate(total=Sum('amount'))['total'] or 0
-        context['monthly_revenue'] = Payment.objects.filter(
-            payment_date__month=current_month,
-            payment_date__year=current_year
-        ).aggregate(total=Sum('amount'))['total'] or 0
-        context['total_partners'] = Partner.objects.count()
-        context['total_services'] = Service.objects.filter(is_active=True).count()
-        
-        context['monthly_expenses'] = Expense.objects.filter(
-            expense_date__month=current_month,
-            expense_date__year=current_year
-        ).aggregate(total=Sum('amount'))['total'] or 0
-        
-        # Projets récents
-        context['recent_projects'] = Project.objects.select_related('client').all().order_by('-created_at')[:5]
-        
-        # Nouveaux messages
-        context['new_contacts'] = Contact.objects.filter(status='new').order_by('-created_at')[:4]
-        context['newsletter_subscribers'] = NewsletterSubscription.objects.filter(status='active').count()
-        context['recent_newsletter_subscribers'] = NewsletterSubscription.objects.filter(status='active')[:5]
-        
-        # Notifications non lues
-        context['unread_notifications'] = Notification.objects.filter(
-            user=self.request.user,
-            is_read=False
-        )[:5]
-        
-        # Partenaires récents
-        context['recent_partners'] = Partner.objects.all().order_by('-created_at')[:3]
+        from apps.reporting import widgets
+        from apps.reporting.periods import resolve
 
-        # Série de revenus sur 7 jours
-        revenue_labels = []
-        revenue_data = []
-        for days_ago in range(6, -1, -1):
-            day = today - timedelta(days=days_ago)
-            day_total = Payment.objects.filter(payment_date=day).aggregate(total=Sum('amount'))['total'] or Decimal('0')
-            revenue_labels.append(day.strftime('%a'))
-            revenue_data.append(float(day_total))
-        context['revenue_chart_labels'] = revenue_labels
-        context['revenue_chart_data'] = revenue_data
-
-        if self.request.user.can_manage_content:
-            visits = filter_public_visits(Visite.objects.all())
-            today_visits = visits.filter(date_visite__date=today)
-            month_visits = visits.filter(date_visite__date__gte=today.replace(day=1), date_visite__date__lte=today)
-            context['visits_today'] = today_visits.count()
-            context['unique_visitors_today'] = today_visits.values('session_key').distinct().count()
-            context['visits_month'] = month_visits.count()
-            context['top_pages'] = month_visits.values('page_url').annotate(count=Count('pk')).order_by('-count', 'page_url')[:5]
-            context['top_countries'] = month_visits.exclude(country='').values('country', 'country_code').annotate(count=Count('pk')).order_by('-count', 'country')[:5]
-            counts = dict(
-                visits.filter(date_visite__date__range=(today - timedelta(days=6), today))
-                .annotate(day=TruncDate('date_visite')).values('day')
-                .annotate(count=Count('pk')).values_list('day', 'count')
-            )
-            days = [today - timedelta(days=offset) for offset in range(6, -1, -1)]
-            context['visit_chart_labels'] = [day.strftime('%d/%m') for day in days]
-            context['visit_chart_data'] = [counts.get(day, 0) for day in days]
-
-        context['today'] = today
-        
+        user, today = self.request.user, timezone.localdate()
+        start, end, form = resolve(self.request.GET, default='month')
+        groups, shown, hidden = widgets.build(user, widgets.Period(start, end))
+        charts = [{'title': c.title, 'labels': [str(label) for label in c.labels], 'kind': c.kind, 'unit': c.unit,
+                   'series': [{'name': name, 'values': [float(v or 0) for v in values]} for name, values in c.series],
+                   'rows': [[label, *(values[i] for _name, values in c.series)] for i, label in enumerate(c.labels)],
+                   'empty': not any(any(values) for _name, values in c.series), 'url': item.data['url']}
+                  for item in groups['chart'] for c in [item.data['chart']]]
+        context = super().get_context_data(
+            page_title='Tableau de bord', today=today, start=start, end=end, period_form=form, stats=groups['stat'],
+            charts=charts, lists=groups['list'], options=[(w, True) for w in shown] + [(w, False) for w in hidden], **kwargs)
+        if user.can_manage_content:
+            context.update(self.visits(today))
         return context
+
+    @staticmethod
+    def visits(today):
+        visits = filter_public_visits(Visite.objects.all())
+        today_visits = visits.filter(date_visite__date=today)
+        month_visits = visits.filter(date_visite__date__gte=today.replace(day=1), date_visite__date__lte=today)
+        days = [today - timedelta(days=offset) for offset in range(6, -1, -1)]
+        counts = dict(
+            visits.filter(date_visite__date__range=(days[0], today)).annotate(day=TruncDate('date_visite')).values('day')
+            .annotate(count=Count('pk')).values_list('day', 'count'))
+        data = [counts.get(day, 0) for day in days]
+        return {
+            'visits_today': today_visits.count(),
+            'unique_visitors_today': today_visits.values('session_key').distinct().count(),
+            'visits_month': month_visits.count(),
+            'top_pages': month_visits.values('page_url').annotate(count=Count('pk')).order_by('-count', 'page_url')[:5],
+            'top_countries': month_visits.exclude(country='').values('country', 'country_code').annotate(
+                count=Count('pk')).order_by('-count', 'country')[:5],
+            'visit_chart_data': data,
+            'visit_chart': {'title': 'Visites', 'labels': [f'{day:%d/%m}' for day in days], 'kind': 'bar', 'unit': '',
+                            'series': [{'name': 'Visites', 'values': data}]},
+        }
+
+
+class DashboardLayoutView(DashboardAccessMixin, View):
+    """Save which widgets a person sees and in which order."""
+
+    def post(self, request):
+        from apps.reporting.models import DashboardLayout
+        from apps.reporting.widgets import available
+
+        if 'reset' in request.POST:
+            DashboardLayout.objects.filter(user=request.user).delete()
+            messages.success(request, 'Tableau de bord rétabli.')
+            return redirect('dashboard:home')
+        allowed, on = {w.slug for w in available(request.user)}, set(request.POST.getlist('on'))
+        order = [slug for slug in dict.fromkeys(request.POST.getlist('order')) if slug in allowed]
+        DashboardLayout.objects.update_or_create(user=request.user, defaults={
+            'widgets': [{'slug': slug, 'on': slug in on} for slug in order]})
+        messages.success(request, 'Tableau de bord enregistré.')
+        return redirect('dashboard:home')
 
 
 # ========== CLIENTS ==========
@@ -930,13 +941,12 @@ class ClientUpdateView(CRMAccessMixin, DashboardAccessMixin, UpdateView):
         return context
 
 
-class ClientDeleteView(CRMAccessMixin, DashboardAccessMixin, DeleteView):
+class ClientDeleteView(CRMAccessMixin, DashboardAccessMixin, SafeDeleteMixin, DeleteView):
     model = Client
+    template_name = 'dashboard/finance/confirm_delete.html'
     success_url = reverse_lazy('dashboard:client_list')
-    
-    def post(self, request, *args, **kwargs):
-        messages.success(request, 'Client supprimé avec succès.')
-        return super().post(request, *args, **kwargs)
+    extra_context = {'page_title': 'Supprimer le client', 'cancel_url': success_url}
+    success_message = 'Client supprimé avec succès.'
 
 
 # ========== PROJECTS ==========
@@ -948,7 +958,7 @@ class ProjectListView(ProjectAccessMixin, DashboardAccessMixin, ListView):
     paginate_by = 20
     
     def get_queryset(self):
-        queryset = Project.objects.select_related('client', 'service', 'project_manager')
+        queryset = visible_projects(self.request.user).select_related('client', 'service', 'project_manager')
         status = self.request.GET.get('status')
         if status:
             queryset = queryset.filter(status=status)
@@ -960,7 +970,7 @@ class ProjectListView(ProjectAccessMixin, DashboardAccessMixin, ListView):
         return context
 
 
-class ProjectDetailView(ProjectAccessMixin, DashboardAccessMixin, DetailView):
+class ProjectDetailView(ProjectAccessMixin, DashboardAccessMixin, ProjectScopeMixin, DetailView):
     model = Project
     template_name = 'dashboard/projects/detail.html'
     context_object_name = 'project'
@@ -984,6 +994,7 @@ class ProjectCreateView(ProjectAccessMixin, DashboardAccessMixin, CreateView):
     success_url = reverse_lazy('dashboard:project_list')
     
     def form_valid(self, form):
+        form.instance.project_manager = form.instance.project_manager or self.request.user
         messages.success(self.request, 'Projet créé avec succès.')
         return super().form_valid(form)
     
@@ -994,7 +1005,8 @@ class ProjectCreateView(ProjectAccessMixin, DashboardAccessMixin, CreateView):
         return context
 
 
-class ProjectUpdateView(ProjectAccessMixin, DashboardAccessMixin, UpdateView):
+class ProjectUpdateView(ProjectAccessMixin, DashboardAccessMixin, ProjectScopeMixin, UpdateView):
+    writes = True
     model = Project
     form_class = ProjectForm
     template_name = 'dashboard/projects/form.html'
@@ -1011,13 +1023,13 @@ class ProjectUpdateView(ProjectAccessMixin, DashboardAccessMixin, UpdateView):
         return context
 
 
-class ProjectDeleteView(ProjectAccessMixin, DashboardAccessMixin, DeleteView):
+class ProjectDeleteView(ProjectAccessMixin, DashboardAccessMixin, ProjectScopeMixin, SafeDeleteMixin, DeleteView):
+    writes = True
     model = Project
+    template_name = 'dashboard/finance/confirm_delete.html'
     success_url = reverse_lazy('dashboard:project_list')
-    
-    def post(self, request, *args, **kwargs):
-        messages.success(request, 'Projet supprimé avec succès.')
-        return super().post(request, *args, **kwargs)
+    extra_context = {'page_title': 'Supprimer le projet', 'cancel_url': success_url}
+    success_message = 'Projet supprimé avec succès.'
 
 
 class ProjectPortfolioLinkView(ProjectAccessMixin, DashboardAccessMixin, View):
@@ -1028,7 +1040,7 @@ class ProjectPortfolioLinkView(ProjectAccessMixin, DashboardAccessMixin, View):
         return super().dispatch(request, *args, **kwargs)
 
     def get(self, request, pk):
-        project = get_object_or_404(Project, pk=pk)
+        project = get_object_or_404(managed_projects(self.request.user), pk=pk)
         if hasattr(project, 'portfolio_entry'):
             return redirect('dashboard:portfolio_update', pk=project.portfolio_entry.pk)
         return render(request, 'dashboard/content/link_existing.html', {
@@ -1039,7 +1051,7 @@ class ProjectPortfolioLinkView(ProjectAccessMixin, DashboardAccessMixin, View):
         })
 
     def post(self, request, pk):
-        project = get_object_or_404(Project, pk=pk)
+        project = get_object_or_404(managed_projects(self.request.user), pk=pk)
         if hasattr(project, 'portfolio_entry'):
             return redirect('dashboard:portfolio_update', pk=project.portfolio_entry.pk)
         entry_id = request.POST.get('entry', '')
@@ -1068,7 +1080,7 @@ class ProjectPortfolioCreateView(ProjectAccessMixin, DashboardAccessMixin, Creat
         if request.user.is_authenticated and not request.user.can_manage_content:
             messages.error(request, "L'accès au contenu est requis pour créer une réalisation.")
             return redirect('dashboard:home')
-        self.project = get_object_or_404(Project, pk=kwargs['pk'])
+        self.project = get_object_or_404(managed_projects(self.request.user), pk=kwargs['pk'])
         return super().dispatch(request, *args, **kwargs)
 
     def get_initial(self):
@@ -1432,7 +1444,7 @@ class InvoiceStatusUpdateView(FinanceAccessMixin, DashboardAccessMixin, View):
     """Update du statut d'une facture"""
     def post(self, request, pk, new_status):
         invoice = get_object_or_404(Invoice, pk=pk)
-        from core.status import InvoiceStatus
+        from apps.core.status import InvoiceStatus
         
         if new_status in [status[0] for status in InvoiceStatus.choices]:
             invoice.status = new_status
@@ -1628,7 +1640,7 @@ class ProformaStatusUpdateView(FinanceAccessMixin, DashboardAccessMixin, View):
     """Update du statut d'un proforma"""
     def post(self, request, pk, new_status):
         proforma = get_object_or_404(Proforma, pk=pk)
-        from core.status import InvoiceStatus
+        from apps.core.status import InvoiceStatus
         
         if new_status in [status[0] for status in InvoiceStatus.choices]:
             proforma.status = new_status
@@ -1671,7 +1683,7 @@ class ProformaSendView(FinanceAccessMixin, DashboardAccessMixin, View):
         proforma = get_object_or_404(Proforma, pk=pk)
         
         try:
-            from core.notifications import send_email_with_template
+            from apps.core.notifications import send_email_with_template
             from django.utils import timezone
             
             # Prepare email context
@@ -1950,6 +1962,7 @@ class ServiceListView(ServiceAccessMixin, DashboardAccessMixin, ListView):
     model = Service
     template_name = 'dashboard/services/list.html'
     context_object_name = 'services'
+    paginate_by = 20
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -2096,6 +2109,76 @@ class ServiceCarouselDeleteView(ServiceAccessMixin, DashboardAccessMixin, Delete
 
 # ========== CONTACTS & QUOTES ==========
 
+class DeleteRecordView(DashboardAccessMixin, View):
+    """Delete one record on POST, then go back to its list. The page asks for confirmation."""
+    http_method_names = ['post']
+    model = None
+    success_url = None
+    success_message = ''
+
+    def post(self, request, pk):
+        get_object_or_404(self.model, pk=pk).delete()
+        messages.success(request, self.success_message)
+        return redirect(self.success_url)
+
+
+def apply_follow_up(request, record):
+    """Status, priority and assignee sent from a contact or quote page. Unknown values are refused."""
+    for field, label in (('status', 'Statut'), ('priority', 'Priorité')):
+        if field in request.POST and hasattr(record, field):
+            if request.POST[field] in dict(record._meta.get_field(field).choices):
+                setattr(record, field, request.POST[field])
+            else:
+                messages.error(request, f'{label} inconnu.')
+    if 'assigned_to' in request.POST:
+        chosen = request.POST['assigned_to']
+        member = User.objects.filter(is_staff=True, pk=chosen).first() if chosen.isdigit() else None
+        if chosen and member is None:
+            messages.error(request, 'Collaborateur inconnu.')
+        else:
+            record.assigned_to = member
+
+
+class ContactDeleteView(CRMAccessMixin, DeleteRecordView):
+    model = Contact
+    success_url = 'dashboard:contact_list'
+    success_message = 'Message supprimé.'
+
+
+class QuoteDeleteView(CRMAccessMixin, DeleteRecordView):
+    model = Quote
+    success_url = 'dashboard:quote_list'
+    success_message = 'Demande de devis supprimée.'
+
+
+class ContactBulkView(CRMAccessMixin, DashboardAccessMixin, View):
+    http_method_names = ['post']
+
+    def post(self, request):
+        ids = [pk for pk in request.POST.getlist('selected_ids') if pk.isdigit()]
+        if ids:
+            self.apply(request, Contact.objects.filter(pk__in=ids))
+        else:
+            messages.warning(request, 'Aucun message sélectionné.')
+        return redirect('dashboard:contact_list')
+
+
+class ContactBulkStatusView(ContactBulkView):
+    def apply(self, request, contacts):
+        status = request.POST.get('new_status')
+        if status not in dict(Contact.STATUS_CHOICES):
+            messages.error(request, 'Choisissez un statut.')
+            return
+        messages.success(request, f'{contacts.update(status=status)} message(s) mis à jour.')
+
+
+class ContactBulkDeleteView(ContactBulkView):
+    def apply(self, request, contacts):
+        count = contacts.count()
+        contacts.delete()
+        messages.success(request, f'{count} message(s) supprimé(s).')
+
+
 class ContactListView(CRMAccessMixin, DashboardAccessMixin, ListView):
     model = Contact
     template_name = 'dashboard/contacts/list.html'
@@ -2153,32 +2236,11 @@ class ContactDetailView(CRMAccessMixin, DashboardAccessMixin, DetailView):
         """Handle status updates and notes"""
         contact = self.get_object()
         
-        if 'status' in request.POST:
-            contact.status = request.POST.get('status')
-            contact.save()
-            messages.success(request, 'Statut mis à jour.')
-        
-        if 'priority' in request.POST:
-            contact.priority = request.POST.get('priority')
-            contact.save()
-            messages.success(request, 'Priorité mise à jour.')
-        
+        apply_follow_up(request, contact)
         if 'notes' in request.POST:
-            contact.notes = request.POST.get('notes')
-            contact.save()
-            messages.success(request, 'Notes enregistrées.')
-        
-        if 'assigned_to' in request.POST:
-            from django.contrib.auth import get_user_model
-            User = get_user_model()
-            user_id = request.POST.get('assigned_to')
-            if user_id:
-                contact.assigned_to = User.objects.get(pk=user_id)
-            else:
-                contact.assigned_to = None
-            contact.save()
-            messages.success(request, 'Attribution mise à jour.')
-        
+            contact.notes = request.POST['notes']
+        contact.save()
+        messages.success(request, 'Message mis à jour.')
         return redirect('dashboard:contact_detail', pk=pk)
 
 
@@ -2391,7 +2453,7 @@ class NewsletterSendView(ContentAccessMixin, DashboardAccessMixin, View):
     """Action pour envoyer une newsletter"""
     
     def post(self, request, pk):
-        from core.notifications import send_newsletter_to_subscribers
+        from apps.core.notifications import send_newsletter_to_subscribers
         
         newsletter = get_object_or_404(Newsletter, pk=pk)
         
@@ -2480,30 +2542,16 @@ class QuoteDetailView(CRMAccessMixin, DashboardAccessMixin, DetailView):
         """Handle status updates and estimated price"""
         quote = self.get_object()
         
-        if 'status' in request.POST:
-            quote.status = request.POST.get('status')
-            quote.save()
-            messages.success(request, 'Statut mis à jour.')
-        
+        apply_follow_up(request, quote)
+        price = request.POST.get('estimated_price', '').strip().replace(',', '.')
         if 'estimated_price' in request.POST:
             try:
-                quote.estimated_price = float(request.POST.get('estimated_price'))
-                quote.save()
-                messages.success(request, 'Prix estimé enregistré.')
-            except ValueError:
+                quote.estimated_price = quote._meta.get_field('estimated_price').clean(price or None, quote)
+            except ValidationError:
+                quote.estimated_price = Quote.objects.values_list('estimated_price', flat=True).get(pk=pk)
                 messages.error(request, 'Prix invalide.')
-        
-        if 'assigned_to' in request.POST:
-            from django.contrib.auth import get_user_model
-            User = get_user_model()
-            user_id = request.POST.get('assigned_to')
-            if user_id:
-                quote.assigned_to = User.objects.get(pk=user_id)
-            else:
-                quote.assigned_to = None
-            quote.save()
-            messages.success(request, 'Attribution mise à jour.')
-        
+        quote.save()
+        messages.success(request, 'Demande mise à jour.')
         return redirect('dashboard:quote_detail', pk=pk)
 
 
@@ -2554,7 +2602,7 @@ class NotificationCreateView(UserManagementMixin, DashboardAccessMixin, FormView
             ])
         messages.success(self.request, f'{len(recipients)} notification(s) créée(s).')
         if data['send_email']:
-            from core.notifications.email import email_backend_can_send, send_email_with_template
+            from apps.core.notifications.email import email_backend_can_send, send_email_with_template
             from smtplib import SMTPException
 
             addresses = list(dict.fromkeys(user.email for user in recipients if user.email))
@@ -3069,7 +3117,7 @@ class UserListView(UserManagementMixin, DashboardAccessMixin, ListView):
         context['active_users'] = User.objects.filter(is_active=True).count()
         context['staff_users'] = User.objects.filter(is_staff=True).count()
         context['roles'] = User.ROLE_CHOICES
-        context['can_delete_users'] = self.request.user.role == 'admin'
+        context['can_delete_users'] = self.request.user.allows('access.delete_users')
         return context
 
 
@@ -3084,7 +3132,7 @@ class UserDetailView(UserManagementMixin, DashboardAccessMixin, DetailView):
         context['page_title'] = self.object.get_full_name() or self.object.username
         context['projects_managed'] = Project.objects.filter(project_manager=self.object)
         context['projects_member'] = Project.objects.filter(team_members=self.object)
-        context['can_delete_user'] = self.request.user.role == 'admin' and self.request.user.pk != self.object.pk
+        context['can_delete_user'] = self.request.user.allows('access.delete_users') and self.request.user.pk != self.object.pk
         return context
 
 
@@ -3114,6 +3162,12 @@ class UserCreateView(UserManagementMixin, DashboardAccessMixin, CreateView):
 class UserUpdateView(UserManagementMixin, DashboardAccessMixin, UpdateView):
     """Modification d'un utilisateur"""
     model = User
+
+    def get_object(self, queryset=None):
+        target = super().get_object(queryset)
+        require_administer(self.request.user, target)  # an e-mail change can take an account over
+        return target
+
     form_class = UserUpdateForm
     template_name = 'dashboard/users/form.html'
     success_url = reverse_lazy('dashboard:user_list')
@@ -3205,6 +3259,12 @@ class FeedbackDetailView(ContentAccessMixin, DashboardAccessMixin, DetailView):
         context = super().get_context_data(**kwargs)
         context['page_title'] = f"Feedback - {self.object.name}"
         return context
+
+
+class FeedbackDeleteView(ContentAccessMixin, DeleteRecordView):
+    model = Feedback
+    success_url = 'dashboard:feedback_list'
+    success_message = 'Avis supprimé.'
 
 
 class FeedbackApproveView(ContentAccessMixin, DashboardAccessMixin, View):
