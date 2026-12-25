@@ -8,30 +8,30 @@ from django.db import models
 
 class ProjectStatus(models.TextChoices):
     """Project lifecycle statuses"""
-    DRAFT = 'draft', 'Draft'
-    REVIEW = 'review', 'Review'
-    ACTIVE = 'active', 'Active'
-    ON_HOLD = 'on_hold', 'On Hold'
-    COMPLETED = 'completed', 'Completed'
-    ARCHIVED = 'archived', 'Archived'
-    CANCELLED = 'cancelled', 'Cancelled'
+    DRAFT = 'draft', 'Brouillon'
+    REVIEW = 'review', 'En revue'
+    ACTIVE = 'active', 'Actif'
+    ON_HOLD = 'on_hold', 'En pause'
+    COMPLETED = 'completed', 'Terminé'
+    ARCHIVED = 'archived', 'Archivé'
+    CANCELLED = 'cancelled', 'Annulé'
 
 
 class InvoiceStatus(models.TextChoices):
     """Invoice lifecycle statuses"""
-    DRAFT = 'draft', 'Draft'
-    SENT = 'sent', 'Sent'
-    PARTIALLY_PAID = 'partially_paid', 'Partially paid'
-    PAID = 'paid', 'Paid'
-    OVERDUE = 'overdue', 'Overdue'
-    CANCELLED = 'cancelled', 'Cancelled'
+    DRAFT = 'draft', 'Brouillon'
+    SENT = 'sent', 'Envoyée'
+    PARTIALLY_PAID = 'partially_paid', 'Partiellement payée'
+    PAID = 'paid', 'Payée'
+    OVERDUE = 'overdue', 'En retard'
+    CANCELLED = 'cancelled', 'Annulé'
 
 
 class FinancialValidationStatus(models.TextChoices):
     """Financial entry validation statuses"""
-    PENDING = 'pending', 'Pending'
-    APPROVED = 'approved', 'Approved'
-    REJECTED = 'rejected', 'Rejected'
+    PENDING = 'pending', 'En attente'
+    APPROVED = 'approved', 'Approuvé'
+    REJECTED = 'rejected', 'Rejeté'
 
 
 # Status transitions - separate from enums to avoid enum definition issues
