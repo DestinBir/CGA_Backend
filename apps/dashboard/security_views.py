@@ -17,7 +17,7 @@ class SecurityMonitoringView(LoginRequiredMixin, UserPassesTestMixin, ListView):
     paginate_by = 50
 
     def test_func(self):
-        return self.request.user.role == 'admin'
+        return self.request.user.allows('access.view_security')
 
     def get_queryset(self):
         queryset = super().get_queryset().select_related('user')
