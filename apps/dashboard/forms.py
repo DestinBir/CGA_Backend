@@ -1,16 +1,18 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm, UserChangeForm
-from clients.models import Client, ClientDocument
-from projects.models import Project, ProjectMilestone
-from finance.models import Invoice, Payment, Expense
-from finance.models import Proforma
-from dashboard.models import Conversation, Message, Notification
-from services.models import Service, ServiceCarousel
-from website.models import (
+from apps.clients.models import Client, ClientDocument
+from apps.projects.models import Project, ProjectMilestone
+from apps.finance.models import Invoice, Payment, Expense
+from apps.finance.forms import OriginalCurrencyMixin
+from apps.finance.models import Proforma
+from apps.dashboard.models import Conversation, Message, Notification
+from apps.services.models import Service, ServiceCarousel
+from apps.website.models import (
     Partner, HomePage, Testimonial, TeamMember, Technology, PortfolioProject, LegalPage, Newsletter
 )
-from accounts.models import User
-from finance.ohada import OHADA_ACCOUNTS
+from apps.accounts.models import User
+from apps.access.services import can_give_primary_role
+from apps.finance.ohada import OHADA_ACCOUNTS
 
 VALID_ACCOUNT_CODES = {code for code, _label in OHADA_ACCOUNTS.values()} | {'101', '108', '164', '401', '16'}
 
@@ -124,7 +126,9 @@ class InvoiceForm(forms.ModelForm):
             'notes': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
         }
 
-class PaymentForm(forms.ModelForm):
+class PaymentForm(OriginalCurrencyMixin, forms.ModelForm):
+    date_field = 'payment_date'
+
     def clean(self):
         cleaned_data = super().clean()
         invoice = cleaned_data.get('invoice')
@@ -135,12 +139,14 @@ class PaymentForm(forms.ModelForm):
 
     class Meta:
         model = Payment
-        fields = ['client', 'invoice', 'amount', 'payment_method', 'payment_date', 
+        fields = ['client', 'invoice', 'amount', 'original_currency', 'original_amount', 'payment_method', 'payment_date', 
                   'debit_account_code', 'credit_account_code', 'reference', 'notes']
         widgets = {
             'client': forms.Select(attrs={'class': 'form-control'}),
             'invoice': forms.Select(attrs={'class': 'form-control'}),
             'amount': forms.NumberInput(attrs={'class': 'form-control'}),
+            'original_currency': forms.Select(attrs={'class': 'form-control'}),
+            'original_amount': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
             'payment_method': forms.Select(attrs={'class': 'form-control'}),
             'payment_date': forms.DateInput(format='%Y-%m-%d', attrs={'class': 'form-control', 'type': 'date'}),
             'debit_account_code': forms.TextInput(attrs={'class': 'form-control'}),
@@ -149,15 +155,19 @@ class PaymentForm(forms.ModelForm):
             'notes': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
         }
 
-class ExpenseForm(forms.ModelForm):
+class ExpenseForm(OriginalCurrencyMixin, forms.ModelForm):
+    date_field = 'expense_date'
+
     class Meta:
         model = Expense
-        fields = ['category', 'description', 'amount', 'expense_date', 'project', 
+        fields = ['category', 'description', 'amount', 'original_currency', 'original_amount', 'expense_date', 'project', 
                   'ohada_account_code', 'receipt', 'notes']
         widgets = {
             'category': forms.Select(attrs={'class': 'form-control'}),
             'description': forms.TextInput(attrs={'class': 'form-control'}),
             'amount': forms.NumberInput(attrs={'class': 'form-control'}),
+            'original_currency': forms.Select(attrs={'class': 'form-control'}),
+            'original_amount': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
             'expense_date': forms.DateInput(format='%Y-%m-%d', attrs={'class': 'form-control', 'type': 'date'}),
             'project': forms.Select(attrs={'class': 'form-control'}),
             'ohada_account_code': forms.TextInput(attrs={'class': 'form-control'}),
@@ -389,6 +399,8 @@ class UserCreateForm(UserCreationForm):
         role = self.cleaned_data['role']
         if self.request and self.request.user.role != 'admin' and role == 'admin':
             raise forms.ValidationError("Seul un administrateur peut attribuer le rôle administrateur.")
+        if self.request and not can_give_primary_role(self.request.user, role):
+            raise forms.ValidationError("Ce rôle donne des droits que vous ne possédez pas.")
         return role
 
     def clean_is_staff(self):
@@ -448,6 +460,8 @@ class UserUpdateForm(forms.ModelForm):
                 self.add_error('is_staff', "Seul un administrateur peut activer l'accès staff.")
             if self.instance.pk == actor.pk and cleaned_data.get('role') != self.instance.role:
                 self.add_error('role', "Vous ne pouvez pas modifier votre propre rôle.")
+            elif cleaned_data.get('role') not in (None, self.initial.get('role')) and not can_give_primary_role(actor, cleaned_data['role']):
+                self.add_error('role', "Ce rôle donne des droits que vous ne possédez pas.")
         return cleaned_data
 
 
@@ -582,7 +596,7 @@ class MessageForm(forms.ModelForm):
         }
 
 
-from finance.models import Award
+from apps.finance.models import Award
 
 
 class AwardForm(forms.ModelForm):
