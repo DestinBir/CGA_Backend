@@ -1,9 +1,9 @@
-import ipaddress
 import logging
 import math
 from datetime import timedelta
 
 from django.conf import settings
+from django.contrib.auth import get_user_model
 from django.contrib.auth.signals import user_logged_in, user_login_failed
 from django.db import transaction
 from django.db.models import Q
@@ -11,16 +11,11 @@ from django.dispatch import receiver
 from django.http import HttpResponse
 from django.utils import timezone
 
+from apps.core.utils.ip import client_ip
+
 from .models import LoginIPState, SecurityEvent
 
 logger = logging.getLogger(__name__)
-
-
-def client_ip(request):
-    try:
-        return str(ipaddress.ip_address(request.META.get('REMOTE_ADDR', '')))
-    except ValueError:
-        return None
 
 
 def record_login_failure(request):
@@ -49,13 +44,13 @@ def record_login_failure(request):
         SecurityEvent.objects.create(kind=SecurityEvent.Kind.LOGIN_FAILURE, ip_address=ip)
 
 
-@receiver(user_login_failed, dispatch_uid='dashboard.security.login_failed')
+@receiver(user_login_failed, dispatch_uid='apps.dashboard.security.login_failed')
 def login_failed(sender, credentials, request, **kwargs):
     if request is not None:
         record_login_failure(request)
 
 
-@receiver(user_logged_in, dispatch_uid='dashboard.security.logged_in')
+@receiver(user_logged_in, dispatch_uid='apps.dashboard.security.logged_in')
 def login_succeeded(sender, request, user, **kwargs):
     if request is None:
         return
@@ -76,10 +71,12 @@ class SecurityMonitoringMiddleware:
         response = self.get_response(request)
         if response.status_code == 403:
             user = getattr(request, 'user', None)
+            if not isinstance(user, get_user_model()):  # API clients are not accounts
+                user = None
             SecurityEvent.objects.create(
                 kind=SecurityEvent.Kind.ACCESS_DENIED,
                 ip_address=client_ip(request),
-                user=user if user and user.is_authenticated else None,
+                user=user,
             )
         return response
 
