@@ -1,141 +1,26 @@
 {% extends 'website/public_base.html' %}
-{% load static %}
-
-{% block meta_title %}Carrières - Code, Growth Alive{% endblock %}
-{% block meta_description %}Rejoignez Code, Growth Alive. Découvrez nos offres d'emploi en développement, design, infrastructure et autres domaines.{% endblock %}
-
+{% block meta_title %}Offres d'emploi | Code, Growth Alive{% endblock %}
+{% block meta_description %}Les postes ouverts chez Code, Growth Alive en développement, design, infrastructure et gestion.{% endblock %}
 {% block content %}
-<section class="hero-gradient immersive-layer text-white pt-32 pb-20 section-connector">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="max-w-4xl reveal">
-            <p class="text-cga-gold text-xs font-bold tracking-[0.2em] uppercase">Carrières</p>
-            <h1 class="mt-4 text-4xl sm:text-5xl font-black leading-tight">Rejoindre une équipe qui grandit</h1>
-            <p class="mt-5 text-slate-200 max-w-3xl">Nous cherchons des talents passionnés par la technologie, le design et l'innovation. Découvrez nos opportunités d'emploi et de stage.</p>
-        </div>
-    </div>
-</section>
-
-<section class="py-14 bg-cga-light border-y border-gray-200/60 section-connector">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="reveal text-center max-w-3xl mx-auto mb-8">
-            <span class="inline-flex items-center px-4 py-1.5 rounded-full text-xs font-bold bg-cga-gold/10 text-cga-dark">
-                <i class="fas fa-briefcase mr-2"></i>{{ total_jobs }} offre{{ total_jobs|pluralize }}
-            </span>
-        </div>
-        
-        <form method="get" class="grid gap-3 sm:grid-cols-4">
-            <div>
-                <label for="search" class="sr-only">Recherche</label>
-                <input type="search" id="search" name="search" placeholder="Titre, domaine..." value="{{ request.GET.search }}" 
-                    class="w-full px-4 py-2.5 rounded-lg border border-gray-200 bg-white text-sm focus:border-cga-gold focus:outline-none transition-colors">
-            </div>
-            <div>
-                <label for="job_type" class="sr-only">Type</label>
-                <select id="job_type" name="job_type" class="w-full px-4 py-2.5 rounded-lg border border-gray-200 bg-white text-sm focus:border-cga-gold focus:outline-none transition-colors">
-                    <option value="">Tous les types</option>
-                    {% for value, label in job_types %}
-                    <option value="{{ value }}" {% if request.GET.job_type == value %}selected{% endif %}>{{ label }}</option>
-                    {% endfor %}
-                </select>
-            </div>
-            <div>
-                <label for="level" class="sr-only">Niveau</label>
-                <select id="level" name="level" class="w-full px-4 py-2.5 rounded-lg border border-gray-200 bg-white text-sm focus:border-cga-gold focus:outline-none transition-colors">
-                    <option value="">Tous les niveaux</option>
-                    {% for value, label in experience_levels %}
-                    <option value="{{ value }}" {% if request.GET.level == value %}selected{% endif %}>{{ label }}</option>
-                    {% endfor %}
-                </select>
-            </div>
-            <button type="submit" class="rounded-lg bg-cga-dark px-4 py-2.5 text-sm font-bold text-white hover:bg-cga-text transition-colors">
-                <i class="fas fa-search mr-2"></i>Rechercher
-            </button>
-        </form>
-    </div>
-</section>
-
-<section class="py-16 bg-white">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {% if object_list %}
-        <div class="space-y-4">
-            {% for job in object_list %}
-            <article class="reveal hover-rise card-soft border border-gray-200 overflow-hidden" data-delay="{{ forloop.counter0|add:1 }}0ms">
-                <div class="p-7 border-b border-gray-100 bg-gradient-to-r from-white to-cga-light/40">
-                    <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-                        <div class="flex-1">
-                            <div class="flex items-start gap-3 mb-3 flex-wrap">
-                                <div>
-                                    <h2 class="text-2xl font-black text-cga-dark">{{ job.title }}</h2>
-                                    <p class="mt-2 text-sm text-gray-600">
-                                        <i class="fas fa-map-marker-alt mr-2 text-cga-gold"></i>{{ job.location }}
-                                    </p>
-                                </div>
-                            </div>
-                            
-                            <div class="flex flex-wrap gap-2 mt-4">
-                                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-cga-gold/10 text-cga-dark">
-                                    <i class="fas fa-briefcase mr-1.5"></i>{{ job.get_job_type_display }}
-                                </span>
-                                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-700">
-                                    <i class="fas fa-chart-line mr-1.5"></i>{{ job.get_experience_level_display }}
-                                </span>
-                                {% if job.is_remote %}
-                                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-700">
-                                    <i class="fas fa-globe mr-1.5"></i>Télétravail possible
-                                </span>
-                                {% endif %}
-                            </div>
-                            
-                            <p class="mt-4 text-sm text-gray-600 line-clamp-2">{{ job.description|truncatewords:40 }}</p>
-                        </div>
-                        
-                        <div class="flex-shrink-0 text-right">
-                            {% if job.salary_min and job.salary_max %}
-                            <p class="text-xs uppercase tracking-widest font-bold text-cga-gold">Salaire</p>
-                            <p class="mt-1 text-xl font-black text-cga-dark">
-                                ${{ job.salary_min }}
-                            </p>
-                            <p class="text-xs text-gray-600">à ${{ job.salary_max }}</p>
-                            {% endif %}
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="p-7">
-                    <a href="{% url 'website:job_detail' job.slug %}" class="inline-flex text-cga-gold font-bold items-center gap-2 link-line">
-                        Voir l'offre <i class="fa-solid fa-arrow-right"></i>
-                    </a>
-                </div>
-            </article>
-            {% endfor %}
-        </div>
-
-        {% if is_paginated %}
-        <div class="mt-12 flex items-center justify-center gap-2">
-            {% if page_obj.has_previous %}
-            <a href="?page=1" class="inline-flex items-center px-3 py-2 rounded-lg border border-gray-200 bg-white text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors">
-                <i class="fas fa-chevron-left mr-1"></i>
-            </a>
-            {% endif %}
-            <span class="text-sm text-gray-600 font-semibold">Page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}</span>
-            {% if page_obj.has_next %}
-            <a href="?page={{ page_obj.next_page_number }}" class="inline-flex items-center px-3 py-2 rounded-lg border border-gray-200 bg-white text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors">
-                <i class="fas fa-chevron-right ml-1"></i>
-            </a>
-            {% endif %}
-        </div>
-        {% endif %}
-
-        {% else %}
-        <div class="reveal text-center py-16 card-soft border border-gray-200">
-            <i class="fas fa-briefcase text-5xl text-gray-300 mb-4 block"></i>
-            <p class="text-lg font-bold text-cga-dark mb-2">Aucune offre correspondant à votre recherche</p>
-            <p class="text-gray-600 mb-6">Essayez de modifier vos critères ou consultez à nouveau plus tard.</p>
-            <a href="{% url 'website:job_listings' %}" class="inline-flex items-center gap-2 text-cga-gold font-bold link-line">
-                <i class="fas fa-redo mr-1"></i>Réinitialiser les filtres
-            </a>
-        </div>
-        {% endif %}
-    </div>
-</section>
+{% include 'components/page_head.html' with title='Rejoindre une équipe qui grandit' lead="Nous cherchons des personnes curieuses qui aiment terminer ce qu'elles commencent." %}
+<section class="band pt-12 sm:pt-14"><div class="wrap">
+    <form method="get" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_auto]" role="search">
+        <div><label for="search" class="sr-only">Recherche</label><input type="search" id="search" name="search" placeholder="Titre, domaine" value="{{ request.GET.search }}"></div>
+        <div><label for="job_type" class="sr-only">Type de contrat</label><select id="job_type" name="job_type" data-submit><option value="">Tous les contrats</option>{% for value, label in job_types %}<option value="{{ value }}" {% if request.GET.job_type == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+        <div><label for="level" class="sr-only">Niveau</label><select id="level" name="level" data-submit><option value="">Tous les niveaux</option>{% for value, label in experience_levels %}<option value="{{ value }}" {% if request.GET.level == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+        <button type="submit" class="btn-dark">Rechercher</button>
+    </form>
+    {% if object_list %}
+    <p class="mt-10 text-sm">{{ total_jobs }} offre{{ total_jobs|pluralize }}</p>
+    <div class="rows mt-4">{% for job in object_list %}
+        <a href="{% url 'website:job_detail' job.slug %}" class="row reveal grid-cols-[1fr_auto] md:grid-cols-[1.4fr_1fr_auto]"><span><h2>{{ job.title }}</h2><span class="mt-2 line-clamp-2 block max-w-2xl">{{ job.description|striptags|truncatewords:28 }}</span></span>
+            <span class="order-last col-span-2 text-sm md:order-none md:col-span-1"><span class="flex flex-wrap gap-2"><span class="chip chip-gold">{{ job.get_job_type_display }}</span><span class="chip">{{ job.get_experience_level_display }}</span></span><span class="mt-2.5 block">{{ job.location }}{% if job.is_remote %}, télétravail possible{% endif %}{% if job.salary_min and job.salary_max %}<br>{{ job.salary_min }} à {{ job.salary_max }} USD{% endif %}</span></span>
+            <span class="row-go" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span></a>
+    {% endfor %}</div>
+    {% include 'website/includes/pagination.html' %}
+    {% else %}
+    <div class="empty mt-10"><h2>{% if request.GET.search or request.GET.job_type or request.GET.level %}Aucune offre ne correspond{% else %}Aucun poste ouvert en ce moment{% endif %}</h2><p>Envoyez-nous votre candidature, nous la gardons pour la prochaine ouverture.</p><div class="mt-2 flex flex-wrap gap-3"><a class="btn-dark" href="{% url 'website:job_application' %}">Candidature spontanée</a>{% if request.GET.urlencode %}<a class="btn-outline" href="{% url 'website:job_listings' %}">Effacer les filtres</a>{% endif %}</div></div>
+    {% endif %}
+</div></section>
+<section class="band band-mist"><div class="wrap grid items-center gap-8 lg:grid-cols-[1.3fr_auto]"><div class="reveal"><h2 class="title-sm">Encore en études ?</h2><p class="lead mt-3">Le programme de stage vous fait travailler sur de vrais projets, avec un mentor.</p></div><a class="btn-dark reveal" href="{% url 'internships:list' %}">Voir les stages</a></div></section>
 {% endblock %}
