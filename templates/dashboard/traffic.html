@@ -205,7 +205,7 @@
 
 {% block extra_js %}
 <script src="{% static 'vendor/chart.umd.js' %}"></script>
-<script>
+<script nonce="{{ csp_nonce }}">
 (function() {
     var labelsEl = document.getElementById('traffic-chart-labels');
     if (!labelsEl) return;

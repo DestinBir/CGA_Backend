@@ -93,7 +93,7 @@
 {% block extra_js %}
 {% if report %}
 <script src="{% static 'vendor/chart.umd.js' %}"></script>
-<script>
+<script nonce="{{ csp_nonce }}">
     const data = JSON.parse(document.getElementById('finance-report-data').textContent);
     if (typeof Chart === 'undefined') {
         document.getElementById('chart-unavailable').classList.remove('hidden');

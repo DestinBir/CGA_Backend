@@ -73,7 +73,7 @@
     {% endif %}
 </section>
 
-<script>
+<script nonce="{{ csp_nonce }}">
 document.getElementById('select-all')?.addEventListener('change', function() {
     document.querySelectorAll('input[name="selected_ids"]').forEach(cb => cb.checked = this.checked);
 });

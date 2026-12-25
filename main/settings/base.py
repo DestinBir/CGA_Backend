@@ -2,6 +2,8 @@ import hashlib
 import os
 from pathlib import Path
 
+from django.utils.csp import CSP
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
@@ -92,10 +94,27 @@ CSRF_COOKIE_SECURE = env_bool('DJANGO_CSRF_COOKIE_SECURE', False)
 SESSION_COOKIE_HTTPONLY = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = 'DENY'
+# A script runs only from our own files or with this response's nonce. 'unsafe-eval' is what
+# Alpine.js needs to read its x- attributes; styles are inline in many templates.
+SECURE_CSP = {
+    'default-src': [CSP.SELF],
+    'script-src': [CSP.SELF, CSP.NONCE, CSP.UNSAFE_EVAL],
+    'style-src': [CSP.SELF, CSP.UNSAFE_INLINE],
+    'img-src': [CSP.SELF, 'data:', 'blob:', 'https:'],
+    'font-src': [CSP.SELF, 'data:'],
+    'connect-src': [CSP.SELF],
+    'object-src': [CSP.NONE],
+    'base-uri': [CSP.SELF],
+    'form-action': [CSP.SELF],
+    'frame-ancestors': [CSP.NONE],
+}
 
 SECURITY_LOGIN_FAILURE_LIMIT = positive_env_int('SECURITY_LOGIN_FAILURE_LIMIT', '5')
 SECURITY_LOGIN_WINDOW_SECONDS = positive_env_int('SECURITY_LOGIN_WINDOW_SECONDS', '900')
 SECURITY_LOGIN_BLOCK_SECONDS = positive_env_int('SECURITY_LOGIN_BLOCK_SECONDS', '900')
+# Failures on one account from any address. Higher than the limit above, so that a stranger
+# cannot lock a colleague out with a handful of attempts.
+SECURITY_ACCOUNT_FAILURE_LIMIT = positive_env_int('SECURITY_ACCOUNT_FAILURE_LIMIT', '20')
 # Roles whose members must set up an authenticator app before using the back office.
 TWO_FACTOR_REQUIRED_ROLES = env_list('TWO_FACTOR_REQUIRED_ROLES')
 
@@ -161,6 +180,8 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'django.middleware.csp.ContentSecurityPolicyMiddleware',
+    'apps.core.middleware.PrivatePagesMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'apps.dashboard.security.SecurityMonitoringMiddleware',
@@ -187,6 +208,7 @@ TEMPLATES = [
             'context_processors': [
                 'django.template.context_processors.debug',
                 'django.template.context_processors.request',
+                'django.template.context_processors.csp',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'django.template.context_processors.media',
@@ -246,6 +268,7 @@ AUTH_PASSWORD_VALIDATORS = [
     },
     {
         'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
+        'OPTIONS': {'min_length': 10},
     },
     {
         'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',

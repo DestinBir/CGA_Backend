@@ -254,7 +254,7 @@
     </form>
 </div>
 
-<script>
+<script nonce="{{ csp_nonce }}">
 document.addEventListener('DOMContentLoaded', function () {
     const checkbox = document.querySelector('input[name="create_new_client"]');
     const fieldsDiv = document.getElementById('new-client-fields');

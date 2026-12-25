@@ -29,7 +29,7 @@
                     Tout sélectionner
                 </label>
                 <div class="flex flex-wrap gap-2">
-                    <button type="submit" class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-100 transition-colors" onclick="return confirm('Supprimer les utilisateurs sélectionnés ?')">
+                    <button type="submit" class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-100 transition-colors" data-confirm-message="Supprimer les utilisateurs sélectionnés ?">
                         <i class="fas fa-trash mr-1"></i>Supprimer la sélection
                     </button>
                     <button type="submit" formaction="{% url 'dashboard:user_bulk_status' %}" name="action" value="activate" class="rounded-lg border border-emerald-200 px-3 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-100 transition-colors">
@@ -150,7 +150,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script>
+<script nonce="{{ csp_nonce }}">
 (function() {
     var selectAllUsers = document.getElementById('select-all-users');
     var selectAllUsersTable = document.getElementById('select-all-users-table');

@@ -1,6 +1,6 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import path
-from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
+from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerSplitView
 
 from apps.access.services import authorize
 
@@ -31,7 +31,7 @@ class Schema(StaffOnly, SpectacularAPIView):
     pass
 
 
-class Docs(StaffOnly, SpectacularSwaggerView):
+class Docs(StaffOnly, SpectacularSwaggerSplitView):
     pass
 
 

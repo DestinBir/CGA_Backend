@@ -4,7 +4,7 @@
 {% include 'erp/_head.html' with crumb='Tableau' %}
 <div class="page-head"><div><h2>{{ resource.label_plural|capfirst }}</h2><p>{% if can_move %}Glissez une carte, ou utilisez son menu, pour changer son étape.{% endif %}</p></div>
     <div class="flex gap-2">{% include 'erp/_view_switch.html' with view='board' %}{% if can_create %}<a href="{{ create_url }}" class="btn btn-dark"><i class="fas fa-plus" aria-hidden="true"></i>Ajouter</a>{% endif %}</div></div>
-<form method="get" class="filter-bar" onchange="this.submit()">
+<form method="get" class="filter-bar" data-submit>
     <input type="search" name="q" value="{{ q }}" placeholder="Rechercher…" class="form-control !w-60" aria-label="Rechercher">
     {% for f in filters %}{% if f.name != resource.board_field %}<select name="{{ f.name }}" class="form-control !w-44" aria-label="{{ f.label }}"><option value="">{{ f.label }} : tous</option>{% for value, label in f.choices %}<option value="{{ value }}" {% if value == f.selected %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>{% endif %}{% endfor %}
 </form>

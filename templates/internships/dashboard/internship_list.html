@@ -20,7 +20,7 @@
                 <input type="checkbox" id="select-all-internships" class="rounded border-slate-300">
                 Tout sélectionner
             </label>
-            <button type="submit" class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 transition-colors" onclick="return confirm('Supprimer les offres de stage sélectionnées ?')">
+            <button type="submit" class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 transition-colors" data-confirm-message="Supprimer les offres de stage sélectionnées ?">
                 <i class="fas fa-trash mr-1"></i>Supprimer la sélection
             </button>
         </div>
@@ -52,7 +52,7 @@
                             <a href="{% url 'internships:dashboard_update' internship.pk %}" class="text-slate-600">Modifier</a>
                             <form method="post" action="{% url 'internships:dashboard_delete' internship.pk %}" class="inline">
                                 {% csrf_token %}
-                                <button type="submit" class="text-red-600" onclick="return confirm('Supprimer cette offre de stage ?')">Supprimer</button>
+                                <button type="submit" class="text-red-600" data-confirm-message="Supprimer cette offre de stage ?">Supprimer</button>
                             </form>
                         </div>
                     </td>
@@ -67,7 +67,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script>
+<script nonce="{{ csp_nonce }}">
 (function() {
     var selectAll = document.getElementById('select-all-internships');
     var checkboxes = document.querySelectorAll('.row-checkbox-internship');

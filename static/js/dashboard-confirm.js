@@ -13,6 +13,24 @@
         }
     });
 
+    // data-submit: a filter that applies as soon as it changes. The policy forbids inline handlers.
+    document.addEventListener('change', function (event) {
+        const target = event.target.closest('[data-submit]');
+        if (target) {
+            (target.tagName === 'FORM' ? target : target.form).submit();
+        }
+    });
+    document.addEventListener('focusin', function (event) {
+        if (event.target.hasAttribute('data-select-on-focus')) {
+            event.target.select();
+        }
+    });
+    document.addEventListener('click', function (event) {
+        if (event.target.closest('[data-print]')) {
+            window.print();
+        }
+    });
+
     document.addEventListener('click', function (event) {
         const trigger = event.target.closest('[data-confirm-message]');
         if (!trigger || trigger.tagName === 'FORM') {

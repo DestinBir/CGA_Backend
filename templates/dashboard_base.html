@@ -32,7 +32,7 @@
     <link rel="stylesheet" href="{% static 'dist/app.css' %}">
     <link rel="stylesheet" href="{% static 'css/dashboard-base.css' %}">
     <link rel="stylesheet" href="{% static 'css/messages-toast.css' %}">
-    <script>
+    <script nonce="{{ csp_nonce }}">
         try { if (localStorage.getItem('cga-theme') === 'dark') document.documentElement.classList.add('dark'); } catch (e) {}
     </script>
     <link rel="stylesheet" href="{% static 'css/dashboard-theme.css' %}">

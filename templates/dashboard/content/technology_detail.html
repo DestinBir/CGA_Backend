@@ -21,7 +21,7 @@
         <div><dt class="text-sm text-slate-500">Ordre</dt><dd class="mt-1 font-semibold text-slate-900">{{ technology.order }}</dd></div>
         <div><dt class="text-sm text-slate-500">Actif</dt><dd class="mt-1 font-semibold text-slate-900">{% if technology.is_active %}Oui{% else %}Non{% endif %}</dd></div>
         <div><dt class="text-sm text-slate-500">Icône</dt><dd class="mt-1 font-semibold text-slate-900">{% if technology.icon_class %}<i class="{{ technology.icon_class }}"></i> {{ technology.icon_class }}{% else %}-{% endif %}</dd></div>
-        <div><dt class="text-sm text-slate-500">Logo URL</dt><dd class="mt-1 font-semibold text-slate-900">{% if technology.logo_url %}<a href="{{ technology.logo_url }}" target="_blank" class="text-blue-600">{{ technology.logo_url }}</a>{% else %}-{% endif %}</dd></div>
+        <div><dt class="text-sm text-slate-500">Logo URL</dt><dd class="mt-1 font-semibold text-slate-900">{% if technology.logo_url %}<a href="{{ technology.logo_url }}" target="_blank" rel="noopener noreferrer" class="text-blue-600">{{ technology.logo_url }}</a>{% else %}-{% endif %}</dd></div>
     </dl>
 </section>
 {% endblock %}

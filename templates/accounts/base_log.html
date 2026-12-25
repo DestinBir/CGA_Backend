@@ -31,7 +31,7 @@
     <link rel="stylesheet" href="{% static 'dist/public.css' %}">
 
     <link rel="stylesheet" href="{% static 'css/messages-toast.css' %}">
-    <script>(function(){try{var t=localStorage.getItem('cga-public-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}})();</script>
+    <script nonce="{{ csp_nonce }}">(function(){try{var t=localStorage.getItem('cga-public-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}})();</script>
     <meta name="format-detection" content="telephone=no">
     {% block extra_head %}{% endblock %}
 </head>

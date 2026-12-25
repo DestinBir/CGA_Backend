@@ -2,7 +2,7 @@
     <p>Nous comptons les visites de ce site pour l'améliorer. Vous pouvez refuser, rien d'autre ne change. {% for legal_page in public_legal_pages %}{% if 'confidentialit' in legal_page.slug or 'privacy' in legal_page.slug or 'onfidentialit' in legal_page.title %}<a href="{% url 'website:legal_page' slug=legal_page.slug %}" class="font-semibold text-white underline underline-offset-4">{{ legal_page.title }}</a>{% endif %}{% endfor %}</p>
     <div class="mt-4 flex gap-3"><button type="button" class="btn-gold px-5 py-2" data-consent="yes">Accepter</button><button type="button" class="btn px-5 py-2" style="border:1px solid rgb(255 255 255/.4);color:#fff" data-consent="no">Refuser</button></div>
 </div>
-<script>
+<script nonce="{{ csp_nonce }}">
 (function () {
     var box = document.getElementById('cookieConsent');
     if (/(^|; )cga_consent=/.test(document.cookie)) return;
