@@ -12,12 +12,12 @@ from django.utils.decorators import method_decorator
 from django.views.generic import CreateView, DeleteView, DetailView, FormView, ListView, TemplateView, UpdateView, View
 import logging
 
-from core.utils.ratelimit import rate_limit
+from apps.core.utils.ratelimit import rate_limit
 
-from accounts.models import User
-from dashboard.models import Conversation, Notification
+from apps.accounts.models import User
+from apps.dashboard.models import Conversation, Notification
 
-from website.models import JobApplication
+from apps.website.models import JobApplication
 from .forms import CertificateVerificationForm, InternshipApplicationForm, InternshipForm, RemarkForm, TaskForm
 from .models import Certificate, CertificateVerification, Department, Intern, Internship, InternshipCategory, Mentor, Remark, Task
 from .pdf import attach_certificate_pdf, render_certificate_pdf, render_certificate_png
@@ -153,7 +153,7 @@ class InternshipApplyView(CreateView):
             'Cordialement,\nL’équipe CGA'
         )
         try:
-            from core.notifications.email import send_email_async
+            from apps.core.notifications.email import send_email_async
             send_email_async(subject, [application.email], html_message=message.replace('\n', '<br>'), from_email=settings.DEFAULT_FROM_EMAIL)
         except Exception as exc:
             logger.exception('Failed to send internship confirmation email for application %s: %s', application.pk, exc)
@@ -226,7 +226,7 @@ class MentorTaskToggleView(LoginRequiredMixin, View):
     def post(self, request, pk):
         task = get_object_or_404(Task, pk=pk)
         mentor = Mentor.objects.filter(user=request.user).first()
-        if request.user.role not in STAFF_ROLES and (not mentor or task.intern.mentor != mentor):
+        if not request.user.can_manage_internships and (not mentor or task.intern.mentor != mentor):
             raise Http404
         new_status = 'done' if task.status != 'done' else 'todo'
         task.status = new_status
@@ -350,7 +350,7 @@ class CertificateVerifyResultView(DetailView):
         user = self.request.user
         intern = self.object.intern
         context['can_view_certificate_file'] = user.is_authenticated and (
-            user.role in STAFF_ROLES
+            user.can_manage_internships
             or intern.user_id == user.pk
             or (intern.mentor_id and intern.mentor.user_id == user.pk)
         )
@@ -368,7 +368,7 @@ class DashboardCertificateDetailView(LoginRequiredMixin, DetailView):
         certificates = Certificate.objects.select_related(
             'intern', 'intern__internship', 'intern__internship__department', 'intern__mentor'
         )
-        if self.request.user.role not in STAFF_ROLES:
+        if not self.request.user.can_manage_internships:
             certificates = certificates.filter(
                 Q(intern__user=self.request.user) | Q(intern__mentor__user=self.request.user)
             )
@@ -377,7 +377,7 @@ class DashboardCertificateDetailView(LoginRequiredMixin, DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         intern = self.object.intern
-        is_staff_or_mentor = self.request.user.role in STAFF_ROLES or (
+        is_staff_or_mentor = self.request.user.can_manage_internships or (
             intern.mentor_id and intern.mentor.user_id == self.request.user.pk
         )
         context['back_url'] = (
@@ -391,7 +391,7 @@ class CertificateDownloadView(View):
     def get(self, request, *args, **kwargs):
         certificate = get_object_or_404(Certificate, pk=kwargs['pk'], status='issued')
         intern = certificate.intern
-        is_staff = request.user.is_authenticated and request.user.role in STAFF_ROLES
+        is_staff = request.user.is_authenticated and request.user.can_manage_internships
         is_owner = request.user.is_authenticated and intern.user_id == request.user.pk
         is_mentor = request.user.is_authenticated and intern.mentor_id and intern.mentor.user_id == request.user.pk
         if not (is_staff or is_owner or is_mentor):
@@ -408,7 +408,7 @@ class CertificatePreviewView(View):
     def get(self, request, *args, **kwargs):
         certificate = get_object_or_404(Certificate, pk=kwargs['pk'], status='issued')
         intern = certificate.intern
-        is_staff = request.user.is_authenticated and request.user.role in STAFF_ROLES
+        is_staff = request.user.is_authenticated and request.user.can_manage_internships
         is_owner = request.user.is_authenticated and intern.user_id == request.user.pk
         is_mentor = request.user.is_authenticated and intern.mentor_id and intern.mentor.user_id == request.user.pk
         if not (is_staff or is_owner or is_mentor):
@@ -425,7 +425,7 @@ class CertificatePreviewView(View):
 
 class InternshipStaffMixin(LoginRequiredMixin, UserPassesTestMixin):
     def test_func(self):
-        return self.request.user.is_authenticated and self.request.user.role in STAFF_ROLES
+        return self.request.user.is_authenticated and self.request.user.can_manage_internships
 
     def handle_no_permission(self):
         messages.error(self.request, "Vous n'avez pas l'autorisation d'accéder à cette section.")
@@ -436,7 +436,7 @@ class InternDetailStaffOrMentorMixin(LoginRequiredMixin, UserPassesTestMixin):
     def test_func(self):
         if not self.request.user.is_authenticated:
             return False
-        if self.request.user.role in STAFF_ROLES:
+        if self.request.user.can_manage_internships:
             return True
         mentor = Mentor.objects.filter(user=self.request.user).first()
         if not mentor:
@@ -559,10 +559,11 @@ class MentorProgressDashboardView(LoginRequiredMixin, ListView):
     model = Intern
     template_name = 'internships/dashboard/mentor_dashboard.html'
     context_object_name = 'interns'
+    paginate_by = 12
 
     def get_queryset(self):
         queryset = Intern.objects.select_related('internship', 'mentor', 'mentor__user').prefetch_related('weekly_reports', 'tasks', 'evaluations', 'remarks')
-        if self.request.user.role not in STAFF_ROLES:
+        if not self.request.user.can_manage_internships:
             mentor = Mentor.objects.filter(user=self.request.user).first()
             if not mentor:
                 raise Http404
@@ -580,7 +581,7 @@ class MentorProgressDashboardView(LoginRequiredMixin, ListView):
         intern_id = request.POST.get('intern_id')
         if form.is_valid() and intern_id:
             intern = get_object_or_404(Intern, pk=intern_id)
-            if request.user.role not in STAFF_ROLES:
+            if not request.user.can_manage_internships:
                 mentor = Mentor.objects.filter(user=request.user).first()
                 if not mentor or intern.mentor != mentor:
                     raise Http404
