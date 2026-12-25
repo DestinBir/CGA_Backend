@@ -5,8 +5,8 @@ from django.views.generic import View
 from django.db import transaction
 from django.contrib.auth import get_user_model
 
-from dashboard.models import Notification, Conversation
-from website.models import Contact
+from apps.dashboard.models import Notification, Conversation
+from apps.website.models import Contact
 
 User = get_user_model()
 
@@ -145,7 +145,7 @@ class UserBulkDeleteView(BulkDeleteView):
     success_message = '{count} utilisateur(s) supprimé(s) avec succès.'
 
     def post(self, request):
-        if request.user.role not in {'admin', 'direction'}:
+        if not request.user.can_manage_users:
             messages.error(request, 'Seuls les administrateurs et la direction peuvent supprimer des utilisateurs.')
             return redirect(self.success_url)
         ids = request.POST.getlist('selected_ids')
@@ -165,7 +165,7 @@ class UserBulkStatusUpdateView(View):
     success_url = reverse_lazy('dashboard:user_list')
 
     def post(self, request):
-        if request.user.role not in {'admin', 'direction'}:
+        if not request.user.can_manage_users:
             messages.error(request, 'Seuls les administrateurs et la direction peuvent modifier le statut des utilisateurs.')
             return redirect(self.success_url)
         ids = request.POST.getlist('selected_ids')
