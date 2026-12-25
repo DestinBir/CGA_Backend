@@ -10,7 +10,7 @@
             <p class="mt-1 text-slate-600">Détails et gestion de la facture</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-            <a href="{% url 'finance:invoice_update' invoice.pk %}" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 font-medium text-slate-700 hover:bg-slate-50">
+            <a href="{% url 'finance:invoice_edit' invoice.pk %}" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 font-medium text-slate-700 hover:bg-slate-50">
                 <i class="fas fa-edit"></i> Modifier
             </a>
             <a href="{% url 'finance:invoice_list' %}" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 font-medium text-slate-700 hover:bg-slate-50">
