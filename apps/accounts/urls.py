@@ -7,6 +7,7 @@ app_name = 'accounts'
 
 urlpatterns = [
     path('login/', views.LoginView.as_view(), name='login'),
+    path('login/verify/', views.TwoFactorView.as_view(), name='two_factor'),
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
     path('profile/', RedirectView.as_view(url='/dashboard/profile/', permanent=False), name='profile'),
     path('profile/edit/', RedirectView.as_view(url='/dashboard/profile/', permanent=False), name='profile_edit'),
