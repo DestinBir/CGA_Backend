@@ -1,5 +1,4 @@
 import secrets
-import uuid
 
 from django.contrib.auth.models import AbstractUser
 from django.db import models
@@ -72,33 +71,46 @@ class User(AbstractUser):
             return self.avatar.url
         return '/static/images/default_avatar.png'
 
+    def allows(self, codename, obj=None):
+        """Resolve a permission: role grants, individual grants and denials."""
+        from apps.access.services import can
+        return can(self, codename, obj)
+
+    @property
+    def can_manage_internships(self):
+        return self.allows('internships.manage_internships')
+
     @property
     def is_admin_or_direction(self):
         return self.role in ['admin', 'direction']
     
     @property
     def can_manage_projects(self):
-        return self.role in ['admin', 'direction', 'project_manager']
+        return self.allows('projects.manage_projects')
     
     @property
+    def can_manage_startups(self):
+        return self.allows('startups.manage_startups')
+
+    @property
     def can_manage_finance(self):
-        return self.role in ['admin', 'direction', 'finance']
+        return self.allows('finance.manage_finance')
 
     @property
     def can_manage_crm(self):
-        return self.role in ['admin', 'direction', 'project_manager', 'finance', 'marketing']
+        return self.allows('crm.manage_crm')
 
     @property
     def can_manage_services(self):
-        return self.role in ['admin', 'direction', 'project_manager', 'marketing']
+        return self.allows('services.manage_services')
 
     @property
     def can_manage_content(self):
-        return self.role in ['admin', 'direction', 'marketing']
+        return self.allows('content.manage_content')
 
     @property
     def can_manage_users(self):
-        return self.role in ['admin', 'direction']
+        return self.allows('access.manage_users')
 
     @property
     def can_access_internship_portal(self):
@@ -106,11 +118,11 @@ class User(AbstractUser):
 
     @property
     def can_manage_settings(self):
-        return self.role in ['admin', 'direction']
+        return self.allows('settings.manage_settings')
 
     @property
     def can_manage_ai(self):
-        return self.role in ['admin', 'direction', 'project_manager', 'finance']
+        return self.allows('content.manage_ai')
 
     @property
     def position_fr(self):
@@ -139,7 +151,7 @@ class User(AbstractUser):
 
 class PasswordResetCode(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='reset_codes')
-    code = models.CharField(max_length=12, unique=True)
+    code = models.CharField(max_length=64, unique=True)
     created_at = models.DateTimeField(auto_now_add=True)
     expires_at = models.DateTimeField()
     is_used = models.BooleanField(default=False)
@@ -149,11 +161,11 @@ class PasswordResetCode(models.Model):
         verbose_name_plural = 'Codes de réinitialisation'
 
     def __str__(self):
-        return f"{self.code} - {self.user.username}"
+        return f"{self.user.username} - {self.created_at:%d/%m/%Y %H:%M}"
 
     def save(self, *args, **kwargs):
         if not self.code:
-            self.code = f"CGA-{uuid.uuid4().hex[:6].upper()}"
+            self.code = secrets.token_urlsafe(32)
         if not self.expires_at:
             self.expires_at = timezone.now() + timedelta(minutes=15)
         super().save(*args, **kwargs)
