@@ -1,264 +1,47 @@
 {% extends 'website/public_base.html' %}
 {% load static %}
 {% load cga_filters %}
-
 {% block meta_title %}À propos | Code, Growth Alive{% endblock %}
-{% block meta_description %}Découvrez la mission, la méthode et l'équipe de Code, Growth Alive, partenaire digital basé à Bukavu.{% endblock %}
-
+{% block meta_description %}La mission, la méthode et l'équipe de Code, Growth Alive, à Bukavu.{% endblock %}
 {% block content %}
-<section class="hero-gradient text-white">
-    <div class="mx-auto grid min-h-[78vh] max-w-7xl items-center gap-10 px-4 pb-16 pt-32 sm:px-6 lg:grid-cols-[1.05fr_.95fr] lg:px-8">
-        <div class="max-w-3xl reveal">
-            <p class="text-xs font-bold uppercase tracking-[0.22em] text-cga-gold">À propos</p>
-            <h1 class="mt-5 text-4xl font-black leading-tight sm:text-5xl lg:text-6xl">Un partenaire digital construit pour l'exécution.</h1>
-            <p class="mt-6 max-w-2xl text-lg leading-8 text-slate-300">
-                Code, Growth Alive accompagne les organisations qui veulent transformer une idée, un besoin métier ou une contrainte terrain en système numérique fiable.
-            </p>
-            <div class="mt-8 flex flex-wrap gap-3">
-                <a href="{% url 'website:quote' %}" class="btn-ripple inline-flex w-full items-center justify-center rounded-full bg-cga-gold px-6 py-3 text-sm font-bold text-cga-dark sm:w-auto">
-                    Demander un devis
-                </a>
-                <a href="{% url 'website:services' %}" class="inline-flex w-full items-center justify-center rounded-full border border-white/25 px-6 py-3 text-sm font-bold text-white transition hover:bg-white/10 sm:w-auto">
-                    Voir nos services
-                </a>
-            </div>
-        </div>
-
-        <div class="reveal" data-delay="80ms">
-            <div class="overflow-hidden rounded-2xl border border-white/10 bg-white/5 shadow-2xl">
-                <img src="{% static 'images/cga_home.png' %}" alt="Code, Growth Alive" class="h-[420px] w-full object-cover">
-            </div>
-        </div>
+{% include 'components/page_head.html' with title="Une équipe faite pour aller au bout" lead="Nous aidons les organisations à transformer une idée, un besoin métier ou une contrainte de terrain en outil numérique fiable." %}
+<section class="band"><div class="wrap grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
+    <div class="tile-media reveal-clip aspect-[4/3]"><img src="{% static 'images/web/cga-home.webp' %}" alt="Salle de réunion aux couleurs de CGA" width="1600" height="1200"></div>
+    <div class="reveal"><h2 class="title">Du besoin à l'usage</h2>
+        <p class="lead mt-6">Développement web et mobile, systèmes de gestion, IA appliquée, design, réseaux, formation : nous livrons des outils clairs, faciles à maintenir et utiles à ceux qui s'en servent.</p>
+        <p class="mt-5 leading-8">Nous commençons par comprendre le contexte. Puis nous cadrons les priorités, construisons par étapes, documentons les décisions et accompagnons l'adoption.</p></div>
+</div></section>
+<section class="band-mist py-14"><dl class="wrap grid grid-cols-2 gap-x-8 gap-y-10 lg:grid-cols-4">
+    {% if projects_count %}<div class="reveal"><dd class="font-display text-5xl font-semibold text-ink" data-count="{{ projects_count }}">{{ projects_count }}</dd><dt class="mt-2">projet{{ projects_count|pluralize }} livré{{ projects_count|pluralize }}</dt></div>{% endif %}
+    {% if clients_count %}<div class="reveal"><dd class="font-display text-5xl font-semibold text-ink" data-count="{{ clients_count }}">{{ clients_count }}</dd><dt class="mt-2">client{{ clients_count|pluralize }} accompagné{{ clients_count|pluralize }}</dt></div>{% endif %}
+    {% if services_count %}<div class="reveal"><dd class="font-display text-5xl font-semibold text-ink" data-count="{{ services_count }}">{{ services_count }}</dd><dt class="mt-2">service{{ services_count|pluralize }}</dt></div>{% endif %}
+    {% if years_experience %}<div class="reveal"><dd class="font-display text-5xl font-semibold text-ink" data-count="{{ years_experience }}">{{ years_experience }}</dd><dt class="mt-2">année{{ years_experience|pluralize }} d'expérience</dt></div>{% endif %}
+</dl></section>
+<section class="band"><div class="wrap grid gap-12 lg:grid-cols-[.8fr_1.2fr] lg:gap-20">
+    <h2 class="title reveal lg:sticky lg:top-28 lg:self-start">Notre façon de travailler</h2>
+    <ol class="divide-y divide-line border-y border-line">
+        <li class="reveal py-8"><h3 class="text-2xl">1. Clarifier avant d'écrire du code</h3><p class="mt-3 leading-7">Objectifs, utilisateurs, contraintes, budget et risques sont posés dès le départ.</p></li>
+        <li class="reveal py-8"><h3 class="text-2xl">2. Livrer par étapes que l'on peut vérifier</h3><p class="mt-3 leading-7">Chaque étape produit un résultat que vous pouvez ouvrir et tester : une interface, un module, une automatisation.</p></li>
+        <li class="reveal py-8"><h3 class="text-2xl">3. Préparer l'usage réel</h3><p class="mt-3 leading-7">Tests, documentation, formation et support, pour que la solution tienne après la mise en ligne.</p></li>
+    </ol>
+</div></section>
+<section class="band band-night"><div class="wrap">
+    <div class="split-head reveal"><h2 class="title">L'équipe</h2><p class="max-w-md">Produit, ingénierie, design, infrastructure et accompagnement.</p></div>
+    <div class="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-{% if core_team|length == 5 or core_team|length > 8 %}5{% else %}4{% endif %}" data-stagger>
+        {% for member in core_team %}<a href="{% url 'website:team_member' slug=member.slug %}" class="tile reveal"><div class="tile-media aspect-[4/5]" style="background:rgb(var(--night-2))">{% if member.avatar %}<img src="{{ member.avatar.url }}" alt="" class="object-top" loading="lazy">{% else %}<span class="flex h-full items-end p-6 font-display text-8xl font-semibold leading-none text-gold" aria-hidden="true">{{ member.get_full_name|default:member.username|initials }}</span>{% endif %}</div>
+            <h3 class="mt-5 text-xl">{{ member.get_full_name|default:member.username }}</h3><p class="mt-1 text-sm">{{ member.position|default:member.get_role_display }}</p></a>
+        {% empty %}<p>L'équipe sera présentée ici prochainement.</p>{% endfor %}
     </div>
-</section>
-
-<section class="bg-white py-20">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="grid gap-12 lg:grid-cols-[.85fr_1.15fr]">
-            <div class="reveal">
-                <p class="text-xs font-bold uppercase tracking-[0.22em] text-cga-gold">Notre rôle</p>
-                <h2 class="mt-3 text-3xl font-black leading-tight text-slate-950 sm:text-4xl">Faire passer les projets du besoin à l'usage.</h2>
-            </div>
-            <div class="reveal space-y-5 text-base leading-8 text-slate-700" data-delay="80ms">
-                <p>
-                    Nous intervenons sur le développement web et mobile, les systèmes de gestion, l'IA appliquée, le design, les infrastructures réseau et la formation. Notre priorité n'est pas de multiplier les effets, mais de livrer des outils clairs, maintenables et utiles aux équipes qui les utilisent.
-                </p>
-                <p>
-                    CGA travaille avec une approche simple: comprendre le contexte, cadrer les priorités, construire par étapes, documenter les décisions et accompagner l'adoption.
-                </p>
-            </div>
-        </div>
-
-        <div class="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div class="rounded-xl border border-slate-200 bg-slate-50 p-5">
-                <p class="text-3xl font-black text-slate-950">{{ projects_count|default:0 }}+</p>
-                <p class="mt-1 text-sm text-slate-600">Projets complétés</p>
-            </div>
-            <div class="rounded-xl border border-slate-200 bg-slate-50 p-5">
-                <p class="text-3xl font-black text-slate-950">{{ clients_count|default:0 }}+</p>
-                <p class="mt-1 text-sm text-slate-600">Clients accompagnés</p>
-            </div>
-            <div class="rounded-xl border border-slate-200 bg-slate-50 p-5">
-                <p class="text-3xl font-black text-slate-950">{{ services_count|default:0 }}</p>
-                <p class="mt-1 text-sm text-slate-600">Services actifs</p>
-            </div>
-            <div class="rounded-xl border border-slate-200 bg-slate-50 p-5">
-                <p class="text-3xl font-black text-slate-950">{{ years_experience|default:0 }}+</p>
-                <p class="mt-1 text-sm text-slate-600">Années d'expérience</p>
-            </div>
-        </div>
-    </div>
-</section>
-
-<section class="bg-cga-light py-20">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="max-w-3xl reveal">
-            <p class="text-xs font-bold uppercase tracking-[0.22em] text-cga-gold">Méthode</p>
-            <h2 class="mt-3 text-3xl font-black text-slate-950 sm:text-4xl">Une façon de travailler lisible.</h2>
-        </div>
-
-        <div class="mt-10 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
-            <div class="grid gap-4 p-6 md:grid-cols-[180px_1fr] md:p-8">
-                <p class="text-sm font-bold uppercase tracking-wide text-cga-gold">01. Cadrer</p>
-                <div>
-                    <h3 class="text-xl font-black text-slate-950">Clarifier le besoin avant d'écrire du code.</h3>
-                    <p class="mt-2 text-slate-600">Objectifs, utilisateurs, contraintes, budget, risques et livrables sont posés dès le départ pour éviter les zones floues.</p>
-                </div>
-            </div>
-            <div class="grid gap-4 p-6 md:grid-cols-[180px_1fr] md:p-8">
-                <p class="text-sm font-bold uppercase tracking-wide text-cga-gold">02. Construire</p>
-                <div>
-                    <h3 class="text-xl font-black text-slate-950">Livrer par étapes courtes et vérifiables.</h3>
-                    <p class="mt-2 text-slate-600">Chaque itération produit un résultat inspectable: interface, module, automatisation, intégration ou document d'architecture.</p>
-                </div>
-            </div>
-            <div class="grid gap-4 p-6 md:grid-cols-[180px_1fr] md:p-8">
-                <p class="text-sm font-bold uppercase tracking-wide text-cga-gold">03. Stabiliser</p>
-                <div>
-                    <h3 class="text-xl font-black text-slate-950">Préparer l'usage réel, pas seulement la livraison.</h3>
-                    <p class="mt-2 text-slate-600">Nous travaillons les tests, la documentation, la formation et le support pour que la solution tienne après la mise en ligne.</p>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<section class="bg-white py-20">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="grid gap-10 lg:grid-cols-[.9fr_1.1fr]">
-            <div class="reveal">
-                <p class="text-xs font-bold uppercase tracking-[0.22em] text-cga-gold">Ce qui guide nos décisions</p>
-                <h2 class="mt-3 text-3xl font-black text-slate-950 sm:text-4xl">Des principes simples, appliqués sérieusement.</h2>
-            </div>
-            <div class="grid gap-4 sm:grid-cols-2">
-                <article class="rounded-xl border border-slate-200 p-5">
-                    <h3 class="font-black text-slate-950">Clarté</h3>
-                    <p class="mt-2 text-sm leading-6 text-slate-600">Un projet doit être compréhensible par les décideurs, les équipes techniques et les utilisateurs.</p>
-                </article>
-                <article class="rounded-xl border border-slate-200 p-5">
-                    <h3 class="font-black text-slate-950">Fiabilité</h3>
-                    <p class="mt-2 text-sm leading-6 text-slate-600">Nous privilégions les choix robustes, documentés et maintenables plutôt que la complexité décorative.</p>
-                </article>
-                <article class="rounded-xl border border-slate-200 p-5">
-                    <h3 class="font-black text-slate-950">Impact</h3>
-                    <p class="mt-2 text-sm leading-6 text-slate-600">Chaque livraison doit aider l'organisation à mieux vendre, mieux gérer, mieux communiquer ou mieux décider.</p>
-                </article>
-                <article class="rounded-xl border border-slate-200 p-5">
-                    <h3 class="font-black text-slate-950">Transmission</h3>
-                    <p class="mt-2 text-sm leading-6 text-slate-600">Les solutions sont plus fortes quand les équipes comprennent comment les utiliser et les faire évoluer.</p>
-                </article>
-            </div>
-        </div>
-    </div>
-</section>
-
-<section class="bg-[#0B1020] py-20 text-white">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-            <div class="max-w-3xl reveal">
-                <p class="text-xs font-bold uppercase tracking-[0.22em] text-cga-gold">Core Team</p>
-                <h2 class="mt-3 text-3xl font-black sm:text-4xl">Les personnes derrière l'exécution.</h2>
-                <p class="mt-3 text-slate-300">Une équipe pluridisciplinaire pour couvrir produit, ingénierie, design, infrastructure et accompagnement.</p>
-            </div>
-        </div>
-
-        <div class="grid gap-8 sm:grid-cols-2 xl:grid-cols-4">
-            {% for member in core_team %}
-                <a href="{% url 'website:team_member' slug=member.slug %}" class="group block rounded-2xl border border-white/10 bg-white/[0.04] p-5 transition hover:border-cga-gold/60 hover:bg-white/[0.07]">
-                    <span class="block aspect-[4/3] w-full overflow-hidden rounded-xl bg-white">
-                        {% if member.avatar %}
-                            <img class="h-full w-full object-cover object-top" src="{{ member.avatar.url }}" alt="{{ member.get_full_name|default:member.username }}">
-                        {% else %}
-                            <img class="h-full w-full object-contain p-8" src="{% static 'images/logo.svg' %}" alt="Avatar par défaut CGA">
-                        {% endif %}
-                    </span>
-                    <span class="mt-5 block min-w-0">
-                        <span class="block text-xl font-black text-white">{{ member.get_full_name|default:member.username }}</span>
-                        <span class="mt-1 block text-xs font-bold uppercase tracking-wide text-cga-gold">{{ member.position|default:member.get_role_display }}</span>
-                        <span class="mt-3 block text-sm leading-6 text-slate-300 line-clamp-3">{{ member.bio|default:'Membre de la core team CGA.'|truncatewords:30 }}</span>
-                        <span class="mt-5 inline-flex text-sm font-bold text-cga-gold">Voir le profil <i class="fa-solid fa-arrow-right ml-2 mt-1 transition group-hover:translate-x-1"></i></span>
-                    </span>
-                </a>
-            {% empty %}
-                <p class="col-span-full rounded-2xl border border-white/10 p-6 text-center text-sm text-slate-300">Aucun membre d'équipe publié pour le moment.</p>
-            {% endfor %}
-        </div>
-    </div>
-</section>
-
-{% if awards %}
-<section id="awards" class="bg-cga-light py-20">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="mb-12 max-w-3xl reveal">
-            <p class="text-xs font-bold uppercase tracking-[0.22em] text-cga-gold">Récompenses & reconnaissances</p>
-            <h2 class="mt-3 text-3xl font-black text-slate-950 sm:text-4xl">Des distinctions qui engagent.</h2>
-            <p class="mt-3 text-slate-600">Prix, certifications et reconnaissances obtenus par CGA et ses équipes.</p>
-        </div>
-
-        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {% for award in awards %}
-            <article class="group flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-cga-gold/40 hover:shadow-lg">
-                <div class="flex items-start justify-between gap-4">
-                    <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-cga-gold/10 text-lg text-cga-gold">
-                        <i class="fa-solid fa-trophy"></i>
-                    </div>
-                    <span class="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                        {{ award.award_date|date:"d/m/Y" }}
-                    </span>
-                </div>
-                <h3 class="mt-5 text-lg font-black text-slate-950 group-hover:text-cga-gold transition-colors">{{ award.title }}</h3>
-                <p class="mt-1 text-sm font-semibold text-cga-gold">{{ award.organization }}</p>
-                {% if award.category %}
-                <p class="mt-2 text-xs font-medium uppercase tracking-wide text-slate-400">{{ award.category }}</p>
-                {% endif %}
-                {% if award.description %}
-                <p class="mt-3 text-sm leading-6 text-slate-600">{{ award.description }}</p>
-                {% endif %}
-                {% if award.certificate %}
-                <a href="{{ award.certificate.url }}" target="_blank" rel="noopener noreferrer" class="mt-auto pt-5 inline-flex items-center gap-2 text-sm font-bold text-slate-700 hover:text-cga-gold">
-                    <i class="fa-solid fa-certificate"></i> Voir le certificat
-                </a>
-                {% endif %}
-            </article>
-            {% endfor %}
-        </div>
-    </div>
-</section>
-{% endif %}
-
-{% if interns %}
-<section class="bg-cga-light py-20">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="mb-12 text-center reveal">
-            <p class="text-xs font-bold uppercase tracking-[0.22em] text-cga-gold">Stagiaires</p>
-            <h2 class="mt-3 text-3xl font-black text-slate-950 sm:text-4xl">Nos stagiaires.</h2>
-            <p class="mt-3 text-slate-600 max-w-2xl mx-auto">Les stagiaires passés et actuels de CGA : actifs en formation, ou diplômés d'un certificat à l'issue de leur stage.</p>
-        </div>
-
-        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {% for intern in interns %}
-            <div class="group rounded-2xl border border-slate-200 bg-white p-5 transition-all hover:-translate-y-1 hover:shadow-lg">
-                <div class="flex flex-col items-center text-center">
-                    <div class="flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-blue-700 text-2xl font-bold text-white shadow-md">
-                        {{ intern.full_name|initials }}
-                    </div>
-                    <p class="mt-4 text-lg font-bold text-slate-950">{{ intern.full_name }}</p>
-                    <span class="mt-1 inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium
-                        {% if intern.status == 'active' %}bg-green-100 text-green-700
-                        {% elif intern.status == 'completed' %}bg-blue-100 text-blue-700
-                        {% else %}bg-slate-100 text-slate-700{% endif %}">
-                        {{ intern.get_status_display }}
-                    </span>
-                    <p class="mt-2 text-xs font-bold uppercase tracking-wide text-cga-gold">{{ intern.internship.title }}</p>
-                    <p class="mt-1 text-sm text-slate-500">{{ intern.university }}</p>
-                </div>
-                {% if intern.bio %}
-                <p class="mt-4 text-center text-sm leading-6 text-slate-600 line-clamp-2">{{ intern.bio }}</p>
-                {% endif %}
-                <div class="mt-4 flex flex-wrap justify-center gap-1.5">
-                    {% for skill in intern.skills_list|slice:":3" %}
-                    <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">{{ skill }}</span>
-                    {% endfor %}
-                    {% if intern.skills_list|length > 3 %}
-                    <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-400">+{{ intern.skills_list|length|add:"-3" }}</span>
-                    {% endif %}
-                </div>
-                <div class="mt-4 flex items-center justify-center gap-3">
-                    <a href="{{ intern.get_absolute_url }}" class="text-xs font-medium text-slate-600 hover:text-slate-900">
-                        <i class="fas fa-user"></i> Profil
-                    </a>
-                    {% if intern.pk in interns_with_certificate %}
-                    {% with certificate=certificates_by_intern|get_item:intern.pk %}
-                    <a href="{% url 'internships:certificate_verify_result' certificate.uuid %}" class="text-xs font-medium text-blue-600 hover:text-blue-700">
-                        <i class="fas fa-certificate"></i> Certificat
-                    </a>
-                    {% endwith %}
-                    {% endif %}
-                </div>
-            </div>
-            {% endfor %}
-        </div>
-    </div>
-</section>
-{% endif %}
+</div></section>
+{% if awards %}<section id="awards" class="band"><div class="wrap"><h2 class="title reveal">Distinctions</h2>
+    <div class="rows mt-10">{% for award in awards %}<div class="row reveal items-start md:grid-cols-[6rem_1.4fr_1fr]"><span class="font-display text-2xl font-semibold text-gold-text">{{ award.award_date|date:'Y' }}</span><div><h3>{{ award.title }}</h3>{% if award.description %}<p class="mt-2">{{ award.description }}</p>{% endif %}</div><div><p>{{ award.organization }}{% if award.category %}, {{ award.category }}{% endif %}</p>{% if award.certificate %}<p class="mt-3"><a href="{{ award.certificate.url }}" target="_blank" rel="noopener noreferrer" class="more">Voir le certificat</a></p>{% endif %}</div></div>{% endfor %}</div></div></section>{% endif %}
+{% if interns %}<section class="band band-mist"><div class="wrap">
+    <div class="split-head reveal"><div><h2 class="title">Nos stagiaires</h2><p class="mt-4">En formation aujourd'hui, ou certifiés à la fin de leur stage.</p></div><a class="more shrink-0" href="{% url 'internships:list' %}">Rejoindre le programme</a></div>
+    <div class="rows">{% for intern in interns %}<div class="row reveal grid-cols-[auto_1fr] md:grid-cols-[auto_1fr_1fr_auto]">
+        <span class="flex h-12 w-12 items-center justify-center rounded-full bg-ink font-display font-semibold text-surface" aria-hidden="true">{{ intern.full_name|initials }}</span>
+        <div><h3 class="!text-lg"><a class="hover:text-gold-text" href="{{ intern.get_absolute_url }}">{{ intern.full_name }}</a></h3><p class="text-sm">{{ intern.internship.title }}</p></div>
+        <p class="col-start-2 text-sm md:col-start-auto">{{ intern.university }}</p>
+        <div class="col-start-2 flex items-center gap-4 md:col-start-auto"><span class="chip {% if intern.status == 'completed' %}chip-gold{% endif %}">{{ intern.get_status_display }}</span>{% if intern.pk in interns_with_certificate %}{% with certificate=certificates_by_intern|get_item:intern.pk %}<a class="text-sm font-semibold text-ink underline underline-offset-4" href="{% url 'internships:certificate_verify_result' certificate.uuid %}">Certificat</a>{% endwith %}{% endif %}</div>
+    </div>{% endfor %}</div></div></section>{% endif %}
+{% include 'components/closing.html' %}
 {% endblock %}
