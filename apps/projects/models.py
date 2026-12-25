@@ -1,9 +1,9 @@
 from django.db import models
 from django.core.validators import FileExtensionValidator
 from decimal import Decimal
-from core.status import ProjectStatus, HasStatusMixin
-from core.notifications import emit_new_project_event
-from core.utils.validators import validate_document_size
+from apps.core.status import ProjectStatus, HasStatusMixin
+from apps.core.notifications import emit_new_project_event
+from apps.core.utils.validators import validate_document_size
 
 class Project(HasStatusMixin):
     """
@@ -30,7 +30,7 @@ class Project(HasStatusMixin):
     
     project_code = models.CharField(max_length=30, unique=True, blank=True)
     name = models.CharField(max_length=200, verbose_name='Nom du projet')
-    client = models.ForeignKey('clients.Client', on_delete=models.CASCADE, related_name='projects')
+    client = models.ForeignKey('clients.Client', on_delete=models.PROTECT, related_name='projects')
     service = models.ForeignKey('services.Service', on_delete=models.SET_NULL, null=True, related_name='projects')
     description = models.TextField(verbose_name='Description')
     
