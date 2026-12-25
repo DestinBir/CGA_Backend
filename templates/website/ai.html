@@ -1,39 +1,16 @@
 {% extends 'website/public_base.html' %}
 {% load static %}
-
-{% block meta_title %}IA & Data Science | Code, Growth Alive{% endblock %}
-{% block meta_description %}Solutions IA et Data Science CGA: collecte terrain, dashboards analytiques, machine learning et automatisation intelligente.{% endblock %}
-
+{% block meta_title %}IA et données | Code, Growth Alive{% endblock %}
+{% block meta_description %}Collecte de terrain, tableaux de bord, modèles prédictifs et automatisation par CGA.{% endblock %}
 {% block content %}
-<section class="hero-gradient immersive-layer text-white pt-32 pb-16 section-connector">
-    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 grid lg:grid-cols-2 gap-8 items-center">
-        <div class="reveal">
-            <p class="text-cga-gold text-xs uppercase tracking-[0.2em] font-bold">IA & Data</p>
-            <h1 class="mt-4 text-4xl sm:text-5xl font-black">Intelligence Artificielle orientée impact métier</h1>
-            <p class="mt-4 text-slate-200">Nous transformons vos données en outils d'aide à la décision: dashboards, prédiction, scoring et automatisation.</p>
-            <a href="{% url 'website:quote' %}" class="btn-ripple inline-flex mt-6 rounded-full bg-cga-gold px-6 py-3 text-sm font-bold text-cga-dark">Lancer un projet IA</a>
-        </div>
-        <div class="reveal media-frame float-card"><img src="{% static 'images/cga_home.png' %}" alt="IA et Data Science chez CGA" class="w-full h-auto object-cover"></div>
+{% include 'components/page_head.html' with title='Une IA qui aide à décider' lead="Nous transformons vos données en tableaux de bord, en prévisions et en tâches automatisées." %}
+<section class="band"><div class="wrap grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+    <div class="tile-media reveal-clip aspect-video"><video class="h-full w-full object-cover" autoplay muted loop playsinline preload="metadata" poster="{% static 'images/web/robot-poster.webp' %}" aria-hidden="true"><source src="{% static 'videos/web/robot.mp4' %}" type="video/mp4"></video></div>
+    <div class="divide-y divide-line border-y border-line">
+        <div class="reveal py-7"><h2 class="text-2xl">Collecter et structurer</h2><p class="mt-2">Des données fiables à partir de vos sources de terrain, même hors connexion.</p></div>
+        <div class="reveal py-7"><h2 class="text-2xl">Analyser et montrer</h2><p class="mt-2">Des tableaux de bord que vos équipes lisent sans formation.</p></div>
+        <div class="reveal py-7"><h2 class="text-2xl">Prédire</h2><p class="mt-2">Des modèles entraînés sur vos données métier, avec leurs limites expliquées.</p></div>
     </div>
-</section>
-
-<section class="py-16 bg-white section-connector">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid md:grid-cols-3 gap-6">
-        <article class="reveal card-soft p-6 hover-rise"><h2 class="font-black text-xl"><i class="fa-solid fa-database text-cga-gold mr-2"></i>Collecte & Structuration</h2><p class="mt-3 text-gray-600">Conception de pipelines de données fiables à partir de sources terrain.</p></article>
-        <article class="reveal card-soft p-6 hover-rise" data-delay="80ms"><h2 class="font-black text-xl"><i class="fa-solid fa-chart-line text-cga-gold mr-2"></i>Analyse & Visualisation</h2><p class="mt-3 text-gray-600">Tableaux de bord interactifs pour pilotage opérationnel et stratégique.</p></article>
-        <article class="reveal card-soft p-6 hover-rise" data-delay="140ms"><h2 class="font-black text-xl"><i class="fa-solid fa-brain text-cga-gold mr-2"></i>Machine Learning</h2><p class="mt-3 text-gray-600">Modèles prédictifs adaptés à vos données métiers.</p></article>
-    </div>
-</section>
-
-<section class="py-16 bg-cga-light">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="reveal rounded-3xl border border-cga-gold/20 bg-white p-8 md:p-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-            <div>
-                <h3 class="text-3xl font-black text-cga-dark">Besoin d'un POC rapide ?</h3>
-                <p class="text-gray-600 mt-2">Construisons un prototype data/IA en quelques semaines.</p>
-            </div>
-            <a href="{% url 'website:contact' %}" class="btn-ripple inline-flex items-center justify-center px-6 py-3 rounded-full bg-cga-dark text-white font-bold">Parler à un expert</a>
-        </div>
-    </div>
-</section>
+</div></section>
+{% include 'components/closing.html' with heading='Commençons par un prototype' text='Quelques semaines suffisent pour savoir si vos données peuvent répondre à la question.' %}
 {% endblock %}
