@@ -1,120 +1,38 @@
 {% extends 'website/public_base.html' %}
-{% load static %}
-
+{% load static site_media %}
 {% block meta_title %}Services | Code, Growth Alive{% endblock %}
-{% block meta_description %}Découvrez les pôles et services CGA: ingénierie, design, formation et infrastructure, avec une organisation claire et orientée résultats.{% endblock %}
-
+{% block meta_description %}Développement, design, réseaux et formation : les quatre pôles de CGA et leurs prestations.{% endblock %}
 {% block content %}
-<section class="hero-gradient hero-image-overlay immersive-layer text-white pt-36 pb-24 section-connector">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="max-w-4xl reveal">
-            <p class="text-cga-gold text-xs tracking-widest font-bold uppercase">Services</p>
-            <h1 class="mt-4 text-4xl sm:text-5xl lg:text-6xl font-black leading-tight">Une offre structurée par pôles et services</h1>
-            <p class="mt-5 text-gray-200 max-w-3xl">Nos pôles définissent les domaines d’intervention. Les services associés, détaillent les prestations réellement disponibles.</p>
+{% include 'components/page_head.html' with title='Quatre pôles pour porter un projet de bout en bout' lead='Choisissez un pôle pour voir ses prestations, ou décrivez-nous votre besoin : nous réunissons les bonnes personnes.' %}
+<nav class="sticky top-[4.25rem] z-30 border-b border-line bg-surface/95 backdrop-blur" aria-label="Pôles"><div class="wrap flex gap-7 overflow-x-auto py-4 text-sm font-semibold text-ink">{% for pole in service_poles %}<a class="whitespace-nowrap hover:text-gold-text" href="#{{ pole.slug }}">{{ pole.name|truncatechars:34 }}</a>{% endfor %}</div></nav>
+{% for pole in service_poles %}
+<section id="{{ pole.slug }}" class="band scroll-mt-32 {% cycle '' 'band-mist' %}">
+    <div class="wrap">
+        <div class="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+            <div class="reveal {% cycle '' 'lg:order-2' %}">
+                <h2 class="title">{{ pole.name }}</h2>
+                <p class="lead mt-5">{{ pole.summary }}</p>
+                <div class="mt-6 flex flex-wrap gap-2">{% for badge in pole.stack %}<span class="chip">{{ badge }}</span>{% endfor %}</div>
+                <p class="mt-8"><a href="{% url pole.url_name %}" class="btn-dark">Découvrir ce pôle <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></p>
+            </div>
+            <div class="tile-media reveal-clip aspect-[3/2]"><img src="{% pole_image pole.slug '-1280.webp' %}" alt="" loading="lazy" width="1280" height="853"></div>
         </div>
+        {% if pole.services %}
+        <div class="rows mt-14">{% for service in pole.services %}
+            <a href="{% url 'website:service_detail' slug=service.slug %}" class="row reveal grid-cols-[1fr_auto] md:grid-cols-[1fr_1.3fr_auto]"><h3>{{ service.name_fr }}</h3><span class="order-last col-span-2 md:order-none md:col-span-1">{{ service.description_fr|truncatewords:22 }}{% if service.base_price %}<span class="mt-1 block text-sm font-semibold text-gold-text">À partir de {{ service.base_price }}</span>{% endif %}</span><span class="row-go" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span></a>
+        {% endfor %}</div>
+        {% endif %}
     </div>
 </section>
-
-<section class="py-20 bg-white section-connector">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="reveal text-center max-w-3xl mx-auto mb-10">
-            <p class="text-cga-gold text-xs tracking-[0.2em] uppercase font-bold">Architecture</p>
-            <h2 class="mt-3 text-3xl sm:text-4xl font-black">Pôles de compétence et services que nous proposons</h2>
-            <p class="mt-3 text-gray-600">Chaque pôle présente ses services opérationnels afin de garantir une lecture cohérente de notre offre.</p>
-        </div>
-
-        <div class="space-y-8">
-            {% for pole in service_poles %}
-                <article class="service-pole-card reveal card-soft border border-gray-200 overflow-hidden" data-delay="{{ forloop.counter0|add:1 }}0ms">
-                    <div class="service-pole-intro p-7 border-b border-gray-100 bg-gradient-to-r from-white to-cga-light/40">
-                        <div class="service-pole-copy">
-                            <div class="flex flex-wrap items-center justify-between gap-3">
-                                <div class="flex items-center gap-3">
-                                    <span class="icon-badge"><i class="fa-solid fa-layer-group"></i></span>
-                                    <span class="text-xs uppercase font-bold tracking-widest text-cga-gold">Pôle {{ forloop.counter }}</span>
-                                </div>
-                                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-cga-gold/10 text-cga-dark">
-                                    {{ pole.services_count }} service{{ pole.services_count|pluralize }}
-                                </span>
-                            </div>
-
-                            <h2 class="text-2xl font-black mt-4">{{ pole.name }}</h2>
-                            <p class="text-gray-600 mt-3">{{ pole.summary }}</p>
-
-                            <div class="mt-4 flex flex-wrap gap-2">
-                                {% for badge in pole.stack %}
-                                    <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-cga-gold/10 text-cga-dark">{{ badge }}</span>
-                                {% endfor %}
-                            </div>
-
-                            <a href="{% url pole.url_name %}" class="inline-flex mt-5 text-cga-gold font-bold items-center gap-2 link-line">
-                                Voir le détail du pôle <i class="fa-solid fa-arrow-right"></i>
-                            </a>
-                        </div>
-                        <div class="service-pole-image overflow-hidden rounded-2xl border border-gray-200 bg-white">
-                            <img
-                                src="{% static 'images/poles/' %}{{ pole.slug }}.jpg"
-                                alt="Illustration du pôle {{ pole.name }}"
-                                class="w-full h-52 object-cover"
-                                loading="lazy"
-                            >
-                        </div>
-                    </div>
-
-                    <div class="p-7">
-                        {% if pole.services %}
-                            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
-                                {% for service in pole.services %}
-                                    <article class="hover-rise rounded-2xl border border-gray-200 bg-white p-5">
-                                        <div class="flex items-center justify-between gap-3">
-                                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-cga-gold/10 text-cga-dark">
-                                                {{ service.get_category_display }}
-                                            </span>
-                                            {% if service.base_price %}
-                                                <span class="text-sm font-bold text-cga-gold">Tarif indicatif: {{ service.base_price }}</span>
-                                            {% endif %}
-                                        </div>
-
-                                        <h3 class="text-lg font-black mt-4">{{ service.name_fr }}</h3>
-                                        <p class="text-gray-600 mt-2 text-sm">{{ service.description_fr|truncatewords:18 }}</p>
-
-                                        {% if service.features.all %}
-                                            <ul class="mt-3 space-y-1.5 text-sm text-gray-700">
-                                                {% for feature in service.features.all|slice:":2" %}
-                                                    <li class="service-item">{{ feature.feature_fr }}</li>
-                                                {% endfor %}
-                                            </ul>
-                                        {% endif %}
-
-                                        <a href="{% url 'website:service_detail' slug=service.slug %}" class="inline-flex mt-4 text-cga-gold font-bold items-center gap-2 text-sm link-line">
-                                            Voir le service <i class="fa-solid fa-arrow-right"></i>
-                                        </a>
-                                    </article>
-                                {% endfor %}
-                            </div>
-                        {% else %}
-                            <p class="text-gray-600">Aucun service actif de la base n'est encore associé à ce pôle.</p>
-                        {% endif %}
-                    </div>
-                </article>
-            {% endfor %}
-        </div>
-    </div>
+{% endfor %}
+{% if orphan_services %}<section class="band band-mist"><div class="wrap"><h2 class="title-sm reveal">Autres prestations</h2><div class="rows mt-8">{% for service in orphan_services %}<a href="{% url 'website:service_detail' slug=service.slug %}" class="row reveal grid-cols-[1fr_auto]"><h3>{{ service.name_fr }}</h3><span class="row-go" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span></a>{% endfor %}</div></div></section>{% endif %}
+<section class="band band-night">
+    <div class="wrap"><h2 class="title reveal max-w-2xl">Comment se passe un projet</h2>
+        <ol class="mt-12 grid gap-10 md:grid-cols-3" data-stagger>
+            <li class="reveal border-t-4 border-gold pt-6"><h3 class="text-2xl">1. Cadrer</h3><p class="mt-3">Vos besoins, vos contraintes, vos priorités. Le périmètre est écrit avant de commencer.</p></li>
+            <li class="reveal border-t-4 border-gold/70 pt-6"><h3 class="text-2xl">2. Construire</h3><p class="mt-3">Des livraisons courtes que vous testez au fur et à mesure, avec un suivi régulier.</p></li>
+            <li class="reveal border-t-4 border-gold/40 pt-6"><h3 class="text-2xl">3. Accompagner</h3><p class="mt-3">Mise en service, formation de vos équipes, puis support et améliorations.</p></li>
+        </ol></div>
 </section>
-
-
-<section class="py-20 bg-cga-light">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="reveal text-center max-w-3xl mx-auto">
-            <p class="text-cga-gold text-xs tracking-[0.2em] uppercase font-bold">Méthodologie</p>
-            <h2 class="mt-3 text-3xl sm:text-4xl font-black">Une démarche d’intervention structurée</h2>
-        </div>
-
-        <div class="mt-10 grid md:grid-cols-3 gap-5">
-            <article class="reveal card-soft p-6"><h3 class="font-black text-xl"><i class="fa-solid fa-magnifying-glass-chart text-cga-gold mr-2"></i>Cadrage</h3><p class="text-sm text-gray-600 mt-2">Analyse des besoins, objectifs, contraintes et priorités opérationnelles.</p></article>
-            <article class="reveal card-soft p-6" data-delay="80ms"><h3 class="font-black text-xl"><i class="fa-solid fa-gears text-cga-gold mr-2"></i>Exécution</h3><p class="text-sm text-gray-600 mt-2">Mise en œuvre des solutions avec standards de qualité, délais et gouvernance.</p></article>
-            <article class="reveal card-soft p-6" data-delay="140ms"><h3 class="font-black text-xl"><i class="fa-solid fa-chart-line text-cga-gold mr-2"></i>Suivi</h3><p class="text-sm text-gray-600 mt-2">Accompagnement, amélioration continue et pilotage des résultats.</p></article>
-        </div>
-    </div>
-</section>
+{% include 'components/closing.html' %}
 {% endblock %}
