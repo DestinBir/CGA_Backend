@@ -102,7 +102,7 @@ main {
 
 .dashboard-content-shell {
     position: relative;
-    background: #f3f6f5;
+    background: transparent;
     min-height: calc(100vh - 4.5rem);
 }
 
@@ -111,9 +111,9 @@ main {
     z-index: 100;
     max-height: 15rem;
     overflow-y: auto;
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--line-strong);
     border-radius: .75rem;
-    background: white;
+    background: var(--surface);
     box-shadow: 0 12px 30px rgba(15, 23, 42, .16);
 }
 
@@ -124,7 +124,7 @@ main {
 .dashboard-suggestion-option {
     padding: .65rem .85rem;
     cursor: pointer;
-    color: #0f172a;
+    color: var(--text);
     font-size: .875rem;
     overflow-wrap: anywhere;
     white-space: pre-wrap;
@@ -132,7 +132,7 @@ main {
 
 .dashboard-suggestion-option:hover,
 .dashboard-suggestion-option[aria-selected="true"] {
-    background: #f5e6bb;
+    background: var(--cga-gold-soft);
 }
 
 .dashboard-brand {
@@ -146,17 +146,18 @@ main {
     justify-content: space-between;
     gap: 1.5rem;
     padding: 2rem;
-    border: 1px solid #24494a;
+    border: 1px solid rgba(255, 255, 255, .06);
     border-radius: 1.25rem;
-    background: radial-gradient(circle at 90% 10%, rgba(212, 160, 23, .16), transparent 32%),
-        linear-gradient(115deg, #10282e, #194444);
+    background: radial-gradient(circle at 92% 0%, rgba(212, 160, 23, .28), transparent 38%),
+        radial-gradient(circle at 0% 100%, rgba(59, 130, 246, .12), transparent 40%),
+        linear-gradient(120deg, #0b1120, #172033);
     color: #fff;
     box-shadow: 0 16px 35px -24px rgba(15, 23, 42, .65);
 }
 
 .dashboard-welcome h2 {
     margin: .5rem 0;
-    font-family: Outfit, sans-serif;
+    font-family: 'Outfit Variable', Outfit, sans-serif;
     font-size: clamp(1.6rem, 3vw, 2.25rem);
     font-weight: 700;
     line-height: 1.15;
@@ -200,53 +201,22 @@ main {
     outline-offset: 3px;
 }
 
-#dashboardSidebar {
-    background: #0d2028;
-    scrollbar-color: rgba(148, 163, 184, .45) transparent;
-}
-
-.dashboard-header {
-    border-bottom-color: #dfe9e6;
-    box-shadow: 0 8px 26px -24px rgba(15, 55, 53, .35);
-}
-
-#dashboardSidebar nav a {
-    transition: background-color .18s ease, color .18s ease, border-color .18s ease;
-}
-
-#dashboardSidebar nav a[aria-current="page"] {
-    background: rgba(212, 160, 23, .14);
-    border-color: rgba(212, 160, 23, .3);
-}
+/* Sidebar, header and card colours now come from dashboard-theme.css */
 
 .dashboard-stats > article {
-    border-color: #dfe9e6;
-    background: #fff;
-    box-shadow: 0 12px 30px -24px rgba(18, 56, 53, .32);
+    border-color: var(--line);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
 }
 
 .dashboard-stats > article:hover {
-    box-shadow: 0 18px 34px -24px rgba(18, 56, 53, .38);
-}
-
-.dashboard-content-shell :is(section, article, div, form).bg-white.border-slate-200:is(.rounded-lg, .rounded-xl, .rounded-2xl, .rounded-3xl) {
-    border-color: #dfe9e6;
-    box-shadow: 0 16px 36px -30px rgba(18, 56, 53, .38);
+    box-shadow: var(--shadow-md);
 }
 
 .dashboard-content-shell :is(h1, h2, h3) {
     letter-spacing: -.025em;
 }
 
-.dashboard-content-shell :is(a, button).bg-slate-950,
-.dashboard-content-shell :is(a, button).bg-slate-900 {
-    background: #103c40;
-}
-
-.dashboard-content-shell :is(a, button).bg-slate-950:hover,
-.dashboard-content-shell :is(a, button).bg-slate-900:hover {
-    background: #1c5655;
-}
 
 .dashboard-content-shell form[method="get"].flex > :is(input, select) {
     width: auto;
@@ -262,11 +232,11 @@ main {
 }
 
 .dashboard-content-shell thead {
-    background-color: #f3f7f6;
+    background-color: var(--surface-2);
 }
 
 .dashboard-content-shell tbody tr:not([class*="bg-"]):hover {
-    background-color: #f7faf9;
+    background-color: var(--surface-2);
 }
 
 #dashboardSidebar::-webkit-scrollbar {
@@ -282,9 +252,6 @@ main {
     border-radius: 999px;
 }
 
-#dashboardSidebar nav a {
-    min-height: 2.75rem;
-}
 
 .dashboard-content-shell > section,
 .dashboard-content-shell > article {
@@ -370,3 +337,7 @@ main {
         transition-duration: .01ms !important;
     }
 }
+
+/* Wide tables scroll inside their own box instead of widening the page. */
+.dashboard-content-shell .grid > * { min-width: 0; }
+.dashboard-content-shell .overflow-x-auto { position: relative; }
