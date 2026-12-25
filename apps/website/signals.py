@@ -5,7 +5,7 @@ from django.db.models.signals import post_save, pre_save
 from django.dispatch import receiver
 from django.core.mail import send_mail
 
-from website.models import JobApplication, JobListing
+from apps.website.models import JobApplication, JobListing
 
 
 @receiver(pre_save, sender=JobApplication)
@@ -39,11 +39,12 @@ def notify_applicant_on_decision(sender, instance, created, **kwargs):
         return
     
     if new_status in ['accepted', 'rejected']:
-        from core.notifications.email import send_application_decision
+        from apps.core.notifications.email import send_application_decision
         send_application_decision(
             application=instance,
             decision=new_status,
-            feedback=instance.notes
+            # ``notes`` is internal and must never reach the candidate.
+            feedback=getattr(instance, '_decision_feedback', '')
         )
 
 
@@ -77,5 +78,5 @@ def notify_applicants_on_job_closed(sender, instance, created, **kwargs):
     if new_status != 'closed' or old_status == new_status:
         return
     
-    from core.notifications.email import notify_applicants_on_job_closed
+    from apps.core.notifications.email import notify_applicants_on_job_closed
     notify_applicants_on_job_closed(instance)
