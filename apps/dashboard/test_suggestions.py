@@ -6,12 +6,12 @@ from django.core import signing
 from django.test import Client as HttpClient, TestCase
 from django.urls import reverse
 
-from clients.models import Client
-from dashboard.models import Conversation
-from dashboard.suggestions import TOKEN_SALT
+from apps.clients.models import Client
+from apps.dashboard.models import Conversation
+from apps.dashboard.suggestions import TOKEN_SALT
 
 
-@patch('dashboard.middleware.AutoMarkOverdueMiddleware._check_overdue_invoices')
+@patch('apps.dashboard.middleware.AutoMarkOverdueMiddleware._check_overdue_invoices')
 class FieldSuggestionsTests(TestCase):
     def setUp(self):
         self.user = get_user_model().objects.create_user(username='crm', role='marketing')

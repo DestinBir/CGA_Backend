@@ -9,11 +9,11 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from clients.models import Client
-from core.status import InvoiceStatus
-from dashboard.models import Notification
-from finance.models import Expense, Invoice, Payment, Proforma
-from finance.services import InvoiceService
+from apps.clients.models import Client
+from apps.core.status import InvoiceStatus
+from apps.dashboard.models import Notification
+from apps.finance.models import Expense, Invoice, Payment, Proforma
+from apps.finance.services import InvoiceService
 
 
 @override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend')
@@ -141,7 +141,7 @@ class LoggedErrorRegressionTests(TestCase):
         self.assertTrue(Expense.objects.filter(pk=self.expense.pk).exists())
 
     def test_invoice_send_does_not_attach_html_as_pdf(self):
-        with patch('finance.pdf_service.InvoicePDFGenerator.generate_invoice_pdf', return_value=b'<html>not a PDF</html>'):
+        with patch('apps.finance.pdf_service.InvoicePDFGenerator.generate_invoice_pdf', return_value=b'<html>not a PDF</html>'):
             response = self.client.post(reverse('dashboard:invoice_send', args=[self.invoice.pk]))
         self.assertEqual(response.status_code, 302)
         self.assertEqual(len(mail.outbox), 0)
@@ -149,7 +149,7 @@ class LoggedErrorRegressionTests(TestCase):
         self.assertIsNone(self.invoice.sent_date)
 
     def test_invoice_send_success(self):
-        with patch('finance.pdf_service.InvoicePDFGenerator.generate_invoice_pdf', return_value=b'%PDF-1.4 test'):
+        with patch('apps.finance.pdf_service.InvoicePDFGenerator.generate_invoice_pdf', return_value=b'%PDF-1.4 test'):
             success, _ = InvoiceService.send_invoice_to_client(self.invoice)
         self.assertTrue(success)
         self.assertEqual(len(mail.outbox), 1)
@@ -165,7 +165,7 @@ class LoggedErrorRegressionTests(TestCase):
         ))
         with patch.dict('sys.modules', {'weasyprint': broken_weasyprint}):
             for name, pk in (('dashboard:invoice_pdf', self.invoice.pk), ('dashboard:proforma_pdf', proforma.pk)):
-                with self.subTest(name=name), self.assertLogs('dashboard.views', level='WARNING'):
+                with self.subTest(name=name), self.assertLogs('apps.dashboard.views', level='WARNING'):
                     response = self.client.get(reverse(name, args=[pk]))
                     self.assertEqual(response.status_code, 200)
                     self.assertTrue(response['Content-Type'].startswith('text/html'))

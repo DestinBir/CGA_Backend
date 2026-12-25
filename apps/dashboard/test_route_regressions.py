@@ -8,11 +8,11 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
-from finance.models import Award
-from website.models import Feedback, JobApplication, JobListing, LegalPage, NewsletterSubscription, Technology
+from apps.finance.models import Award
+from apps.website.models import Feedback, JobApplication, JobListing, LegalPage, NewsletterSubscription, Technology
 
 
-@patch('dashboard.middleware.AutoMarkOverdueMiddleware._check_overdue_invoices')
+@patch('apps.dashboard.middleware.AutoMarkOverdueMiddleware._check_overdue_invoices')
 class RestoredRouteTests(TestCase):
     def setUp(self):
         self.admin = get_user_model().objects.create_user(username='route-admin', role='admin')
@@ -114,7 +114,7 @@ class RestoredRouteTests(TestCase):
                 self.assertIn(self.client.get(reverse('dashboard:' + name)).status_code, (302, 403))
 
 
-@patch('dashboard.middleware.AutoMarkOverdueMiddleware._check_overdue_invoices')
+@patch('apps.dashboard.middleware.AutoMarkOverdueMiddleware._check_overdue_invoices')
 class PublicFeedbackRouteTests(TestCase):
     def test_empty_and_populated_feedback_pages(self, _overdue):
         self.assertEqual(self.client.get(reverse('website:feedback_list')).status_code, 200)

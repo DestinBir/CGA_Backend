@@ -7,14 +7,14 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from clients.models import Client
-from core.status import InvoiceStatus
-from finance.models import Expense, ExternalTransaction, Invoice, InvoiceLineItem, Payment
-from finance.services import InvoiceService
-from finance.reporting import build_management_report
+from apps.clients.models import Client
+from apps.core.status import InvoiceStatus
+from apps.finance.models import Expense, ExternalTransaction, Invoice, InvoiceLineItem, Payment
+from apps.finance.services import InvoiceService
+from apps.finance.reporting import build_management_report
 
 
-@patch('dashboard.middleware.AutoMarkOverdueMiddleware._check_overdue_invoices')
+@patch('apps.dashboard.middleware.AutoMarkOverdueMiddleware._check_overdue_invoices')
 class FinanceConsistencyTests(TestCase):
     def setUp(self):
         user = get_user_model().objects.create_user(username='finance-user', password='password', role='finance')

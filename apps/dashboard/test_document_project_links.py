@@ -6,10 +6,10 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from clients.models import Client
-from finance.forms import InvoiceForm, ProformaForm
-from finance.models import Invoice, InvoiceLineItem, Proforma, ProformaLineItem
-from projects.models import Project
+from apps.clients.models import Client
+from apps.finance.forms import InvoiceForm, ProformaForm
+from apps.finance.models import Invoice, InvoiceLineItem, Proforma, ProformaLineItem
+from apps.projects.models import Project
 
 
 class DocumentProjectLinkTests(TestCase):

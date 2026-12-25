@@ -8,9 +8,9 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
-from clients.models import Client
-from projects.models import Project
-from website.models import Partner, PortfolioProject
+from apps.clients.models import Client
+from apps.projects.models import Project
+from apps.website.models import Partner, PortfolioProject
 
 
 class LinkWorkflowTests(TestCase):
