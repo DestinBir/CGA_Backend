@@ -1,0 +1,27 @@
+{% extends 'dashboard_base.html' %}
+{% load erp %}
+{% block dashboard_content %}
+{% include 'erp/_head.html' with crumb='Tableau' %}
+<div class="page-head"><div><h2>{{ resource.label_plural|capfirst }}</h2><p>{% if can_move %}Glissez une carte, ou utilisez son menu, pour changer son étape.{% endif %}</p></div>
+    <div class="flex gap-2">{% include 'erp/_view_switch.html' with view='board' %}{% if can_create %}<a href="{{ create_url }}" class="btn btn-dark"><i class="fas fa-plus" aria-hidden="true"></i>Ajouter</a>{% endif %}</div></div>
+<form method="get" class="filter-bar" onchange="this.submit()">
+    <input type="search" name="q" value="{{ q }}" placeholder="Rechercher…" class="form-control !w-60" aria-label="Rechercher">
+    {% for f in filters %}{% if f.name != resource.board_field %}<select name="{{ f.name }}" class="form-control !w-44" aria-label="{{ f.label }}"><option value="">{{ f.label }} : tous</option>{% for value, label in f.choices %}<option value="{{ value }}" {% if value == f.selected %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>{% endif %}{% endfor %}
+</form>
+<div class="board" data-board {% if can_move %}data-movable{% endif %}>
+    {% for column in columns %}
+    <section class="board-column" data-column="{{ column.value }}" aria-label="{{ column.label }}">
+        <header><span class="badge badge-{{ column.tone }}">{{ column.label }}</span><span data-count-label class="text-xs text-slate-400">{{ column.cards|length }}</span></header>
+        <div class="board-cards">
+            {% for card in column.cards %}
+            <article class="board-card" data-move-url="{{ card.move_url }}" {% if can_move %}draggable="true"{% endif %}>
+                <a href="{{ card.url }}" class="text-sm font-semibold text-slate-900 hover:text-cga-gold-dark">{{ card.object }}</a>
+                {% for item in card.cells %}{% if item.value %}<p class="mt-1 text-xs text-slate-500">{{ item.label }} : {% render_cell item %}</p>{% endif %}{% endfor %}
+                {% if can_move %}<label class="mt-3 block"><span class="sr-only">Déplacer vers</span><select data-move class="board-select">{% for target in columns %}<option value="{{ target.value }}" {% if target.value == column.value %}selected{% endif %}>{{ target.label }}</option>{% endfor %}</select></label>{% endif %}
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+    {% endfor %}
+</div>
+{% endblock %}
