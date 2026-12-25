@@ -1,0 +1,7 @@
+{% extends 'dashboard_base.html' %}
+{% block dashboard_content %}
+{% include 'erp/_head.html' with crumb=page_title %}
+<div class="page-head"><div><h2>{{ page_title }}</h2><p>Les permissions se choisissent à l’étape suivante.</p></div></div>
+<form method="post" class="card max-w-3xl p-6">{% csrf_token %}<div class="grid gap-5 md:grid-cols-2">{% for field in form %}{% include 'erp/_field.html' %}{% endfor %}</div>
+    <div class="mt-7 flex justify-end gap-2 border-t border-slate-100 pt-5"><a href="{% if role %}{% url 'access:role' role.pk %}{% else %}{% url 'access:roles' %}{% endif %}" class="btn btn-ghost">Annuler</a><button class="btn btn-dark">Enregistrer</button></div></form>
+{% endblock %}
