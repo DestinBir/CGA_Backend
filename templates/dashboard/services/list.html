@@ -33,6 +33,7 @@
                 </article>
             {% endfor %}
         </div>
+        {% include 'dashboard/includes/pagination.html' %}
     {% else %}
         {% include 'dashboard/includes/empty_state.html' with icon='fas fa-briefcase' title='Aucun service disponible.' text='Ajoutez vos offres pour alimenter le site public et les devis.' %}
     {% endif %}
