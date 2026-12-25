@@ -1,0 +1,15 @@
+{% extends 'website/public_base.html' %}
+{% block meta_title %}Vérifier un certificat | Code, Growth Alive{% endblock %}
+{% block content %}
+{% url 'training:list' as training_url %}
+{% include 'components/page_head.html' with title='Vérifier un certificat' lead='Formation ou stage : saisissez le numéro imprimé sur le document, ou scannez son code QR.' parent_label='Formations' parent_url=training_url %}
+<section class="band"><div class="wrap-text">
+    <form method="post" action="{% url 'training:verify' %}" class="flex flex-col gap-3 sm:flex-row">{% csrf_token %}<div class="flex-1"><label class="sr-only" for="number">Numéro du certificat</label><input id="number" name="number" required maxlength="40" value="{{ number }}" placeholder="CGA-F-2026-XXXXXXXX"></div><button class="btn-gold">Vérifier</button></form>
+    {% if number %}<div class="mt-8 reveal rounded-2xl border-l-8 p-7 sm:p-9 {% if result.valid %}border-emerald-500 bg-emerald-500/10{% else %}border-red-500 bg-red-500/10{% endif %}" role="status">
+        {% if result %}<p class="flex items-center gap-3 text-xl font-bold {% if result.valid %}text-emerald-800 dark:text-emerald-300{% else %}text-red-800 dark:text-red-300{% endif %}"><i class="fas {% if result.valid %}fa-circle-check{% else %}fa-circle-xmark{% endif %}" aria-hidden="true"></i>{% if result.valid %}Certificat authentique{% else %}Certificat révoqué{% endif %}</p>
+        <dl class="mt-5 grid gap-4 sm:grid-cols-2"><div><dt class="text-sm text-soft">Titulaire</dt><dd class="font-semibold text-ink">{{ result.holder }}</dd></div><div><dt class="text-sm text-soft">{{ result.kind }}</dt><dd class="font-semibold text-ink">{{ result.title }}</dd></div><div><dt class="text-sm text-soft">Délivré le</dt><dd class="font-semibold text-ink">{{ result.issued_on|date:'d/m/Y' }}</dd></div><div><dt class="text-sm text-soft">Numéro</dt><dd class="font-semibold text-ink">{{ result.number }}</dd></div></dl>
+        <p class="mt-5 text-sm text-soft">Le nom est abrégé pour protéger la personne. Comparez-le au document présenté.</p>
+        {% else %}<p class="font-bold text-red-800 dark:text-red-300">Aucun certificat ne porte ce numéro.</p><p class="mt-2 text-soft">Vérifiez la saisie : les numéros ne contiennent ni la lettre O ni le chiffre 0 après l'année.</p>{% endif %}
+    </div>{% endif %}
+</div></section>
+{% endblock %}
