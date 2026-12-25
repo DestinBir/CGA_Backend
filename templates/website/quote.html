@@ -1,62 +1,31 @@
 {% extends 'website/public_base.html' %}
-
 {% block meta_title %}Demande de devis | Code, Growth Alive{% endblock %}
-{% block meta_description %}Soumettez votre demande de devis pour votre projet web, mobile, IA, design, réseau ou formation avec CGA.{% endblock %}
-
+{% block meta_description %}Demandez un devis pour votre projet web, mobile, IA, design, réseau ou formation.{% endblock %}
 {% block content %}
-<section class="hero-gradient immersive-layer text-white pt-32 pb-20 section-connector">
-    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 reveal">
-        <p class="text-cga-gold text-xs uppercase tracking-[0.2em] font-bold">Demande de devis</p>
-        <h1 class="mt-4 text-4xl sm:text-5xl font-black">Parlons budget, délais et livrables</h1>
-        <p class="mt-4 text-slate-200">Donnez-nous les détails de votre besoin pour recevoir une proposition claire, réaliste et actionnable.</p>
-        <div class="mt-5 flex flex-wrap gap-2">
-            <span class="stat-pill"><i class="fa-solid fa-file-invoice mr-1.5"></i>Devis structuré</span>
-            <span class="stat-pill"><i class="fa-regular fa-clock mr-1.5"></i>Planning réaliste</span>
-            <span class="stat-pill"><i class="fa-solid fa-shield-halved mr-1.5"></i>Approche fiable</span>
-        </div>
-    </div>
-</section>
-
-<section class="py-16 bg-white section-connector">
-    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-6">
-        <aside class="lg:col-span-4 reveal card-soft p-6">
-            <h2 class="text-xl font-black">Comment ça marche</h2>
-            <div class="mt-4 space-y-4 text-sm text-gray-700">
-                <p class="service-item">Vous soumettez les informations essentielles</p>
-                <p class="service-item">Nous analysons les contraintes et priorités</p>
-                <p class="service-item">Vous recevez un chiffrage + étapes</p>
-            </div>
-            <div class="mt-6 rounded-xl bg-cga-light p-4 text-sm text-gray-700">
-                Plus votre brief est précis, plus votre devis est rapide et pertinent.
-            </div>
-        </aside>
-
-        <div class="lg:col-span-8 reveal card-soft p-7">
-            <form method="post" enctype="multipart/form-data" class="space-y-5" aria-label="Formulaire de devis">
-                {% csrf_token %}
-                <div class="grid md:grid-cols-2 gap-4">
-                    <div><label for="id_company_name" class="block text-sm font-semibold mb-1 text-gray-700">Entreprise</label>{{ form.company_name }}</div>
-                    <div><label for="id_contact_name" class="block text-sm font-semibold mb-1 text-gray-700">Nom du contact</label>{{ form.contact_name }}</div>
-                    <div><label for="id_email" class="block text-sm font-semibold mb-1 text-gray-700">Email</label>{{ form.email }}</div>
-                    <div><label for="id_phone" class="block text-sm font-semibold mb-1 text-gray-700">Téléphone</label>{{ form.phone }}</div>
-                </div>
-
-                <div class="grid md:grid-cols-2 gap-4">
-                    <div><label for="id_service" class="block text-sm font-semibold mb-1 text-gray-700">Service</label>{{ form.service }}</div>
-                    <div><label for="id_budget_range" class="block text-sm font-semibold mb-1 text-gray-700">Budget estimé</label>{{ form.budget_range }}</div>
-                </div>
-
-                <div><label for="id_project_title" class="block text-sm font-semibold mb-1 text-gray-700">Titre du projet</label>{{ form.project_title }}</div>
-                <div><label for="id_project_description" class="block text-sm font-semibold mb-1 text-gray-700">Description</label>{{ form.project_description }}</div>
-                <div><label for="id_requirements" class="block text-sm font-semibold mb-1 text-gray-700">Exigences spécifiques</label>{{ form.requirements }}</div>
-                <div class="grid md:grid-cols-2 gap-4">
-                    <div><label for="id_deadline" class="block text-sm font-semibold mb-1 text-gray-700">Date limite</label>{{ form.deadline }}</div>
-                    <div><label for="id_attachments" class="block text-sm font-semibold mb-1 text-gray-700">Documents</label>{{ form.attachments }}</div>
-                </div>
-
-                <button type="submit" class="btn-ripple inline-flex w-full items-center justify-center rounded-full bg-cga-gold px-6 py-3 text-sm font-bold text-cga-dark sm:w-auto">Envoyer la demande</button>
-            </form>
-        </div>
-    </div>
-</section>
+{% include 'components/page_head.html' with title='Budget, délais, livrables' lead='Plus votre description est précise, plus le devis arrive vite et tombe juste.' %}
+<section class="band"><div class="wrap grid gap-14 lg:grid-cols-[1.5fr_1fr] lg:gap-20">
+    <form method="post" enctype="multipart/form-data" class="grid gap-6 sm:grid-cols-2" aria-label="Formulaire de devis">{% csrf_token %}
+        {% if form.non_field_errors %}<div class="form-alert sm:col-span-2" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+        <h2 class="title-sm sm:col-span-2">Vous</h2>
+        {% include 'components/field.html' with field=form.contact_name label='Nom du contact' %}
+        {% include 'components/field.html' with field=form.company_name label='Entreprise' %}
+        {% include 'components/field.html' with field=form.email label='Email' %}
+        {% include 'components/field.html' with field=form.phone label='Téléphone' %}
+        <h2 class="title-sm mt-4 sm:col-span-2">Votre projet</h2>
+        {% include 'components/field.html' with field=form.project_title label='Titre du projet' wide=True %}
+        {% include 'components/field.html' with field=form.service label='Service' %}
+        {% include 'components/field.html' with field=form.budget_range label='Budget estimé' %}
+        {% include 'components/field.html' with field=form.project_description label='Description' wide=True %}
+        {% include 'components/field.html' with field=form.requirements label='Exigences particulières' wide=True %}
+        {% include 'components/field.html' with field=form.deadline label='Date limite' %}
+        {% include 'components/field.html' with field=form.attachments label='Documents' %}
+        <div class="sm:col-span-2"><button type="submit" class="btn-gold w-full sm:w-auto">Envoyer la demande</button></div>
+    </form>
+    <aside class="reveal h-fit lg:sticky lg:top-28"><h2 class="title-sm">Ce qui se passe ensuite</h2>
+        <ol class="mt-7 space-y-7">
+            <li class="border-l-4 border-gold pl-6"><h3 class="text-lg">Nous lisons votre demande</h3><p class="mt-1">Et nous vous appelons s'il manque une information.</p></li>
+            <li class="border-l-4 border-gold/60 pl-6"><h3 class="text-lg">Nous cadrons ensemble</h3><p class="mt-1">Contraintes, priorités, ce qui peut attendre.</p></li>
+            <li class="border-l-4 border-gold/30 pl-6"><h3 class="text-lg">Vous recevez un devis</h3><p class="mt-1">Un prix, des étapes et un calendrier.</p></li>
+        </ol></aside>
+</div></section>
 {% endblock %}
