@@ -1,0 +1,9 @@
+<fieldset class="mt-7 border-t border-slate-100 pt-5" data-rows>
+    <legend class="sr-only">{{ resource.inline.label }}</legend>
+    <div class="mb-3 flex items-center justify-between gap-3"><h3 class="font-display text-sm font-semibold text-slate-900">{{ resource.inline.label }}</h3>
+        <button type="button" class="btn btn-ghost h-9" data-add-row><i class="fas fa-plus" aria-hidden="true"></i>Ajouter une ligne</button></div>
+    {{ formset.management_form }}{% if formset.non_form_errors %}<div class="alert-error mb-3" role="alert">{{ formset.non_form_errors }}</div>{% endif %}
+    <div class="overflow-x-auto"><table class="min-w-full"><thead><tr>{% for field in formset.blank.visible_fields %}<th scope="col" class="px-1.5 pb-2 text-left text-xs font-medium text-slate-400">{% if field.name == 'DELETE' %}Retirer{% else %}{{ field.label }}{% endif %}</th>{% endfor %}</tr></thead>
+        <tbody data-row-body>{% for row in formset %}{% include 'erp/_row.html' %}{% endfor %}</tbody></table></div>
+    <template data-row-template>{% include 'erp/_row.html' with row=formset.blank %}</template>
+</fieldset>

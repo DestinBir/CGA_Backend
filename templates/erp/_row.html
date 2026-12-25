@@ -1,0 +1,1 @@
+<tr class="align-top">{% for field in row.visible_fields %}<td class="min-w-[7rem] p-1.5">{{ field }}{{ field.errors }}{% if forloop.last %}{% for hidden in row.hidden_fields %}{{ hidden }}{% endfor %}{{ row.non_field_errors }}{% endif %}</td>{% endfor %}</tr>
