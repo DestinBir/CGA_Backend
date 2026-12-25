@@ -1,4 +1,5 @@
 {% extends 'dashboard_base.html' %}
+{% load cga_filters %}
 {% load static %}
 
 {% block dashboard_content %}
@@ -48,9 +49,7 @@
             <div>
                 <h3 class="text-sm font-semibold text-slate-900 mb-3">Aperçu du contenu</h3>
                 <div class="bg-slate-50 rounded-lg p-4 border border-slate-200 text-sm text-slate-600 max-h-96 overflow-auto">
-                    {% autoescape off %}
-                        {{ object.content_html }}
-                    {% endautoescape %}
+                    {{ object.content_html|email_html }}
                 </div>
             </div>
 

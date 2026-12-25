@@ -1,10 +1,11 @@
 {% extends 'website/public_base.html' %}
+{% load cga_filters %}
 {% block meta_title %}{{ page.title }} | Code, Growth Alive{% endblock %}
 {% block meta_description %}Page légale CGA: {{ page.title }}.{% endblock %}
 {% block content %}
 {% include 'components/page_head.html' with title=page.title %}
 <section class="band"><div class="wrap-text">
-    <article class="rich">{{ page.content|safe }}</article>
+    <article class="rich">{{ page.content|page_html }}</article>
     {% if page.company_name or page.company_form or page.registration_number or page.headquarters_address or page.share_capital or page.legal_representative %}
     <section class="panel mt-12"><h2 class="text-2xl">Informations sur la société</h2><dl class="facts mt-6">
         {% if page.company_name %}<div><dt>Raison sociale</dt><dd>{{ page.company_name }}</dd></div>{% endif %}
