@@ -8,8 +8,8 @@
     <meta name="description" content="{% block meta_description %}{{ site_settings.meta_description|default:'Code, Growth Alive (CGA) accompagne les entreprises avec des solutions web, mobile, IA, design, réseau et formation à Bukavu, RDC.' }}{% endblock %}">
     <meta name="keywords" content="{% block meta_keywords %}{{ site_settings.meta_keywords|default:'CGA, Code Growth Alive, Bukavu, développement web, Django, React, ERP, IA, réseau, design, formation' }}{% endblock %}">
     <meta name="author" content="Code, Growth Alive">
-    <meta name="robots" content="index, follow">
-    <meta name="theme-color" content="#D4A017">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#17191C">
 
     <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
     <link rel="icon" type="image/svg+xml" href="{% static 'images/logo.svg' %}">
@@ -20,41 +20,33 @@
     <meta property="og:title" content="{% block og_title %}{{ page_title|default:'CGA - Code, Growth Alive' }}{% endblock %}">
     <meta property="og:description" content="{% block og_description %}{{ site_settings.meta_description|default:'Startup technologique résiliente à Bukavu : web, mobile, IA, design, réseau et formation.' }}{% endblock %}">
     <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
-    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'images/cga_home.png' %}">
+    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'images/web/cga-share.jpg' %}">
 
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{% block twitter_title %}{{ page_title|default:'CGA - Code, Growth Alive' }}{% endblock %}">
     <meta name="twitter:description" content="{% block twitter_description %}{{ site_settings.meta_description|default:'Des solutions numériques pragmatiques qui font grandir votre activité.' }}{% endblock %}">
-    <meta name="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'images/cga_home.png' %}">
+    <meta name="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'images/web/cga-share.jpg' %}">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-    <script src="https://kit.fontawesome.com/a2e0e6ad65.js" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="{% static 'vendor/fontawesome/css/all.min.css' %}">
+    <link rel="stylesheet" href="{% static 'dist/public.css' %}">
 
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="{% static 'js/tailwind-public-config.js' %}"></script>
-    <link rel="stylesheet" href="{% static 'css/public-site.css' %}">
     <link rel="stylesheet" href="{% static 'css/messages-toast.css' %}">
-    <link rel="stylesheet" href="{% static 'css/ui-fixes.css' %}">
-    <link rel="stylesheet" href="{% static 'css/system-pages.css' %}">
+    <script>(function(){try{var t=localStorage.getItem('cga-public-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}})();</script>
     <meta name="format-detection" content="telephone=no">
     {% block extra_head %}{% endblock %}
 </head>
-<body class="auth-page font-sans text-cga-text bg-white antialiased flex flex-col min-h-screen">
-    <div id="scrollProgress" class="fixed top-0 left-0 h-1 bg-cga-gold z-[60]"></div>
-
+<body class="min-h-screen font-sans antialiased">
     {% include 'components/messages_toast.html' %}
-
-    <main class="flex-1">
-    {% block content %}{% endblock %}
-    </main>
-
-    {% block page_footer %}
-        {% include 'components/footer.html' %}
-    {% endblock %}
-
+    <div class="grid min-h-screen lg:grid-cols-[minmax(26rem,.9fr)_1.1fr]">
+        <main id="public-main" class="flex flex-col px-6 py-8 sm:px-12 lg:px-16">
+            <div class="flex items-center justify-between"><a href="{% block back_url %}{% url 'website:home' %}{% endblock %}" class="more text-sm">{% block back_label %}Retour au site{% endblock %}</a><button type="button" class="nav-icon !text-ink hover:!bg-mist" data-theme-toggle aria-label="Changer de thème"><i class="fa-solid fa-moon" aria-hidden="true"></i></button></div>
+            <div class="my-auto w-full max-w-md py-12">{% block content %}{% endblock %}</div>
+        </main>
+        <aside class="on-dark relative isolate hidden overflow-hidden bg-night lg:block" aria-hidden="true">
+            <canvas data-growth="hero" class="absolute inset-0 -z-10 h-full w-full"></canvas>
+            <div class="p-14"><img src="{% static 'images/logo.png' %}" alt="" class="h-16 w-auto"><p class="mt-10 max-w-md font-display text-4xl font-semibold leading-tight text-white">Tout CGA au même endroit.</p></div>
+        </aside>
+    </div>
     <script src="{% static 'js/messages-toast.js' %}"></script>
     <script src="{% static 'js/public-site.js' %}"></script>
     {% block extra_js %}{% endblock %}
