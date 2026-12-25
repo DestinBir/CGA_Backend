@@ -1,0 +1,5 @@
+-r production.txt
+pytest==9.2.0
+pytest-django==4.14.0
+tblib==3.2.2        # readable tracebacks with manage.py test --parallel
+pypdf==6.21.2       # PDF assertions
