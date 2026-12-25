@@ -6,12 +6,12 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from dashboard.models import Notification
-from internships.models import Certificate, Intern, Mentor
-from internships.tests import InternshipTestDataMixin
+from apps.dashboard.models import Notification
+from apps.internships.models import Certificate, Intern, Mentor
+from apps.internships.tests import InternshipTestDataMixin
 
 
-@patch('dashboard.middleware.AutoMarkOverdueMiddleware._check_overdue_invoices')
+@patch('apps.dashboard.middleware.AutoMarkOverdueMiddleware._check_overdue_invoices')
 class InternshipInternalLinkTests(InternshipTestDataMixin, TestCase):
     def setUp(self):
         super().setUp()

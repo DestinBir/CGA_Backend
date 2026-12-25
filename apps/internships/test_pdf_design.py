@@ -8,7 +8,7 @@ from django.test import SimpleTestCase
 from pypdf import PdfReader
 from weasyprint import HTML
 from xhtml2pdf import pisa
-from internships.pdf import _simple_pdf, render_certificate_pdf
+from apps.internships.pdf import _simple_pdf, render_certificate_pdf
 
 
 class CertificatePDFDesignTests(SimpleTestCase):
