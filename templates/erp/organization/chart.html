@@ -1,0 +1,7 @@
+{% extends 'dashboard_base.html' %}
+{% block dashboard_content %}
+{% include 'erp/_head.html' with crumb='Organigramme' %}
+<div class="page-head"><div><h2>Organigramme</h2><p>Départements actifs, responsables et effectifs.</p></div></div>
+{% if tree %}<ul class="org-tree">{% include 'erp/organization/_node.html' with nodes=tree %}</ul>
+{% else %}<section class="card">{% include 'dashboard/includes/empty_state.html' with icon='fas fa-sitemap' title='Aucun département actif' %}</section>{% endif %}
+{% endblock %}
