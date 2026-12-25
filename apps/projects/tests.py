@@ -4,9 +4,9 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
-from clients.models import Client
-from projects.models import Project, ProjectMilestone, ProjectDocument
-from services.models import Service
+from apps.clients.models import Client
+from apps.projects.models import Project, ProjectMilestone, ProjectDocument
+from apps.services.models import Service
 
 User = get_user_model()
 
