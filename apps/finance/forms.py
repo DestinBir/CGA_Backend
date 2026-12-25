@@ -7,10 +7,10 @@ from django.forms import inlineformset_factory, BaseInlineFormSet
 from django.utils import timezone
 from datetime import timedelta
 from .models import Invoice, InvoiceLineItem, Payment, ExternalTransaction
-from finance.models import Proforma
-from finance.models import ProformaLineItem
-from clients.models import Client
-from projects.models import Project
+from apps.finance.models import Proforma
+from apps.finance.models import ProformaLineItem
+from apps.clients.models import Client
+from apps.projects.models import Project
 from .ohada import OHADA_ACCOUNTS
 
 VALID_ACCOUNT_CODES = {code for code, _label in OHADA_ACCOUNTS.values()} | {'101', '108', '164', '401', '16'}
@@ -373,18 +373,62 @@ class ProformaForm(forms.ModelForm):
         return cleaned_data
 
 
-class PaymentForm(forms.ModelForm):
+class OriginalCurrencyMixin:
+    """Form side of ``OriginalCurrency``: USD amount or original amount, one is required."""
+    date_field = ''
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['amount'].required = False
+        self.fields['amount'].label = 'Montant (USD)'
+        self.fields['original_currency'].required = False
+
+    def clean(self):
+        data = super().clean() or self.cleaned_data
+        currency = data.get('original_currency') or 'USD'
+        data['original_currency'] = currency
+        on = data.get(self.date_field)
+        if currency == 'USD':
+            data['original_amount'] = None
+            if data.get('amount') is None and 'amount' not in self.errors:
+                self.add_error('amount', 'Ce champ est obligatoire.')
+        elif not data.get('original_amount'):
+            if 'original_amount' not in self.errors:
+                self.add_error('original_amount', f'Indiquez le montant en {currency}.')
+        elif on:
+            self.instance.original_currency = currency
+            self.instance.original_amount = data['original_amount']
+            try:
+                data['amount'] = self.instance.convert(on)
+            except forms.ValidationError as error:
+                self.add_error('original_currency', error)
+            else:
+                if data['amount'] <= 0:
+                    self.add_error('original_amount', 'Ce montant vaut moins de 0,01 USD.')
+        return data
+
+    def save(self, commit=True):
+        if self.instance.original_currency == 'USD':
+            self.instance.exchange_rate = 1
+        return super().save(commit)
+
+
+class PaymentForm(OriginalCurrencyMixin, forms.ModelForm):
+    date_field = 'payment_date'
+
     """Form for recording payments"""
     
     class Meta:
         model = Payment
-        fields = ['amount', 'payment_method', 'payment_date', 'debit_account_code', 'credit_account_code', 'reference', 'notes']
+        fields = ['amount', 'original_currency', 'original_amount', 'payment_method', 'payment_date', 'debit_account_code', 'credit_account_code', 'reference', 'notes']
         widgets = {
             'amount': forms.NumberInput(attrs={
                 'class': 'form-control',
                 'step': '0.01',
                 'placeholder': 'Montant'
             }),
+            'original_currency': forms.Select(attrs={'class': 'form-control'}),
+            'original_amount': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
             'payment_method': forms.Select(attrs={'class': 'form-control'}),
             'payment_date': forms.DateInput(format='%Y-%m-%d', attrs={
                 'class': 'form-control',
@@ -486,7 +530,7 @@ class ExternalTransactionForm(forms.ModelForm):
         ohada_label = cleaned_data.get('ohada_account_label')
 
         if category and not ohada_code:
-            from finance.ohada import OHADA_ACCOUNTS, account_label
+            from apps.finance.ohada import OHADA_ACCOUNTS, account_label
             mapping = {
                 'capital': ('101', 'Capital social'),
                 'loan': ('164', 'Emprunts'),
@@ -507,7 +551,7 @@ class ExternalTransactionForm(forms.ModelForm):
             cleaned_data['ohada_account_code'] = code
             cleaned_data['ohada_account_label'] = label
         elif ohada_code and not ohada_label:
-            from finance.ohada import account_label
+            from apps.finance.ohada import account_label
             cleaned_data['ohada_account_label'] = account_label(ohada_code) or ''
 
         if cleaned_data.get('paid_amount') and cleaned_data.get('amount'):
