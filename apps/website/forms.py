@@ -1,6 +1,8 @@
 from pathlib import Path
 
 from django import forms
+
+from apps.core.utils.validators import validate_file_signature, validate_image_size, validate_public_document
 from apps.website.models import NewsletterSubscription, Contact, Quote, Feedback, JobApplication, JobListing
 from apps.clients.models import Client
 
@@ -115,6 +117,13 @@ class QuoteForm(forms.ModelForm):
         }
 
 
+    def clean_attachments(self):
+        attachments = self.cleaned_data.get('attachments')
+        if attachments:
+            validate_public_document(attachments)
+        return attachments
+
+
 class JobApplicationForm(forms.ModelForm):
     """
     Formulaire public pour candidatures emploi et stage.
@@ -220,6 +229,12 @@ class JobApplicationForm(forms.ModelForm):
             raise forms.ValidationError('Les candidatures de stage doivent utiliser le formulaire stage dédié.')
         return cleaned_data
 
+    def clean_photo(self):
+        photo = self.cleaned_data.get('photo')
+        if photo:
+            validate_image_size(photo)
+        return photo
+
     def clean_cv(self):
         cv = self.cleaned_data.get('cv')
         if not cv:
@@ -242,6 +257,7 @@ class JobApplicationForm(forms.ModelForm):
             raise forms.ValidationError('Le type du fichier CV n\'est pas autorisé.')
         if cv.size > max_size:
             raise forms.ValidationError('Le CV ne doit pas dépasser 5 Mo.')
+        validate_file_signature(cv)
 
         return cv
 

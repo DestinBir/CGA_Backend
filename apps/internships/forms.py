@@ -1,6 +1,7 @@
 from django import forms
 from django.utils import timezone
 
+from apps.core.utils.validators import validate_document_size, validate_image_size
 from apps.website.models import JobApplication
 
 from .models import CertificateVerification, Internship, Remark, WeeklyReport, Task, Evaluation
@@ -58,6 +59,20 @@ class InternshipApplicationForm(forms.ModelForm):
         self.fields['cover_letter_file'].widget.attrs['accept'] = '.pdf,.doc,.docx'
         self.fields['transcript'].widget.attrs['accept'] = '.pdf,.jpg,.jpeg,.png'
         self.fields['additional_files'].widget.attrs['accept'] = '.pdf,.zip,.doc,.docx,.jpg,.jpeg,.png'
+
+    def clean_photo(self):
+        photo = self.cleaned_data.get('photo')
+        if photo:
+            validate_image_size(photo)
+        return photo
+
+    def clean_cv(self):
+        cv = self.cleaned_data.get('cv')
+        if cv:
+            if cv.name.rsplit('.', 1)[-1].lower() not in ('pdf', 'doc', 'docx'):
+                raise forms.ValidationError('Le CV doit être un fichier PDF, DOC ou DOCX.')
+            validate_document_size(cv)
+        return cv
 
     def clean_consent(self):
         consent = self.cleaned_data.get('consent')
