@@ -1,0 +1,10 @@
+{% extends 'dashboard_base.html' %}
+{% block dashboard_content %}
+<div class="page-head"><div><h2>Rapports</h2><p>Chiffres calculés en direct depuis la base, exportables en PDF, Excel et CSV.</p></div></div>
+{% for label, reports in groups %}
+<section class="mb-8"><h3 class="mb-3 font-display text-sm font-semibold text-slate-500">{{ label }}</h3>
+    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{% for item in reports %}
+        <a href="{% url 'reporting:detail' item.slug %}" class="card flex items-start gap-4 p-5 transition hover:-translate-y-0.5 hover:shadow-panel"><i class="fas {{ item.icon }} mt-1 w-5 text-center text-cga-gold" aria-hidden="true"></i><span class="min-w-0"><span class="block font-semibold text-slate-900">{{ item.title }}</span><span class="mt-1 block text-sm text-slate-500">{{ item.description }}</span></span></a>{% endfor %}
+    </div></section>
+{% empty %}<section class="card">{% include 'dashboard/includes/empty_state.html' with icon='fas fa-chart-column' title='Aucun rapport accessible' message="Demandez l'accès à un administrateur." %}</section>{% endfor %}
+{% endblock %}
