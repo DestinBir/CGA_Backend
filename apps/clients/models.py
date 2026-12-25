@@ -1,10 +1,10 @@
 from django.db import models
 from django.core.validators import FileExtensionValidator
 from decimal import Decimal
-from core.status import InvoiceStatus
-from core.notifications import emit_new_client_event
-from core.utils.validators import validate_document_size
-from website.models import NewsletterSubscription
+from apps.core.status import InvoiceStatus
+from apps.core.notifications import emit_new_client_event
+from apps.core.utils.validators import validate_document_size
+from apps.website.models import NewsletterSubscription
 
 class Client(models.Model):
     """
