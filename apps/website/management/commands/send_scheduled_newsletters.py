@@ -1,8 +1,8 @@
 from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
 
-from core.notifications import send_due_newsletters
-from core.notifications.email import email_backend_can_send
+from apps.core.notifications import send_due_newsletters
+from apps.core.notifications.email import email_backend_can_send
 
 
 class Command(BaseCommand):
@@ -18,7 +18,7 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         now = timezone.now()
         if options['dry_run']:
-            from website.models import Newsletter
+            from apps.website.models import Newsletter
 
             due_newsletters = Newsletter.objects.filter(
                 status='scheduled',

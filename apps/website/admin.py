@@ -295,7 +295,7 @@ class NewsletterAdmin(admin.ModelAdmin):
     
     def send_newsletter(self, request, queryset):
         """Action pour envoyer une newsletter"""
-        from core.notifications import send_newsletter_to_subscribers
+        from apps.core.notifications import send_newsletter_to_subscribers
         
         for newsletter in queryset.filter(status__in=['draft', 'failed']):
             try:

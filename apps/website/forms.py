@@ -1,8 +1,8 @@
 from pathlib import Path
 
 from django import forms
-from website.models import NewsletterSubscription, Contact, Quote, Feedback, JobApplication, JobListing
-from clients.models import Client
+from apps.website.models import NewsletterSubscription, Contact, Quote, Feedback, JobApplication, JobListing
+from apps.clients.models import Client
 
 class ContactForm(forms.ModelForm):
     """

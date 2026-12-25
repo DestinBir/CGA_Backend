@@ -4,9 +4,9 @@ from django.db.models import Q
 from django.urls import reverse
 from django.utils import timezone
 
-from internships.models import Internship
-from services.models import Service
-from website.models import JobListing, LegalPage, PortfolioProject
+from apps.internships.models import Internship
+from apps.services.models import Service
+from apps.website.models import JobListing, LegalPage, PortfolioProject
 
 
 class StaticPageSitemap(Sitemap):

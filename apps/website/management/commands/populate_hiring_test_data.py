@@ -5,7 +5,7 @@ Usage: python manage.py populate_hiring_test_data
 
 from django.core.management.base import BaseCommand
 from django.utils import timezone
-from website.models import JobListing, JobApplication
+from apps.website.models import JobListing, JobApplication
 import json
 
 
