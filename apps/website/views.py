@@ -1,3 +1,4 @@
+from apps.products.models import Product
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.generic import TemplateView, DetailView, FormView, ListView, View, CreateView
 from django.contrib import messages
@@ -10,24 +11,24 @@ from django.views.decorators.http import require_http_methods
 from django.utils.decorators import method_decorator
 import logging
 
-from core.utils.ratelimit import rate_limit
+from apps.core.utils.ratelimit import rate_limit
 
 logger = logging.getLogger(__name__)
 from django.db.models import Avg, F
 from django.db.models import Q
 from django.utils import timezone
 import logging
-from services.models import Service
-from projects.models import Project
-from website.models import (
+from apps.services.models import Service
+from apps.projects.models import Project
+from apps.website.models import (
     HomePage, Testimonial, TeamMember, Contact, Quote, SiteSettings, NewsletterSubscription,
     NewsletterUnsubscribe, Partner, LegalPage, Technology, PortfolioProject, Feedback,
     JobApplication, JobListing,
 )
-from accounts.models import User
-from finance.models import Award
+from apps.accounts.models import User
+from apps.finance.models import Award
 from .forms import ContactForm, NewsletterForm, QuoteForm, FeedbackForm, JobApplicationForm
-from core.notifications import (
+from apps.core.notifications import (
     send_contact_form_confirmation,
     notify_contact_received,
     send_newsletter_confirmation,
@@ -55,7 +56,7 @@ Cordialement,
 L'équipe CGA
     """
     try:
-        from core.notifications.email import send_email_async
+        from apps.core.notifications.email import send_email_async
         send_email_async(
             subject,
             [feedback.email],
@@ -65,6 +66,13 @@ L'équipe CGA
     except Exception as e:
         logger.error(f"Erreur lors de l'envoi du mail de confirmation feedback: {e}")
 
+
+POLE_ICONS = {
+    'codega': 'fa-solid fa-code',
+    'cga-design': 'fa-solid fa-palette',
+    'formation': 'fa-solid fa-graduation-cap',
+    'cga-network': 'fa-solid fa-network-wired',
+}
 
 SERVICE_POLES = {
     'codega': {
@@ -265,7 +273,9 @@ class HomeView(TemplateView):
         context['partners'] = Partner.objects.filter(is_featured=True).order_by('order')
         context['technologies'] = Technology.objects.filter(is_active=True).order_by('category', 'order', 'name')
         context['featured_portfolio'] = PortfolioProject.objects.filter(is_active=True, is_featured=True).order_by('order')[:6]
-        context['core_team'] = User.objects.filter(is_core_team=True, is_active=True).order_by('display_order', 'first_name')[:6]
+        if not context['featured_portfolio']:
+            context['featured_portfolio'] = PortfolioProject.objects.filter(is_active=True).order_by('order', '-year')[:6]
+        context['public_products'] = Product.objects.filter(is_public=True)
         context['open_jobs'] = JobListing.objects.filter(
             status='published',
         ).filter(Q(deadline__isnull=True) | Q(deadline__gte=timezone.localdate())).order_by('-published_at')[:3]
@@ -305,6 +315,7 @@ class HomeView(TemplateView):
                 'summary': poles_summary_map.get(pole['slug'], pole['hero_subtitle']),
                 'hero_subtitle': pole['hero_subtitle'],
                 'stack': pole['stack'][:4],
+                'icon_class': POLE_ICONS.get(pole['slug'], 'fa-solid fa-layer-group'),
                 'url_name': poles_route_map.get(pole['slug']),
             })
 
@@ -327,7 +338,7 @@ class AboutView(TemplateView):
 
         from django.db.models import Q
 
-        from internships.models import Certificate, Intern
+        from apps.internships.models import Certificate, Intern
         interns = Intern.objects.filter(is_public=True).select_related('internship', 'mentor').order_by('full_name')
         context['interns'] = interns
         certificates = (
@@ -393,6 +404,7 @@ class ServicesView(TemplateView):
                 'hero_subtitle': pole['hero_subtitle'],
                 'summary': poles_summary_map.get(pole['slug'], pole['hero_subtitle']),
                 'stack': pole['stack'][:4],
+                'icon_class': POLE_ICONS.get(pole['slug'], 'fa-solid fa-layer-group'),
                 'url_name': poles_route_map.get(pole['slug']),
                 'services': pole_services,
                 'services_count': pole_services.count(),
@@ -859,7 +871,7 @@ class JobListingDetailView(DetailView):
         context['page_title'] = self.object.title
         
         # Use dynamic form with questions
-        from website.forms import create_application_form_with_questions
+        from apps.website.forms import create_application_form_with_questions
         application_type = 'internship' if self.object.job_type == 'stage' else 'job'
         context['application_form'] = create_application_form_with_questions(
             self.object,
@@ -886,7 +898,7 @@ class JobListingDetailView(DetailView):
     
     def post(self, request, *args, **kwargs):
         """Handle inline application submission with custom questions"""
-        from website.forms import create_application_form_with_questions
+        from apps.website.forms import create_application_form_with_questions
         self.object = self.get_object()
         job = self.object
         application_type = 'internship' if job.job_type == 'stage' else 'job'
@@ -929,7 +941,7 @@ class JobListingDetailView(DetailView):
             )
             
             # Send confirmation email to applicant
-            from core.notifications.email import send_job_application_confirmation
+            from apps.core.notifications.email import send_job_application_confirmation
             send_job_application_confirmation(application, job)
             
             messages.success(
