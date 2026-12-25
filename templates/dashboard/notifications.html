@@ -16,6 +16,7 @@
                 <button type="submit" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Tout marquer lu</button>
             </form>
         {% endif %}
+        <a href="{% url 'erp:notification_preferences' %}" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Préférences</a>
         {% if request.user.can_manage_users %}
             <a href="{% url 'dashboard:notification_create' %}" class="rounded-lg bg-slate-950 px-4 py-2 text-sm font-semibold text-white">Nouvelle notification</a>
         {% endif %}
