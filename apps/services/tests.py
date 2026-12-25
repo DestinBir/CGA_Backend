@@ -2,7 +2,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase, RequestFactory
 from django.urls import reverse
 
-from services.models import Service, ServiceFeature
+from apps.services.models import Service, ServiceFeature
 
 User = get_user_model()
 
