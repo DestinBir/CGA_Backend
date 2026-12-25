@@ -1,7 +1,5 @@
 # Generated manually for CGA Backend
 
-import secrets
-
 from django.db import migrations
 from django.contrib.auth.hashers import make_password
 
@@ -9,13 +7,12 @@ from django.contrib.auth.hashers import make_password
 def create_core_team_members(apps, schema_editor):
     """
     Crée les comptes des membres de l'équipe principale (Core Team) de CGA.
-    Each user receives a random temporary password and must change it on first login.
+    The accounts start without a usable password.
     """
     User = apps.get_model('accounts', 'User')
     
-    # Generate a random 16-char alphanumeric password (never used — user must reset)
-    temporary_password = secrets.token_urlsafe(16)
-    default_password = make_password("123456789")
+    # No usable password: each person sets theirs through "mot de passe oublié".
+    default_password = make_password(None)
     
     core_team_members = [
         {
