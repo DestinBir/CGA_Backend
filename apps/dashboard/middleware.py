@@ -36,7 +36,7 @@ class AutoMarkOverdueMiddleware:
         cache.set(self.CACHE_KEY, now, timeout=None)
 
         try:
-            from core.tasks import check_overdue_invoices_task
+            from apps.core.tasks import check_overdue_invoices_task
 
             check_overdue_invoices_task.delay()
         except Exception as exc:
@@ -51,7 +51,8 @@ class TrackingMiddleware:
     def __call__(self, request):
         response = self.get_response(request)
         try:
-            self._track(request)
+            if response.status_code == 200:      # a mistyped address or a redirect is not a visit
+                self._track(request)
         except Exception as exc:  # tracking must never break a page load
             logger.warning('Visit tracking failed for %s: %s', request.path, exc)
         return response
@@ -64,6 +65,8 @@ class TrackingMiddleware:
         if request.headers.get('x-requested-with') == 'XMLHttpRequest':
             return
         if not is_trackable(request.path):
+            return
+        if request.COOKIES.get('cga_consent') == 'no':
             return
 
         if not request.session.session_key:
