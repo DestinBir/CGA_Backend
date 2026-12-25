@@ -10,6 +10,8 @@ import logging
 
 from django.core.cache import cache
 
+from apps.core.utils.ip import client_ip  # noqa: F401  (re-exported for the middleware)
+
 logger = logging.getLogger(__name__)
 
 TRACKING_EXCLUDED_PREFIXES = (
@@ -19,6 +21,8 @@ TRACKING_EXCLUDED_PREFIXES = (
     '/dashboard/',
     '/accounts/',
     '/api/',
+    '/erp/',
+    '/health/',
     '/favicon',
     '/robots.txt',
     '/sitemap',
@@ -61,13 +65,6 @@ def filter_public_visits(queryset):
     for suffix in TRACKING_EXCLUDED_SUFFIXES:
         noise |= Q(page_url__iendswith=suffix)
     return queryset.exclude(noise)
-
-
-def client_ip(request):
-    forwarded = request.META.get('HTTP_X_FORWARDED_FOR')
-    if forwarded:
-        return forwarded.split(',')[0].strip()
-    return request.META.get('REMOTE_ADDR')
 
 
 def _is_private_ip(ip):
