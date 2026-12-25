@@ -1,34 +1,18 @@
 {% extends 'website/public_base.html' %}
-
 {% block meta_title %}{{ page.title }} | Code, Growth Alive{% endblock %}
 {% block meta_description %}Page légale CGA: {{ page.title }}.{% endblock %}
-
 {% block content %}
-<section class="hero-gradient immersive-layer text-white pt-32 pb-16 section-connector">
-    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 reveal">
-        <p class="text-cga-gold text-xs uppercase tracking-[0.2em] font-bold">Informations légales</p>
-        <h1 class="mt-4 text-4xl sm:text-5xl font-black"><i class="fa-solid fa-scale-balanced text-cga-gold mr-2"></i>{{ page.title }}</h1>
-    </div>
-</section>
-
-<section class="py-16 bg-white">
-    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-        <article class="card-soft p-7 prose max-w-none prose-headings:font-black prose-a:text-cga-gold reveal">
-            {{ page.content|safe }}
-        </article>
-        {% if page.company_name or page.company_form or page.registration_number or page.headquarters_address or page.share_capital or page.legal_representative %}
-        <section class="card-soft mt-6 p-7">
-            <h2 class="text-xl font-bold">Informations sur la société</h2>
-            <dl class="mt-4 space-y-3">
-                {% if page.company_name %}<div><dt class="font-semibold">Raison sociale</dt><dd>{{ page.company_name }}</dd></div>{% endif %}
-                {% if page.company_form %}<div><dt class="font-semibold">Forme juridique</dt><dd>{{ page.company_form }}</dd></div>{% endif %}
-                {% if page.registration_number %}<div><dt class="font-semibold">Numéro d'enregistrement</dt><dd>{{ page.registration_number }}</dd></div>{% endif %}
-                {% if page.headquarters_address %}<div><dt class="font-semibold">Siège social</dt><dd>{{ page.headquarters_address|linebreaksbr }}</dd></div>{% endif %}
-                {% if page.share_capital %}<div><dt class="font-semibold">Capital social</dt><dd>{{ page.share_capital }}</dd></div>{% endif %}
-                {% if page.legal_representative %}<div><dt class="font-semibold">Représentant légal</dt><dd>{{ page.legal_representative }}</dd></div>{% endif %}
-            </dl>
-        </section>
-        {% endif %}
-    </div>
-</section>
+{% include 'components/page_head.html' with title=page.title %}
+<section class="band"><div class="wrap-text">
+    <article class="rich">{{ page.content|safe }}</article>
+    {% if page.company_name or page.company_form or page.registration_number or page.headquarters_address or page.share_capital or page.legal_representative %}
+    <section class="panel mt-12"><h2 class="text-2xl">Informations sur la société</h2><dl class="facts mt-6">
+        {% if page.company_name %}<div><dt>Raison sociale</dt><dd>{{ page.company_name }}</dd></div>{% endif %}
+        {% if page.company_form %}<div><dt>Forme juridique</dt><dd>{{ page.company_form }}</dd></div>{% endif %}
+        {% if page.registration_number %}<div><dt>Numéro d'enregistrement</dt><dd>{{ page.registration_number }}</dd></div>{% endif %}
+        {% if page.headquarters_address %}<div><dt>Siège social</dt><dd>{{ page.headquarters_address|linebreaksbr }}</dd></div>{% endif %}
+        {% if page.share_capital %}<div><dt>Capital social</dt><dd>{{ page.share_capital }}</dd></div>{% endif %}
+        {% if page.legal_representative %}<div><dt>Représentant légal</dt><dd>{{ page.legal_representative }}</dd></div>{% endif %}
+    </dl></section>{% endif %}
+</div></section>
 {% endblock %}
