@@ -1,0 +1,10 @@
+from django.apps import AppConfig
+
+
+class RecruitmentConfig(AppConfig):
+    name = 'apps.recruitment'
+    label = 'recruitment'
+    verbose_name = 'Recrutement'
+
+    def ready(self):
+        from . import signals  # noqa: F401
