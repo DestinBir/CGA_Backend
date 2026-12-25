@@ -6,7 +6,7 @@ need to be managed.  Fernet guarantees authenticity + confidentiality.
 
 Usage in a model::
 
-    from core.utils.crypto import encrypt_secret, decrypt_secret
+    from apps.core.utils.crypto import encrypt_secret, decrypt_secret
 
     class MyModel(models.Model):
         _encrypted_field = models.BinaryField(null=True)

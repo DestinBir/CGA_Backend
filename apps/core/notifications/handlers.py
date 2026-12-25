@@ -21,7 +21,7 @@ logger = logging.getLogger(__name__)
 
 def create_dashboard_notifications(users, title, message, notification_type='general', link=''):
     """Create internal dashboard notifications for the given users."""
-    from dashboard.models import Notification
+    from apps.dashboard.models import Notification
 
     notifications = [
         Notification(
@@ -40,7 +40,7 @@ def create_dashboard_notifications(users, title, message, notification_type='gen
 
 
 def users_for_roles(*roles):
-    from accounts.models import User
+    from apps.accounts.models import User
 
     return User.objects.filter(is_active=True, role__in=roles).distinct()
 

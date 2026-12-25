@@ -7,7 +7,7 @@ from django.core.mail import send_mail
 from django.template.loader import render_to_string
 from django.conf import settings
 from .models import status_changed
-from core.notifications.events import emit_status_change_event
+from apps.core.notifications.events import emit_status_change_event
 
 
 @receiver(status_changed)
@@ -16,7 +16,7 @@ def handle_status_change_notifications(sender, instance, old_status, new_status,
     Emit notifications when status changes.
     This is consumed by the notifications module to send emails.
     """
-    from projects.models import Project
+    from apps.projects.models import Project
     from .enums import ProjectStatus
     
     # Emit event for notification system to consume
@@ -33,7 +33,7 @@ def handle_status_change_notifications(sender, instance, old_status, new_status,
     if isinstance(instance, Project):
         if new_status == ProjectStatus.COMPLETED:
             # Close open milestones
-            from projects.models import ProjectMilestone
+            from apps.projects.models import ProjectMilestone
             from django.utils import timezone
             ProjectMilestone.objects.filter(
                 project=instance,

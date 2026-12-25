@@ -49,7 +49,7 @@ class StatusTransitionService:
         Returns:
             tuple: (valid: bool, error_message: str)
         """
-        from projects.models import Project
+        from apps.projects.models import Project
         from .enums import ProjectStatus
         
         if new_status == ProjectStatus.COMPLETED:
@@ -96,7 +96,7 @@ class ProjectStatusTransitionContext:
     def on_completed(self):
         """Side effects when project moves to COMPLETED"""
         # Example: close open milestones, trigger completion email, etc.
-        from projects.models import ProjectMilestone
+        from apps.projects.models import ProjectMilestone
         ProjectMilestone.objects.filter(
             project=self.project,
             completed=False

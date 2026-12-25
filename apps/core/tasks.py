@@ -7,7 +7,7 @@ logger = logging.getLogger(__name__)
 
 @shared_task
 def send_email_task(subject, recipient_list, template_name=None, context=None, html_message=None, from_email=None, sender_type='info'):
-    from core.notifications.email import _send_email_sync
+    from apps.core.notifications.email import _send_email_sync
     return _send_email_sync(
         subject, recipient_list, template_name, context, html_message, from_email, sender_type, True
     )
@@ -15,8 +15,8 @@ def send_email_task(subject, recipient_list, template_name=None, context=None, h
 
 @shared_task
 def send_newsletter_task(newsletter_id):
-    from core.notifications.email import _send_newsletter_sync
-    from website.models import Newsletter
+    from apps.core.notifications.email import _send_newsletter_sync
+    from apps.website.models import Newsletter
 
     newsletter = Newsletter.objects.get(pk=newsletter_id)
     _send_newsletter_sync(newsletter)
@@ -25,7 +25,7 @@ def send_newsletter_task(newsletter_id):
 
 @shared_task
 def send_due_newsletters_task():
-    from core.notifications.email import send_due_newsletters
+    from apps.core.notifications.email import send_due_newsletters
 
     processed = send_due_newsletters()
     return [(newsletter.pk, sent_count) for newsletter, sent_count in processed]
@@ -33,21 +33,21 @@ def send_due_newsletters_task():
 
 @shared_task
 def send_job_closed_task(job_id):
-    from core.notifications.email import _send_job_closed_notifications
+    from apps.core.notifications.email import _send_job_closed_notifications
 
     _send_job_closed_notifications(job_id)
 
 
 @shared_task
 def send_application_decision_task(application_id, decision, feedback=None):
-    from core.notifications.email import _send_decision_email
+    from apps.core.notifications.email import _send_decision_email
 
     _send_decision_email(application_id, decision, feedback)
 
 
 @shared_task
 def send_daily_team_report_task():
-    from core.notifications.email import send_team_report
+    from apps.core.notifications.email import send_team_report
 
     history, sent_count = send_team_report(report_type='daily')
     return {'history_id': history.pk, 'sent_count': sent_count}
@@ -55,7 +55,7 @@ def send_daily_team_report_task():
 
 @shared_task
 def send_weekly_team_report_task():
-    from core.notifications.email import send_team_report
+    from apps.core.notifications.email import send_team_report
 
     history, sent_count = send_team_report(report_type='weekly')
     return {'history_id': history.pk, 'sent_count': sent_count}
@@ -63,8 +63,8 @@ def send_weekly_team_report_task():
 
 @shared_task
 def check_overdue_invoices_task():
-    from core.status import InvoiceStatus
-    from finance.models import Invoice
+    from apps.core.status import InvoiceStatus
+    from apps.finance.models import Invoice
     from django.utils import timezone
 
     today = timezone.localdate()
