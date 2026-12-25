@@ -3,4 +3,4 @@
 {% block error_code %}403{% endblock %}
 {% block error_heading %}Accès refusé{% endblock %}
 {% block error_description %}Vous n'avez pas les autorisations nécessaires pour accéder à cette page. Si vous pensez qu'il s'agit d'une erreur, contactez l'administrateur.{% endblock %}
-{% block error_details %}{% if reason %}<p class="error-detail">{{ reason }}</p>{% endif %}{% endblock %}
+{% block error_details %}{% if reason %}<p class="mt-4 max-w-xl break-words text-sm">{{ reason }}</p>{% endif %}{% endblock %}
