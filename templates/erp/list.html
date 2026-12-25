@@ -1,0 +1,44 @@
+{% extends 'dashboard_base.html' %}
+{% load erp %}
+{% block dashboard_content %}
+{% include 'erp/_head.html' %}
+<div class="page-head">
+    <div class="min-w-0"><h2>{{ resource.label_plural|capfirst }}</h2>{% if resource.description %}<p>{{ resource.description }}</p>{% endif %}</div>
+    <div class="flex flex-wrap items-center gap-2">
+        {% include 'erp/_view_switch.html' with view='list' %}
+        {% if can_export %}
+        <details class="menu">
+            <summary class="btn btn-ghost"><i class="fas fa-download" aria-hidden="true"></i>Exporter</summary>
+            <div class="menu-panel">
+                <a href="{% url 'erp:export' resource.module resource.slug 'xlsx' %}?{{ query }}"><i class="fas fa-file-excel"></i>Excel</a>
+                <a href="{% url 'erp:export' resource.module resource.slug 'csv' %}?{{ query }}"><i class="fas fa-file-csv"></i>CSV</a>
+                <a href="{% url 'erp:export' resource.module resource.slug 'pdf' %}?{{ query }}"><i class="fas fa-file-pdf"></i>PDF</a>
+            </div>
+        </details>
+        {% endif %}
+        {% if can_create %}<a href="{{ create_url }}" class="btn btn-dark"><i class="fas fa-plus" aria-hidden="true"></i>Ajouter</a>{% endif %}
+    </div>
+</div>
+<form method="get" class="filter-bar" hx-get="{{ resource.url }}" hx-target="#records" hx-push-url="true" hx-indicator="#records-loading"
+      hx-trigger="submit, change, keyup changed delay:350ms from:input[type=search]" role="search">
+    {% if resource.search_fields %}
+    <label class="sr-only" for="q">Rechercher</label>
+    <input type="search" id="q" name="q" value="{{ q }}" placeholder="Rechercher…" class="form-control !w-60">
+    {% endif %}
+    {% for f in filters %}
+    <label class="sr-only" for="f-{{ f.name }}">{{ f.label }}</label>
+    <select id="f-{{ f.name }}" name="{{ f.name }}" class="form-control !w-44">
+        <option value="">{{ f.label }} : tous</option>
+        {% for value, label in f.choices %}<option value="{{ value }}" {% if value == f.selected %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    {% endfor %}
+    {% if resource.date_field %}
+    <label class="flex items-center gap-2 text-xs text-slate-500">Du <input type="date" name="from" value="{{ date_from }}" class="form-control !w-40"></label>
+    <label class="flex items-center gap-2 text-xs text-slate-500">au <input type="date" name="to" value="{{ date_to }}" class="form-control !w-40"></label>
+    {% endif %}
+    <noscript><button class="btn btn-dark">Filtrer</button></noscript>
+    <a href="{{ resource.url }}" class="btn btn-ghost">Réinitialiser</a>
+    <span id="records-loading" class="htmx-indicator text-xs text-slate-400" role="status"><i class="fas fa-circle-notch fa-spin" aria-hidden="true"></i> Chargement…</span>
+</form>
+<section id="records" class="card overflow-hidden" aria-live="polite">{% include 'erp/_table.html' %}</section>
+{% endblock %}
