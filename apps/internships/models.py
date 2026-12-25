@@ -259,8 +259,8 @@ class Intern(AuditModel):
             self._notify_certificate_ready()
 
     def _notify_certificate_ready(self):
-        from accounts.models import User
-        from dashboard.models import Notification
+        from apps.accounts.models import User
+        from apps.dashboard.models import Notification
 
         staff = User.objects.filter(is_active=True, role__in=['admin', 'direction', 'project_manager', 'marketing'])
         domain = settings.DEFAULT_FROM_EMAIL.split('@')[-1] if '@' in settings.DEFAULT_FROM_EMAIL else 'codegrowthalive.com'
@@ -281,7 +281,7 @@ class Intern(AuditModel):
             'link': full_link,
         })
         try:
-            from core.notifications.email import send_email_async
+            from apps.core.notifications.email import send_email_async
             staff_emails = [u.email for u in staff if u.email]
             if staff_emails:
                 send_email_async(subject, staff_emails, html_message=message, from_email=settings.DEFAULT_FROM_EMAIL)

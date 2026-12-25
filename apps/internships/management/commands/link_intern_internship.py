@@ -11,8 +11,8 @@ from datetime import date, datetime
 from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
 
-from accounts.models import User
-from internships.models import Intern, Internship
+from apps.accounts.models import User
+from apps.internships.models import Intern, Internship
 
 
 class Command(BaseCommand):

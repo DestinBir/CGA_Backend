@@ -1,7 +1,7 @@
 from django import forms
 from django.utils import timezone
 
-from website.models import JobApplication
+from apps.website.models import JobApplication
 
 from .models import CertificateVerification, Internship, Remark, WeeklyReport, Task, Evaluation
 

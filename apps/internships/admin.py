@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from website.models import JobApplication
+from apps.website.models import JobApplication
 
 from .models import (
     Certificate, CertificateVerification, Department, Evaluation,

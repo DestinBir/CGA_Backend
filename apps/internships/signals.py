@@ -2,9 +2,9 @@ from django.db.models.signals import post_save
 from django.dispatch import receiver
 from django.urls import reverse
 
-from accounts.models import User
-from dashboard.models import Notification
-from website.models import JobApplication
+from apps.accounts.models import User
+from apps.dashboard.models import Notification
+from apps.website.models import JobApplication
 
 from .models import Certificate, Intern
 
