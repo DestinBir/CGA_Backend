@@ -33,7 +33,7 @@
             {% csrf_token %}
             <div class="mb-4 flex flex-wrap items-center gap-3">
                 <label class="flex items-center gap-2 text-sm text-slate-600">
-                    <input type="checkbox" id="select-all" class="rounded border-slate-300">
+                    <input type="checkbox" data-select-all="selected_ids" class="rounded border-slate-300">
                     Tout sélectionner
                 </label>
                 <select name="new_status" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs">
@@ -43,7 +43,7 @@
                     {% endfor %}
                 </select>
                 <button type="submit" formaction="{% url 'dashboard:contact_bulk_status' %}" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">Appliquer statut</button>
-                <button type="submit" formaction="{% url 'dashboard:contact_bulk_delete' %}" class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50">Supprimer</button>
+                <button type="submit" formaction="{% url 'dashboard:contact_bulk_delete' %}" data-confirm-message="Supprimer définitivement les messages sélectionnés ?" class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50">Supprimer</button>
             </div>
 
             <div class="space-y-3">
