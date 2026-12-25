@@ -1,0 +1,50 @@
+# cp .env.example .env, fill it in, then: docker compose up -d --build
+# Put a proxy with HTTPS in front of port 8000 (deploy/nginx/cga.conf).
+x-app: &app
+  build: .
+  image: cga-enterprise
+  env_file: .env
+  environment: &env
+    DB_ENGINE: mysql
+    DB_HOST: db
+    DB_PORT: "3306"
+    CELERY_BROKER_URL: redis://redis:6379/0
+    CELERY_RESULT_BACKEND: redis://redis:6379/0
+    CACHE_URL: redis://redis:6379/1
+  volumes: [media:/srv/cga/media, backups:/srv/cga/backups]
+  restart: unless-stopped
+  depends_on:
+    db: {condition: service_healthy}
+    redis: {condition: service_healthy}
+
+services:
+  web:
+    <<: *app
+    ports: ["127.0.0.1:8000:8000"]
+  worker:
+    <<: *app
+    command: celery -A main worker --loglevel=INFO --concurrency=2
+    healthcheck: {disable: true}
+  beat:            # exactly one
+    <<: *app
+    command: celery -A main beat --loglevel=INFO --schedule=/tmp/celerybeat
+    healthcheck: {disable: true}
+  db:
+    image: mariadb:10.11
+    environment:
+      MARIADB_DATABASE: ${DB_NAME:?set DB_NAME in .env}
+      MARIADB_USER: ${DB_USER:?set DB_USER in .env}
+      MARIADB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      MARIADB_RANDOM_ROOT_PASSWORD: "yes"
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    volumes: [db:/var/lib/mysql]
+    healthcheck: {test: [CMD, healthcheck.sh, --connect, --innodb_initialized], interval: 10s, timeout: 5s, retries: 12}
+    restart: unless-stopped
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    volumes: [redis:/data]
+    healthcheck: {test: [CMD, redis-cli, ping], interval: 10s, timeout: 3s, retries: 6}
+    restart: unless-stopped
+
+volumes: {db: {}, redis: {}, media: {}, backups: {}}
