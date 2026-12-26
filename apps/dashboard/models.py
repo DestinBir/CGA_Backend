@@ -33,6 +33,25 @@ class DashboardWidget(models.Model):
         return f"{self.user.username} - {self.widget_type}"
 
 
+class NotificationQuerySet(models.QuerySet):
+    """Whichever module writes a notification, the person's devices are alerted too."""
+
+    def create(self, **kwargs):
+        from apps.notifications.services import push_rows
+
+        row = super().create(**kwargs)
+        push_rows([row])
+        return row
+
+    def bulk_create(self, objs, *args, push=True, **kwargs):
+        from apps.notifications.services import push_rows
+
+        rows = super().bulk_create(objs, *args, **kwargs)
+        if push:
+            push_rows(rows)
+        return rows
+
+
 class Notification(models.Model):
     """
     Notifications internes
@@ -53,6 +72,8 @@ class Notification(models.Model):
     is_read = models.BooleanField(default=False)
     link = models.CharField(max_length=200, blank=True, help_text='Lien vers la page concernée')
     created_at = models.DateTimeField(auto_now_add=True)
+
+    objects = NotificationQuerySet.as_manager()
     
     class Meta:
         ordering = ['-created_at']
