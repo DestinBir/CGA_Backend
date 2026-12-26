@@ -1,11 +1,24 @@
 {% extends 'dashboard_base.html' %}
+{% load erp_shell %}
 {% block dashboard_content %}
 <div class="page-head"><div><h2>Préférences de notification</h2><p>Choisissez où vous voulez être prévenu·e{% if not request.user.email %}. Ajoutez une adresse à votre profil pour recevoir les e-mails{% endif %}.</p></div><a href="{% url 'dashboard:notifications' %}" class="btn btn-ghost">Mes notifications</a></div>
+{% push_settings as push %}
+<section class="card mb-5 max-w-3xl p-5" {% if push %}data-push-panel{% endif %} aria-labelledby="push-title">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="min-w-0 flex-1"><h3 id="push-title" class="text-sm font-bold text-slate-900">Notifications sur cet appareil</h3>
+            <p class="mt-1 text-sm text-slate-500" data-push-text role="status">{% if not push %}Pas encore configurées sur ce serveur.{% endif %}</p></div>
+        {% if push %}<div class="flex gap-2"><button type="button" class="btn btn-ghost" data-push="test" hidden>Tester</button><button type="button" class="btn btn-ghost" data-push="off" hidden>Désactiver</button><button type="button" class="btn btn-dark" data-push="on" hidden>Activer</button></div>{% endif %}
+    </div>
+    {% if push and devices %}<ul class="mt-4 divide-y divide-slate-100 border-t border-slate-100">{% for device in devices %}
+        <li class="flex items-center justify-between gap-3 py-3"><span class="text-sm text-slate-700"><span class="block font-semibold text-slate-800">{{ device.label }}{% if device.pk == push.synced %} (cet appareil){% endif %}</span><span class="block text-xs text-slate-500">Ajouté le {{ device.created_at|date:'d/m/Y' }}{% if device.last_sent_at %} · dernier envoi le {{ device.last_sent_at|date:'d/m/Y H:i' }}{% endif %}</span></span>
+        {% if device.pk != push.synced %}<form method="post" action="{% url 'erp:push_remove' device.pk %}">{% csrf_token %}<button class="btn btn-ghost" aria-label="Retirer {{ device.label }}">Retirer</button></form>{% endif %}</li>{% endfor %}</ul>{% endif %}
+</section>
 <form method="post" class="card max-w-3xl overflow-hidden">{% csrf_token %}
-    <table class="min-w-full"><thead class="bg-slate-50 text-xs text-slate-500"><tr><th scope="col" class="px-5 py-3 text-left">Sujet</th><th scope="col" class="px-4 py-3">Application</th><th scope="col" class="px-4 py-3">E-mail</th></tr></thead>
-    <tbody class="divide-y divide-slate-100">{% for row in rows %}<tr><th scope="row" class="px-5 py-3.5 text-left"><span class="block text-sm font-semibold text-slate-800">{{ row.label }}</span><span class="block text-xs font-normal text-slate-500">{{ row.help }}</span></th>
-        <td class="px-4 text-center"><input type="checkbox" name="{{ row.value }}-in_app" aria-label="{{ row.label }} dans l’application" {% if row.in_app %}checked{% endif %}></td>
-        <td class="px-4 text-center"><input type="checkbox" name="{{ row.value }}-email" aria-label="{{ row.label }} par e-mail" {% if row.email %}checked{% endif %}></td></tr>{% endfor %}</tbody></table>
+    <table class="min-w-full"><thead class="bg-slate-50 text-xs text-slate-500"><tr><th scope="col" class="px-3 py-3 sm:px-5 text-left">Sujet</th><th scope="col" class="px-1 py-3 sm:px-4">App</th><th scope="col" class="px-1 py-3 sm:px-4">E-mail</th><th scope="col" class="px-1 py-3 sm:px-4">Appareils</th></tr></thead>
+    <tbody class="divide-y divide-slate-100">{% for row in rows %}<tr><th scope="row" class="px-3 py-3.5 sm:px-5 text-left"><span class="block text-sm font-semibold text-slate-800">{{ row.label }}</span><span class="block text-xs font-normal text-slate-500">{{ row.help }}</span></th>
+        <td class="px-1 text-center sm:px-4">{% if row.push_only %}<span class="text-xs text-slate-400" title="Le compteur de la messagerie reste visible">—</span>{% else %}<input type="checkbox" name="{{ row.value }}-in_app" aria-label="{{ row.label }} dans l’application" {% if row.in_app %}checked{% endif %}>{% endif %}</td>
+        <td class="px-1 text-center sm:px-4">{% if row.push_only %}<span class="text-xs text-slate-400">—</span>{% else %}<input type="checkbox" name="{{ row.value }}-email" aria-label="{{ row.label }} par e-mail" {% if row.email %}checked{% endif %}>{% endif %}</td>
+        <td class="px-1 text-center sm:px-4"><input type="checkbox" name="{{ row.value }}-push" aria-label="{{ row.label }} sur mes appareils" {% if row.push %}checked{% endif %}></td></tr>{% endfor %}</tbody></table>
     <div class="flex justify-end border-t border-slate-100 p-5"><button class="btn btn-dark">Enregistrer</button></div>
 </form>
 {% endblock %}
