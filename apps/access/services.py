@@ -22,6 +22,8 @@ from django.db.models import Q
 from django.utils import timezone
 from django.utils.text import slugify
 
+from apps.notifications.models import PushDevice
+
 from . import audit
 from .models import (
     AccessLog, Effect, ObjectPermission, Permission, PermissionChange, Role, RolePermission, TwoFactorDevice,
@@ -318,9 +320,17 @@ def _own_rights(user, actor):
 
 # ---------------------------------------------------------------- accounts & sessions
 
+def _push_device(session_key):
+    """The device registered from this session, or None."""
+    session = Session.objects.filter(session_key=session_key or '').first()
+    return session.get_decoded().get('push_device') if session else None
+
+
 def end_sessions(user, *, except_key=None):
     sessions = UserSession.objects.filter(user=user, ended_at__isnull=True).exclude(session_key=except_key or '')
     keys = list(sessions.values_list('session_key', flat=True))
+    # Every device goes, even one whose session ended by itself: it would still show alerts.
+    PushDevice.objects.filter(user=user).exclude(pk=_push_device(except_key)).delete()
     Session.objects.filter(session_key__in=keys).delete()
     sessions.update(ended_at=timezone.now())
     return len(keys)
@@ -330,6 +340,7 @@ def end_sessions(user, *, except_key=None):
 def revoke_session(session, actor):
     if session.user_id != actor.pk:
         authorize(actor, 'access.manage_session')
+    PushDevice.objects.filter(user=session.user_id, pk=_push_device(session.session_key)).delete()
     Session.objects.filter(session_key=session.session_key).delete()
     session.ended_at = timezone.now()
     session.save(update_fields=['ended_at'])
