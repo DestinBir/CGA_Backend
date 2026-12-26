@@ -8,6 +8,7 @@ from django.contrib.sitemaps.views import sitemap
 from django.urls import reverse
 from apps.erp.health import health
 from main.media import media
+from apps.notifications.views import service_worker
 from apps.website.sitemaps import sitemaps
 
 
@@ -36,8 +37,7 @@ urlpatterns = [
     path('robots.txt', robots_txt, name='robots_txt'),
     path('health/', health, name='health'),
     path('sitemap.xml', sitemap, {'sitemaps': sitemaps}, name='sitemap'),
-    # Service worker (silent no-op)
-    path('sw.js', lambda r: HttpResponse(status=204)),
+    path('sw.js', service_worker, name='service_worker'),
 
     # Internship management portal (public pages and internship dashboards)
     path('', include('apps.internships.urls')),
