@@ -2,7 +2,7 @@
 
 # Database schema
 
-171 tables of the application, grouped by Django app. Django's own tables are left out.
+173 tables of the application, grouped by Django app. Django's own tables are left out.
 
 ## core
 
@@ -1336,6 +1336,18 @@ Constraints: `access_unique_object_rule`
 | recovery_hashes | JSON |  |
 | created_at | DateTime |  |
 
+## erp
+
+### `erp_demorecord` (Ligne de démonstration)
+
+| Column | Type | Rules |
+|---|---|---|
+| id | BigAuto | primary key |
+| model | Char(120) |  |
+| object_pk | Char(64) |  |
+
+Constraints: `erp_unique_demo_record`
+
 ## reporting
 
 ### `reporting_dashboardlayout` (Tableau de bord personnel)
@@ -1358,8 +1370,23 @@ Constraints: `access_unique_object_rule`
 | category | Char(20) |  |
 | in_app | Boolean |  |
 | email | Boolean |  |
+| push | Boolean |  |
 
 Constraints: `notif_unique_preference`
+
+### `notifications_pushdevice` (Appareil notifié)
+
+| Column | Type | Rules |
+|---|---|---|
+| id | BigAuto | primary key |
+| user_id | → `accounts_user` | indexed, on delete: cascade |
+| digest | Char(64) | unique |
+| endpoint | Text |  |
+| p256dh | Char(100) |  |
+| auth | Char(40) |  |
+| label | Char(100) |  |
+| created_at | DateTime |  |
+| last_sent_at | DateTime | nullable |
 
 ### `notifications_sentreminder` (sent reminder)
 

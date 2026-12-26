@@ -73,6 +73,16 @@ tar xzf media-DATE.tar.gz                            # recreates media/
 
 Keep `DJANGO_SECRET_KEY` safe as well: without it, stored two-factor secrets cannot be read.
 
+## Push notifications
+
+Alerts on phones and computers, even when the site is closed. Each person switches them on under Notifications > Préférences.
+
+1. On the server, run once: `python manage.py push_keys --write`. It adds `WEBPUSH_PRIVATE_KEY` to `.env`. Each installation has its own key; keep it in your backups, because a new key obliges everyone to switch their devices on again.
+2. Restart the application and the Celery workers.
+3. The site must use HTTPS (`localhost` also works), and the server must be able to reach Google, Mozilla, Microsoft and Apple on port 443.
+
+On iPhone and iPad (iOS 16.4 or later), the person first adds the site to the home screen and opens it from there. Without a key the feature is off and its screen says so. With `CELERY_TASK_ALWAYS_EAGER=True`, alerts are sent inside the web request and are not retried.
+
 ## After each update
 
 1. `/health/` answers 200, and the home page, sign-in and dashboard open.

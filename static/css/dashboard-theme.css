@@ -230,6 +230,7 @@ kbd.kbd {
     backdrop-filter: blur(4px);
 }
 .cmdk-backdrop[hidden] { display: none; }
+.btn[hidden] { display: none; }
 .cmdk {
     width: 100%;
     max-width: 36rem;

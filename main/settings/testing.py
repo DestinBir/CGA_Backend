@@ -11,6 +11,7 @@ from .base import *  # noqa: E402,F401,F403
 PASSWORD_HASHERS = ['django.contrib.auth.hashers.MD5PasswordHasher']
 EMAIL_BACKEND = 'django.core.mail.backends.locmem.EmailBackend'
 CELERY_TASK_ALWAYS_EAGER = True
+WEBPUSH_PRIVATE_KEY = ''       # tests that need a key make one
 
 # Parallel workers clone the database to ``<name>_<n>.sqlite3``. A name per run
 # lets several test commands run side by side without deleting each other's files.

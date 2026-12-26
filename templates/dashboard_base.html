@@ -265,6 +265,7 @@
     <script src="{% static 'js/dashboard-ui.js' %}"></script>
     <script src="{% static 'js/messages-toast.js' %}"></script>
     <script src="{% static 'js/dashboard-confirm.js' %}"></script>
+    {% push_settings as push %}{% if push %}<script defer src="{% static 'js/push.js' %}" data-key="{{ push.key }}" data-user="{{ push.user }}" data-synced="{{ push.synced }}" data-save="{% url 'erp:push_save' %}" data-forget="{% url 'erp:push_forget' %}" data-test="{% url 'erp:push_test' %}"></script>{% endif %}
     {% block extra_js %}{% endblock %}
 </body>
 </html>
