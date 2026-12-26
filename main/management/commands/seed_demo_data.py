@@ -7,34 +7,60 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
+from apps.accounts.models import User
 from apps.clients.models import Client
 from apps.core.status import InvoiceStatus, ProjectStatus
+from apps.erp.demo_records import LinkedRecords, remember, remove, silence, snapshot
+from apps.erp.models import DemoRecord
 from apps.finance.models import Expense, Invoice, InvoiceLineItem, Payment, Proforma, ProformaLineItem
 from apps.internships.models import Department, Intern, Internship, InternshipCategory, Task
 from apps.projects.models import Project
 from apps.services.models import Service, ServiceFeature
 from apps.website.models import Contact, Feedback, JobApplication, JobListing, PortfolioProject, Quote
-
-
-MARKER = '[Démo]'
+from main.demo import MARKER, ErpDemo
 
 
 class Command(BaseCommand):
-    help = 'Ajouter des données fictives au site et au dashboard, sans supprimer les données existantes.'
+    help = 'Ajouter des données fictives à tous les modules, ou les retirer, sans toucher aux données existantes.'
+
+    def add_arguments(self, parser):
+        parser.add_argument('--remove', action='store_true', help='Retirer les données fictives ajoutées par cette commande.')
+        parser.add_argument('--with-linked', action='store_true',
+                            help='Avec --remove : retirer aussi ce qui a été créé depuis à partir de ces données.')
 
     def handle(self, *args, **options):
         if not settings.DEBUG:
             raise CommandError('Cette commande est réservée aux environnements de développement (DEBUG=True).')
 
+        if options['remove']:
+            return self.take_away(options['with_linked'])
+
         self.created = Counter()
         self.today = timezone.localdate()
-        with transaction.atomic():
+        with silence(), transaction.atomic():
+            before = snapshot()
             self.seed()
+            if not User.objects.filter(username='demo.direction').exists():
+                self.created += ErpDemo().run()
+            remember(before)
 
         total = sum(self.created.values())
         self.stdout.write(self.style.SUCCESS(f'{total} enregistrements de démonstration ajoutés.'))
         for label, count in sorted(self.created.items()):
             self.stdout.write(f'  {label}: {count}')
+        self.stdout.write('Pour tout retirer : python manage.py seed_demo_data --remove')
+
+    def take_away(self, with_linked):
+        if not DemoRecord.objects.exists():
+            self.stdout.write('Aucune donnée de démonstration à retirer.')
+            return
+        try:
+            count, _ = remove(with_linked)
+        except LinkedRecords as error:
+            raise CommandError(
+                f'Des enregistrements créés depuis dépendent des données fictives : {error}. '
+                'Rien n’a été supprimé. Ajoutez --with-linked pour les retirer aussi.') from error
+        self.stdout.write(self.style.SUCCESS(f'{count} lignes de démonstration retirées.'))
 
     def row(self, model, lookup, defaults, marker_field, *, quiet=False):
         try:
