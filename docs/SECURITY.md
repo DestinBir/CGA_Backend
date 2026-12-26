@@ -13,6 +13,8 @@
 
 `manage.py check --deploy` reports two warnings, both about extending HSTS to subdomains and browser preload lists. They are left off because they are hard to undo; turn them on once every subdomain uses HTTPS.
 
+- **Push notifications**: messages are encrypted for the browser (RFC 8291), so the push service sees neither title nor text. Only the browsers' own push services can be called. A device is forgotten at sign-out, when all sessions are closed and when the account is suspended; a session that merely expires keeps it. Alerts for chat messages show the sender and subject, never the text. Other alerts show their title and first 240 characters, possibly on a locked screen.
+
 ## To do before opening to the public
 
 1. **Lock the accounts that still use the first password.** Until December 2026 a migration created the team accounts with a password written in the code, so it is in the git history. On the local database, 4 of the 5 accounts still open with it. Run `python manage.py check_accounts` on the server, type that password when asked, then run it again with `--lock`. Before locking, make sure each person's e-mail address works: they will need the forgotten password link.
