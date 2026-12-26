@@ -2,7 +2,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from apps.core.mixins import SafeDeleteMixin
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.views.generic import TemplateView, ListView, DetailView, CreateView, UpdateView, DeleteView, FormView, View
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.contrib import messages
 from django import forms
 from django.db.models import ProtectedError, Sum, Count, Q, Avg, F, Value, CharField, OuterRef, Subquery, IntegerField
@@ -30,6 +30,8 @@ from apps.finance.reporting import build_management_report
 from apps.finance.models import Proforma
 from apps.services.models import Service, ServiceCarousel
 from apps.dashboard.models import Notification, TeamReportHistory, Conversation, Message, Visite
+from apps.notifications.models import Category
+from apps.notifications.services import push
 from apps.dashboard.tracking import filter_public_visits
 from apps.website.models import (
     Contact, Quote, SiteSettings, Partner, Feedback, NewsletterSubscription,
@@ -102,6 +104,10 @@ class ConversationDetailView(LoginRequiredMixin, DetailView):
             message.conversation = self.object
             message.sender = request.user
             message.save()
+            # Subject only: the text would show on a locked screen.
+            push(self.object.participants.exclude(pk=request.user.pk).values_list('pk', flat=True),
+                 f'Message de {request.user.get_full_name() or request.user.username}', str(self.object),
+                 category=Category.MESSAGE, link=reverse('dashboard:conversation_detail', args=[self.object.pk]))
             return redirect('dashboard:conversation_detail', pk=self.object.pk)
         return self.render_to_response(self.get_context_data(form=form))
 
