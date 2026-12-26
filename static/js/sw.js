@@ -1,41 +1,30 @@
-const CACHE = 'cga-v4';
-const PRECACHE_URLS = [
-  '/',
-  '/static/css/public-site.css',
-  '/static/css/ui-fixes.css',
-  '/static/css/messages-toast.css',
-  '/static/js/public-site.js',
-  '/static/js/messages-toast.js',
-  '/static/images/logo.svg',
-];
-
-self.addEventListener('install', (event) => {
-  self.skipWaiting();
-  event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(PRECACHE_URLS))
-  );
-});
+/* Shows push notifications. It caches nothing: private pages must not stay on the device. */
+self.addEventListener('install', () => self.skipWaiting());
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
-    )
-  );
-  self.clients.claim();
+  event.waitUntil(caches.keys()
+    .then((keys) => Promise.all(keys.filter((key) => key.startsWith('cga-')).map((key) => caches.delete(key))))
+    .then(() => self.clients.claim()));
 });
 
-self.addEventListener('fetch', (event) => {
-  const { request } = event;
-  if (request.method !== 'GET') return;
-  event.respondWith(
-    caches.match(request).then((cached) => cached || fetch(request).then((response) => {
-      const copy = response.clone();
-      if (response.ok && request.url.startsWith(self.location.origin) &&
-          !request.url.includes('/dashboard/')) {
-        caches.open(CACHE).then((cache) => cache.put(request, copy));
-      }
-      return response;
-    }))
-  );
+self.addEventListener('push', (event) => {
+  let data = {};
+  try { data = event.data.json(); } catch (e) { /* the browser requires a notification anyway */ }
+  event.waitUntil(self.registration.showNotification(data.title || 'CGA Enterprise', {
+    body: data.body || 'Vous avez une nouvelle notification.',
+    icon: '/static/images/icon-192.png',
+    badge: '/static/images/badge-96.png',
+    lang: 'fr',
+    data: { url: data.url || '/dashboard/notifications/' },
+  }));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const url = new URL(event.notification.data.url, self.location.origin);
+  if (url.origin !== self.location.origin) return;
+  event.waitUntil(self.clients.matchAll({ type: 'window' }).then((windows) => {
+    const open = windows.find((client) => new URL(client.url).pathname === url.pathname);
+    return open ? open.focus() : self.clients.openWindow(url.href);
+  }));
 });
