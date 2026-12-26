@@ -103,6 +103,7 @@ SECURE_CSP = {
     'img-src': [CSP.SELF, 'data:', 'blob:', 'https:'],
     'font-src': [CSP.SELF, 'data:'],
     'connect-src': [CSP.SELF],
+    'worker-src': [CSP.SELF],
     'object-src': [CSP.NONE],
     'base-uri': [CSP.SELF],
     'form-action': [CSP.SELF],
