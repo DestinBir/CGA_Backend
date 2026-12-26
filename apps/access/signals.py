@@ -6,6 +6,8 @@ from django.utils import timezone
 
 from apps.core.utils.ip import client_ip
 
+from apps.notifications.models import PushDevice
+
 from . import audit
 from .models import (
     AccessLog, ObjectPermission, Permission, PermissionChange, Role, RolePermission, UserPermissionOverride, UserRole, UserSession,
@@ -43,6 +45,7 @@ def on_logout(sender, request, user, **kwargs):
         return
     audit.log_access(AccessLog.Event.LOGOUT, user)
     if request is not None and getattr(request, 'session', None) is not None:
+        PushDevice.objects.filter(user=user, pk=request.session.get('push_device')).delete()
         UserSession.objects.filter(session_key=request.session.session_key or '').update(ended_at=timezone.now())
 
 
