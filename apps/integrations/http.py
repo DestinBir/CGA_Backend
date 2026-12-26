@@ -1,6 +1,6 @@
 """Outgoing calls to addresses typed by users. The host is resolved once, refused
-when it is internal, and the connection is made to that very address so a DNS
-answer cannot change in between."""
+when one of its addresses is internal, and the connection is made to these very
+addresses so a DNS answer cannot change in between."""
 import ipaddress
 import socket
 from urllib.parse import urlsplit
@@ -9,6 +9,7 @@ import urllib3
 
 TIMEOUT = urllib3.Timeout(connect=5, read=10)
 MAX_BODY = 2048
+MAX_ADDRESSES = 3
 
 
 class UnsafeAddress(ValueError):
@@ -16,6 +17,7 @@ class UnsafeAddress(ValueError):
 
 
 def resolve(host, port):
+    """Checked addresses, IPv4 first: many networks announce IPv6 without carrying it."""
     try:
         found = {info[4][0] for info in socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)}
     except socket.gaierror as error:
@@ -25,7 +27,7 @@ def resolve(host, port):
         ip = getattr(ip, 'ipv4_mapped', None) or ip
         if not ip.is_global or ip.is_multicast:
             raise UnsafeAddress('Adresse interne refusée.')
-    return sorted(found)[0]
+    return sorted(found, key=lambda address: (':' in address, address))[:MAX_ADDRESSES]
 
 
 def request(method, url, *, body=None, headers=None):
@@ -35,11 +37,20 @@ def request(method, url, *, body=None, headers=None):
         raise UnsafeAddress('Adresse invalide.')
     secure = parts.scheme == 'https'
     port = parts.port or (443 if secure else 80)
-    address = resolve(parts.hostname, port)
+    addresses = resolve(parts.hostname, port)
     target = (parts.path or '/') + (f'?{parts.query}' if parts.query else '')
     headers = {'Host': parts.netloc, 'User-Agent': 'CGA-Enterprise/1.0', **(headers or {})}
+    for position, address in enumerate(addresses, 1):
+        try:
+            return _call(method, address, port, target, parts.hostname, secure, body, headers)
+        except (urllib3.exceptions.NewConnectionError, urllib3.exceptions.ConnectTimeoutError):     # nothing was sent yet
+            if position == len(addresses):
+                raise
+
+
+def _call(method, address, port, target, host, secure, body, headers):
     options = {'timeout': TIMEOUT, 'retries': False, 'maxsize': 1}
-    pool = (urllib3.HTTPSConnectionPool(address, port, server_hostname=parts.hostname, assert_hostname=parts.hostname,
+    pool = (urllib3.HTTPSConnectionPool(address, port, server_hostname=host, assert_hostname=host,
                                         cert_reqs='CERT_REQUIRED', **options)
             if secure else urllib3.HTTPConnectionPool(address, port, **options))
     with pool:
