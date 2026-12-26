@@ -373,6 +373,11 @@ SERVER_EMAIL = os.getenv('SERVER_EMAIL', 'info@codegrowthalive.com')
 
 # Email recipients for notifications
 INFO_EMAIL = os.getenv('INFO_EMAIL', 'info@codegrowthalive.com')
+
+# Alerts on phones and computers. No key: the feature is off and its screen says so.
+WEBPUSH_PRIVATE_KEY = os.getenv('WEBPUSH_PRIVATE_KEY', '')
+# The browsers' push services ask for a way to reach the sender: an https or mailto address.
+WEBPUSH_CONTACT = os.getenv('WEBPUSH_CONTACT') or SITE_URL
 NEWSLETTER_EMAIL = os.getenv('NEWSLETTER_EMAIL', 'newsletter@codegrowthalive.com')
 
 # Dashboard URL (used in email notifications and redirects)
